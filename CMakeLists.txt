@@ -32,5 +32,7 @@ if(BUILD_TESTING)
 
     add_executable(behemoth_tests tests/test_data.cpp)
     target_link_libraries(behemoth_tests PRIVATE engine doctest::doctest)
+    # Stops doctest forward-declaring std types, which current MSVC rejects (C5285).
+    target_compile_definitions(behemoth_tests PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)
     add_test(NAME behemoth_tests COMMAND behemoth_tests)
 endif()
