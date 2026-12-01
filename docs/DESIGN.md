@@ -281,6 +281,26 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   Same signature; the simulation-backed version stays as its training-data
   generator and as ground truth for checking it. This moves the first
   machine-learning work forward from M8 to M3.
+- **Which battles to simulate.** `tools/legion_sim` plays two players from
+  fixed opening legions on the real masterboard — rolls, signs, tower
+  teleports, mustering, splitting — with nobody fighting, and records every
+  legion standing each turn together with its terrain. Each legion chooses
+  where to go and what to muster by looking a few turns ahead for the
+  highest expected total legion value, so the choice depends on where it
+  lands (a Lion and two Centaurs take a third Centaur on the Plains next to
+  Woods, a Lion elsewhere). A few hundred compositions cover 80% of the
+  legions seen in any stage of the first 16 turns, so the common cases can be
+  simulated densely. With no fighting there are no acquired angels, no
+  losses and no Titan growth: it is a starting distribution, to be replaced
+  by legions from real self-play once the masterboard game exists.
+- **Sampling match-ups.** Battles between legions of similar strength are
+  where the outcome is uncertain and the play matters, so that is where most
+  of the simulation budget goes. A much stronger legion beating a weak one
+  with few losses is easy to predict and needs only sparse coverage. The
+  model must also extrapolate: the legions it meets in play will rarely
+  match a simulated one exactly, so its inputs describe a legion by its
+  creatures and their properties, not by an identity, and it is tested on
+  compositions held out of the training set.
 - Flee and concede-before-battle are the caller's decisions: compare
   `estimate_battle` against the fixed flee/concede outcomes.
 

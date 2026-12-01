@@ -19,6 +19,13 @@ Set up any battle and watch it, play it, or run it many times:
 A scenario is `<terrain> <left|bottom|right> A[score]: creatures | D[score]: creatures | options`;
 the score sets Titan power. Players are `human` or `random` for now (`--help` for the rest).
 
+## Legion distribution
+
+Which legions exist when, if two players muster and split without fighting
+(input for choosing battles to simulate):
+
+    build/release/legion_sim --games 20000 --turns 16 --out legions.tsv
+
 ## Licence
 
 GPL-2.0-only, see [LICENSE](LICENSE). Static game data is derived from the
