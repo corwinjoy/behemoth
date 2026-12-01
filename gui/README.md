@@ -1,0 +1,44 @@
+# Behemoth GUI
+
+A [Godot 4](https://godotengine.org) front end. The rules engine and the AI
+are compiled into a Godot extension (`extension/`), which the scripts use
+through one class, `Behemoth`; the scripts themselves know no rules.
+
+## Build and run
+
+    # 1. Build the extension (downloads godot-cpp the first time; about a minute)
+    cmake -S gui/extension -B build/gui -DCMAKE_BUILD_TYPE=Release
+    cmake --build build/gui -j
+
+    # 2. Run (Godot 4.5 or later)
+    godot --path gui
+
+Pick the number of players and whether to play one seat against the AI,
+watch the AI play itself, or play every seat (hot seat), then *New game*.
+
+- **Masterboard**: click one of your legions (outlined in white when it can
+  act), then a land outlined in yellow (move) or red (attack). Clicking any
+  land shows the legions in it. Choices that are not places - splitting,
+  mustering, fleeing, taking an Angel - are buttons on the right.
+- **Battle**: click one of your creatures, then a hex outlined in yellow or
+  an enemy outlined in red. Creatures yet to enter wait below (attacker) or
+  above (defender) the map.
+- A player with only one legal action has it taken for them.
+
+Every legion's contents are visible to everyone for now: the AI plays with
+open information (DESIGN.md 6.4) and so does the table.
+
+## Checks
+
+    godot --headless --path gui --script res://selftest.gd      # extension loads, AI plays a whole game
+    godot --headless --path gui --script res://monkey_test.gd   # a game played through the click handlers
+    godot --path gui -- --shot board.png --steps 150            # screenshot after 150 actions (add --battle)
+
+## Files
+
+| | |
+|---|---|
+| `extension/behemoth_gd.cpp` | the `Behemoth` class: state, legal actions, apply, AI and dice |
+| `main.gd` | the table: turn flow, side panel, what a click means |
+| `board_view.gd`, `battle_view.gd` | drawing and hit-testing of the masterboard and the battleland |
+| `assets/` | artwork from Colossus (see `assets/README.md`) |

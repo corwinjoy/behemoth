@@ -1,0 +1,157 @@
+# A battleland: 27 hexes with their hazards, and the creatures fighting on it.
+extends Control
+
+signal hex_clicked(index: int)
+signal unit_clicked(id: int)
+
+const SQRT3 := 1.7320508
+const HEX_COLOR := {
+	"Plains": Color("dfe0b2"), "Tree": Color("3f7a3f"), "Brambles": Color("9ac46a"), "Drift": Color("e6f1f7"),
+	"Volcano": Color("d9634a"), "Bog": Color("7c8c6a"), "Sand": Color("ecd28a"), "Tower": Color("c4c6cc"),
+}
+const SIDE_COLOR := [Color.TRANSPARENT, Color("c9a227"), Color("b02a2a"), Color("7a5a2a"), Color("555a66")]
+const SIDE_NAME := ["", "dune", "cliff", "slope", "wall"]
+const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("707070"), Color("8a5a36")]
+
+var hexes: Array = []
+var units: Array = []
+var attacker_owner := 0
+var defender_owner := 1
+var attacker_side := 3
+var highlight_hexes: Dictionary = {}
+var highlight_units: Dictionary = {}
+var selected_unit := -1
+var _centers: Array = []
+var _radius := 40.0
+var _unit_rects: Dictionary = {}
+var _textures: Dictionary = {}
+
+
+func _ready() -> void:
+	resized.connect(_layout)
+
+
+func set_hexes(h: Array) -> void:
+	hexes = h
+	_layout()
+
+
+func _texture(path: String) -> Texture2D:
+	if not _textures.has(path):
+		_textures[path] = load(path) if ResourceLoader.exists(path) else null
+	return _textures[path]
+
+
+func _layout() -> void:
+	if hexes.is_empty():
+		return
+	var raw: Array = []
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for h in hexes:
+		var col := int(h["col"])
+		var p := Vector2(col * 1.5, (int(h["row"]) + 0.5 * (col & 1)) * SQRT3)
+		raw.append(p)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var span := hi - lo + Vector2(2, SQRT3)
+	# Room is left above and below for creatures that have yet to enter.
+	_radius = min(size.x / (span.x + 0.5), (size.y * 0.74) / span.y)
+	var origin := (size - (hi - lo) * _radius) / 2.0 - lo * _radius
+	_centers.clear()
+	for p in raw:
+		_centers.append(origin + p * _radius)
+	queue_redraw()
+
+
+func _corner(center: Vector2, k: int) -> Vector2:
+	# Flat-topped hexagon; corner 0 is the left end of the top side.
+	return center + Vector2(cos(deg_to_rad(-120 + 60 * k)), sin(deg_to_rad(-120 + 60 * k))) * _radius
+
+
+func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
+	var owner := attacker_owner if u["attacker"] else defender_owner
+	draw_rect(rect, PLAYER_COLOR[owner % 6])
+	var tex := _texture("res://assets/creatures/%s.png" % u["creature"])
+	if tex:
+		draw_texture_rect(tex, rect.grow(-rect.size.x * 0.09), false)
+	var id := int(u["id"])
+	var border: Color = Color(0, 0, 0, 0.9)
+	if id == selected_unit:
+		border = Color.WHITE
+	elif highlight_units.has(id):
+		border = highlight_units[id]
+	draw_rect(rect, border, false, 4.0 if (id == selected_unit or highlight_units.has(id)) else 1.5)
+	if int(u["hits"]) > 0:
+		var text := "-%d" % int(u["hits"])
+		var fs := int(rect.size.x * 0.42)
+		draw_string_outline(font, rect.position + Vector2(rect.size.x * 0.05, rect.size.y * 0.95), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color.WHITE)
+		draw_string(font, rect.position + Vector2(rect.size.x * 0.05, rect.size.y * 0.95), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("c01818"))
+	_unit_rects[id] = rect
+
+
+func _draw() -> void:
+	if _centers.is_empty():
+		return
+	var font := get_theme_default_font()
+	_unit_rects.clear()
+	for i in hexes.size():
+		var h: Dictionary = hexes[i]
+		var poly := PackedVector2Array()
+		for k in 6:
+			poly.append(_corner(_centers[i], k))
+		var color: Color = HEX_COLOR.get(h["terrain"], Color.GRAY)
+		draw_colored_polygon(poly, color.darkened(0.08 * int(h["elevation"])))
+		var outline := poly.duplicate()
+		outline.append(poly[0])
+		draw_polyline(outline, Color(0, 0, 0, 0.5), 1.5, true)
+		if highlight_hexes.has(i):
+			draw_polyline(outline, highlight_hexes[i], 6.0, true)
+		var fs := int(_radius * 0.2)
+		draw_string(font, _centers[i] + Vector2(-_radius * 0.45, -_radius * 0.62), str(h["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.6))
+		var note := "" if h["terrain"] == "Plains" else String(h["terrain"])
+		if int(h["elevation"]) > 0:
+			note += " +%d" % int(h["elevation"])
+		draw_string(font, _centers[i] + Vector2(-_radius * 0.45, _radius * 0.78), note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.6))
+	# Hexside hazards belong to the hex on their high side.
+	for i in hexes.size():
+		var sides: PackedInt32Array = hexes[i]["sides"]
+		for k in 6:
+			if sides[k] == 0:
+				continue
+			var a: Vector2 = _corner(_centers[i], k).lerp(_centers[i], 0.07)
+			var b: Vector2 = _corner(_centers[i], (k + 1) % 6).lerp(_centers[i], 0.07)
+			draw_line(a, b, SIDE_COLOR[sides[k]], _radius * 0.11, true)
+			var fs2 := int(_radius * 0.17)
+			draw_string(font, (a + b) / 2.0 + (_centers[i] - (a + b) / 2.0).normalized() * _radius * 0.2 - Vector2(_radius * 0.15, 0), SIDE_NAME[sides[k]], HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, SIDE_COLOR[sides[k]].darkened(0.3))
+	var chit := _radius * 1.05
+	var waiting := [[], []]
+	for u in units:
+		if int(u["hex"]) >= 0:
+			_draw_unit(u, Rect2(_centers[int(u["hex"])] - Vector2(chit, chit) / 2.0, Vector2(chit, chit)), font)
+		else:
+			waiting[0 if u["attacker"] else 1].append(u)
+	# Creatures still to come on wait in a row: attackers below, defenders above.
+	for side in 2:
+		var row: Array = waiting[side]
+		for n in row.size():
+			var x := size.x / 2.0 + (n - (row.size() - 1) / 2.0) * chit * 1.1 - chit / 2.0
+			var y := size.y - chit - 6.0 if side == 0 else 26.0
+			_draw_unit(row[n], Rect2(Vector2(x, y), Vector2(chit, chit)), font)
+		if not row.is_empty():
+			var text: String = "Defender, to enter"
+			if side == 0:
+				text = "Attacker, entering from %s" % ["", "the right", "", "below", "", "the left"][attacker_side]
+			draw_string(font, Vector2(12, size.y - chit - 14.0 if side == 0 else 18.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		for id in _unit_rects:
+			if _unit_rects[id].has_point(event.position):
+				unit_clicked.emit(id)
+				return
+		for i in _centers.size():
+			if event.position.distance_to(_centers[i]) < _radius * 0.86:
+				hex_clicked.emit(i)
+				return

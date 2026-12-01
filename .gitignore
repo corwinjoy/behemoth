@@ -3,3 +3,6 @@
 docs/rules/TitanRules.txt
 build/
 docs/rules/Titan_v3.txt
+gui/.tools/
+gui/bin/
+gui/.godot/

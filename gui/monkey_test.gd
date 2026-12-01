@@ -1,0 +1,93 @@
+# Plays a hot-seat game through the same handlers a mouse would reach, picking
+# legal actions at random, to check that every kind of action can be made by
+# clicking and that nothing in the scripts errors:
+#   godot --headless --path gui --script res://monkey_test.gd
+extends SceneTree
+
+var main: Control
+var turns_wanted := 60
+var done := 0
+var frames := 0
+var by_kind: Dictionary = {}
+
+
+func _initialize() -> void:
+	seed(4)
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+
+
+func _process(_delta: float) -> bool:
+	frames += 1
+	if frames == 2:
+		main.mode_box.select(2)  # hot seat: every seat is "human"
+		main._new_game()
+	if frames < 3:
+		return false
+	for burst in 200:
+		var s: Dictionary = main.state
+		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
+			print("OK: %d actions through the click handlers, by kind: %s" % [done, by_kind])
+			return true
+		if int(s["actor"]) < 0:
+			main._apply(main.game.chance_choice())
+			continue
+		var actions: Array = main.actions
+		# Mostly sensible play, so that games get somewhere; sometimes anything legal.
+		var i: int = main.game.ai_choice() if randf() < 0.8 else randi() % actions.size()
+		var a: Dictionary = actions[i]
+		var kind: String = a["kind"]
+		var before := str(main.game.state())
+		if actions.size() == 1:
+			main._apply(0)
+		elif kind == "Move":
+			_select_legion(int(a["legion"]))
+			main._on_land_clicked(int(a["land"]))
+			_narrow(i)
+		elif kind == "BattleMove":
+			main._on_unit_clicked(int(a["unit"]))
+			assert(main.selected_unit == int(a["unit"]))
+			main._on_hex_clicked(int(a["target"]))
+		elif kind == "Strike":
+			main._on_unit_clicked(int(a["unit"]))
+			main._on_unit_clicked(int(a["target"]))
+			_narrow(i)
+		elif kind == "Carry":
+			main._on_unit_clicked(int(a["target"]))
+			_narrow(i)
+		elif kind == "Engage":
+			main._on_land_clicked(int(a["land"]))
+		elif kind == "Split" or (kind == "Muster" and s["stage"] == "Muster"):
+			_select_legion(int(a["legion"]))
+			_press(a["text"])
+		else:
+			_press(a["text"])
+		if str(main.game.state()) == before:
+			print("FAIL: clicking did not perform '%s' (%s) in stage %s" % [a["text"], kind, s["stage"]])
+			quit(1)
+			return true
+		by_kind[kind] = int(by_kind.get(kind, 0)) + 1
+		done += 1
+	return false
+
+
+func _select_legion(legion: int) -> void:
+	for tries in 4:
+		if main.selected_legion == legion:
+			return
+		main._on_land_clicked(main._land_of(legion))
+	assert(main.selected_legion == legion)
+
+
+# After an ambiguous click the panel offers the candidates: take the one meant.
+func _narrow(i: int) -> void:
+	if main.narrowed.has(i):
+		main._apply(i)
+
+
+# A button in the side panel, found by its text.
+func _press(text: String) -> void:
+	for child in main.buttons.get_children():
+		if child is Button and child.text == text and not child.is_queued_for_deletion():
+			child.pressed.emit()
+			return

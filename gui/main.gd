@@ -1,0 +1,451 @@
+# The table: masterboard or battle on the left, and on the right who is to
+# act, what they may do, and what has happened.
+#
+# Everything the rules allow comes from the engine as a list of actions; this
+# script only decides which of them a click means. A player with a single
+# legal action has it taken for them.
+extends Control
+
+const BoardView := preload("res://board_view.gd")
+const BattleView := preload("res://battle_view.gd")
+const PLAYER_NAME := ["Red", "Blue", "Green", "Gold", "Black", "Brown"]
+const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("a0a0a0"), Color("b07a4a")]
+const SELECTED_KINDS := ["Move", "Split", "BattleMove", "Strike"]
+
+var game: Object
+var humans: Array = []
+var state: Dictionary = {}
+var actions: Array = []
+var selected_legion := -1
+var selected_unit := -1
+var narrowed: Array = []       # action indices to choose between after an ambiguous click
+var inspected_land := -1
+var clock := 0.0
+var battle_terrain := ""
+
+var board: Control
+var battle: Control
+var status: Label
+var players_box: RichTextLabel
+var inspect_box: VBoxContainer
+var buttons: VBoxContainer
+var log_box: RichTextLabel
+var count_box: SpinBox
+var mode_box: OptionButton
+
+# For automated screenshots:  godot --path gui -- --shot out.png --steps 400 [--battle]
+var shot_path := ""
+var shot_steps := 0
+var shot_battle := false
+var steps := 0
+
+
+func _ready() -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(row)
+
+	var table := Control.new()
+	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	table.clip_contents = true
+	row.add_child(table)
+	board = BoardView.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.land_clicked.connect(_on_land_clicked)
+	table.add_child(board)
+	battle = BattleView.new()
+	battle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	battle.hex_clicked.connect(_on_hex_clicked)
+	battle.unit_clicked.connect(_on_unit_clicked)
+	battle.visible = false
+	table.add_child(battle)
+
+	var margin := MarginContainer.new()
+	margin.custom_minimum_size = Vector2(350, 0)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 8)
+	row.add_child(margin)
+	var panel := VBoxContainer.new()
+	panel.add_theme_constant_override("separation", 6)
+	margin.add_child(panel)
+
+	var setup := HBoxContainer.new()
+	panel.add_child(setup)
+	count_box = SpinBox.new()
+	count_box.min_value = 2
+	count_box.max_value = 6
+	count_box.value = 3
+	count_box.suffix = "players"
+	count_box.custom_minimum_size = Vector2(120, 0)
+	setup.add_child(count_box)
+	mode_box = OptionButton.new()
+	for item in ["You against the AI", "Watch the AI", "Hot seat"]:
+		mode_box.add_item(item)
+	setup.add_child(mode_box)
+	var start := Button.new()
+	start.text = "New game"
+	start.pressed.connect(_new_game)
+	setup.add_child(start)
+
+	status = Label.new()
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_font_size_override("font_size", 19)
+	panel.add_child(status)
+	players_box = RichTextLabel.new()
+	players_box.bbcode_enabled = true
+	players_box.fit_content = true
+	panel.add_child(players_box)
+	inspect_box = VBoxContainer.new()
+	panel.add_child(inspect_box)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 250)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(scroll)
+	buttons = VBoxContainer.new()
+	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(buttons)
+	log_box = RichTextLabel.new()
+	log_box.bbcode_enabled = true
+	log_box.scroll_following = true
+	log_box.custom_minimum_size = Vector2(0, 210)
+	panel.add_child(log_box)
+
+	var args := OS.get_cmdline_user_args()
+	for i in args.size():
+		if args[i] == "--shot" and i + 1 < args.size():
+			shot_path = args[i + 1]
+		if args[i] == "--steps" and i + 1 < args.size():
+			shot_steps = int(args[i + 1])
+		if args[i] == "--battle":
+			shot_battle = true
+	if shot_path != "":
+		mode_box.select(1)
+	_new_game()
+
+
+func _new_game() -> void:
+	game = ClassDB.instantiate("Behemoth")
+	var n := int(count_box.value)
+	var towers := [100, 200, 300, 400, 500, 600]
+	if shot_path == "":
+		towers.shuffle()
+	towers.resize(n)
+	game.new_game(PackedInt32Array(towers), 12345 if shot_path != "" else randi())
+	board.set_lands(game.lands())
+	humans.clear()
+	var human_seat := randi() % n
+	for p in n:
+		humans.append(mode_box.selected == 2 or (mode_box.selected == 0 and p == human_seat))
+	log_box.clear()
+	steps = 0
+	_deselect()
+	_refresh()
+	if mode_box.selected == 0:
+		_log("You are [color=#%s]%s[/color]." % [PLAYER_COLOR[human_seat].to_html(false), PLAYER_NAME[human_seat]])
+
+
+func _deselect() -> void:
+	selected_legion = -1
+	selected_unit = -1
+	narrowed.clear()
+
+
+func _human_to_act() -> bool:
+	var actor := int(state.get("actor", -2))
+	return actor >= 0 and humans[actor]
+
+
+func _process(delta: float) -> void:
+	if game == null or state.is_empty() or state["stage"] == "Over":
+		return
+	var actor := int(state["actor"])
+	if actor >= 0 and humans[actor] and actions.size() > 1:
+		return
+	clock += delta
+	var watching := not humans.has(true)
+	var wait := 0.02 if watching else (0.12 if actor < 0 else (0.3 if state["stage"] == "Battle" else 0.45))
+	if actor >= 0 and humans[actor]:
+		wait = 0.15  # a single legal action: taken for the player
+	if clock < wait:
+		return
+	clock = 0.0
+	# Screenshot runs hurry: a hidden window may get very few frames.
+	for burst in (40 if shot_path != "" else 1):
+		if state["stage"] == "Over" or (shot_path != "" and steps >= shot_steps and (not shot_battle or state["stage"] == "Battle")):
+			break
+		actor = int(state["actor"])
+		if actor < 0:
+			_apply(game.chance_choice())
+		elif humans[actor]:
+			_apply(0)
+		else:
+			_apply(game.ai_choice())
+	if shot_path != "" and (steps >= shot_steps and (not shot_battle or state["stage"] == "Battle")):
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+
+
+func _apply(index: int) -> void:
+	var a: Dictionary = actions[index]
+	var actor := int(state["actor"])
+	var who: String = "dice"
+	if actor >= 0:
+		who = "[color=#%s]%s[/color]" % [PLAYER_COLOR[actor].to_html(false), PLAYER_NAME[actor]]
+	if a["kind"] == "Move" or a["kind"] == "Split":
+		_log("%s: %s (from %s: %s)" % [who, a["text"], _land_label_of(int(a["legion"])), game.legion_summary(int(a["legion"]))])
+	elif not a["kind"] in ["DoneManeuver", "DoneStrikes", "NoCarry", "DoneSplitting", "DoneMoving", "DoneMustering", "BattleMove"]:
+		_log("%s: %s" % [who, a["text"]])
+	game.apply(index)
+	steps += 1
+	_deselect()
+	_refresh()
+
+
+func _land_label_of(legion: int) -> String:
+	for l in state["legions"]:
+		if int(l["id"]) == legion:
+			return str(board.lands[int(l["land"])]["label"])
+	return "?"
+
+
+func _log(text: String) -> void:
+	log_box.append_text(text + "\n")
+
+
+func _refresh() -> void:
+	state = game.state()
+	actions = game.actions()
+	var in_battle := state.has("battle")
+	board.visible = not in_battle
+	battle.visible = in_battle
+	board.legions = state["legions"]
+	if in_battle:
+		var b: Dictionary = state["battle"]
+		if b["terrain"] != battle_terrain or battle.hexes.is_empty():
+			battle_terrain = b["terrain"]
+			battle.set_hexes(game.battle_hexes(battle_terrain))
+		battle.units = b["units"]
+		battle.attacker_owner = int(state["mover"])
+		battle.defender_owner = int(b["defender_owner"])
+		battle.attacker_side = int(b["attacker_side"])
+	_update_panel()
+
+
+func _status_text() -> String:
+	var stage: String = state["stage"]
+	if stage == "Over":
+		var w := int(state["winner"])
+		return "Game over: %s" % ("a draw" if w < 0 else PLAYER_NAME[w] + " wins")
+	var actor := int(state["actor"])
+	var who: String = "Dice" if actor < 0 else PLAYER_NAME[actor]
+	var what: String = {
+		"Setup": "divides the starting creatures", "Split": "may split legions", "Roll": "roll for movement",
+		"Move": "moves (rolled %d)" % int(state["roll"]), "PickEngagement": "chooses an engagement",
+		"Flee": "may flee", "AttackerConcede": "may concede", "DefenderConcede": "may concede",
+		"Acquire": "may take an Angel", "Summon": "may summon an Angel", "Reinforce": "may reinforce", "Muster": "musters",
+	}.get(stage, "")
+	if stage == "Battle":
+		var b: Dictionary = state["battle"]
+		what = "%s, round %d: %s" % [b["terrain"], int(b["round"]), "strikes" if b["striking"] else "maneuvers"]
+	return "Turn %d - %s %s" % [int(state["turn"]), who, what]
+
+
+func _update_panel() -> void:
+	status.text = _status_text()
+	var text := ""
+	for p in state["players"].size():
+		var pl: Dictionary = state["players"][p]
+		var line := "[color=#%s]%s[/color]  Tower %d  score %d  Titan %d" % [PLAYER_COLOR[p].to_html(false), PLAYER_NAME[p], int(pl["tower"]), int(pl["score"]), int(pl["titan_power"])]
+		if not pl["alive"]:
+			line = "[color=#777777]%s  eliminated[/color]" % PLAYER_NAME[p]
+		elif humans[p]:
+			line += "  (you)"
+		text += line + "\n"
+	players_box.text = text
+
+	# Highlights and the buttons on offer.
+	var mine := _human_to_act()
+	board.highlight.clear()
+	board.selected_legion = selected_legion
+	battle.highlight_hexes.clear()
+	battle.highlight_units.clear()
+	battle.selected_unit = selected_unit
+	var shown: Array = []
+	if mine:
+		for i in actions.size():
+			var a: Dictionary = actions[i]
+			var kind: String = a["kind"]
+			if not narrowed.is_empty():
+				if narrowed.has(i):
+					shown.append(i)
+				continue
+			if kind == "Move" or kind == "Split" or (kind == "Muster" and state["stage"] == "Muster"):
+				if int(a["legion"]) == selected_legion:
+					if kind == "Move":
+						board.highlight[int(a["land"])] = Color("ff3b30") if "attacking" in String(a["text"]) else Color("fff23a")
+					else:
+						shown.append(i)
+				elif selected_legion < 0:
+					board.highlight[_land_of(int(a["legion"]))] = Color(1, 1, 1, 0.9)
+			elif kind == "Engage":
+				board.highlight[int(a["land"])] = Color("ff3b30")
+				shown.append(i)
+			elif kind == "BattleMove" or kind == "Strike":
+				if int(a["unit"]) == selected_unit:
+					if kind == "BattleMove":
+						battle.highlight_hexes[int(a["target"])] = Color("fff23a")
+					else:
+						battle.highlight_units[int(a["target"])] = Color("ff3b30")
+				elif selected_unit < 0:
+					battle.highlight_units[int(a["unit"])] = Color(1, 1, 1, 0.95)
+			elif kind == "Carry":
+				battle.highlight_units[int(a["target"])] = Color("ff3b30")
+				shown.append(i)
+			else:
+				shown.append(i)
+	for child in buttons.get_children():
+		child.queue_free()
+	if mine:
+		var hint := Label.new()
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.text = _hint()
+		hint.modulate = Color(1, 1, 1, 0.7)
+		buttons.add_child(hint)
+	for i in shown:
+		var button := Button.new()
+		button.text = actions[i]["text"]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(_apply.bind(i))
+		buttons.add_child(button)
+	if mine and (selected_legion >= 0 or selected_unit >= 0 or not narrowed.is_empty()):
+		var cancel := Button.new()
+		cancel.text = "Cancel selection"
+		cancel.pressed.connect(func() -> void:
+			_deselect()
+			_update_panel())
+		buttons.add_child(cancel)
+	_update_inspector()
+	board.queue_redraw()
+	battle.queue_redraw()
+
+
+func _hint() -> String:
+	match String(state["stage"]):
+		"Split": return "Click a legion to split it, or finish."
+		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack)."
+		"Muster": return "Click a legion that moved to muster for it, or finish."
+		"Battle":
+			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else "Click one of your creatures, then a hex outlined in yellow."
+	return ""
+
+
+func _land_of(legion: int) -> int:
+	for l in state["legions"]:
+		if int(l["id"]) == legion:
+			return int(l["land"])
+	return -1
+
+
+# The legions in the land last clicked, creature by creature.
+func _update_inspector() -> void:
+	for child in inspect_box.get_children():
+		child.queue_free()
+	var land := inspected_land
+	if selected_legion >= 0:
+		land = _land_of(selected_legion)
+	if land < 0 or state.has("battle"):
+		return
+	for l in state["legions"]:
+		if int(l["land"]) != land:
+			continue
+		var title := Label.new()
+		var owner := int(l["owner"])
+		title.text = "%s legion in %s" % [PLAYER_NAME[owner], str(board.lands[land]["label"])]
+		title.modulate = PLAYER_COLOR[owner]
+		inspect_box.add_child(title)
+		var chits := HBoxContainer.new()
+		for name in l["creatures"]:
+			var back := ColorRect.new()
+			back.color = PLAYER_COLOR[owner]
+			back.custom_minimum_size = Vector2(44, 44)
+			var chit := TextureRect.new()
+			chit.texture = load("res://assets/creatures/%s.png" % name)
+			chit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			chit.set_anchors_preset(Control.PRESET_FULL_RECT)
+			chit.tooltip_text = name
+			back.add_child(chit)
+			chits.add_child(back)
+		inspect_box.add_child(chits)
+
+
+func _matching(kind: String, key: String, value: int, key2 := "", value2 := -1) -> Array:
+	var out: Array = []
+	for i in actions.size():
+		var a: Dictionary = actions[i]
+		if a["kind"] == kind and int(a[key]) == value and (key2 == "" or int(a[key2]) == value2):
+			out.append(i)
+	return out
+
+
+func _choose(candidates: Array) -> void:
+	if candidates.size() == 1:
+		_apply(candidates[0])
+	elif candidates.size() > 1:
+		narrowed = candidates
+		_update_panel()
+
+
+func _on_land_clicked(index: int) -> void:
+	inspected_land = index
+	if not _human_to_act():
+		_update_panel()
+		return
+	narrowed.clear()
+	if selected_legion >= 0:
+		var moves := _matching("Move", "legion", selected_legion, "land", index)
+		if not moves.is_empty():
+			_choose(moves)
+			return
+	var engage := _matching("Engage", "land", index)
+	if not engage.is_empty():
+		_choose(engage)
+		return
+	# Select a legion of mine here that can do something; click again for the next.
+	var here: Array = []
+	for l in state["legions"]:
+		if int(l["land"]) != index:
+			continue
+		for a in actions:
+			if int(a["legion"]) == int(l["id"]) and a["kind"] in ["Move", "Split", "Muster"]:
+				here.append(int(l["id"]))
+				break
+	if here.is_empty():
+		selected_legion = -1
+	else:
+		selected_legion = here[(here.find(selected_legion) + 1) % here.size()]
+	_update_panel()
+
+
+func _on_unit_clicked(id: int) -> void:
+	if not _human_to_act():
+		return
+	narrowed.clear()
+	var carry := _matching("Carry", "target", id)
+	if not carry.is_empty():
+		_choose(carry)
+		return
+	if selected_unit >= 0:
+		var strikes := _matching("Strike", "unit", selected_unit, "target", id)
+		if not strikes.is_empty():
+			_choose(strikes)
+			return
+	var can_act := not _matching("BattleMove", "unit", id).is_empty() or not _matching("Strike", "unit", id).is_empty()
+	selected_unit = id if can_act else -1
+	_update_panel()
+
+
+func _on_hex_clicked(index: int) -> void:
+	if not _human_to_act() or selected_unit < 0:
+		return
+	_choose(_matching("BattleMove", "unit", selected_unit, "target", index))

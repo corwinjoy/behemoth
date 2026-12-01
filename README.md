@@ -25,6 +25,10 @@ ways round on the same dice:
 
     build/release/battle_lab --suite tests/scenarios/sampled.txt --batch 6 --compare --attacker deep --defender fast
 
+## GUI
+
+A Godot 4 front end with the masterboard, battles, and AI opponents: see [gui/README.md](gui/README.md).
+
 ## Whole games
 
     build/release/game_sim --players ai,ai,ai --games 1 --verbose     # watch one game's turns and engagements
