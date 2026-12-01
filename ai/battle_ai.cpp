@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <functional>
 #include <limits>
 
 namespace bh {
@@ -18,6 +19,7 @@ constexpr double kThreat = 0.35;      // weight of damage the enemy could do aft
 constexpr double kElevation = 1.0;    // standing high
 constexpr double kNativeGround = 2.0; // standing in one's own hazard
 constexpr double kTitanDanger = 600; // being about to lose the Titan, as a share of its worth
+constexpr double kTitanExposure = 3000; // a defending Titan with open hexes beside it (see titan_exposure)
 constexpr double kDepth = 0.25;       // moving in from the entry edge, to leave room behind
 
 double worth(const Unit& u) { return u.value() + (u.type == Creature::Titan ? kTitanBonus : 0); }
@@ -154,9 +156,6 @@ double threat(const BattleState& s, Side me) {
 // the hits it should expect from every enemy that is in contact with it or
 // can really get there (around its guards, not just within range), against
 // the hits it has left.
-// ponytail: blind to the Angel the attacker may yet summon, which kills an
-// unguarded power-6 Titan about one time in four. Counting it made the
-// Titan's legion too timid (-2.4% in paired play); needs a better idea.
 double titan_danger(const BattleState& s, Side side) {
     for (int ti = 0; ti < s.unit_count; ++ti) {
         const Unit& t = s.units[ti];
@@ -170,8 +169,60 @@ double titan_danger(const BattleState& s, Side side) {
             if (!there && !(reachable(s, ei) & around)) continue;
             hits += e.power * std::clamp((3 + info(e.type).skill - info(t.type).skill) / 6.0, 1 / 6.0, 1.0);
         }
+        // The Angel the attacker has yet to summon flies in from its edge
+        // and strikes at once, if a hex beside the Titan is open and near enough.
+        if (side == Side::Defender && !s.summoned && (s.summon_angel || s.summon_archangel)) {
+            const CreatureInfo& a = info(s.summon_archangel ? Creature::Archangel : Creature::Angel);
+            bool lands = false;
+            for (int h = 0; h < kBattleHexCount && !lands; ++h) {
+                if (!(around & (1u << h)) || s.occupant[h] >= 0) continue;
+                for (int e : kEntryHexes[static_cast<std::size_t>(s.entry_side(Side::Attacker))])
+                    if (e >= 0 && hex_range(e, h) <= a.skill) lands = true;
+            }
+            if (lands) hits += a.power * std::clamp((3 + a.skill - info(t.type).skill) / 6.0, 1 / 6.0, 1.0);
+        }
         const double share = std::min(1.0, hits / (t.power - t.hits));
         return std::pow(share, 1.5);
+    }
+    return 0;
+}
+
+// How open the defender's Titan is to being mobbed sooner or later, 0 to 1:
+// the hits it would take if every open hex beside it held one of the
+// enemy's hardest hitters, against the hits it has left. Reach is ignored -
+// that is titan_danger's business - so this is what keeps a weak Titan in a
+// corner with its guards beside it while the enemy is still strong, and
+// lets it out as the enemy dies. An Angel yet to be summoned counts as an
+// enemy: it flies, and once beside a power-6 Titan it kills it more often
+// than not, whatever else happens.
+// Measured, not reasoned: the weight is far above the Titan's worth because
+// lower ones lose more Titans (attackers' wins against a defending Titan,
+// one-ply play: 41% without, 31% at 600, 19% at 2500). For an attacking
+// Titan the same term loses 6% of battles to the clock, so it has none.
+double titan_exposure(const BattleState& s) {
+    const Side side = Side::Defender;
+    for (int ti = 0; ti < s.unit_count; ++ti) {
+        const Unit& t = s.units[ti];
+        if (t.type != Creature::Titan || t.side != side || !fighting(t) || t.hex < 0) continue;
+        const std::uint32_t around = contact_hexes(s, t.hex);
+        int open = 0;
+        for (int h = 0; h < kBattleHexCount; ++h)
+            if ((around & (1u << h)) && (s.occupant[h] < 0 || s.units[s.occupant[h]].side != side)) ++open;
+        double rate[kMaxUnits + 1];
+        int n = 0;
+        const auto hitter = [&](int power, int skill) {
+            rate[n++] = power * std::clamp((3 + skill - info(t.type).skill) / 6.0, 1 / 6.0, 1.0);
+        };
+        for (int ei = 0; ei < s.unit_count; ++ei)
+            if (fighting(s.units[ei]) && s.units[ei].side != side) hitter(s.units[ei].power, info(s.units[ei].type).skill);
+        if (!s.summoned && (s.summon_angel || s.summon_archangel)) {
+            const CreatureInfo& a = info(s.summon_archangel ? Creature::Archangel : Creature::Angel);
+            hitter(a.power, a.skill);
+        }
+        std::sort(rate, rate + n, std::greater<>());
+        double hits = 0;
+        for (int k = 0; k < std::min(open, n); ++k) hits += rate[k];
+        return std::min(1.0, hits / (t.power - t.hits));
     }
     return 0;
 }
@@ -297,6 +348,7 @@ double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) con
     double v = material(s, me) + exchange(s, me, s.active) + position(s, me, style.close) -
                kThreat * style.threat * threat(s, me) + kThreat * threat(s, other(me));
     v += kTitanDanger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
+    v += kTitanExposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
     return v;
 }
 
@@ -442,6 +494,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     BattleAiConfig quick;
     quick.scorer = config_.scorer;
     quick.seed = dice_seed;
+    quick.experiment = config_.experiment;  // so that a trial reaches the playouts too
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleAi attacker(quick), defender(quick);
