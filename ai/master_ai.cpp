@@ -108,8 +108,25 @@ void sample_battle(GameState& s, std::mt19937_64& rng) {
 
 }  // namespace
 
+// How far up the muster trees a legion is: for every step of every tree,
+// the worth of the creature it leads to, times the share of the creatures
+// needed that the legion holds. Three Centaurs are a Warbear waiting for a
+// wood; one Warbear is half a Unicorn.
+double ladder(const Legion& l) {
+    bool seen[kCreatureCount][kCreatureCount] = {};
+    double total = 0;
+    for (const MusterTree& tree : kMusterTrees)
+        for (int i = 1; i < tree.size; ++i) {
+            const int from = static_cast<int>(tree.step[i - 1].creature), to = static_cast<int>(tree.step[i].creature);
+            if (seen[from][to]) continue;
+            seen[from][to] = true;
+            total += worth(to, 0) * std::min<int>(l.creatures[idx(from)], tree.step[i].needed) / tree.step[i].needed;
+        }
+    return total;
+}
+
 void standing_inputs(const GameState& s, int player, double out[kStandingInputs]) {
-    double total = 0, titan_legion = 0, best = 0;
+    double total = 0, titan_legion = 0, best = 0, open_ladder = 0, shut_ladder = 0;
     int legions = 0, room = 0, height = 0, angels = 0;
     for (const Legion& l : s.legions) {
         if (l.owner != player) continue;
@@ -121,6 +138,7 @@ void standing_inputs(const GameState& s, int player, double out[kStandingInputs]
         room += l.height() < kMaxLegion;
         height += l.height();
         angels += l.count(C::Angel) + l.count(C::Archangel);
+        (l.height() < kMaxLegion ? open_ladder : shut_ladder) += ladder(l);
     }
     out[0] = std::log(std::max(total, 1.0));
     out[1] = legions;
@@ -131,6 +149,8 @@ void standing_inputs(const GameState& s, int player, double out[kStandingInputs]
     out[6] = total / std::max(height, 1) / 10;  // quality: mean worth of a creature
     out[7] = angels;
     out[8] = height / 10.0;
+    out[9] = open_ladder / 100;  // in legions with room to muster
+    out[10] = shut_ladder / 100;  // in full ones
 }
 
 // ponytail: a linear score per player, softmax over those alive. Blind to
@@ -218,6 +238,37 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
         if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = &candidates[c];
     }
     return *best;
+}
+
+// What each unit in the battle that has just begun is worth to the player
+// about to act: how far that player's own standing moves if the creature
+// dies - down for its own, up for the enemy's (by less, in a game of three:
+// the bystander gains too). A Titan's death takes its player out. Scaled so
+// that the creatures of both legions together are worth their power x skill
+// as before; one that hardly matters still counts for a little.
+Stakes MasterAi::stakes(const GameState& s) const {
+    Stakes k;
+    const int me = to_act(s);
+    const double now = standing(s, me);
+    double change[kMaxUnits], changes = 0, values = 0;
+    for (int i = 0; i < s.battle_units; ++i) {
+        const Unit& u = s.battle.units[i];
+        const int legion = u.side == Side::Attacker ? s.attacker : s.defender;
+        GameState without = s;
+        if (u.type == C::Titan) without.players[s.legions[legion].owner].alive = false;
+        else --without.legions[legion].creatures[idx(static_cast<int>(u.type))];
+        change[i] = std::abs(standing(without, me) - now);
+        if (u.type != C::Titan) changes += change[i], values += u.value();
+    }
+    if (changes <= 0) return k;
+    k.count = s.battle_units;
+    for (int i = 0; i < k.count; ++i) {
+        const Unit& u = s.battle.units[i];
+        const double scaled = change[i] * values / changes;
+        k.of[i] = u.type == C::Titan ? std::clamp(scaled, static_cast<double>(u.value()), u.value() + kTitanBonus)
+                                     : std::max(scaled, 0.2 * u.value());
+    }
+    return k;
 }
 
 bool MasterAi::should_flee(const GameState& s) {
@@ -343,6 +394,10 @@ GameAction MasterAi::choose(const GameState& s) {
     case Stage::AttackerConcede:
     case Stage::DefenderConcede: return *find(GameAction::Fight);
     case Stage::Battle: {
+        if (s.turn != staked_turn_ || s.legions[s.attacker].land != staked_land_) {
+            staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
+            battle_.set_stakes(stakes(s));
+        }
         const Action b = battle_.choose(s.battle);
         for (const GameAction& a : actions)
             if (a.battle == b) return a;

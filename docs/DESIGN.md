@@ -420,6 +420,34 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
 - Flee and concede-before-battle are the caller's decisions: compare
   `estimate_battle` against the fixed flee/concede outcomes.
 
+**Stakes: what the battle is played for (as built).** A battle fought for
+power x skill wastes what the masterboard knows: which creatures a player
+needs and which it can spare. So when a battle starts inside a game the
+masterboard AI hands the battle AI a *stake* for every unit
+(`BattleAi::set_stakes`): how far the acting player's own standing (§6.5)
+moves if that creature dies - a difference of two evaluations of the whole
+position, one with the creature and one without. The battle AI then uses
+stakes wherever it used power x skill: what a strike is worth, what is
+threatened, who gets the good ground, and what the survivors of a finished
+battle come to.
+
+Measured, 18,000 three-player games each, share won by one player using
+stakes against two not (33.3% level):
+
+| Stakes for | Share won |
+|---|---|
+| Titan only (other creatures at power x skill) | 35.4% |
+| Every unit, from its owner's standing | 35.2% |
+| Every unit, from the acting player's own standing | 35.0% |
+
+All of the gain is the Titan: its stake comes out at 80-170 where the fixed
+bonus was 1,000, and the legion around it fights more freely for it. The
+other creatures' stakes are sound in mechanism and nearly idle in effect,
+because the fitted standing values a creature almost exactly by its
+strength - see §6.5 for why, and for what would change it. The third row is
+what is built: in a game of three it values an enemy creature's death at
+about half one's own, since the bystander gains too.
+
 ### 6.3a Battle lab
 
 A mode for setting up arbitrary battles, needed to develop and judge the
@@ -572,21 +600,35 @@ strength has to come from structure - lookahead - not from these weights,
 which is the argument for the search and the network above.
 
 **Second step: a fitted standing estimate.** `game_sim --record` writes, for
-every living player at every turn of a game, nine numbers - the log of its
-legions' worth, how many legions it has and how many can still grow, its
-score, the worth of the Titan's legion and of its best legion, the mean
-worth of a creature, angels, total height - and whether it won.
-`train/standing_model.py` fits a linear score per player with a softmax
-over the players alive (so nine weights in all) and writes them to
-`ai/standing_generated.inc`. On held-out games the winner's log-loss is
-0.764, against 0.804 for share of creature worth and 0.920 for knowing
+every living player at every turn of a game, eleven numbers - the log of
+its legions' worth, how many legions it has and how many can still grow,
+its score, the worth of the Titan's legion and of its best legion, the mean
+worth of a creature, angels, total height, and how far up the muster trees
+its legions are (in legions with room, and in full ones) - and whether it
+won. `train/standing_model.py` fits a linear score per player with a
+softmax over the players alive (so eleven weights in all) and writes them
+to `ai/standing_generated.inc`. On held-out games the winner's log-loss is
+0.763, against 0.804 for share of creature worth and 0.920 for knowing
 nothing. What it learned beyond worth: worth counts for about twice as much
 as its share suggests (the leader wins more than proportionally), a strong
 Titan legion and better creatures are good, and legion count by itself is
 mildly bad. In the rollouts it is worth seven points of win rate over share
-of worth (table in §6.4). It is fitted to games between one-turn planners;
-refitting to the lookahead player's own games is the obvious iteration, and
-a network that sees the board the obvious successor.
+of worth (table in §6.4).
+
+*What it does not know, and the stakes need.* The muster-tree inputs
+("three Centaurs are a Warbear waiting for a wood; one Warbear is half a
+Unicorn") were added so that the stakes of §6.3 could tell a creature that
+completes a muster from one that only takes up room. They moved the
+log-loss from 0.7639 to 0.7634 and got weights near zero, with no premium
+for having room. That is a fact about the games it was fitted to, not about
+Titan: between these AIs a game lasts about 24 rounds and is decided by
+battles and Titan kills, so who is further up a tree hardly predicts who
+wins. Three ways on, in order of cost: fit to the lookahead player's own
+games, which are the better-played ones; fit a target nearer the question
+than the final winner - each legion's worth some turns later, which is what
+a muster ladder actually buys; and the network of this section, with every
+legion and its land in view, differenced exactly as the linear score is
+now. The plumbing (stakes in, standing differenced) does not change.
 
 ## 7. GUI
 

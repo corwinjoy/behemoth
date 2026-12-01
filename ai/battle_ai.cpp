@@ -22,7 +22,10 @@ constexpr double kTitanDanger = 600; // being about to lose the Titan, as a shar
 constexpr double kTitanExposure = 3000; // a defending Titan with open hexes beside it (see titan_exposure)
 constexpr double kDepth = 0.25;       // moving in from the entry edge, to leave room behind
 
-double worth(const Unit& u) { return u.value() + (u.type == Creature::Titan ? kTitanBonus : 0); }
+double worth(const BattleState& s, const Unit& u, const Stakes& k) {
+    const auto i = &u - s.units;
+    return i < k.count ? k.of[i] : u.value() + (u.type == Creature::Titan ? kTitanBonus : 0);
+}
 
 bool fighting(const Unit& u) { return u.alive && !u.slain(); }
 
@@ -48,13 +51,13 @@ double clock_pressure(const BattleState& s) {
 // attacker's survivors are worth nothing if time runs out, so they are
 // discounted by the clock: late on, the attacker trades freely and the
 // defender is content to stall.
-double material(const BattleState& s, Side me) {
+double material(const BattleState& s, Side me, const Stakes& k) {
     const double attacker_keeps = 1 - clock_pressure(s);
     double total = 0;
     for (int i = 0; i < s.unit_count; ++i) {
         const Unit& u = s.units[i];
         const double sign = u.side == me ? 1 : -1;
-        if (fighting(u)) total += sign * worth(u) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
+        if (fighting(u)) total += sign * worth(s, u, k) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
         else total -= sign * kKillPoints * u.value();
     }
     return total;
@@ -76,21 +79,21 @@ double at_least(int dice, double p, int need) {
 
 // Expected gain to the striker's side from one strike at `t` that has
 // already absorbed `absorbed` expected hits from earlier strikes.
-double strike_gain(const BattleState& s, int ui, int ti, double absorbed, double clock) {
+double strike_gain(const BattleState& s, int ui, int ti, double absorbed, double clock, const Stakes& k) {
     const Unit& t = s.units[ti];
     const int dice = strike_dice(s, ui, ti);
     const double p = (7 - strike_number(s, ui, ti)) / 6.0;
     const double left = std::max(0.5, t.power - t.hits - absorbed);
     const double kill = at_least(dice, p, static_cast<int>(left + 0.999));
-    const double wound = std::min(dice * p, left) / t.power * (1 - kHealthy) * worth(t);
+    const double wound = std::min(dice * p, left) / t.power * (1 - kHealthy) * worth(s, t, k);
     const double keeps = t.side == Side::Attacker ? 1 - clock : 1;
-    return kill * (worth(t) * health(t) * keeps + kKillPoints * t.value()) + (1 - kill) * wound * keeps;
+    return kill * (worth(s, t, k) * health(t) * keeps + kKillPoints * t.value()) + (1 - kill) * wound * keeps;
 }
 
 // What the coming strike phase is expected to be worth to `me`: every unit
 // takes its most profitable strike. `shooter` is the side that may rangestrike.
 // With `unstruck_only`, just the strikes `me` has yet to make this phase.
-double exchange(const BattleState& s, Side me, Side shooter, bool unstruck_only = false) {
+double exchange(const BattleState& s, Side me, Side shooter, const Stakes& k, bool unstruck_only = false) {
     double total = 0;
     double absorbed[kMaxUnits] = {};
     const double clock = clock_pressure(s);
@@ -103,13 +106,13 @@ double exchange(const BattleState& s, Side me, Side shooter, bool unstruck_only 
         const std::uint32_t adjacent = melee_targets(s, ui);
         for (int ti = 0; ti < s.unit_count; ++ti) {
             if (!(adjacent & (1u << ti))) continue;
-            const double g = strike_gain(s, ui, ti, absorbed[ti], clock);
+            const double g = strike_gain(s, ui, ti, absorbed[ti], clock, k);
             if (g > best_gain) best_gain = g, best = ti;
         }
         if (!adjacent && u.side == shooter && info(u.type).rangestrikes) {
             for (int ti = 0; ti < s.unit_count; ++ti) {
                 if (!can_rangestrike(s, ui, ti)) continue;
-                const double g = strike_gain(s, ui, ti, absorbed[ti], clock);
+                const double g = strike_gain(s, ui, ti, absorbed[ti], clock, k);
                 if (g > best_gain) best_gain = g, best = ti;
             }
         }
@@ -124,7 +127,7 @@ double exchange(const BattleState& s, Side me, Side shooter, bool unstruck_only 
 // free enemy unit near enough to reach one of mine is counted against it.
 // ponytail: range is a stand-in for real reach, and nothing here knows about
 // the enemy's best *combination* of moves. The reply search replaces this.
-double threat(const BattleState& s, Side me) {
+double threat(const BattleState& s, Side me, const Stakes& k) {
     double total = 0;
     for (int ei = 0; ei < s.unit_count; ++ei) {
         const Unit& e = s.units[ei];
@@ -145,7 +148,7 @@ double threat(const BattleState& s, Side me) {
             if (range - 2 > c.skill - 1) continue;
             const double p = std::clamp((3 + c.skill - info(u.type).skill) / 6.0, 1 / 6.0, 1.0);
             const double hits = std::min<double>(e.power * p, u.power - u.hits);
-            worst = std::max(worst, hits / u.power * worth(u));
+            worst = std::max(worst, hits / u.power * worth(s, u, k));
         }
         total += worst;
     }
@@ -266,7 +269,7 @@ double position(const BattleState& s, Side me, double eagerness) {
 // ponytail: counts hexes reachable now; a hex reached *through* an entry
 // hex stops being reachable once that hex fills, so this can still be
 // optimistic. Good enough to order the entry; revisit if units are lost.
-double stranded(const BattleState& s, Side me) {
+double stranded(const BattleState& s, Side me, const Stakes& stakes) {
     int waiting[kMaxUnits], n = 0;
     std::uint32_t reach[kMaxUnits];
     for (int i = 0; i < s.unit_count; ++i) {
@@ -274,7 +277,7 @@ double stranded(const BattleState& s, Side me) {
         if (u.alive && u.side == me && u.hex < 0 && !u.moved) waiting[n++] = i;
     }
     if (n == 0) return 0;
-    std::sort(waiting, waiting + n, [&](int a, int b) { return worth(s.units[a]) > worth(s.units[b]); });
+    std::sort(waiting, waiting + n, [&](int a, int b) { return worth(s, s.units[a], stakes) > worth(s, s.units[b], stakes); });
     for (int k = 0; k < n; ++k) reach[k] = reachable(s, waiting[k]);
 
     // Bipartite matching by augmenting paths: seat[h] is who holds hex h.
@@ -295,7 +298,7 @@ double stranded(const BattleState& s, Side me) {
     double lost = 0;
     for (int k = 0; k < n; ++k) {
         tried = 0;
-        if (!place(place, k)) lost += worth(s.units[waiting[k]]);
+        if (!place(place, k)) lost += worth(s, s.units[waiting[k]], stakes);
     }
     return lost;
 }
@@ -339,14 +342,28 @@ SideValues material_scorer(const BattleState& s) {
     return {a, -a};
 }
 
+// With stakes: what the survivors are worth to their owners, and the points.
+double BattleAi::finished(const BattleState& s, Side me) const {
+    if (stakes_.count == 0) return config_.scorer(s).of(me);
+    const BattleResult r = result(s);
+    double a = r.attacker_points - r.defender_points;
+    for (int i = 0; i < s.unit_count; ++i) {
+        const Unit& u = s.units[i];
+        if (!u.alive) continue;
+        if (u.side == Side::Attacker && !r.attacker_eliminated) a += worth(s, u, stakes_);
+        if (u.side == Side::Defender && !r.defender_eliminated) a -= worth(s, u, stakes_);
+    }
+    return me == Side::Attacker ? a : -a;
+}
+
 double BattleAi::value(const BattleState& s, Side me) const {
-    return s.phase == Phase::Over ? config_.scorer(s).of(me) : material(s, me);
+    return s.phase == Phase::Over ? finished(s, me) : material(s, me, stakes_);
 }
 
 double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) const {
-    if (s.phase == Phase::Over) return config_.scorer(s).of(me);
-    double v = material(s, me) + exchange(s, me, s.active) + position(s, me, style.close) -
-               kThreat * style.threat * threat(s, me) + kThreat * threat(s, other(me));
+    if (s.phase == Phase::Over) return finished(s, me);
+    double v = material(s, me, stakes_) + exchange(s, me, s.active, stakes_) + position(s, me, style.close) -
+               kThreat * style.threat * threat(s, me, stakes_) + kThreat * threat(s, other(me), stakes_);
     v += kTitanDanger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
     v += kTitanExposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
     return v;
@@ -414,7 +431,7 @@ double BattleAi::strike_value(const BattleState& s, Side me, int depth) const {
     }
     // Out of depth with compulsory strikes still to make: judge the position as it stands.
     if (best != -std::numeric_limits<double>::infinity()) return best;
-    return value(s, me) + exchange(s, me, s.phase == Phase::Strike ? me : other(me), true);
+    return value(s, me) + exchange(s, me, s.phase == Phase::Strike ? me : other(me), stakes_, true);
 }
 
 // --- maneuver ---------------------------------------------------------------
@@ -455,12 +472,12 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
                 return info(s.units[a].type).skill > info(s.units[b].type).skill;
             });
         } else if (attempt == 1) {  // most valuable first: they get the pick of the ground
-            std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return worth(s.units[a]) > worth(s.units[b]); });
+            std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return worth(s, s.units[a], stakes_) > worth(s, s.units[b], stakes_); });
         } else {
             for (std::size_t i = order.size(); i > 1; --i) std::swap(order[i - 1], order[rng_() % i]);
         }
 
-        const auto judged = [&](const BattleState& t) { return evaluate(t, me, style) - stranded(t, me); };
+        const auto judged = [&](const BattleState& t) { return evaluate(t, me, style) - stranded(t, me, stakes_); };
 
         for (int u : order) {
             const std::uint32_t mask = reachable(s, u);
@@ -498,6 +515,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleAi attacker(quick), defender(quick);
+    attacker.set_stakes(stakes_), defender.set_stakes(stakes_);
     std::mt19937_64 dice(dice_seed);
     BattleState s = placed;
     while (s.phase != Phase::Over) {
@@ -505,7 +523,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
         if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
         else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
     }
-    return config_.scorer(s).of(me);
+    return finished(s, me);
 }
 
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {

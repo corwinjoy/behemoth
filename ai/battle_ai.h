@@ -28,6 +28,16 @@ using OutcomeScorer = SideValues (*)(const BattleState& finished);
 SideValues material_scorer(const BattleState& finished);
 inline constexpr double kTitanBonus = 1000;
 
+// What each unit is worth to its owner beyond the battle, by unit index, in
+// the units of power x skill - set by the masterboard AI from what losing
+// the creature would do to its owner's standing (DESIGN.md 6.3). Units that
+// arrive later, and all units when none are set, are worth power x skill
+// (plus kTitanBonus for a Titan).
+struct Stakes {
+    int count = 0;
+    double of[kMaxUnits] = {};
+};
+
 struct BattleAiConfig {
     OutcomeScorer scorer = material_scorer;
     int maneuver_orderings = 4;  // unit orders tried per style when planning a maneuver
@@ -64,6 +74,11 @@ public:
     // `state` must have a side (not Chance) to act.
     Action choose(const BattleState& state);
 
+    // For the battle about to be played. With stakes set, a finished battle
+    // is valued by the stakes of the survivors and the points scored, and
+    // config.scorer is not used.
+    void set_stakes(const Stakes& stakes) { stakes_ = stakes; }
+
     // Heuristic value of an unfinished position for `me`, in the scorer's units.
     double evaluate(const BattleState& state, Side me, const Style& style = {}) const;
 
@@ -79,8 +94,10 @@ private:
     Action choose_strike(const BattleState& state, int depth) const;
     double strike_value(const BattleState& state, Side me, int depth) const;
     double value(const BattleState& state, Side me) const;  // scorer if over, else material
+    double finished(const BattleState& state, Side me) const;
 
     BattleAiConfig config_;
+    Stakes stakes_;
     std::mt19937_64 rng_;
     // The rest of the maneuver planned at its start, and the state each step expects.
     std::vector<Action> plan_;

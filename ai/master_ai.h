@@ -39,8 +39,9 @@ struct MasterAiConfig {
 
 // What a player's standing is judged from (train/standing_model.py fits the
 // weights): its legions' worth, how many it has and how many can still grow,
-// its score, and how well its Titan is kept.
-inline constexpr int kStandingInputs = 9;
+// its score, how well its Titan is kept, and how far up the muster trees
+// its legions are.
+inline constexpr int kStandingInputs = 11;
 void standing_inputs(const GameState&, int player, double out[kStandingInputs]);
 // How `player` stands, 0 to 1: an estimate of its chance of winning.
 double standing(const GameState&, int player);
@@ -63,11 +64,13 @@ private:
     void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     double rollout(GameState s, int me, std::uint64_t seed);
+    Stakes stakes(const GameState& s) const;
 
     MasterAiConfig config_;
     BattleAi battle_;
     std::shared_ptr<BattleEstimator> estimator_;
     std::mt19937_64 rng_;
+    int staked_turn_ = -1, staked_land_ = -1;  // the battle that battle_ has its stakes for
     std::unique_ptr<MasterAi> policy_;  // what every player is taken to do in a rollout
 };
 

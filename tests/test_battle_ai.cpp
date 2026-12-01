@@ -167,6 +167,26 @@ TEST_CASE("the AI beats a random player from either side") {
     CHECK(as_defender >= games * 17 / 20);
 }
 
+TEST_CASE("stakes: of two like targets, the one worth more to its owner is struck") {
+    // A Lion between two Centaurs. To the masterboard AI one of them matters
+    // (say it completes a muster) and the other hardly does.
+    BattleState s = striking(Terrain::Plains, A);
+    add_unit(s, A, C::Lion, hex("D3"));
+    const int plain = add_unit(s, D, C::Centaur, hex("D4"));
+    const int prized = add_unit(s, D, C::Centaur, hex("E3"));
+    for (const int target : {plain, prized}) {
+        Stakes stakes;
+        stakes.count = 3;
+        stakes.of[0] = 15, stakes.of[plain] = stakes.of[prized] = 5;
+        stakes.of[target] = 30;
+        BattleAi ai;
+        ai.set_stakes(stakes);
+        const Action strike = ai.choose(s);
+        REQUIRE(strike.kind == Action::Strike);
+        CHECK(strike.target == target);
+    }
+}
+
 TEST_CASE("a strong legion keeps its Titan from a weak attacker that can summon an Angel") {
     // The Angel flies, and beside a power-6 Titan it kills it more often
     // than not: the Titan must leave it no hex to land on. Before the AI
