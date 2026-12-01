@@ -543,8 +543,9 @@ lookahead by rollouts. The planner first:
   AI-only games last about 19 rounds.
 
 *Lookahead* (`MasterAiConfig::rollouts`). The planner only proposes. Its
-best six moves, and ending the move, are each played on for six
-player-turns, sixteen times: every player follows the planner, and each
+best six moves, and ending the move, are each played on for a few
+player-turns (three, since the network of §6.5 became the judge; six
+before), sixteen times: every player follows the planner, and each
 battle is settled at once by a draw from the outcome model's eight classes
 (the loser destroyed, the winner losing creatures at random down to the
 share its class stands for). The mover's *standing* at the end - a fitted
@@ -563,6 +564,7 @@ Three things made it work. Each figure is the lookahead player's share of
 | Every roll and every battle draws from a random stream named by its turn and land, so that candidates face the same luck everywhere else (three turns ahead) | 46% | 51% |
 | Fitted standing instead of share of creature worth | 57% | 64% |
 | 16 rollouts instead of 8 | 64% | 68% |
+| The position network of §6.5 as judge, three turns ahead, instead of the linear estimate at six (head to head, 8 rollouts) | 36% | 50% |
 
 Without the first, the choice among six candidates was mostly noise, and
 some candidates are bad: looking further ahead played *worse* (46% at three
@@ -580,14 +582,14 @@ shedding two or three creatures from any legion of five or more - no better
 than the fixed rule (41.5% against 43.0%), probably because a split pays
 off beyond the horizon.
 
-Cost: about 0.1 s per player-turn on one core at 8 rollouts.
+Cost: about 0.1 s per player-turn on one core at 8 rollouts; a network
+evaluation is about 0.3 ms.
 
 Known weaknesses, in rough order: the lookahead is one decision deep, and
 only for moves and fleeing; the split and muster rules are fixed recipes;
 battles inside rollouts come from the fitted model, which is the weaker
 estimator - the root's own attacks could be drawn from cached playouts
-instead; standing knows nothing of where legions are; and the AI still sees
-every legion's contents.
+instead; and the AI still sees every legion's contents.
 
 ### 6.5 Stage 4 — learned evaluation
 - Network: inputs are a set of legion tokens (owner, land, contents, flags)
@@ -631,46 +633,77 @@ of worth (table in §6.4).
 
 **Third step: a network over the whole position** (`ai/standing_net`,
 `train/standing_net.py`). The linear estimate cannot tell three Centaurs
-(a Warbear waiting for a wood) from any other 36 points. Muster-tree inputs
-were added to it for that and got weights near zero (log-loss 0.7639 to
-0.7634). So, a network:
+(a Warbear waiting for a wood) from any other 36 points, and knows nothing
+of where anything stands. Muster-tree inputs were added to it and got
+weights near zero (log-loss 0.7639 to 0.7634). Two networks were then
+built; the second is the one in use.
 
-- Every legion is read by the same small network (61 inputs: its creatures,
-  what it could muster where it stands right now, the terrain, Titan power,
-  height; 64 hidden, 32 out). The results are summed by player. A second
-  network turns a player's sum, the other players' sum, its score, legion
-  count and turns until it moves into a score; softmax over the living
-  players is each one's chance of winning. About 13,000 weights.
-- `game_sim --record-net` writes positions as fixed-size binary records
-  (one turn in three); training is PyTorch on the GPU, a few minutes for
-  2.3 million positions from 100,000 games; the weights are written as C++
-  tables and run by a hand-written forward pass that a test holds to the
-  trained network's own answers. No ONNX runtime: at this size it would be
-  a dependency for nothing. Revisit when the network outgrows a table.
-- Two targets were tried. *The winner*: held-out log-loss 0.753, against
-  about 0.76 for the linear estimate. *Each player's creature worth three
-  rounds on* (option: a nearer, less noisy target), turned into standing as
-  a sharpened share: 0.771 - worse at predicting the winner than predicting
-  the winner directly, though hindsight (the true worth three rounds on)
-  would give 0.645.
+*Summed legions.* Every legion is read by the same small network (61
+inputs: its creatures, what it could muster where it stands right now, the
+terrain, Titan power, height). The results are summed by player, and a
+second network turns a player's sum, the other players' sum, its score,
+legion count and turns until it moves into a score; softmax over the living
+players is each one's chance of winning. Held-out log-loss 0.753 against
+about 0.76 for the linear estimate - and in play, level with it, both as
+the judge at the end of rollouts (42.7% against 42.0% head to head) and as
+the source of stakes (§6.3). A variant trained on a nearer target, each
+player's creature worth three rounds on, predicted the winner worse
+(0.771) and also played level. The better fit bought nothing because the
+sums lose what a position mostly is: who can reach whom.
 
-In play neither network beats the linear estimate, in either use: as the
-judge at the end of rollouts (42.5% against 42.2%, and 42.5% against 41.5%,
-600 games each, one of each lookahead player and a plain planner), or as
-the source of stakes (§6.3). The winner network is the one shipped, behind
-`MasterAiConfig::net` (`game_sim` player suffix `+n`); the linear estimate
-stays the default because it is as strong and far simpler.
+*Legions that look at one another* (as built). The same legion tokens, then
+two layers of attention between all the legions on the board before the
+sum. Each pair's attention gets a learned bias from four facts: how many of
+the six rolls would carry the first legion onto the second, the same the
+other way, whether they share an owner, whether they are the same legion.
+The reach counts come from the engine's own movement code, so the network
+is told the board's geometry instead of having to learn the signs. Width
+48, four heads, about 50,000 weights.
 
-*Why no gain, and what would give one.* The network is the better
-predictor, so the limit is not the evaluator's fit. (1) It still cannot see
-where legions stand relative to each other - sums by player lose that - and
-threat and blocking are most of what a position is. Legion tokens with
-their lands and attention between them is the real version of this
-network. (2) Its training games are between one-turn planners; the
-lookahead player's own games are better and slower to make (about 25
-processor-seconds each). (3) The rollouts that consume it end six turns
-out, where any reasonable judge agrees; a better judge pays when it lets
-the search look less far or more widely.
+- Data: `game_sim --record-net` writes positions as fixed-size binary
+  records (one turn in three) with each position's reach matrix. Training
+  is PyTorch on the GPU, about ten minutes for 2.3 million positions. The
+  weights are written as C++ tables and run by a hand-written forward pass
+  that a test holds to the trained network's own answers. No ONNX runtime:
+  at this size it would be a dependency for nothing.
+- Fit: held-out log-loss 0.744 on the games the summed network scored
+  0.753 on.
+- Play, as the judge at the end of rollouts (600 three-player games a row,
+  8 rollouts; one lookahead player of each kind and a plain planner):
+
+  | Network's horizon | Network judge | Linear judge, same horizon |
+  |---|---|---|
+  | 6 turns | 43.7% | 40.7% |
+  | 3 turns | 46.8% | 38.3% |
+
+  | Network's horizon | Network judge | Linear judge at 6 turns (the old default) |
+  |---|---|---|
+  | 2 turns | 47.8% | 36.5% |
+  | 3 turns | 49.7% | 36.3% |
+  | 4 turns | 47.2% | 36.7% |
+
+  A judge that sees threats is worth most when the simulation stops early,
+  before the threats have played out; and stopping early is cheaper and
+  less noisy. Network judge at three turns is now the default.
+- As the source of stakes it is still level with the linear estimate
+  (33.2%): the plateau of §6.3 stands.
+
+*One round of self-improvement.* The network-guided player then played
+10,000 games against itself (38 minutes on 16 cores), the network was
+retrained with those and 4,000 earlier lookahead games weighted up
+alongside the 100,000 planner games, and tested again: 49.0% against the
+old default over 1,200 games, where the network before the round had 49.7%
+over 600. No gain from one round at this size; the lookahead games are
+harder to predict (log-loss 0.78 on them against 0.74 on planner games),
+which is what better-matched play looks like. The retrained network is the
+one shipped. With it and 16 rollouts the lookahead player wins 70% of games
+against two one-turn planners.
+
+Still open here: the network is trained to predict the winner of games
+between particular players, so it inherits their habits; it sees every
+legion's contents; and rollouts remain one decision deep - a policy output
+on the same network, to replace the one-turn planner inside the rollouts,
+is the step after this.
 
 ## 7. GUI
 

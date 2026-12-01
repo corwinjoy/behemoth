@@ -46,11 +46,13 @@ The lookahead judges positions by a fitted estimate of each player's chance of w
     build/release/game_sim --players model,model,model --games 30000 --record train/data/standing.tsv
     train/.venv/bin/python train/standing_model.py train/data/standing.tsv   # writes ai/standing_generated.inc
 
-A network over the whole position is there to try (`model+r+n`; DESIGN.md 6.5) - a better
-predictor of the winner, not yet a stronger player:
+Since the network below became the lookahead's judge, the linear estimate is the `+l`
+variant (`model+r+l`). The network reads every legion, lets them attend to one another by
+who can reach whom, and gives each player's chance of winning (DESIGN.md 6.5):
 
-    build/release/game_sim --players model,model,model --games 100000 --record-net train/data/net
-    train/.venv/bin/python train/standing_net.py train/data/net    # writes ai/standing_net_generated.inc
+    build/release/game_sim --players model,model,model --games 100000 --record-net train/data/att
+    build/release/game_sim --players model+r,model+r,model+r --games 10000 --rollouts 4 --record-net train/data/att_n1
+    train/.venv/bin/python train/standing_net.py train/data/att train/data/att_n1   # writes ai/standing_net_generated.inc
 
 ## Battle-outcome model
 

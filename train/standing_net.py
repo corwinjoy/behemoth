@@ -1,14 +1,16 @@
 """Train the network that judges a whole masterboard position (DESIGN.md 6.5)
 and write its weights as C++ tables for ai/standing_net.cpp.
 
-    build/release/game_sim --players model+r,model+r,model+r --games 10000 --record-net train/data/net
-    train/.venv/bin/python train/standing_net.py [--future] train/data/net [more prefixes...]
+    build/release/game_sim --players model+r,model+r,model+r --games 5000 --record-net train/data/att
+    train/.venv/bin/python train/standing_net.py train/data/att [more prefixes...] [--layers N] [--check PREFIX]
 
-Every legion goes through the same small network (its creatures, what it
-could muster where it stands, the terrain, Titan power, height); the results
-are summed by player; a second network turns a player's sum, the others' sum
-and three numbers about the player into a score; softmax over the living
-players is each one's chance of winning. Whole games are held out.
+Every legion is a token (its creatures, what it could muster where it
+stands, the terrain, Titan power, height). The tokens attend to one another,
+with a bias on each pair from how many of the six rolls would carry one onto
+the other; they are then summed by player, and a last network turns a
+player's sum, the others' sum and three numbers about the player into a
+score. Softmax over the living players is each one's chance of winning.
+Whole games are held out; --check reports the loss on another data set.
 """
 import sys
 from pathlib import Path
@@ -18,162 +20,184 @@ import torch
 from torch import nn
 
 K, TERRAINS, PLAYERS = 24, 11, 6           # creatures, terrains, most players
-F, G, HIDDEN, EMBED = 2 * K + TERRAINS + 2, 3, 64, 32
+F, G, HIDDEN, D, HEADS, FEED, EDGE = 2 * K + TERRAINS + 2, 3, 64, 48, 4, 96, 4
 POS = np.dtype([("game", "<u4"), ("turn", "<u2"), ("winner", "u1"), ("players", "u1"), ("mover", "u1"),
-                ("alive", "u1"), ("legions", "<u2"), ("score", "<u2", PLAYERS), ("future", "<u2", PLAYERS)])
+                ("alive", "u1"), ("legions", "<u2"), ("score", "<u2", PLAYERS)])
 LEG = np.dtype([("owner", "u1"), ("terrain", "u1"), ("titan", "u1"), ("counts", "u1", K), ("musters", "u1", K)])
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def load(prefixes):
-    pos, leg = [], []
-    for i, prefix in enumerate(prefixes):
-        p = np.fromfile(prefix + ".pos", dtype=POS)
-        p["game"] += i * 10_000_000          # games of different files stay apart
-        pos.append(p)
-        leg.append(np.fromfile(prefix + ".leg", dtype=LEG))
-    return np.concatenate(pos), np.concatenate(leg)
+class Layer(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.q, self.k, self.v = (nn.Linear(D, D, bias=False) for _ in range(3))
+        self.o = nn.Linear(D, D)
+        self.edge = nn.Parameter(torch.zeros(HEADS, EDGE))
+        self.a, self.b = nn.Linear(D, FEED), nn.Linear(FEED, D)
+        for last in (self.o, self.b):          # starts as no layer at all
+            nn.init.zeros_(last.weight)
+            nn.init.zeros_(last.bias)
+
+    def forward(self, h, edges, mask):
+        """h: (B, N, D); edges: (B, N, N, EDGE); mask: (B, N) true for real legions."""
+        B, N, _ = h.shape
+        split = lambda x: x.view(B, N, HEADS, D // HEADS).transpose(1, 2)        # (B, HEADS, N, dh)
+        z = split(self.q(h)) @ split(self.k(h)).transpose(2, 3) / (D // HEADS) ** 0.5
+        z = z + torch.einsum("bije,he->bhij", edges, self.edge)
+        z = z.masked_fill(~mask[:, None, None, :], -1e9)
+        mixed = (torch.softmax(z, 3) @ split(self.v(h))).transpose(1, 2).reshape(B, N, D)
+        h = h + self.o(mixed)
+        return h + self.b(torch.relu(self.a(h)))
 
 
 class Net(nn.Module):
-    def __init__(self, future=False):
+    def __init__(self, layers):
         super().__init__()
-        self.future = future
-        self.legion = nn.Sequential(nn.Linear(F, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, EMBED), nn.ReLU())
-        self.player = nn.Sequential(nn.Linear(2 * EMBED + G, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, 1))
+        self.legion = nn.Sequential(nn.Linear(F, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, D), nn.ReLU())
+        self.layers = nn.ModuleList(Layer() for _ in range(layers))
+        self.player = nn.Sequential(nn.Linear(2 * D + G, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, 1))
 
-    def forward(self, x, slot, n_positions, g, alive):
-        """x: legion inputs; slot: position * PLAYERS + owner of each; g: (positions, PLAYERS, G)."""
-        e = self.legion(x)
-        pooled = torch.zeros(n_positions * PLAYERS, EMBED, device=x.device).index_add_(0, slot, e)
-        pooled = pooled.view(n_positions, PLAYERS, EMBED)
+    def forward(self, x, owner, mask, edges, g, alive):
+        h = self.legion(x)
+        for layer in self.layers:
+            h = layer(h, edges, mask)
+        h = h * mask[:, :, None]
+        seat = nn.functional.one_hot(owner, PLAYERS).float() * mask[:, :, None]   # (B, N, PLAYERS)
+        pooled = seat.transpose(1, 2) @ h                                         # (B, PLAYERS, D)
         others = pooled.sum(1, keepdim=True) - pooled
         z = self.player(torch.cat([pooled, others, g], 2)).squeeze(2)
-        return z.masked_fill(~alive, -1e9 if not self.future else 0.0)
+        return z.masked_fill(~alive, -1e9)
 
 
-def legion_inputs(leg):
-    counts = leg["counts"].float()
-    terrain = torch.nn.functional.one_hot(leg["terrain"].long(), TERRAINS).float()
-    return torch.cat([counts, leg["musters"].float(), terrain, leg["titan"].float()[:, None], counts.sum(1, keepdim=True)], 1)
+class Data:
+    """Positions on the GPU, handed out as padded batches of consecutive positions."""
 
+    def __init__(self, prefixes):
+        pos, leg, reach = [], [], []
+        for i, prefix in enumerate(prefixes):
+            p = np.fromfile(prefix + ".pos", dtype=POS)
+            p["game"] += i * 10_000_000          # games of different files stay apart
+            pos.append(p)
+            leg.append(np.fromfile(prefix + ".leg", dtype=LEG))
+            reach.append(np.fromfile(prefix + ".reach", dtype=np.uint8))
+        self.pos, self.leg_np, reach = np.concatenate(pos), np.concatenate(leg), np.concatenate(reach)
+        pos, n = self.pos, len(self.pos)
+        counts = pos["legions"].astype(np.int64)
+        self.start = np.concatenate([[0], np.cumsum(counts)])
+        self.reach_start = np.concatenate([[0], np.cumsum(counts * counts)])
+        assert self.start[-1] == len(self.leg_np) and self.reach_start[-1] == len(reach), "the three files do not match"
+        self.leg = {k: torch.tensor(self.leg_np[k]).to(dev) for k in LEG.names}
+        self.reach = torch.tensor(reach).to(dev)
+        self.counts = torch.tensor(counts).to(dev)
+        self.start_t, self.reach_start_t = torch.tensor(self.start[:-1]).to(dev), torch.tensor(self.reach_start[:-1]).to(dev)
+        seats = torch.arange(PLAYERS, device=dev)
+        self.alive = ((torch.tensor(pos["alive"].astype(np.int64)).to(dev)[:, None] >> seats) & 1).bool()
+        players = torch.tensor(pos["players"].astype(np.int64)).to(dev)[:, None]
+        mover = torch.tensor(pos["mover"].astype(np.int64)).to(dev)[:, None]
+        self.score = torch.tensor(pos["score"].astype(np.float32)).to(dev) / 100
+        self.until = ((seats[None, :] - mover + players) % players).float()
+        self.winner = torch.tensor(pos["winner"].astype(np.int64)).to(dev)
+        self.test = pos["game"] % 10 == 0
+        self.blocks = np.array_split(np.arange(n), max(1, n // 1024))
+        print(f"{n} positions, {len(self.leg_np)} legions, {len(np.unique(pos['game']))} games")
 
-def main():
-    future = "--future" in sys.argv   # target: creature worth three rounds on, instead of the winner
-    prefixes = [a for a in sys.argv[1:] if not a.startswith("--")]
-    pos, leg = load(prefixes)
-    n = len(pos)
-    start = np.concatenate([[0], np.cumsum(pos["legions"].astype(np.int64))])
-    assert start[-1] == len(leg), "position and legion files do not match"
-    of_position = np.repeat(np.arange(n), pos["legions"])
-    print(f"{n} positions, {len(leg)} legions, {len(np.unique(pos['game']))} games")
+    def batch(self, a, b):
+        """The network's inputs for positions a..b-1, and their winners."""
+        n = self.counts[a:b]
+        N = int(n.max())
+        i = torch.arange(N, device=dev)
+        mask = i[None, :] < n[:, None]
+        at = (self.start_t[a:b, None] + i[None, :]).clamp(max=len(self.leg_np) - 1)
+        owner = self.leg["owner"][at].long() * mask
+        counts = self.leg["counts"][at].float()
+        x = torch.cat([counts, self.leg["musters"][at].float(), nn.functional.one_hot(self.leg["terrain"][at].long(), TERRAINS).float(),
+                       self.leg["titan"][at].float()[:, :, None], counts.sum(2, keepdim=True)], 2) * mask[:, :, None]
+        pair = mask[:, :, None] & mask[:, None, :]
+        r_at = (self.reach_start_t[a:b, None, None] + i[None, :, None] * n[:, None, None] + i[None, None, :]).clamp(max=len(self.reach) - 1)
+        reach = self.reach[r_at].float() / 6 * pair
+        same = (owner[:, :, None] == owner[:, None, :]) & pair
+        me = torch.eye(N, device=dev, dtype=torch.bool)[None] & pair
+        edges = torch.stack([reach, reach.transpose(1, 2), (same & ~me).float(), me.float()], 3)
+        legions = (nn.functional.one_hot(owner, PLAYERS).float() * mask[:, :, None]).sum(1)
+        g = torch.stack([self.score[a:b], legions, self.until[a:b]], 2)
+        return (x, owner, mask, edges, g, self.alive[a:b]), self.winner[a:b]
 
-    t = {k: torch.tensor(leg[k]).to(dev) for k in ("owner", "terrain", "titan", "counts", "musters")}
-    slot_all = torch.tensor(of_position).to(dev) * PLAYERS + t["owner"].long()
-    seats = torch.arange(PLAYERS, device=dev)
-    alive_all = ((torch.tensor(pos["alive"].astype(np.int64)).to(dev)[:, None] >> seats) & 1).bool()
-    players = torch.tensor(pos["players"].astype(np.int64)).to(dev)[:, None]
-    mover = torch.tensor(pos["mover"].astype(np.int64)).to(dev)[:, None]
-    n_legions = torch.zeros(n * PLAYERS, device=dev).index_add_(0, slot_all, torch.ones(len(leg), device=dev)).view(n, PLAYERS)
-    g_all = torch.stack([torch.tensor(pos["score"].astype(np.float32)).to(dev) / 100, n_legions,
-                         ((seats[None, :] - mover + players) % players).float()], 2)
-    winner_all = torch.tensor(pos["winner"].astype(np.int64)).to(dev)
-    future_all = torch.tensor(pos["future"].astype(np.float32)).to(dev) / 100
-
-    test_games = pos["game"] % 10 == 0
-    blocks = np.array_split(np.arange(n), max(1, n // 4096))       # runs of consecutive positions
-    train_blocks = [b for b in blocks if not test_games[b].all()]
-
-    def batch(rows):
-        """rows: consecutive positions. Returns the net's inputs for them."""
-        a, b = rows[0], rows[-1] + 1
-        legs = slice(start[a], start[b])
-        x = legion_inputs({k: v[legs] for k, v in t.items()})
-        return x, slot_all[legs] - a * PLAYERS, b - a, g_all[a:b], alive_all[a:b], winner_all[a:b], future_all[a:b]
-
-    def loss_on(net, rows, keep):
-        x, slot, count, g, alive, winner, target = batch(rows)
-        z = net(x, slot, count, g, alive)
+    def loss(self, net, rows, keep):
+        inputs, winner = self.batch(rows[0], rows[-1] + 1)
         keep = torch.tensor(keep, device=dev)
-        if future:   # squared error over the living players, in hundreds of worth
-            mask = alive[keep]
-            return ((z[keep] - target[keep]) ** 2)[mask].sum(), int(mask.sum())
-        return nn.functional.cross_entropy(z[keep], winner[keep], reduction="sum"), int(keep.sum())
+        return nn.functional.cross_entropy(net(*inputs)[keep], winner[keep], reduction="sum"), int(keep.sum())
 
-    def evaluate(net):
+    def held_out(self, net, everything=False):
         total, count = 0.0, 0
         with torch.no_grad():
-            for rows in blocks:
-                if test_games[rows].any():
-                    value, k = loss_on(net, rows, test_games[rows])
+            for rows in self.blocks:
+                keep = np.ones(len(rows), bool) if everything else self.test[rows]
+                if keep.any():
+                    value, k = self.loss(net, rows, keep)
                     total, count = total + value.item(), count + k
         return total / count
 
+
+def main():
+    args = sys.argv[1:]
+
+    def option(name, default):
+        if name not in args:
+            return default
+        at = args.index(name)
+        del args[at]
+        return args.pop(at)
+
+    layers, check, epochs = int(option("--layers", 2)), option("--check", None), int(option("--epochs", 10))
+    data = Data(args)
+    train_blocks = [b for b in data.blocks if not data.test[b].all()]
+
     torch.manual_seed(0)
-    net = Net(future).to(dev)
-    epochs = 12
-    opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=2e-3, total_steps=epochs * len(train_blocks))
+    net = Net(layers).to(dev)
+    opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=1e-3, total_steps=epochs * len(train_blocks))
     rng = np.random.default_rng(0)
     for epoch in range(epochs):
         for i in rng.permutation(len(train_blocks)):
             rows = train_blocks[i]
-            value, k = loss_on(net, rows, ~test_games[rows])
+            value, k = data.loss(net, rows, ~data.test[rows])
             opt.zero_grad()
             (value / k).backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             opt.step()
             sched.step()
-        print(f"epoch {epoch + 1}: held-out {'squared error' if future else 'log-loss'} {evaluate(net):.4f}", flush=True)
-
-    # Uninformed baseline: every living player equally likely.
-    alive_count = alive_all[torch.tensor(test_games, device=dev)].sum(1).float()
-    print(f"winner's log-loss knowing nothing: {torch.log(alive_count).mean().item():.4f}")
-
-    # With the future target, standing is softmax(scale * log(predicted worth)): fit the scale.
-    log_scale = 0.0
-    if future:
-        held = [rows for rows in blocks if test_games[rows].any()]
-        def winner_loss(scale, predict):
-            total, count = 0.0, 0
-            with torch.no_grad():
-                for rows in held:
-                    x, slot, n_rows, g, alive, winner, target = batch(rows)
-                    w = predict(x, slot, n_rows, g, alive, rows)
-                    z = (scale * torch.log(w.clamp(min=0.05))).masked_fill(~alive, -1e9)
-                    keep = torch.tensor(test_games[rows], device=dev)
-                    total += nn.functional.cross_entropy(z[keep], winner[keep], reduction="sum").item()
-                    count += int(keep.sum())
-            return total / count
-        by_net = lambda x, slot, n_rows, g, alive, rows: net(x, slot, n_rows, g, alive)
-        scales = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0]
-        losses = [winner_loss(sc, by_net) for sc in scales]
-        log_scale = scales[int(np.argmin(losses))]
-        print("winner's log-loss from predicted worth, by scale:", ", ".join(f"{sc}: {l:.4f}" for sc, l in zip(scales, losses)))
-        print("winner's log-loss from worth three rounds on itself (hindsight):",
-              ", ".join(f"{sc}: {winner_loss(sc, lambda x, slot, n_rows, g, alive, rows: future_all[rows[0]:rows[-1] + 1]):.4f}" for sc in (2.0, 3.0)))
+        print(f"epoch {epoch + 1}: held-out log-loss {data.held_out(net):.4f}", flush=True)
+    print(f"knowing nothing: {torch.log(data.alive[torch.tensor(data.test, device=dev)].sum(1).float()).mean().item():.4f}")
+    if check:
+        other = Data([check])
+        print(f"log-loss on {check}: {other.held_out(net, everything=True):.4f}")
 
     def table(name, values):
         flat = ", ".join(f"{v:.6e}f" for v in values.detach().cpu().flatten().tolist())
         return f"inline constexpr float {name}[] = {{{flat}}};\n"
 
+    stack = lambda pick: torch.stack([pick(layer) for layer in net.layers])
     l1, l2, p1, p2 = net.legion[0], net.legion[2], net.player[0], net.player[2]
     out = ("// Generated by train/standing_net.py - do not edit.\n"
-           f"inline constexpr int kNetLegionInputs = {F}, kNetHidden = {HIDDEN}, kNetEmbed = {EMBED}, kNetPlayerInputs = {G};\n"
+           f"inline constexpr int kNetLegionInputs = {F}, kNetHidden = {HIDDEN}, kNetWidth = {D}, kNetHeads = {HEADS}, "
+           f"kNetLayers = {layers}, kNetFeed = {FEED}, kNetPlayerInputs = {G};\n"
            + table("kNetW1", l1.weight.T)      # one row of HIDDEN weights per input
            + table("kNetB1", l1.bias) + table("kNetW2", l2.weight) + table("kNetB2", l2.bias)
+           + table("kNetWq", stack(lambda l: l.q.weight)) + table("kNetWk", stack(lambda l: l.k.weight))
+           + table("kNetWv", stack(lambda l: l.v.weight)) + table("kNetWo", stack(lambda l: l.o.weight))
+           + table("kNetBo", stack(lambda l: l.o.bias)) + table("kNetEdge", stack(lambda l: l.edge))
+           + table("kNetWa", stack(lambda l: l.a.weight)) + table("kNetBa", stack(lambda l: l.a.bias))
+           + table("kNetWb", stack(lambda l: l.b.weight)) + table("kNetBb", stack(lambda l: l.b.bias))
            + table("kNetW3", p1.weight) + table("kNetB3", p1.bias) + table("kNetW4", p2.weight)
            + f"inline constexpr float kNetB4 = {p2.bias.item():.6e}f;\n")
     # A few positions with the net's own answers, for a test to hold C++ to.
-    out += f"inline constexpr float kNetLogScale = {log_scale}f;\n"
-    x, slot, count, g, alive, winner, _ = batch(blocks[0][:8])
     with torch.no_grad():
-        z = net(x, slot, count, g, alive)
-        if future:
-            z = (log_scale * torch.log(z.clamp(min=0.05))).masked_fill(~alive, -1e9)
-        p = torch.softmax(z, 1)[:, :3].cpu().numpy()
+        p = torch.softmax(net(*data.batch(0, 8)[0]), 1)[:, :3].cpu().numpy()
     out += "inline constexpr double kNetChecks[8][3] = {" + ", ".join("{" + ", ".join(f"{v:.6f}" for v in row) + "}" for row in p) + "};\n"
-    for name, data in (("kNetCheckPositions", pos[:8]), ("kNetCheckLegions", leg[:start[8]])):
-        out += f"inline constexpr unsigned char {name}[] = {{{', '.join(str(b) for b in data.tobytes())}}};\n"
+    raw = lambda name: np.fromfile(args[0] + name, dtype=np.uint8)
+    for name, blob in (("kNetCheckPositions", data.pos[:8].tobytes()), ("kNetCheckLegions", data.leg_np[:data.start[8]].tobytes()),
+                       ("kNetCheckReach", raw(".reach")[:data.reach_start[8]].tobytes())):
+        out += f"inline constexpr unsigned char {name}[] = {{{', '.join(str(b) for b in blob)}}};\n"
     Path(__file__).resolve().parent.parent.joinpath("ai/standing_net_generated.inc").write_text(out)
 
 

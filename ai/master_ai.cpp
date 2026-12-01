@@ -126,13 +126,6 @@ double ladder(const Legion& l) {
     return total;
 }
 
-double player_worth(const GameState& s, int player) {
-    double total = 0;
-    for (const Legion& l : s.legions)
-        if (l.owner == player) total += worth(s, l);
-    return total;
-}
-
 void standing_inputs(const GameState& s, int player, double out[kStandingInputs]) {
     double total = 0, titan_legion = 0, best = 0, open_ladder = 0, shut_ladder = 0;
     int legions = 0, room = 0, height = 0, angels = 0;

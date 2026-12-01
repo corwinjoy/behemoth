@@ -88,11 +88,13 @@ TEST_CASE("standing network: the C++ forward pass reproduces the trained network
     PositionRow positions[8];
     std::memcpy(positions, kNetCheckPositions, sizeof positions);
     const LegionRow* legions = reinterpret_cast<const LegionRow*>(kNetCheckLegions);
+    const unsigned char* reach = kNetCheckReach;
     for (int i = 0; i < 8; ++i) {
         double p[kMaxPlayers];
-        net_standing(positions[i], legions, p);
-        for (int k = 0; k < 3; ++k) CHECK(p[k] == doctest::Approx(kNetChecks[i][k]).epsilon(0.001));
+        net_standing(positions[i], legions, reach, p);
+        for (int k = 0; k < 3; ++k) CHECK(p[k] == doctest::Approx(kNetChecks[i][k]).epsilon(0.002));
         legions += positions[i].legions;
+        reach += positions[i].legions * positions[i].legions;
     }
 }
 

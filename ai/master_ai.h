@@ -32,9 +32,9 @@ struct MasterAiConfig {
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 6;        // moves examined by rollout, besides ending the move
-    int horizon = 6;           // player-turns simulated beyond the current one
+    int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
-    bool net = false;          // judge positions by the network (ai/standing_net.h), not the linear estimate
+    bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
 };
@@ -45,8 +45,6 @@ struct MasterAiConfig {
 // its legions are.
 inline constexpr int kStandingInputs = 11;
 void standing_inputs(const GameState&, int player, double out[kStandingInputs]);
-// The worth of all `player`'s creatures (flyers and rangestrikers count for more).
-double player_worth(const GameState&, int player);
 // How `player` stands, 0 to 1: an estimate of its chance of winning.
 double standing(const GameState&, int player);
 
