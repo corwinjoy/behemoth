@@ -23,6 +23,14 @@ int find_land(int label);  // index into kLands, or -1
 // friendly land is for the caller to decide.
 void normal_moves(int from, int roll, const LandMask& enemy, LandMask& ends, LandMask& engagements);
 
+// The same, with the sides by which each engagement land can be entered
+// (bit per EntrySide), and with `closed` lands that may not be entered at all.
+struct Moves {
+    LandMask ends, engagements;
+    std::array<std::uint8_t, kLandCount> sides{};
+};
+Moves legion_moves(int from, int roll, const LandMask& enemy, const LandMask& closed);
+
 // Lands a tower teleport from `tower` can reach: any other Tower, and any
 // land within six lands by adjacency, ignoring signs. Occupancy is for the
 // caller to check.

@@ -1,0 +1,319 @@
+// The whole game (RULES.md sections 2-7 and 9).
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <cstdlib>
+#include <random>
+
+#include "engine/game.h"
+
+using namespace bh;
+
+namespace {
+
+using C = Creature;
+using Rng = std::mt19937_64;
+
+std::size_t at(C c) { return static_cast<std::size_t>(c); }
+
+bool has(const std::vector<GameAction>& actions, GameAction::Kind kind) {
+    return std::any_of(actions.begin(), actions.end(), [&](const GameAction& a) { return a.kind == kind; });
+}
+
+GameAction first(const GameState& s, GameAction::Kind kind) {
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    const auto it = std::find_if(actions.begin(), actions.end(), [&](const GameAction& a) { return a.kind == kind; });
+    REQUIRE(it != actions.end());
+    return *it;  // NOLINT
+}
+
+// A game past setup, with player 0 (Tower 600) to roll.
+GameState started(int players = 3) {
+    std::vector<int> towers;
+    for (int p = 0; p < players; ++p) towers.push_back(100 * (p + 1));
+    GameState s = new_game(towers);
+    while (s.stage == Stage::Setup) apply(s, first(s, GameAction::InitialSplit));
+    return s;
+}
+
+// Puts a legion on the board, outside the rules.
+int place(GameState& s, int owner, int label, std::initializer_list<C> creatures) {
+    for (int i = 0; i < kMaxLegions; ++i) {
+        if (s.legions[i].owner >= 0) continue;
+        Legion& l = s.legions[i];
+        l = Legion{};
+        l.owner = static_cast<std::int8_t>(owner);
+        l.land = l.start_land = static_cast<std::uint8_t>(find_land(label));
+        for (C c : creatures) ++l.creatures[at(c)], --s.stock[at(c)];
+        --s.players[owner].markers;
+        return i;
+    }
+    return -1;
+}
+
+void clear_board(GameState& s) {
+    for (Legion& l : s.legions) l = Legion{};
+    s.stock = full_stock();
+    for (int p = 0; p < s.player_count; ++p) s.players[p].markers = kMarkersEach;
+}
+
+void check_invariants(const GameState& s) {
+    Counts on_board{};
+    int markers = 0;
+    for (int p = 0; p < s.player_count; ++p) markers += s.players[p].markers;
+    for (const Legion& l : s.legions) {
+        if (l.owner < 0) continue;
+        ++markers;
+        REQUIRE(s.players[l.owner].alive);
+        REQUIRE(l.height() >= 1);
+        REQUIRE(l.height() <= kMaxLegion);
+        for (int c = 0; c < kCreatureCount; ++c) on_board[static_cast<std::size_t>(c)] = static_cast<std::uint8_t>(on_board[static_cast<std::size_t>(c)] + l.creatures[static_cast<std::size_t>(c)]);
+    }
+    REQUIRE(markers <= kMarkersEach * s.player_count);
+    if (s.stage == Stage::Battle) return;  // arrivals are booked when the battle ends
+    for (int c = 0; c < kCreatureCount; ++c) {
+        const CreatureInfo& info = kCreatures[static_cast<std::size_t>(c)];
+        const int total = on_board[static_cast<std::size_t>(c)] + s.stock[static_cast<std::size_t>(c)];
+        const bool immortal = (info.lord || info.demilord) && c != static_cast<int>(C::Titan);
+        if (immortal) REQUIRE(total == info.count);
+        else REQUIRE(total <= info.count);
+    }
+}
+
+}  // namespace
+
+TEST_CASE("every way into an enemy's land is by an attacker's entry side") {
+    for (int from = 0; from < kLandCount; ++from)
+        for (int roll = 1; roll <= 6; ++roll) {
+            LandMask all;
+            all.set();
+            const Moves m = legion_moves(from, roll, all, {});
+            for (std::size_t d = 0; d < kLands.size(); ++d) {
+                CHECK((m.sides[d] & 0b010101) == 0);
+                if (kLands[d].terrain == Terrain::Tower) CHECK((m.sides[d] & ~0b001000) == 0);
+            }
+        }
+}
+
+TEST_CASE("setup: two legions of four each, a lord in both, highest tower first") {
+    const GameState s = started(3);
+    CHECK(s.stage == Stage::Roll);
+    CHECK(s.mover == 0);
+    CHECK(kLands[s.players[0].tower].label == 300);
+    int legions = 0;
+    for (const Legion& l : s.legions) {
+        if (l.owner < 0) continue;
+        ++legions;
+        CHECK(l.height() == 4);
+        CHECK(l.count(C::Titan) + l.count(C::Angel) == 1);
+    }
+    CHECK(legions == 6);
+    CHECK(s.players[0].markers == 10);
+    check_invariants(s);
+}
+
+TEST_CASE("first turn: no split, one mulligan, something must move") {
+    GameState s = started(3);
+    apply(s, {GameAction::Roll, -1, -1, 2});
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    CHECK(has(actions, GameAction::Mulligan));
+    CHECK(has(actions, GameAction::Move));
+    CHECK(!has(actions, GameAction::DoneMoving));
+    apply(s, first(s, GameAction::Mulligan));
+    CHECK(s.stage == Stage::Roll);
+    apply(s, {GameAction::Roll, -1, -1, 3});
+    legal_actions(s, actions);
+    CHECK(!has(actions, GameAction::Mulligan));
+    apply(s, first(s, GameAction::Move));
+    legal_actions(s, actions);
+    CHECK(has(actions, GameAction::DoneMoving));
+    apply(s, first(s, GameAction::DoneMoving));
+    CHECK(s.stage == Stage::Muster);
+    // The legion that moved may muster; the one that stayed may not.
+    legal_actions(s, actions);
+    for (const GameAction& a : actions)
+        if (a.kind == GameAction::Muster) CHECK(s.legions[a.legion].moved);
+    apply(s, first(s, GameAction::DoneMustering));
+    CHECK(s.mover == 1);
+    CHECK(s.stage == Stage::Roll);  // player 1's first turn: no split either
+}
+
+TEST_CASE("split legions must separate if they can, and rejoin if they do not") {
+    GameState s = started(2);
+    clear_board(s);
+    s.players[0].turns = 1;
+    const int big = place(s, 0, 1, {C::Titan, C::Ogre, C::Ogre, C::Centaur, C::Centaur, C::Lion, C::Lion});
+    place(s, 1, 120, {C::Angel, C::Ogre});
+    s.stage = Stage::Split;
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    CHECK(has(actions, GameAction::Split));
+    for (const GameAction& a : actions)
+        if (a.kind == GameAction::Split) CHECK((a.part_size == 2 || a.part_size == 3));
+    apply(s, first(s, GameAction::Split));
+    CHECK(s.players[0].markers == 10);
+    apply(s, {GameAction::DoneSplitting});
+    apply(s, {GameAction::Roll, -1, -1, 1});
+    legal_actions(s, actions);
+    CHECK(!has(actions, GameAction::DoneMoving));
+    apply(s, first(s, GameAction::Move));
+    legal_actions(s, actions);
+    CHECK(has(actions, GameAction::DoneMoving));
+    // The other half may not follow to the same land.
+    for (const GameAction& a : actions)
+        if (a.kind == GameAction::Move) CHECK(legion_at(s, a.land, 0) < 0);
+    apply(s, {GameAction::DoneMoving});
+    CHECK(s.legions[big].height() < 7);
+
+    SUBCASE("a three-way split where one part moved leaves two legions") {
+        GameState t = started(2);
+        clear_board(t);
+        t.players[0].turns = 1;
+        place(t, 0, 1, {C::Titan, C::Ogre, C::Ogre, C::Centaur, C::Centaur, C::Lion, C::Lion});
+        place(t, 1, 120, {C::Angel, C::Ogre});
+        t.stage = Stage::Split;
+        apply(t, first(t, GameAction::Split));
+        apply(t, first(t, GameAction::Split));
+        CHECK(t.players[0].markers == 9);
+        apply(t, {GameAction::DoneSplitting});
+        apply(t, {GameAction::Roll, -1, -1, 1});
+        apply(t, first(t, GameAction::Move));
+        apply(t, {GameAction::DoneMoving});
+        CHECK(t.players[0].markers == 10);
+        check_invariants(t);
+    }
+}
+
+TEST_CASE("fleeing gives half points; a legion with a lord cannot flee") {
+    GameState s = started(2);
+    clear_board(s);
+    const int a = place(s, 0, 1, {C::Titan, C::Troll, C::Troll});
+    place(s, 1, 2, {C::Ogre, C::Ogre, C::Centaur});  // worth 36
+    place(s, 1, 120, {C::Titan});
+    s.stage = Stage::Move;
+    s.roll = 1;
+    GameAction attack{GameAction::Move, static_cast<std::int8_t>(a), static_cast<std::int8_t>(find_land(2))};
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    const auto it = std::find_if(actions.begin(), actions.end(), [&](const GameAction& m) { return m.kind == GameAction::Move && m.land == attack.land; });
+    REQUIRE(it != actions.end());
+    CHECK(it->value % 2 == 1);
+    apply(s, *it);
+    apply(s, {GameAction::DoneMoving});
+    CHECK(s.stage == Stage::PickEngagement);
+    apply(s, first(s, GameAction::Engage));
+    CHECK(s.stage == Stage::Flee);
+    CHECK(to_act(s) == 1);
+    apply(s, {GameAction::Flee});
+    CHECK(s.players[0].score == 18);
+    CHECK(s.stage == Stage::Muster);
+    CHECK(enemy_at(s, find_land(2), 0) < 0);
+    check_invariants(s);
+}
+
+TEST_CASE("conceding: full points, an angel per hundred, and the Titan's concession ends the player") {
+    GameState s = started(3);
+    clear_board(s);
+    const int a = place(s, 0, 1, {C::Titan, C::Troll, C::Troll});
+    const int d = place(s, 1, 2, {C::Titan, C::Colossus, C::Colossus, C::Serpent});  // 24 + 80 + 36 = 140
+    place(s, 1, 121, {C::Angel, C::Lion, C::Lion});                                  // 54, half of it to the slayer
+    place(s, 2, 125, {C::Titan});
+    s.legions[a].land = s.legions[d].land;
+    s.legions[a].moved = true;
+    s.legions[a].entry_side = 3;
+    s.stage = Stage::PickEngagement;
+    apply(s, first(s, GameAction::Engage));
+    CHECK(s.stage == Stage::AttackerConcede);  // a Titan cannot flee
+    apply(s, {GameAction::Fight});
+    CHECK(to_act(s) == 1);
+    apply(s, {GameAction::Concede});
+    CHECK(s.stage == Stage::Acquire);
+    CHECK(s.players[0].score == 140);
+    apply(s, first(s, GameAction::Acquire));
+    CHECK(s.legions[a].count(C::Angel) == 1);
+    CHECK(!s.players[1].alive);
+    CHECK(s.players[0].score == 140 + 27);
+    CHECK(s.players[0].markers == kMarkersEach - 1 + kMarkersEach);
+    CHECK(s.stage == Stage::Muster);
+    check_invariants(s);
+}
+
+TEST_CASE("a battle inside the game: survivors, points and the summoned angel are booked") {
+    GameState s = started(2);
+    clear_board(s);
+    const int a = place(s, 0, 1, {C::Titan, C::Serpent, C::Serpent, C::Colossus, C::Colossus});
+    const int donor = place(s, 0, 30, {C::Angel, C::Ogre});
+    const int d = place(s, 1, 2, {C::Angel, C::Ogre});
+    place(s, 1, 120, {C::Titan});
+    s.legions[a].land = s.legions[d].land;
+    s.legions[a].moved = true;
+    s.legions[a].entry_side = 3;
+    s.stage = Stage::PickEngagement;
+    apply(s, first(s, GameAction::Engage));
+    apply(s, {GameAction::Fight});
+    apply(s, {GameAction::Fight});
+    REQUIRE(s.stage == Stage::Battle);
+    Rng rng(5);
+    std::vector<GameAction> actions;
+    bool summoned = false;
+    while (s.stage == Stage::Battle) {
+        legal_actions(s, actions);
+        // Bring everything on, summon when offered, otherwise anything.
+        GameAction pick = actions[rng() % actions.size()];
+        for (const GameAction& x : actions) {
+            if (x.battle.kind == Action::Summon) pick = x, summoned = true;
+        }
+        if (pick.battle.kind != Action::Summon)
+            for (const GameAction& x : actions)
+                if (x.battle.kind == Action::Move && s.battle.units[x.battle.unit].hex < 0) pick = x;
+        apply(s, pick);
+        check_invariants(s);
+    }
+    CHECK(s.stage != Stage::Over);
+    if (s.legions[a].owner == 0 && enemy_at(s, s.legions[a].land, 0) < 0) {
+        CHECK(s.players[0].score == 36);  // an Angel and an Ogre
+        if (summoned && s.summoned) CHECK(s.legions[donor].count(C::Angel) == 0);
+    }
+    check_invariants(s);
+}
+
+TEST_CASE("random games keep their books straight") {
+    const char* env = std::getenv("BEHEMOTH_FUZZ_GAMES");
+    const int games = env ? std::atoi(env) : 20;
+    int finished = 0;
+    for (int g = 0; g < games; ++g) {
+        Rng rng(static_cast<std::uint64_t>(g) + 1);
+        std::vector<int> towers = {100, 200, 300, 400, 500, 600};
+        towers.resize(2 + static_cast<std::size_t>(g) % 5);
+        GameState s = new_game(towers);
+        std::vector<GameAction> actions;
+        for (long step = 0; s.stage != Stage::Over && s.turn < 400; ++step) {
+            legal_actions(s, actions);
+            REQUIRE(!actions.empty());
+            REQUIRE(to_act(s) != kNobody);
+            GameAction pick = actions[rng() % actions.size()];
+            // Random players that at least turn up for their battles.
+            if (s.stage == Stage::Battle)
+                for (const GameAction& x : actions)
+                    if (x.battle.kind == Action::Move && s.battle.units[x.battle.unit].hex < 0) pick = x;
+            if (pick.kind == GameAction::Concede) pick = actions.front();
+            const Stage before = s.stage;
+            apply(s, pick);
+            CAPTURE(static_cast<int>(before));
+            CAPTURE(static_cast<int>(pick.kind));
+            CAPTURE(static_cast<int>(s.stage));
+            CAPTURE(g);
+            if (s.stage != Stage::Battle || step % 16 == 0) check_invariants(s);
+        }
+        finished += s.stage == Stage::Over;
+        if (s.stage == Stage::Over) {
+            int alive = 0;
+            for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
+            CHECK(alive <= 1);
+            CHECK((alive == 1) == (s.winner >= 0));
+        }
+    }
+    MESSAGE("random games finished within 400 turns: " << finished << " of " << games);
+}

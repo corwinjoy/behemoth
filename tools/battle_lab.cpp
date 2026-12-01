@@ -39,7 +39,7 @@ const char* const kUsage =
     "  --attacker PLAYER   who plays the attacker (default deep)\n"
     "  --defender PLAYER   who plays the defender (default deep)\n"
     "                      PLAYER is human, random, fast (one-ply AI) or deep (AI that\n"
-    "                      looks at the opponent's reply)\n"
+    "                      plays each candidate placement out)\n"
     "  --samples N         deep players: playouts per candidate placement\n"
     "  --candidates N      deep players: placements examined in depth\n"
     "  --seed N            dice and player seed (default 1)\n"

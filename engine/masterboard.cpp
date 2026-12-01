@@ -6,7 +6,7 @@ namespace {
 const Land& land(int i) { return kLands[static_cast<std::size_t>(i)]; }
 
 // `came_from` is the land just left (-1 on the first step).
-void walk(int at, int came_from, int steps, const LandMask& enemy, LandMask& ends, LandMask& engagements) {
+void walk(int at, int came_from, int steps, const LandMask& enemy, const LandMask& closed, Moves& out) {
     const Land& l = land(at);
     bool has_block = false;
     for (Gate g : l.exit) has_block |= g == Gate::Block;
@@ -22,9 +22,18 @@ void walk(int at, int came_from, int steps, const LandMask& enemy, LandMask& end
             if (l.neighbor[k] == came_from) continue;
         }
         const int next = l.neighbor[k];
-        if (enemy[static_cast<std::size_t>(next)]) engagements.set(static_cast<std::size_t>(next));
-        else if (steps == 1) ends.set(static_cast<std::size_t>(next));
-        else walk(next, at, steps - 1, enemy, ends, engagements);
+        const auto n = static_cast<std::size_t>(next);
+        if (closed[n]) continue;
+        if (enemy[n]) {
+            // The battleland is oriented by the side the land's label is on.
+            const int side = land(next).terrain == Terrain::Tower ? 3 : (6 + static_cast<int>(k + 3) % 6 - land(next).label_side) % 6;
+            out.engagements.set(n);
+            out.sides[n] = static_cast<std::uint8_t>(out.sides[n] | (1u << side));
+        } else if (steps == 1) {
+            out.ends.set(n);
+        } else {
+            walk(next, at, steps - 1, enemy, closed, out);
+        }
     }
 }
 
@@ -36,10 +45,16 @@ int find_land(int label) {
     return -1;
 }
 
+Moves legion_moves(int from, int roll, const LandMask& enemy, const LandMask& closed) {
+    Moves out;
+    walk(from, -1, roll, enemy, closed, out);
+    return out;
+}
+
 void normal_moves(int from, int roll, const LandMask& enemy, LandMask& ends, LandMask& engagements) {
-    ends.reset();
-    engagements.reset();
-    walk(from, -1, roll, enemy, ends, engagements);
+    const Moves m = legion_moves(from, roll, enemy, {});
+    ends = m.ends;
+    engagements = m.engagements;
 }
 
 LandMask tower_teleport_reach(int tower) {
