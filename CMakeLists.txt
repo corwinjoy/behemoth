@@ -23,7 +23,7 @@ add_library(engine STATIC engine/battle.cpp engine/masterboard.cpp engine/game.c
 target_include_directories(engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Players: search and evaluation on top of the engine.
-add_library(ai STATIC ai/battle_ai.cpp)
+add_library(ai STATIC ai/battle_ai.cpp ai/estimator.cpp ai/master_ai.cpp)
 target_link_libraries(ai PUBLIC engine)
 
 add_executable(battle_lab tools/battle_lab.cpp)
@@ -36,6 +36,9 @@ find_package(Threads REQUIRED)
 add_executable(battle_gen tools/battle_gen.cpp)
 target_link_libraries(battle_gen PRIVATE ai Threads::Threads)
 
+add_executable(game_sim tools/game_sim.cpp)
+target_link_libraries(game_sim PRIVATE ai Threads::Threads)
+
 include(CTest)
 if(BUILD_TESTING)
     include(FetchContent)
@@ -46,7 +49,7 @@ if(BUILD_TESTING)
     FetchContent_MakeAvailable(doctest)
 
     add_executable(behemoth_tests tests/test_data.cpp tests/test_battle.cpp tests/test_battle_ai.cpp
-        tests/test_masterboard.cpp tests/test_game.cpp)
+        tests/test_masterboard.cpp tests/test_game.cpp tests/test_master_ai.cpp)
     target_link_libraries(behemoth_tests PRIVATE ai doctest::doctest)
     # Stops doctest forward-declaring std types, which current MSVC rejects (C5285).
     target_compile_definitions(behemoth_tests PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)

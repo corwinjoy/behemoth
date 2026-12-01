@@ -137,6 +137,8 @@ bool los_blocked(const BattleState&, int hex1, int hex2);
 bool in_contact(const BattleState&, int unit, bool count_slain);
 // Bitmask of the units `unit` could make a normal (adjacent) strike on now.
 std::uint32_t melee_targets(const BattleState&, int unit);
+// Bitmask of the hexes from which a unit on `hex` can be struck (adjacent, no cliff between).
+std::uint32_t contact_hexes(const BattleState&, int hex);
 // True if `striker` could make a normal (adjacent) strike on `target` now.
 bool can_melee(const BattleState&, int striker, int target);
 // Bitmask of hexes the unit could move to now.

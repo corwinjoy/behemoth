@@ -1,6 +1,7 @@
 #include "ai/battle_ai.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <limits>
 
@@ -16,6 +17,7 @@ constexpr double kKillPoints = 0.5;   // how much of a dead enemy's value counts
 constexpr double kThreat = 0.35;      // weight of damage the enemy could do after its next move
 constexpr double kElevation = 1.0;    // standing high
 constexpr double kNativeGround = 2.0; // standing in one's own hazard
+constexpr double kTitanDanger = 600; // being about to lose the Titan, as a share of its worth
 constexpr double kDepth = 0.25;       // moving in from the entry edge, to leave room behind
 
 double worth(const Unit& u) { return u.value() + (u.type == Creature::Titan ? kTitanBonus : 0); }
@@ -124,13 +126,21 @@ double threat(const BattleState& s, Side me) {
     double total = 0;
     for (int ei = 0; ei < s.unit_count; ++ei) {
         const Unit& e = s.units[ei];
-        if (!fighting(e) || e.side == me || e.hex < 0 || in_contact(s, ei, false)) continue;
+        if (!fighting(e) || e.side == me) continue;
+        if (e.hex >= 0 && in_contact(s, ei, false)) continue;
         const CreatureInfo& c = info(e.type);
         double worst = 0;
         for (int ui = 0; ui < s.unit_count; ++ui) {
             const Unit& u = s.units[ui];
             if (!fighting(u) || u.side != me || u.hex < 0) continue;
-            if (hex_range(e.hex, u.hex) - 2 > c.skill - 1) continue;
+            // An enemy still to come on is counted from its entry hexes: a
+            // defender deploys before the attacker has shown itself.
+            int range = 99;
+            if (e.hex >= 0) range = hex_range(e.hex, u.hex);
+            else
+                for (int h : kEntryHexes[static_cast<std::size_t>(s.entry_side(e.side))])
+                    if (h >= 0) range = std::min(range, hex_range(h, u.hex) + 1);
+            if (range - 2 > c.skill - 1) continue;
             const double p = std::clamp((3 + c.skill - info(u.type).skill) / 6.0, 1 / 6.0, 1.0);
             const double hits = std::min<double>(e.power * p, u.power - u.hits);
             worst = std::max(worst, hits / u.power * worth(u));
@@ -138,6 +148,32 @@ double threat(const BattleState& s, Side me) {
         total += worst;
     }
     return total;
+}
+
+// How close `side`'s Titan is to being killed in the next exchange, 0 to 1:
+// the hits it should expect from every enemy that is in contact with it or
+// can really get there (around its guards, not just within range), against
+// the hits it has left.
+// ponytail: blind to the Angel the attacker may yet summon, which kills an
+// unguarded power-6 Titan about one time in four. Counting it made the
+// Titan's legion too timid (-2.4% in paired play); needs a better idea.
+double titan_danger(const BattleState& s, Side side) {
+    for (int ti = 0; ti < s.unit_count; ++ti) {
+        const Unit& t = s.units[ti];
+        if (t.type != Creature::Titan || t.side != side || !fighting(t) || t.hex < 0) continue;
+        const std::uint32_t around = contact_hexes(s, t.hex);
+        double hits = 0;
+        for (int ei = 0; ei < s.unit_count; ++ei) {
+            const Unit& e = s.units[ei];
+            if (!fighting(e) || e.side == side) continue;
+            const bool there = e.hex >= 0 && (around & (1u << e.hex));
+            if (!there && !(reachable(s, ei) & around)) continue;
+            hits += e.power * std::clamp((3 + info(e.type).skill - info(t.type).skill) / 6.0, 1 / 6.0, 1.0);
+        }
+        const double share = std::min(1.0, hits / (t.power - t.hits));
+        return std::pow(share, 1.5);
+    }
+    return 0;
 }
 
 double position(const BattleState& s, Side me, double eagerness) {
@@ -258,8 +294,10 @@ double BattleAi::value(const BattleState& s, Side me) const {
 
 double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) const {
     if (s.phase == Phase::Over) return config_.scorer(s).of(me);
-    return material(s, me) + exchange(s, me, s.active) + position(s, me, style.close) -
-           kThreat * style.threat * threat(s, me) + kThreat * threat(s, other(me));
+    double v = material(s, me) + exchange(s, me, s.active) + position(s, me, style.close) -
+               kThreat * style.threat * threat(s, me) + kThreat * threat(s, other(me));
+    v += kTitanDanger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
+    return v;
 }
 
 // --- strikes ----------------------------------------------------------------

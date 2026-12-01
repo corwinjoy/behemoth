@@ -25,6 +25,14 @@ ways round on the same dice:
 
     build/release/battle_lab --suite tests/scenarios/sampled.txt --batch 6 --compare --attacker deep --defender fast
 
+## Whole games
+
+    build/release/game_sim --players ai,ai,ai --games 1 --verbose     # watch one game's turns and engagements
+    build/release/game_sim --players ai,random,random --games 200     # who wins, seats rotated
+
+`ai` is the masterboard AI (DESIGN.md 6.4), `random` moves at random; battles are always
+played by the battle AI. `ai+x` turns on an experimental change, for comparing versions.
+
 ## Battle-outcome model
 
 A model that predicts how a battle ends from its setup, fitted to battles

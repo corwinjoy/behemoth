@@ -382,6 +382,13 @@ bool in_contact(const BattleState& s, int unit, bool count_slain) {
     return false;
 }
 
+std::uint32_t contact_hexes(const BattleState& s, int hex) {
+    std::uint32_t mask = 0;
+    for (int k = 0; k < 6; ++k)
+        if (neighbor(hex, k) >= 0 && !cliff(s.map(), hex, k)) mask |= bit(neighbor(hex, k));
+    return mask;
+}
+
 bool can_melee(const BattleState& s, int striker, int target) {
     return s.units[striker].hex >= 0 && can_melee(s, s.units[striker], s.units[target]);
 }

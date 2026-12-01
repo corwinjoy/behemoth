@@ -192,14 +192,15 @@ std::uint32_t muster_choices(const GameState& s, int i) {
 
 // A legion of the mover's that could send an angel: not the one fighting,
 // and not one with an engagement of its own still to resolve.
-bool can_donate(const GameState& s, int i, C type) {
+bool can_donate(const GameState& s, int i, C type, int attacker) {
     const Legion& l = s.legions[i];
-    return l.owner == s.mover && i != s.attacker && l.count(type) > 0 && enemy_at(s, l.land, s.mover) < 0;
+    return l.owner == s.mover && i != attacker && l.count(type) > 0 && enemy_at(s, l.land, s.mover) < 0;
 }
+bool can_donate(const GameState& s, int i, C type) { return can_donate(s, i, type, s.attacker); }
 
-bool any_donor(const GameState& s, C type) {
+bool any_donor(const GameState& s, C type, int attacker) {
     for (int i = 0; i < kMaxLegions; ++i)
-        if (can_donate(s, i, type)) return true;
+        if (can_donate(s, i, type, attacker)) return true;
     return false;
 }
 
@@ -308,21 +309,7 @@ void settle(GameState& s, int victor, int points, bool may_summon, bool may_rein
 }
 
 void start_battle_in(GameState& s) {
-    const Legion& a = s.legions[s.attacker];
-    const Legion& d = s.legions[s.defender];
-    BattleSetup setup;
-    setup.terrain = land_of(d).terrain;
-    setup.attacker_side = static_cast<EntrySide>(a.entry_side);
-    for (int c = 0; c < kCreatureCount; ++c) {
-        setup.attacker.insert(setup.attacker.end(), a.creatures[idx(c)], static_cast<C>(c));
-        setup.defender.insert(setup.defender.end(), d.creatures[idx(c)], static_cast<C>(c));
-    }
-    setup.attacker_score = s.players[a.owner].score;
-    setup.defender_score = s.players[d.owner].score;
-    setup.summon_angel = !s.summoned && any_donor(s, C::Angel);
-    setup.summon_archangel = !s.summoned && any_donor(s, C::Archangel);
-    setup.reinforcements = muster_choices(s, s.defender);
-    s.battle = start_battle(setup);
+    s.battle = start_battle(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)));
     s.battle_units = s.battle.unit_count;
     s.donor = -1;
     s.stage = Stage::Battle;
@@ -365,6 +352,24 @@ void finish_battle(GameState& s) {
 }  // namespace
 
 // --- queries --------------------------------------------------------------------
+
+BattleSetup battle_setup(const GameState& s, int attacker, int defender, EntrySide side) {
+    const Legion& a = s.legions[attacker];
+    const Legion& d = s.legions[defender];
+    BattleSetup setup;
+    setup.terrain = land_of(d).terrain;
+    setup.attacker_side = side;
+    for (int c = 0; c < kCreatureCount; ++c) {
+        setup.attacker.insert(setup.attacker.end(), a.creatures[idx(c)], static_cast<C>(c));
+        setup.defender.insert(setup.defender.end(), d.creatures[idx(c)], static_cast<C>(c));
+    }
+    setup.attacker_score = s.players[a.owner].score;
+    setup.defender_score = s.players[d.owner].score;
+    setup.summon_angel = !s.summoned && any_donor(s, C::Angel, attacker);
+    setup.summon_archangel = !s.summoned && any_donor(s, C::Archangel, attacker);
+    setup.reinforcements = muster_choices(s, defender);
+    return setup;
+}
 
 int titan_power_of(const GameState& s, int player) { return titan_power(s.players[player].score); }
 

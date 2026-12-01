@@ -415,6 +415,30 @@ match-ups. The AI tests are ours to write:
   as such) to get the search right first; then switch to averaging over a
   handful of determinizations.
 
+**As built (v1, `ai/master_ai`).** A one-turn planner, not yet a search:
+
+- *Moves.* Every legal move of every legion is scored against that legion
+  staying put: the worth of what it could muster there; for an attack, the
+  estimator's expected change in both legions, points, and the chance of
+  either Titan dying (losing one's own is costed as the game, a long shot at
+  another's is discounted); minus exposure — for each enemy legion that
+  would probably win, the share of its six rolls that reach the land. The
+  best positive move is taken, one at a time, until none is left.
+- *Battle estimator* (`ai/estimator`): sixteen one-ply playouts per line-up,
+  cached; a 3-player game asks for about 60 line-ups.
+- *Splits*: only a full legion splits, shedding its two cheapest creatures,
+  by preference a matched pair. *Musters*: the most valuable creature on
+  offer. *Flee*: when the estimator says standing costs more than the half
+  points. Never concedes; summons only in battle.
+- Measured with `tools/game_sim`: wins about 89% of 3-player games against
+  two players that move at random (all battles played by the battle AI);
+  AI-only games last about 19 rounds.
+- Known weaknesses, in rough order: no lookahead beyond its own move, so no
+  notion of tempo or of blocking; the split and muster rules are fixed
+  recipes; exposure uses a strength ratio where the estimator would be
+  better; the battle AI under it does not guard a Titan against a summoned
+  Angel, and the master AI knows it and snipes.
+
 ### 6.5 Stage 4 — learned evaluation
 - Network: inputs are a set of legion tokens (owner, land, contents, flags)
   plus globals (scores, caretaker stock, phase, roll). Outputs a win

@@ -1,0 +1,72 @@
+#include "ai/estimator.h"
+
+#include <algorithm>
+
+#include "ai/battle_ai.h"
+
+namespace bh {
+
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed) {
+    BattleEstimate e;
+    const bool titan[2] = {std::find(setup.attacker.begin(), setup.attacker.end(), Creature::Titan) != setup.attacker.end(),
+                           std::find(setup.defender.begin(), setup.defender.end(), Creature::Titan) != setup.defender.end()};
+    for (int k = 0; k < playouts; ++k) {
+        BattleAiConfig config;
+        config.seed = seed + static_cast<std::uint64_t>(k);
+        config.strike_depth = 0;
+        config.maneuver_orderings = 2;
+        BattleAi attacker(config), defender(config);
+        std::mt19937_64 dice(config.seed ^ 0x9e3779b97f4a7c15ull);
+        BattleState s = start_battle(setup);
+        while (s.phase != Phase::Over) {
+            const Actor actor = to_act(s);
+            if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
+            else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
+        }
+        const BattleResult r = result(s);
+        e.attacker_wins += r.defender_eliminated && !r.attacker_eliminated;
+        e.defender_wins += r.attacker_eliminated && !r.defender_eliminated;
+        e.attacker_points += r.attacker_points;
+        e.defender_points += r.defender_points;
+        e.attacker_titan_dies += titan[0] && r.attacker_eliminated;
+        e.defender_titan_dies += titan[1] && r.defender_eliminated;
+        for (int i = 0; i < s.unit_count; ++i) {
+            const Unit& u = s.units[i];
+            if (!u.alive) continue;
+            if (u.side == Side::Attacker && !r.attacker_eliminated) e.attacker_left += u.value();
+            if (u.side == Side::Defender && !r.defender_eliminated) e.defender_left += u.value();
+        }
+    }
+    for (double* x : {&e.attacker_wins, &e.defender_wins, &e.attacker_points, &e.defender_points, &e.attacker_left,
+                      &e.defender_left, &e.attacker_titan_dies, &e.defender_titan_dies})
+        *x /= playouts;
+    return e;
+}
+
+BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
+    std::string key;
+    const auto list = [&](std::vector<Creature> legion, int score) {
+        std::sort(legion.begin(), legion.end());
+        for (Creature c : legion) key += static_cast<char>('A' + static_cast<int>(c));
+        key += static_cast<char>('0' + titan_power(score));  // Titan power is all the score changes
+        key += '|';
+    };
+    key += static_cast<char>('a' + static_cast<int>(setup.terrain));
+    key += static_cast<char>('0' + static_cast<int>(setup.attacker_side));
+    key += static_cast<char>('0' + setup.summon_angel + 2 * setup.summon_archangel);
+    const bool a_titan = std::find(setup.attacker.begin(), setup.attacker.end(), Creature::Titan) != setup.attacker.end();
+    const bool d_titan = std::find(setup.defender.begin(), setup.defender.end(), Creature::Titan) != setup.defender.end();
+    list(setup.attacker, a_titan ? setup.attacker_score : 0);
+    list(setup.defender, d_titan ? setup.defender_score : 0);
+    key += std::to_string(setup.reinforcements);
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        const auto it = cache_.find(key);
+        if (it != cache_.end()) return it->second;
+    }
+    const BattleEstimate e = estimate_battle(setup, playouts_, std::hash<std::string>{}(key));
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return cache_.emplace(key, e).first->second;
+}
+
+}  // namespace bh

@@ -146,4 +146,8 @@ int legion_at(const GameState&, int land, int player, int except = -1);
 // The enemy legion of `player` in `land`, or -1.
 int enemy_at(const GameState&, int land, int player);
 
+// The battle that `attacker` (a legion of the mover's) entering `defender`'s
+// land by `side` would be, with what each could summon or muster.
+BattleSetup battle_setup(const GameState&, int attacker, int defender, EntrySide side);
+
 }  // namespace bh
