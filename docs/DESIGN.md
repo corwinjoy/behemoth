@@ -1,0 +1,440 @@
+# Behemoth — design and plan
+
+Status: draft for discussion. Nothing here is built yet.
+Rules reference: [rules/RULES.md](rules/RULES.md).
+
+## 1. Goals
+
+1. A fast, self-contained **rules engine** that can be copied, searched and
+   simulated millions of times: both the masterboard game and the tactical
+   battle.
+2. A strong **AI**: search with a hand-written evaluation first, a learned
+   evaluation (AlphaZero-style) later.
+3. A separate **GUI**, portable across Ubuntu and Windows, with a credible
+   route to Android.
+
+Non-goals for v1: network multiplayer, game variants, negotiated battle
+settlements, a lobby/web server. Each is a large chunk of Colossus and none is
+needed to reach goals 1–3.
+
+## 2. What Colossus teaches
+
+Source studied: https://github.com/cleka/colossus-titan (≈130k lines of Java,
+GPLv2, 1997–2016 active).
+
+| Colossus | Consequence there | Decision here |
+|---|---|---|
+| Rules spread over `game`, `server`, `client` (≈45k lines) | No single place that *is* the rules | One engine library is the only owner of rules |
+| Client keeps its own mirror of game state, synced by ~125 hand-written text messages | Stale-state and sync bugs, four edits per protocol change | GUI holds **no** game state; it renders a view the engine produces |
+| AI lives inside the client and evaluates by mutating live state | No copyable state → no real search, not thread-safe (`ParallelEvaluatorAI`: "DON'T USE") | State is a plain value type: copy it, search the copy |
+| Battle AI is 1-ply: score placements statically, never model the reply; 30 s timer | Weak tactics | Real search with opponent replies and dice as chance nodes |
+| Battle outcome estimate is a point ratio ("really dumb estimator") | Poor attack/flee decisions on the masterboard | Battle-outcome estimator is a first-class component (§6.3) |
+| Everything goes over sockets, even local play; threads everywhere | Deadlocks, races, a full rewrite to NIO | In-process calls. Network is a later, optional transport over the same action/event types |
+| 26 variants: string lookups for creatures/terrain, special cases leaking into AI | Abstraction tax on every rule | Standard game only. Data lives in tables, not in `if`s, so a variant is possible later — but no variant machinery now |
+
+Colossus remains valuable as (a) the source of the static data and (b) a
+reference oracle to settle rules questions.
+
+## 3. The shape of the problem (read this before "minimax + AlphaZero")
+
+Titan is not chess-shaped, and that drives the design:
+
+- **Chance.** One movement die per turn; many strike dice in battle.
+  → Search needs explicit *chance nodes* (expectiminimax, or MCTS with chance
+  nodes). The engine must never roll dice itself.
+- **Hidden information.** Legion contents are secret until revealed.
+  → The engine holds the truth; players and AIs get a per-player *view*. A
+  search over the true state is cheating. Titan leaks information steadily
+  (musters, battles, teleports), so tracking what is known plus sampling the
+  rest is a workable approximation.
+- **2–6 players.** Minimax is only sound for two, and the 2-player game is a
+  distorted version of Titan, so the masterboard AI targets **3 players**.
+  → Values are a per-player vector everywhere; master-level search is max-n
+  or MCTS (each player maximises their own component), not alpha-beta.
+  → A battle has two sides but is **not zero-sum** in a 3+ player game: both
+  can bleed to the benefit of the players watching. What each side wants out
+  of a battle is therefore supplied by the caller (§6.3), not hard-wired.
+- **Huge compound moves.** A masterboard turn is "split some legions, then
+  move any subset of up to 12+ legions"; a battle maneuver is "place up to 7
+  creatures". The joint branching factor is astronomical.
+  → The engine exposes *small sequential actions* (move one legion, move one
+  creature). Search groups or prunes them as it sees fit.
+- **A game inside a game.** A master-level search cannot afford to play out
+  every hypothetical battle.
+  → Battle is a separate state type with its own search; the master search
+  uses a cheap battle-outcome *estimator*.
+
+AlphaZero as published assumes none of these. What transfers is the core
+loop — search guided by a value/policy network, trained on self-play — and
+that is what goal 2 means here. The battle (two players, perfect information,
+dice) is the easy, well-posed half and comes first.
+
+## 4. Architecture
+
+```
+            ┌────────────────────────── one process ──────────────────────────┐
+            │                                                                 │
+  GUI  ─────┤  view(player) ◄──┐                    ┌──► AI (worker thread)   │
+ (Godot)    │  legal_actions ◄─┤   engine (C++)     │    search on a *copy*   │
+            │  apply(action) ──┤   pure rules,      ├──► returns one action   │
+            │  events        ◄─┘   no I/O, no RNG   │                         │
+            │                         ▲             │                         │
+            │              static data tables       └──► NN inference (later) │
+            └─────────────────────────────────────────────────────────────────┘
+
+  Offline:  self-play binary (C++) ──samples──► training (Python/PyTorch) ──► .onnx
+```
+
+Three layers, strict one-way dependencies: `engine` ← `ai` ← front ends
+(CLI, GUI, self-play). The engine depends on nothing but the standard library.
+
+## 5. Engine
+
+### 5.1 Static data
+
+Creature stats, native-hazard flags, stack counts, the 96-land board graph
+with signs, muster trees and the eleven 27-hex battle maps are **immutable
+tables compiled into the binary**.
+
+- Source: a one-off script converts Colossus' `variants/Default/*.xml` into a
+  generated C++ header of `constexpr` arrays (see §10 on licensing).
+- Derived tables are precomputed once at startup: for every (land, die roll)
+  the set of reachable (destination, entry side) pairs ignoring occupancy;
+  tower-teleport reach; per battle map, hex adjacency, movement costs per
+  creature class, and line-of-fire for all 27×27 hex pairs. Masterboard move
+  generation then becomes table lookup plus occupancy checks.
+- Creatures, lands, terrains and hexes are small integer enums/indices.
+  No strings in the engine.
+
+### 5.2 State
+
+Plain, trivially copyable structs with fixed-size arrays — no heap, no
+pointers, so a copy is a `memcpy` and search can make millions.
+
+- `GameState`: players (score, tower, markers left, alive), legions (fixed
+  pool; owner, land, creature counts, moved / mustered / entry-side flags),
+  caretaker counts, whose turn, phase, movement roll, pending engagements,
+  and per-legion *public knowledge* (which creatures every player has seen).
+- `BattleState`: terrain, round, phase, active side, up to 16 units (type,
+  hex, hits, moved/struck flags), summon/reinforce bookkeeping.
+  Self-contained: a battle can be created, searched and played to the end
+  without a `GameState`. The master game holds at most one active battle.
+
+### 5.3 One state machine, three functions
+
+```cpp
+ActionList legal_actions(const State&);      // who must act is part of State
+void       apply(State&, Action);            // deterministic
+View       view(const State&, PlayerId);     // what that player may know
+```
+
+- **Every decision is an action**, including the ones Colossus handles with
+  dialogs: flee?, concede, summon which angel from where, take the angel or
+  the muster, which creatures to reveal.
+- **Dice are actions too.** When the state is waiting on dice,
+  `legal_actions` returns the possible outcomes with their probabilities and
+  the "player to act" is `Chance`. A real game samples one; a search
+  enumerates them; a replay or a network peer just supplies the recorded one.
+  This single choice gives determinism, reproducible bugs, save/load as an
+  action log, and chance nodes for free.
+- A strike's chance outcome is the **hit count** (binomial in dice and strike
+  number), not individual dice — at most 19 outcomes, with exact
+  probabilities.
+- Actions are atomic and sequential: `Split`, `DoneSplitting`, `Mulligan`,
+  `MoveLegion(legion, land, entry side, teleport)`, `DoneMoving`,
+  `PickEngagement`, `Flee`/`Fight`/`Concede`, `MoveUnit(unit, hex)`,
+  `DoneManeuver`, `Strike(unit, target, declared strike number)`,
+  `CarryOver`, `Summon`, `Reinforce`, `AcquireAngel`, `Muster`, `Pass`.
+- `apply` appends **events** (what happened, and who is allowed to see it) to
+  a log. The GUI animates from events; the hidden-information tracker and
+  replays consume the same stream.
+- `apply` asserts legality in debug builds and trusts the caller in release.
+  Front ends only ever submit actions taken from `legal_actions`.
+
+### 5.4 Hidden information
+
+- `view(state, player)` masks other players' legions down to public knowledge.
+- Public knowledge is maintained by the engine from reveal events, including
+  the inference that a split's two halves jointly contain what the parent was
+  known to contain (Colossus' `PredictSplits`, but in one place).
+- `determinize(view, rng)` fills the unknowns with a random assignment
+  consistent with everything known, yielding a full `GameState` an AI can
+  search.
+
+### 5.5 Deliberately left out
+
+Negotiation, undo inside the engine (the GUI can keep the previous state —
+it is a value), variants, timers, networking, save-file formats beyond
+"seed + action log".
+
+## 6. AI
+
+Built in stages; each stage is playable and is the baseline the next must
+beat in self-play.
+
+### 6.1 Stage 0 — random and greedy players
+Uniform-random legal play. Its real job is testing: millions of random games
+with invariant checks (§8).
+
+### 6.2 Stage 1 — battle search
+Two sides, perfect information, dice: expectimax, with each side maximising
+its own value. With the default zero-sum scorer this is plain
+expectiminimax and can prune; with a general scorer it cannot, which is one
+reason MCTS stays on the table.
+
+- **Maneuver** is the hard part (joint placement of up to 7 units). Generate
+  candidate hexes per unit, prune with a cheap per-unit score, search over
+  combinations with a time budget — as Colossus does — but score each
+  candidate placement by **searching the opponent's reply**, not statically.
+- **Strike phases**: exact expectimax over target/carry choices and hit
+  counts; the tree is small.
+- **Terminal value comes from the caller's outcome scorer (§6.3)**, so the
+  same search plays to preserve whatever the caller says matters.
+- Mid-battle heuristic (when the search cannot reach the end): the scorer
+  applied to a projected outcome, plus tactical terms — damage taken, titan
+  safety, terrain/native bonuses, contact and rangestrike geometry, rounds
+  left before time loss.
+- Alternative under the same interface: MCTS with chance nodes. Decide by
+  measurement once both exist; start with whichever is shorter to write.
+
+### 6.3 Battle-outcome estimator (the battle AI's public face)
+
+This is the interface the masterboard search — and the battle lab, and the
+tests — use. It is specified now because it shapes the battle AI.
+
+```cpp
+struct BattleSetup {
+    Terrain   terrain;
+    EntrySide entry_side;            // fixed for Tower; attacker's choice on titan teleport
+    Legion    attacker, defender;    // creature lists
+    int       attacker_score, defender_score;   // → titan power, angel thresholds
+    Summon    summon;                // none / angel / archangel available to the attacker
+    Stock     stock;                 // caretaker counts: limits reinforcement and acquired angels
+};
+
+struct BattleOutcome {
+    Result result;                   // attacker wins / defender wins / mutual / time loss
+    Legion attacker_left, defender_left;   // survivors, incl. summoned, reinforced, acquired
+    int    attacker_points, defender_points;
+    bool   summoned;                 // the donor legion elsewhere lost its angel
+    bool   attacker_titan_dead, defender_titan_dead;
+};
+
+struct SideValues { double attacker, defender; };
+using OutcomeScorer = SideValues (*)(const BattleOutcome&, const BattleSetup&);
+
+struct Weighted { BattleOutcome outcome; double probability; };
+
+std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
+                                      int max_outcomes, Budget);
+```
+
+- **`OutcomeScorer`** says what each side is trying to achieve; both the
+  battle AI's play and the reduction of the result are driven by it.
+  Default: own surviving power × skill plus points gained, minus the
+  opponent's — zero-sum, titan death scored as a large loss. The master AI
+  will later pass something richer (keep the recruiters, keep the titan
+  legion's shape, value of the angel). Returning a value *per side* is what
+  allows non-zero-sum battles.
+- **Result**: `max_outcomes = 1` gives a single expected outcome (the modal
+  one); a small number gives a coarse discretisation. Method: play the battle
+  N times, AI against AI with sampled dice; group identical outcomes; keep
+  the most frequent `max_outcomes` and fold each remaining one into the kept
+  outcome nearest in scorer value.
+- Whether the defender reinforces and the winner takes an angel is decided
+  inside the battle (derived from legion, terrain, scores and stock), so the
+  survivors lists are what the master game would actually see.
+- Cached by setup. Later replaced or accelerated by a network trained on its
+  own output — same signature.
+- Flee and concede-before-battle are the caller's decisions: compare
+  `estimate_battle` against the fixed flee/concede outcomes.
+
+### 6.3a Battle lab
+
+A mode for setting up arbitrary battles, needed to develop and judge the
+battle AI long before the masterboard exists. First as a CLI tool, later as a
+screen in the GUI; both just build a `BattleSetup` or a mid-battle
+`BattleState`.
+
+- **Setup**: terrain, entry side, both legions, scores, summon, stock, seed —
+  or a full position (units on hexes, hits, round, side to move).
+- **Modes**: human vs AI, AI vs AI step-by-step with the search's reasoning
+  shown, and batch (N battles → outcome table, i.e. `estimate_battle`).
+- **Scenario files**: one battle per line in a plain text format, e.g.
+  `mountains bottom A[300]: titan lion lion minotaur | D[120]: troll troll ranger ranger | summon=angel`
+  so suites live in the repo and are diffable.
+
+### 6.3b Judging the battle AI
+
+Colossus has no battle-AI tests. What it does have is rules tests worth
+porting as oracles: `LOSTest` (nine line-of-fire scenarios taken from Bruno
+Wolff's published rules clarifications) and `CarryTest` (dice, strike numbers
+and carry targets under hazards). Its save files give a few realistic legion
+match-ups. The AI tests are ours to write:
+
+1. **Tactical puzzles** — a position, the side to move, and the set of
+   acceptable moves. Starting list:
+   - a kill on the enemy titan is available this strike phase: take it;
+   - declare a higher strike number to carry over into a second target;
+   - choose the rangestrike target that removes a striker before it strikes;
+   - do not step a damaged titan into contact with two attackers;
+   - defender ahead on the clock stalls for time loss; attacker behind on the
+     clock must close;
+   - natives take the hazard hexes (bramble, dune tops, slopes), non-natives
+     stay out of drift;
+   - entry order that does not block one's own later creatures;
+   - leave a hex free for the round-4 reinforcement / the summoned angel;
+   - summon now versus hold the angel in its legion (via the scorer).
+2. **Sanity properties** over batches — adding a creature to a side never
+   lowers its win rate beyond noise; a clearly stronger legion wins a clear
+   majority; the tower defender does better than the same legion in plains.
+3. **Scenario suite** — a fixed few hundred match-ups across all eleven
+   terrains and early/mid/late-game legions (hand-picked first, later sampled
+   from self-play games).
+4. **Ladder** — every AI version plays the previous one and the fixed
+   baselines (random, greedy 1-ply Colossus-style) over the suite with common
+   random numbers; a version is kept only if it wins the ladder.
+5. **Human review** in the battle lab. An experienced player spotting a
+   blunder turns it into a new puzzle in (1).
+
+### 6.4 Stage 3 — masterboard search (3 players)
+- Max-n with chance nodes over the movement roll, shallow depth (own turn +
+  the next players' replies), with per-legion moves ordered and pruned by a
+  heuristic and a bounded search over combinations (the branch-and-bound idea
+  from `RationalAI`). Engagements are resolved through `estimate_battle`.
+- Evaluation: per-legion value, muster potential (what each legion can reach
+  and recruit over the next rolls), exposure (probability an enemy legion
+  that beats it can reach it), titan safety, score/angel thresholds, markers.
+- Hidden information: v1 lets the AI **see everything** (cheating, labelled
+  as such) to get the search right first; then switch to averaging over a
+  handful of determinizations.
+
+### 6.5 Stage 4 — learned evaluation
+- Network: inputs are a set of legion tokens (owner, land, contents, flags)
+  plus globals (scores, caretaker stock, phase, roll). Outputs a win
+  probability **per player** and a policy over the factored actions. A
+  separate, smaller network replaces the battle estimator.
+- Search: MCTS with chance nodes, network at the leaves; training by
+  self-play, replacing the hand-written evaluation.
+- Pipeline: a C++ self-play binary writes samples; **Python/PyTorch trains**;
+  the model is exported to **ONNX**; the engine side runs it with **ONNX
+  Runtime** (C++ API, builds for Linux, Windows and Android). Batched
+  inference across parallel self-play games.
+- The game logic never needs to exist in Python. Python bindings (pybind11)
+  are optional, for notebooks and analysis.
+
+## 7. GUI
+
+The GUI is a thin client of §5.3: draw the `view`, offer `legal_actions` as
+clickable/tappable choices, animate `events`. It contains no rules, which
+also means it can be replaced without touching the engine.
+
+**Recommendation: Godot 4**, with the UI in GDScript and the engine + AI
+linked in as a C++ GDExtension.
+
+| Option | Linux/Windows | Android | Engine integration | Notes |
+|---|---|---|---|---|
+| **Godot 4 + GDExtension** | export templates | export templates (extension built with the NDK) | direct C++ | Built for 2D boards, sprites, touch, animation. MIT. A second small language (GDScript) |
+| Qt 6 / QML | yes | yes, but the fiddliest of the four | direct C++ | One language end to end. LGPL obligations; app-like rather than game-like |
+| Web UI (TypeScript) + engine as WASM | any browser | any browser, or wrapped | Emscripten | Zero install. AI is slower and threading/NN inference are constrained in the browser |
+| Flutter + `dart:ffi` | yes | best-in-class | C ABI wrapper needed | Great mobile UX; weakest fit for a game board |
+| SDL / Dear ImGui | yes | poor | direct C++ | Fine for a debug viewer only |
+
+Before any GUI exists, a **text CLI** (print the board, list legal actions,
+pick by number) covers development and is all the AI work needs.
+
+Art: placeholder counters (name, power-skill, colour) drawn by the GUI. The
+original counter art and board graphics are copyrighted and are not used.
+
+## 8. Language and tooling
+
+**Engine and AI: C++20.** For this project it is a sound choice, not merely
+a familiar one: the state design is plain structs and tables (little
+lifetime complexity for Rust to protect against), ONNX Runtime and LibTorch
+are native C++ libraries, and both leading GUI options link C++ directly.
+
+Rust was the serious alternative: nicer cross-platform builds (`cargo`,
+`cargo-ndk`) and safer threading, at the cost of DL libraries being bindings
+over the same C++ code and of the author's fluency. Not worth switching for.
+
+- Build: CMake with presets; one configuration that works with GCC/Clang on
+  Ubuntu and MSVC on Windows. CI on GitHub Actions for both from the first
+  commit of code, so Windows never rots.
+- Tests: doctest (single header). No other engine dependencies.
+- Warnings as errors; ASan/UBSan build in CI; the random-game fuzzer runs
+  under sanitizers.
+
+### Repository layout
+
+```
+docs/            DESIGN.md, rules/RULES.md
+data/            convert_colossus.py and its generated header (inputs not committed)
+engine/          rules, state, static tables       (library, no deps)
+ai/              search, evaluation, estimator     (library, depends on engine)
+tools/           cli (play in a terminal), selfplay, bench
+tests/
+gui/             Godot project + GDExtension glue  (later)
+train/           PyTorch training                  (later)
+```
+
+## 9. Testing
+
+- **Data validation**: 96 lands; every sign has a legal counterpart;
+  Block/Arch/Arrow pairing as the rules require; each battle map has 27 hexes
+  and hexside hazards agree from both sides; creature values match the chart.
+- **Rule tests**: each numbered rule in RULES.md that carries a behaviour gets
+  at least one test named after its section; rulebook examples (the
+  Ogre/Lion/Centaur strike and carry-over, the mountain muster chain) are
+  transcribed directly.
+- **Random-game fuzzing with invariants**: creature conservation (board +
+  caretaker + dead = initial), ≤ 7 per legion, one legion per land outside
+  engagements, every game terminates, `apply` only ever sees actions from
+  `legal_actions`, replaying a (seed, action log) reproduces the same state.
+- **Oracle checks against Colossus** for the two table-heavy areas:
+  masterboard reachability per (land, roll), and battle line-of-fire.
+- **Benchmarks** tracked from M1: state copies/s, random battle playouts/s,
+  random full games/s.
+
+## 10. Legal
+
+- The rulebook PDF and its verbatim text are not committed (git-ignored).
+  RULES.md is an own-words restatement — game mechanics are not
+  copyrightable, the rulebook's wording is.
+- "Titan" is a trademark; the project name stays "Behemoth" and the original
+  art is not used.
+- The repository is **GPL-2.0-only**, matching Colossus (whose sources say
+  "GPL v2" with no "or later" clause). Static data is machine-converted from
+  Colossus' XML files, and its rules tests may be ported.
+
+## 11. Plan
+
+Each milestone ends with something runnable and a stated exit test.
+
+| # | Milestone | Contents | Done when |
+|---|---|---|---|
+| M0 | Skeleton + data | CMake, CI (Linux + Windows), converter script, generated tables, data-validation tests | CI green on both OSes; validation tests pass |
+| M1 | Battle engine + battle lab | `BattleState`, maneuver, strike, carry-over, rangestrike + line of fire, hazards, time loss, summon, reinforce, angel acquisition; battle lab CLI (§6.3a) with ASCII hex map and scenario files; random battle fuzzer | Rule tests for RULES §8 pass, including the ported Colossus `LOSTest`/`CarryTest` cases; 1M random battles clean under sanitizers; playouts/s recorded; a human can play a custom battle against the random player |
+| M2 | Battle AI, to a good level | Baselines (random, greedy 1-ply); search of §6.2 driven by the outcome scorer; puzzle suite, scenario suite and ladder (§6.3b). Iterated until it stops improving | Passes the puzzle suite; wins the ladder against the greedy baseline by a clear margin; holds up to human review in the battle lab |
+| M3 | Battle estimator | `estimate_battle` (§6.3): batch playouts, outcome grouping and reduction, cache | Stable outcome tables for the scenario suite within a stated time budget per battle; sanity properties pass |
+| M4 | Masterboard engine | Full game for 2–6 players: splits, movement + signs + teleports, engagements, mustering, scoring, angels, titan death, elimination; `view`, events, public-knowledge tracking; CLI full game | Rule tests for RULES §2–7, 9 pass; 100k random full games terminate with invariants intact; reachability matches Colossus |
+| M5 | GUI v1 (desktop) | Godot project, GDExtension glue, battle lab screen, masterboard + battle screens, hot-seat play, battle AI as opponent | A full hot-seat game playable on Ubuntu and Windows |
+| M6 | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |
+| M7 | Android | NDK build of the extension, touch layout | Installs and plays a full game on a phone |
+| M8 | Learned evaluation | Self-play binary, training script, ONNX inference; battle-outcome net first, then the 3-player master net | Net-guided AI beats the M6 AI head-to-head |
+| later | Maybe | Honest hidden-information play, 4–6 player AI tuning, network play, negotiation | — |
+
+Battle comes before the masterboard because it is self-contained, it is where
+the rules are densest (hazards, line of fire), and it is the half of the game
+where search is well-posed. The battle AI is taken to a good level (M2) and
+wrapped as the estimator (M3) before any masterboard work, since the master
+AI is only as good as its battle predictions.
+
+Only the battle-lab *screen* of M5 could usefully move earlier (after M1), if
+judging the AI from an ASCII hex map proves too painful.
+
+## 12. Open decisions
+
+1. **GUI stack** — Godot recommended (§7); not needed until M5, and the
+   engine API does not depend on the answer.
+2. **Default outcome scorer** — zero-sum material difference to start
+   (§6.3). The richer, non-zero-sum scorer is designed with the master AI.
