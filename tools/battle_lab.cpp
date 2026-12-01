@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "ai/battle_ai.h"
 #include "engine/battle.h"
 #include "engine/names.h"
 
@@ -30,10 +31,10 @@ namespace {
 
 const char* const kUsage =
     "usage: battle_lab [options] \"<scenario>\"\n"
-    "  --attacker human|random   who plays the attacker (default random)\n"
-    "  --defender human|random   who plays the defender (default random)\n"
-    "  --seed N                  dice and random-player seed (default 1)\n"
-    "  --batch N                 play N random battles and print the outcome table\n"
+    "  --attacker human|random|ai   who plays the attacker (default ai)\n"
+    "  --defender human|random|ai   who plays the defender (default ai)\n"
+    "  --seed N                     dice and player seed (default 1)\n"
+    "  --batch N                    play N battles and print the outcome table\n"
     "scenario:\n"
     "  <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]\n"
     "  options: summon=angel,archangel  reinforce=troll,ogre\n"
@@ -248,17 +249,39 @@ void print_result(const BattleState& s) {
         if (s.units[i].alive) std::printf("  survivor: %s\n", unit_name(s, i).c_str());
 }
 
-void play(const BattleSetup& setup, bool human_attacker, bool human_defender, Rng& rng) {
+enum class Player { Human, Random, Ai };
+
+// Both sides' players for one run; each AI keeps its own plan.
+struct Table {
+    Player attacker, defender;
+    BattleAi attacker_ai, defender_ai;
+    Rng& rng;
+
+    Action choose(const BattleState& s, const std::vector<Action>& actions) {
+        if (to_act(s) == Actor::Chance) return roll(s, actions, rng);
+        const bool a = to_act(s) == Actor::Attacker;
+        switch (a ? attacker : defender) {
+        case Player::Human: return human_action(s, actions);
+        case Player::Random: return random_action(s, actions, rng);
+        case Player::Ai: return (a ? attacker_ai : defender_ai).choose(s);
+        }
+        return actions.front();
+    }
+    bool human(const BattleState& s) const {
+        return (to_act(s) == Actor::Attacker && attacker == Player::Human) ||
+               (to_act(s) == Actor::Defender && defender == Player::Human);
+    }
+};
+
+void play(const BattleSetup& setup, Table& table) {
     BattleState s = start_battle(setup);
     print_hexsides(s);
+    const bool watching = table.attacker != Player::Human && table.defender != Player::Human;
     std::vector<Action> actions;
     while (s.phase != Phase::Over) {
         legal_actions(s, actions);
-        const Actor actor = to_act(s);
-        const bool human = actor == Actor::Attacker ? human_attacker : actor == Actor::Defender && human_defender;
-        const Action a = actor == Actor::Chance ? roll(s, actions, rng)
-                         : human ? human_action(s, actions) : random_action(s, actions, rng);
-        const bool watching = !human_attacker && !human_defender;
+        const bool human = table.human(s);
+        const Action a = table.choose(s, actions);
         if (watching && a.kind == Action::DoneManeuver) print_board(s);
         if (!human || actions.size() == 1 || a.kind == Action::Hits) std::printf("  %s\n", describe(s, a).c_str());
         apply(s, a);
@@ -267,16 +290,16 @@ void play(const BattleSetup& setup, bool human_attacker, bool human_defender, Rn
     print_result(s);
 }
 
-void batch(const BattleSetup& setup, long count, Rng& rng) {
+void batch(const BattleSetup& setup, long count, Table& table) {
     long attacker = 0, defender = 0, mutual = 0, time_loss = 0, actions_total = 0;
-    double attacker_points = 0, defender_points = 0;
+    double attacker_points = 0, defender_points = 0, attacker_score = 0;
     std::vector<Action> actions;
     const auto start = std::chrono::steady_clock::now();
     for (long i = 0; i < count; ++i) {
         BattleState s = start_battle(setup);
         while (s.phase != Phase::Over) {
             legal_actions(s, actions);
-            apply(s, to_act(s) == Actor::Chance ? roll(s, actions, rng) : random_action(s, actions, rng));
+            apply(s, table.choose(s, actions));
             ++actions_total;
         }
         const BattleResult r = result(s);
@@ -286,22 +309,24 @@ void batch(const BattleSetup& setup, long count, Rng& rng) {
         else ++defender;
         attacker_points += r.attacker_points;
         defender_points += r.defender_points;
+        attacker_score += material_scorer(s).attacker;
     }
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     const double n = static_cast<double>(count);
-    std::printf("%ld random battles\n", count);
     const auto percent = [n](long k) { return 100 * static_cast<double>(k) / n; };
+    std::printf("%ld battles\n", count);
     std::printf("  attacker wins  %6.2f%%   mean points %.1f\n", percent(attacker), attacker_points / n);
     std::printf("  defender wins  %6.2f%%   mean points %.1f\n", percent(defender), defender_points / n);
     std::printf("  time loss      %6.2f%%\n", percent(time_loss));
     std::printf("  mutual         %6.2f%%\n", percent(mutual));
+    std::printf("  mean outcome score for the attacker %+.1f\n", attacker_score / n);
     std::printf("  %.0f battles/s, %.1f actions per battle\n", n / seconds, static_cast<double>(actions_total) / n);
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
-    bool human_attacker = false, human_defender = false;
+    Player attacker = Player::Ai, defender = Player::Ai;
     unsigned long long seed = 1;
     long batch_count = 0;
     std::string scenario;
@@ -313,11 +338,13 @@ int main(int argc, char** argv) {
         };
         const auto player = [&]() {
             const std::string v = value();
-            if (v != "human" && v != "random") die("player must be human or random, not '" + v + "'");
-            return v == "human";
+            if (v == "human") return Player::Human;
+            if (v == "random") return Player::Random;
+            if (v != "ai") die("player must be human, random or ai, not '" + v + "'");
+            return Player::Ai;
         };
-        if (arg == "--attacker") human_attacker = player();
-        else if (arg == "--defender") human_defender = player();
+        if (arg == "--attacker") attacker = player();
+        else if (arg == "--defender") defender = player();
         else if (arg == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10);
         else if (arg == "--batch") batch_count = std::atol(value().c_str());
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
@@ -328,7 +355,10 @@ int main(int argc, char** argv) {
 
     const BattleSetup setup = parse_scenario(scenario);
     Rng rng(seed);
-    if (batch_count > 0) batch(setup, batch_count, rng);
-    else play(setup, human_attacker, human_defender, rng);
+    BattleAiConfig config;
+    config.seed = seed;
+    Table table{attacker, defender, BattleAi(config), BattleAi(config), rng};
+    if (batch_count > 0) batch(setup, batch_count, table);
+    else play(setup, table);
     return 0;
 }

@@ -177,25 +177,52 @@ Uniform-random legal play. Its real job is testing: millions of random games
 with invariant checks (§8).
 
 ### 6.2 Stage 1 — battle search
-Two sides, perfect information, dice: expectimax, with each side maximising
-its own value. With the default zero-sum scorer this is plain
-expectiminimax and can prune; with a general scorer it cannot, which is one
-reason MCTS stays on the table.
+Two sides, perfect information, dice. Each side maximises its own value
+under the caller's outcome scorer (§6.3). Code: `ai/battle_ai.*`.
 
-- **Maneuver** is the hard part (joint placement of up to 7 units). Generate
-  candidate hexes per unit, prune with a cheap per-unit score, search over
-  combinations with a time budget — as Colossus does — but score each
-  candidate placement by **searching the opponent's reply**, not statically.
-- **Strike phases**: exact expectimax over target/carry choices and hit
-  counts; the tree is small.
-- **Terminal value comes from the caller's outcome scorer (§6.3)**, so the
-  same search plays to preserve whatever the caller says matters.
-- Mid-battle heuristic (when the search cannot reach the end): the scorer
-  applied to a projected outcome, plus tactical terms — damage taken, titan
-  safety, terrain/native bonuses, contact and rangestrike geometry, rounds
-  left before time loss.
-- Alternative under the same interface: MCTS with chance nodes. Decide by
-  measurement once both exist; start with whichever is shorter to write.
+**Strike phases.** Slain creatures still strike back in the same phase, so
+one side's strikes never remove the other side's: the two sides' strikes are
+separate problems, linked only by what the second side knows. Each is solved
+on its own:
+
+- *Forced strikes first.* A creature with a single possible target and no
+  carry-over option has no decision to make, so it strikes first and its
+  result informs the rest. This is the best order, not a shortcut.
+- *Choice strikes by tree.* Which target, whether to accept a harder strike
+  number (or fewer dice) so that excess hits can carry to a key unit, and
+  where the excess goes, are searched as a real tree: decisions for the
+  striker, exact hit-count probabilities at the dice. Hit counts that lead to
+  the same position are folded together.
+- Leaves are valued by the scorer if the battle is over, otherwise by
+  material: units standing, wounds discounted, credit for kills.
+
+**Maneuver phases.** A maneuver is a joint placement of up to seven
+creatures, searched as a whole rather than move by move.
+
+- *One-ply planner (built).* Creatures are placed one at a time on the hex
+  that evaluates best given the others so far; several move orders are tried
+  (who moves first decides who is in whose way) and the best final position
+  wins. Legality and pathing come from the engine by actually applying the
+  moves. Fast — about 10 ms per battle — and the baseline everything else
+  must beat.
+- *Deep planner (next).* The same candidate placements, each judged by
+  resolving the strike phase and then searching the opponent's best reply
+  placement and strikes. Dice inside the lookahead are discretised into a
+  few outcomes per contact (target survives / dies / dies with carry) from
+  the exact probabilities, not sampled.
+- Entry order is part of the problem: on several maps a slow legion cannot
+  all fit on its entry side (Desert over sand admits only three skill-2
+  non-natives), so the planner must send fast or native creatures deep first.
+
+**Evaluation** of an unfinished position (hand-set weights, to be tuned on
+the ladder): material; the expected result of the coming strike phase using
+real strike numbers and hazard bonuses; a proxy for what the enemy can reach
+after its next move; elevation and native ground; and the clock — the
+attacker's survivors are discounted by how likely it is to run out of
+rounds, which makes a late attacker trade freely and a defender stall.
+
+Alternative under the same interface: MCTS with chance nodes, to try if the
+deep planner plateaus.
 
 ### 6.3 Battle-outcome estimator (the battle AI's public face)
 
@@ -245,8 +272,15 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
 - Whether the defender reinforces and the winner takes an angel is decided
   inside the battle (derived from legion, terrain, scores and stock), so the
   survivors lists are what the master game would actually see.
-- Cached by setup. Later replaced or accelerated by a network trained on its
-  own output — same signature.
+- Cached by setup.
+- **Learned estimator.** In practice the set of legion match-ups that occur
+  is small compared with what is possible, and the deep planner is too slow
+  to run inside the masterboard search. So the estimator the master AI
+  actually calls is a model fitted to battles played offline by the deep
+  planner: inputs are the `BattleSetup`, output the outcome distribution.
+  Same signature; the simulation-backed version stays as its training-data
+  generator and as ground truth for checking it. This moves the first
+  machine-learning work forward from M8 to M3.
 - Flee and concede-before-battle are the caller's decisions: compare
   `estimate_battle` against the fixed flee/concede outcomes.
 
@@ -416,7 +450,7 @@ Each milestone ends with something runnable and a stated exit test.
 | M0 | Skeleton + data | CMake, CI (Linux + Windows), converter script, generated tables, data-validation tests | CI green on both OSes; validation tests pass |
 | M1 | Battle engine + battle lab | `BattleState`, maneuver, strike, carry-over, rangestrike + line of fire, hazards, time loss, summon, reinforce, angel acquisition; battle lab CLI (§6.3a) with ASCII hex map and scenario files; random battle fuzzer | Rule tests for RULES §8 pass, including the ported Colossus `LOSTest`/`CarryTest` cases; 1M random battles clean under sanitizers; playouts/s recorded; a human can play a custom battle against the random player |
 | M2 | Battle AI, to a good level | Baselines (random, greedy 1-ply); search of §6.2 driven by the outcome scorer; puzzle suite, scenario suite and ladder (§6.3b). Iterated until it stops improving | Passes the puzzle suite; wins the ladder against the greedy baseline by a clear margin; holds up to human review in the battle lab |
-| M3 | Battle estimator | `estimate_battle` (§6.3): batch playouts, outcome grouping and reduction, cache | Stable outcome tables for the scenario suite within a stated time budget per battle; sanity properties pass |
+| M3 | Battle estimator | `estimate_battle` (§6.3): batch playouts with the deep planner, outcome grouping and reduction, cache; then a model fitted to those results for fast lookup | Stable outcome tables for the scenario suite; the fitted model reproduces held-out simulated match-ups within a stated error; sanity properties pass |
 | M4 | Masterboard engine | Full game for 2–6 players: splits, movement + signs + teleports, engagements, mustering, scoring, angels, titan death, elimination; `view`, events, public-knowledge tracking; CLI full game | Rule tests for RULES §2–7, 9 pass; 100k random full games terminate with invariants intact; reachability matches Colossus |
 | M5 | GUI v1 (desktop) | Godot project, GDExtension glue, battle lab screen, masterboard + battle screens, hot-seat play, battle AI as opponent | A full hot-seat game playable on Ubuntu and Windows |
 | M6 | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |

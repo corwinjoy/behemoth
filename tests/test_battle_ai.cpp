@@ -1,0 +1,185 @@
+// The battle AI: tactical puzzles with a known right answer, and sanity
+// checks that it beats a random player (DESIGN.md 6.3b).
+#include <doctest/doctest.h>
+
+#include <random>
+#include <vector>
+
+#include "ai/battle_ai.h"
+#include "engine/names.h"
+
+using namespace bh;
+
+namespace {
+
+using C = Creature;
+constexpr Side A = Side::Attacker, D = Side::Defender;
+
+int hex(const char* label) { return find_hex(label); }
+
+BattleState striking(Terrain terrain, Side side) {
+    BattleState s = empty_battle(terrain);
+    s.phase = Phase::Strike;
+    s.active = side;
+    return s;
+}
+
+Action roll(const BattleState& s, const std::vector<Action>& outcomes, std::mt19937_64& rng) {
+    double x = std::uniform_real_distribution<double>(0, 1)(rng);
+    for (const Action& a : outcomes) {
+        x -= probability(s, a);
+        if (x < 0) return a;
+    }
+    return outcomes.back();
+}
+
+// Plays one battle; either side may be the AI (true) or uniformly random.
+BattleState play(const BattleSetup& setup, bool ai_attacker, bool ai_defender, std::uint64_t seed) {
+    std::mt19937_64 rng(seed);
+    BattleAi attacker, defender;
+    BattleState s = start_battle(setup);
+    std::vector<Action> actions;
+    while (s.phase != Phase::Over) {
+        legal_actions(s, actions);
+        const Actor actor = to_act(s);
+        if (actor == Actor::Chance) apply(s, roll(s, actions, rng));
+        else if (actor == Actor::Attacker ? ai_attacker : ai_defender) apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
+        else apply(s, actions[rng() % actions.size()]);
+    }
+    return s;
+}
+
+}  // namespace
+
+TEST_CASE("puzzle: take the chance to kill the titan") {
+    // A sure kill on a nearly dead ogre, or a coin-flip on a wounded titan.
+    BattleState s = striking(Terrain::Plains, A);
+    const int lion = add_unit(s, A, C::Lion, hex("D3"));
+    const int titan = add_unit(s, D, C::Titan, hex("D4"));
+    const int ogre = add_unit(s, D, C::Ogre, hex("C3"));
+    s.units[titan].hits = 4;
+    s.units[ogre].hits = 5;
+    BattleAi ai;
+    const Action a = ai.choose(s);
+    CHECK(a.kind == Action::Strike);
+    CHECK(a.unit == lion);
+    CHECK(a.target == titan);
+}
+
+TEST_CASE("puzzle: accept a harder strike number when the carry-over is worth it") {
+    // Colossus with ten dice among three defenders each one hit from death.
+    // Hitting an ogre on 2s can carry only to the other ogre; striking on 3s
+    // reaches the gargoyle too and should kill all three.
+    BattleState s = striking(Terrain::Plains, A);
+    const int colossus = add_unit(s, A, C::Colossus, hex("E3"));
+    const int gargoyle = add_unit(s, D, C::Gargoyle, hex("D3"));
+    const int ogre1 = add_unit(s, D, C::Ogre, hex("E2"));
+    const int ogre2 = add_unit(s, D, C::Ogre, hex("F2"));
+    s.units[gargoyle].hits = 3;
+    s.units[ogre1].hits = 5;
+    s.units[ogre2].hits = 5;
+    BattleAi ai;
+    Action a = ai.choose(s);
+    REQUIRE(a.kind == Action::Strike);
+    CHECK(a.unit == colossus);
+    CHECK(a.strike_number == 3);
+    // ...and then it does carry the excess on, twice.
+    apply(s, a);
+    apply(s, {Action::Hits, -1, 7});
+    for (int i = 0; i < 2; ++i) {
+        REQUIRE(s.pending == Pending::Carry);
+        a = ai.choose(s);
+        CHECK(a.kind == Action::Carry);
+        apply(s, a);
+    }
+    CHECK(s.units[gargoyle].slain());
+    CHECK(s.units[ogre1].slain());
+    CHECK(s.units[ogre2].slain());
+}
+
+TEST_CASE("puzzle: do not weaken a strike for a carry-over that is not worth it") {
+    // Rulebook 12.4's ogre: lion with 3 hits (5s to hit) and a fresh centaur
+    // (6s). Rolling for 6s to reach the centaur throws away the likely kill.
+    BattleState s = striking(Terrain::Plains, A);
+    const int ogre = add_unit(s, A, C::Ogre, hex("D4"));
+    const int lion = add_unit(s, D, C::Lion, hex("D5"));
+    add_unit(s, D, C::Centaur, hex("C4"));
+    s.units[lion].hits = 3;
+    BattleAi ai;
+    const Action a = ai.choose(s);
+    CHECK(a.unit == ogre);
+    CHECK(a.target == lion);
+    CHECK(a.strike_number == 5);
+}
+
+TEST_CASE("puzzle: strikes with no choice are made first") {
+    // The troll can only hit the lion; the ogre must choose between lion and
+    // centaur and should wait to see what the troll does.
+    BattleState s = striking(Terrain::Plains, A);
+    const int ogre = add_unit(s, A, C::Ogre, hex("D4"));
+    const int troll = add_unit(s, A, C::Troll, hex("D6"));
+    add_unit(s, D, C::Lion, hex("D5"));
+    add_unit(s, D, C::Centaur, hex("C4"));
+    BattleAi ai;
+    const Action a = ai.choose(s);
+    CHECK(a.kind == Action::Strike);
+    CHECK(a.unit == troll);
+    (void)ogre;
+}
+
+TEST_CASE("puzzle: a rangestriker shoots when it has a target") {
+    BattleState s = striking(Terrain::Plains, A);
+    const int ranger = add_unit(s, A, C::Ranger, hex("D1"));
+    const int troll = add_unit(s, D, C::Troll, hex("D3"));
+    BattleAi ai;
+    const Action a = ai.choose(s);
+    CHECK(a.kind == Action::Strike);
+    CHECK(a.unit == ranger);
+    CHECK(a.target == troll);
+}
+
+TEST_CASE("puzzle: a crowded entry side is filled from the back") {
+    // Desert, defender entering over sand: the trolls can only stand on the
+    // three entry hexes, so the lions must go deep first to leave them free.
+    BattleSetup setup;
+    setup.terrain = Terrain::Desert;
+    setup.attacker = {C::Ogre};
+    setup.defender = {C::Troll, C::Troll, C::Troll, C::Lion, C::Lion, C::Lion, C::Lion};
+    BattleState s = start_battle(setup);
+    BattleAi ai;
+    while (s.phase == Phase::Maneuver && s.active == D) apply(s, ai.choose(s));
+    int alive = 0;
+    for (int i = 0; i < s.unit_count; ++i) alive += s.units[i].alive && s.units[i].side == D;
+    CHECK(alive == 7);
+}
+
+TEST_CASE("the AI beats a random player from either side") {
+    BattleSetup setup;
+    setup.attacker = {C::Lion, C::Lion, C::Ogre, C::Ogre, C::Centaur, C::Gargoyle};
+    setup.defender = setup.attacker;
+    int as_attacker = 0, as_defender = 0;
+    const int games = 60;
+    for (int g = 0; g < games; ++g) {
+        const BattleResult a = result(play(setup, true, false, 100 + static_cast<std::uint64_t>(g)));
+        as_attacker += a.defender_eliminated && !a.attacker_eliminated;
+        const BattleResult d = result(play(setup, false, true, 500 + static_cast<std::uint64_t>(g)));
+        as_defender += d.attacker_eliminated && !d.defender_eliminated;  // time loss included
+    }
+    // Equal legions, so the dice decide some. Measured with the one-ply
+    // planner: about 87% and 95%. Raise these as the AI improves.
+    CHECK(as_attacker >= games * 3 / 4);
+    CHECK(as_defender >= games * 17 / 20);
+}
+
+TEST_CASE("AI against itself always finishes, on every terrain") {
+    for (int t = 0; t < kTerrainCount; ++t) {
+        BattleSetup setup;
+        setup.terrain = static_cast<Terrain>(t);
+        setup.attacker = {C::Titan, C::Lion, C::Ranger, C::Troll, C::Gargoyle};
+        setup.defender = {C::Angel, C::Cyclops, C::Minotaur, C::Warbear, C::Centaur};
+        setup.summon_angel = true;
+        setup.reinforcements = creature_bit(C::Ogre);
+        const BattleState s = play(setup, true, true, static_cast<std::uint64_t>(t));
+        CHECK(s.phase == Phase::Over);
+    }
+}

@@ -634,6 +634,48 @@ TEST_CASE("units that do not enter in the first maneuver are eliminated") {
     CHECK(r.attacker_points == 0);
 }
 
+TEST_CASE("slow legions can be too big for their entry side") {
+    // Desert, attacker from the bottom: the defender's three entry hexes
+    // (D6, E5, F4) are all sand. A skill-2 non-native spends both moves
+    // getting onto one, so only three such creatures ever make it on.
+    BattleSetup setup;
+    setup.terrain = Terrain::Desert;
+    setup.attacker = {C::Lion};
+    setup.defender = {C::Troll, C::Troll, C::Troll, C::Troll, C::Troll, C::Troll, C::Troll};
+    setup.summon_angel = true;
+    BattleState s = start_battle(setup);
+    const std::uint32_t entry = (1u << hex("D6")) | (1u << hex("E5")) | (1u << hex("F4"));
+    for (int u = 1; u <= 7; ++u) CHECK(reachable(s, u) == entry);
+    move(s, 1, "D6");
+    move(s, 2, "E5");
+    move(s, 3, "F4");
+    for (int u = 4; u <= 7; ++u) CHECK(reachable(s, u) == 0);
+    CHECK_FALSE(offers(s, Action::Move));
+    pass(s);
+    int alive = 0;
+    for (int u = 1; u <= 7; ++u) alive += s.units[u].alive;
+    CHECK(alive == 3);
+    // Creatures lost this way are not "slain in a strike phase": they do
+    // not open the attacker's chance to summon...
+    CHECK_FALSE(s.defender_lost_unit);
+    // ...but they do score if the attacker goes on to win.
+    for (int u = 1; u <= 3; ++u) s.units[u].hits = s.units[u].power;
+    pass(s), pass(s);
+    REQUIRE(s.phase == Phase::Over);
+    CHECK(result(s).attacker_points == 7 * 16);
+
+    // Sand natives walk straight in and leave room behind them.
+    setup.defender.assign(7, C::Lion);
+    BattleState lions = start_battle(setup);
+    CHECK(std::popcount(reachable(lions, 1)) >= 7);
+
+    // On open ground seven slow creatures fit.
+    setup.terrain = Terrain::Plains;
+    setup.defender.assign(7, C::Troll);
+    BattleState plains = start_battle(setup);
+    CHECK(std::popcount(reachable(plains, 1)) >= 7);
+}
+
 TEST_CASE("time loss after seven rounds: attacker eliminated, nobody scores") {
     BattleSetup setup;
     setup.attacker = {C::Ogre};

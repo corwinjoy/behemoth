@@ -1,0 +1,390 @@
+#include "ai/battle_ai.h"
+
+#include <algorithm>
+#include <cstring>
+#include <limits>
+
+namespace bh {
+namespace {
+
+// --- evaluation weights -----------------------------------------------------
+// ponytail: hand-set constants. Tune by ladder (DESIGN.md 6.3b) once the
+// scenario suite exists; replace with a learned evaluation in M8.
+
+constexpr double kHealthy = 0.6;      // share of a unit's worth that does not depend on its wounds
+constexpr double kKillPoints = 0.5;   // how much of a dead enemy's value counts as points in the bank
+constexpr double kThreat = 0.35;      // weight of damage the enemy could do after its next move
+constexpr double kElevation = 1.0;    // standing high
+constexpr double kNativeGround = 2.0; // standing in one's own hazard
+constexpr double kDepth = 0.25;       // moving in from the entry edge, to leave room behind
+
+double worth(const Unit& u) { return u.value() + (u.type == Creature::Titan ? kTitanBonus : 0); }
+
+bool fighting(const Unit& u) { return u.alive && !u.slain(); }
+
+double health(const Unit& u) { return kHealthy + (1 - kHealthy) * (u.power - u.hits) / u.power; }
+
+// How likely the attacker is to run out of rounds, from 0 to 1: the strike
+// phases it would need to grind through the defender's remaining hits,
+// against the strike phases it has left.
+// ponytail: assumes every attacker is in contact and hits half the time.
+double clock_pressure(const BattleState& s) {
+    double to_kill = 0, rate = 0;
+    for (int i = 0; i < s.unit_count; ++i) {
+        const Unit& u = s.units[i];
+        if (!fighting(u)) continue;
+        if (u.side == Side::Defender) to_kill += u.power - u.hits;
+        else rate += u.power * 0.5;
+    }
+    const double phases_left = 2 * (kBattleRounds - s.round) + (s.active == Side::Defender ? 2 : 1);
+    return std::clamp(to_kill / std::max(rate, 0.5) / phases_left, 0.15, 1.0);
+}
+
+// Units still standing, wounds discounted, plus credit for kills. The
+// attacker's survivors are worth nothing if time runs out, so they are
+// discounted by the clock: late on, the attacker trades freely and the
+// defender is content to stall.
+double material(const BattleState& s, Side me) {
+    const double attacker_keeps = 1 - clock_pressure(s);
+    double total = 0;
+    for (int i = 0; i < s.unit_count; ++i) {
+        const Unit& u = s.units[i];
+        const double sign = u.side == me ? 1 : -1;
+        if (fighting(u)) total += sign * worth(u) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
+        else total -= sign * kKillPoints * u.value();
+    }
+    return total;
+}
+
+// P(at least `need` of `dice` dice hit), each hitting with probability p.
+double at_least(int dice, double p, int need) {
+    if (need <= 0) return 1;
+    if (need > dice) return 0;
+    if (p >= 1) return 1;
+    double term = 1, below = 0;  // term = P(exactly k)
+    for (int i = 0; i < dice; ++i) term *= 1 - p;
+    for (int k = 0; k < need; ++k) {
+        below += term;
+        term *= (dice - k) * p / ((k + 1) * (1 - p));
+    }
+    return 1 - below;
+}
+
+// Expected gain to the striker's side from one strike at `t` that has
+// already absorbed `absorbed` expected hits from earlier strikes.
+double strike_gain(const BattleState& s, int ui, int ti, double absorbed) {
+    const Unit& t = s.units[ti];
+    const int dice = strike_dice(s, ui, ti);
+    const double p = (7 - strike_number(s, ui, ti)) / 6.0;
+    const double left = std::max(0.5, t.power - t.hits - absorbed);
+    const double kill = at_least(dice, p, static_cast<int>(left + 0.999));
+    const double wound = std::min(dice * p, left) / t.power * (1 - kHealthy) * worth(t);
+    const double keeps = t.side == Side::Attacker ? 1 - clock_pressure(s) : 1;
+    return kill * (worth(t) * health(t) * keeps + kKillPoints * t.value()) + (1 - kill) * wound * keeps;
+}
+
+// What the coming strike phase is expected to be worth to `me`: every unit
+// takes its most profitable strike. `shooter` is the side that may rangestrike.
+double exchange(const BattleState& s, Side me, Side shooter) {
+    double total = 0;
+    double absorbed[kMaxUnits] = {};
+    for (int ui = 0; ui < s.unit_count; ++ui) {
+        const Unit& u = s.units[ui];
+        if (!u.alive || u.hex < 0) continue;
+        int best = -1;
+        double best_gain = 0;
+        bool melee = false;
+        for (int ti = 0; ti < s.unit_count; ++ti) {
+            if (!can_melee(s, ui, ti)) continue;
+            melee = true;
+            const double g = strike_gain(s, ui, ti, absorbed[ti]);
+            if (g > best_gain) best_gain = g, best = ti;
+        }
+        if (!melee && u.side == shooter && info(u.type).rangestrikes) {
+            for (int ti = 0; ti < s.unit_count; ++ti) {
+                if (!can_rangestrike(s, ui, ti)) continue;
+                const double g = strike_gain(s, ui, ti, absorbed[ti]);
+                if (g > best_gain) best_gain = g, best = ti;
+            }
+        }
+        if (best < 0) continue;
+        absorbed[best] += strike_dice(s, ui, best) * (7 - strike_number(s, ui, best)) / 6.0;
+        total += (u.side == me ? 1 : -1) * best_gain;
+    }
+    return total;
+}
+
+// Damage `me` should expect once the enemy has made its next move: every
+// free enemy unit near enough to reach one of mine is counted against it.
+// ponytail: range is a stand-in for real reach, and nothing here knows about
+// the enemy's best *combination* of moves. The reply search replaces this.
+double threat(const BattleState& s, Side me) {
+    double total = 0;
+    for (int ei = 0; ei < s.unit_count; ++ei) {
+        const Unit& e = s.units[ei];
+        if (!fighting(e) || e.side == me || e.hex < 0 || in_contact(s, ei, false)) continue;
+        const CreatureInfo& c = info(e.type);
+        double worst = 0;
+        for (int ui = 0; ui < s.unit_count; ++ui) {
+            const Unit& u = s.units[ui];
+            if (!fighting(u) || u.side != me || u.hex < 0) continue;
+            if (hex_range(e.hex, u.hex) - 2 > c.skill - 1) continue;
+            const double p = std::clamp((3 + c.skill - info(u.type).skill) / 6.0, 1 / 6.0, 1.0);
+            const double hits = std::min<double>(e.power * p, u.power - u.hits);
+            worst = std::max(worst, hits / u.power * worth(u));
+        }
+        total += worst;
+    }
+    return total;
+}
+
+double position(const BattleState& s, Side me) {
+    const Battleland& m = s.map();
+    double total = 0, my_gap = 0;
+    double mine = 0, theirs = 0;
+    for (int i = 0; i < s.unit_count; ++i) {
+        const Unit& u = s.units[i];
+        if (!fighting(u)) continue;
+        (u.side == me ? mine : theirs) += u.value() * health(u);
+        if (u.hex < 0) continue;
+        const double sign = u.side == me ? 1 : -1;
+        total += sign * kElevation * m.elevation[u.hex];
+        if (m.terrain[u.hex] != HexTerrain::Plains && (info(u.type).native & native_bit(m.terrain[u.hex])))
+            total += sign * kNativeGround;
+        if (u.side != me) continue;
+        int nearest = 99, depth = 99;
+        for (int j = 0; j < s.unit_count; ++j)
+            if (fighting(s.units[j]) && s.units[j].side != me && s.units[j].hex >= 0)
+                nearest = std::min(nearest, hex_range(u.hex, s.units[j].hex) - 2);
+        if (nearest < 99) my_gap += nearest;
+        for (int h : kEntryHexes[static_cast<std::size_t>(s.entry_side(me))])
+            if (h >= 0) depth = std::min(depth, hex_range(u.hex, h) - 1);
+        total += kDepth * depth;
+    }
+    // The attacker is on the clock and must close. A defender closes only
+    // when it is the stronger side; otherwise it lets the attacker come.
+    const double close = me == Side::Attacker ? 1.0 + 0.4 * s.round : mine > theirs ? 0.5 : -0.3;
+    return total - close * my_gap;
+}
+
+Actor actor_of(Side s) { return s == Side::Attacker ? Actor::Attacker : Actor::Defender; }
+
+// What identifies the point in a maneuver that a plan step was made for.
+bool same_point(const BattleState& a, const BattleState& b) {
+    return a.round == b.round && a.active == b.active && a.unit_count == b.unit_count && a.phase == b.phase &&
+           std::memcmp(a.occupant, b.occupant, sizeof a.occupant) == 0;
+}
+
+Side acting(const BattleState& s) { return to_act(s) == Actor::Attacker ? Side::Attacker : Side::Defender; }
+
+bool is_melee_strike(const BattleState& s, const Action& a) { return can_melee(s, a.unit, a.target); }
+
+// A unit whose only possible strike is one adjacent target with no
+// carry-over option: no decision to make, so it goes first and its result
+// informs the strikes that do involve a choice.
+const Action* forced_strike(const BattleState& s, const std::vector<Action>& actions) {
+    for (const Action& a : actions) {
+        if (a.kind != Action::Strike || !is_melee_strike(s, a)) continue;
+        const auto same_unit = [&](const Action& b) { return b.kind == Action::Strike && b.unit == a.unit; };
+        if (std::count_if(actions.begin(), actions.end(), same_unit) == 1) return &a;
+    }
+    return nullptr;
+}
+
+}  // namespace
+
+SideValues material_scorer(const BattleState& s) {
+    const BattleResult r = result(s);
+    double a = r.attacker_points - r.defender_points;
+    for (int i = 0; i < s.unit_count; ++i) {
+        const Unit& u = s.units[i];
+        if (u.alive && !r.time_loss) a += (u.side == Side::Attacker ? 1 : -1) * u.value();
+        if (u.alive && r.time_loss && u.side == Side::Defender) a -= u.value();
+    }
+    if (r.attacker_titan_dead) a -= kTitanBonus;
+    if (r.defender_titan_dead) a += kTitanBonus;
+    return {a, -a};
+}
+
+double BattleAi::value(const BattleState& s, Side me) const {
+    return s.phase == Phase::Over ? config_.scorer(s).of(me) : material(s, me);
+}
+
+double BattleAi::evaluate(const BattleState& s, Side me) const {
+    if (s.phase == Phase::Over) return config_.scorer(s).of(me);
+    return material(s, me) + exchange(s, me, s.active) + position(s, me) - kThreat * threat(s, me) +
+           kThreat * threat(s, other(me));
+}
+
+// --- strikes ----------------------------------------------------------------
+
+// Expected value for `me` of the rest of its strikes this phase, playing
+// forced strikes first and searching `depth` strikes that involve a choice.
+double BattleAi::strike_value(const BattleState& s, Side me, int depth) const {
+    if (s.phase == Phase::Over) return value(s, me);
+
+    if (s.pending == Pending::Roll) {
+        // Hit counts beyond what the target and any carry targets can
+        // absorb all lead to the same position: fold them together.
+        const Unit& t = s.units[s.target];
+        int useful = t.power - t.hits;
+        if (!s.ranged) {
+            const std::uint32_t carry = carry_targets(s, s.striker, s.target, s.dice, s.strike_number);
+            for (int i = 0; i < s.unit_count; ++i)
+                if (carry & (1u << i)) useful += s.units[i].power - s.units[i].hits;
+        }
+        double total = 0, seen = 0;
+        for (int n = 0; n <= s.dice; ++n) {
+            const Action hits{Action::Hits, -1, static_cast<std::int8_t>(n)};
+            const double p = n >= useful ? 1 - seen : probability(s, hits);
+            BattleState next = s;
+            apply(next, hits);
+            total += p * strike_value(next, me, depth);
+            seen += p;
+            if (n >= useful) break;
+        }
+        return total;
+    }
+
+    const bool striking = s.phase == Phase::Strike || s.phase == Phase::StrikeBack;
+    if (!striking || to_act(s) != actor_of(me)) return value(s, me);  // my strikes are done
+
+    std::vector<Action> actions;
+    legal_actions(s, actions);
+    const auto after = [&](const Action& a, int d) {
+        BattleState next = s;
+        apply(next, a);
+        return strike_value(next, me, d);
+    };
+
+    if (s.pending == Pending::Carry) {
+        double best = -std::numeric_limits<double>::infinity();
+        for (const Action& a : actions) best = std::max(best, after(a, depth));
+        return best;
+    }
+    if (const Action* forced = forced_strike(s, actions)) return after(*forced, depth);
+
+    double best = -std::numeric_limits<double>::infinity();
+    for (const Action& a : actions) {
+        if (a.kind == Action::DoneStrikes) best = std::max(best, value(s, me));
+        else if (depth > 0) best = std::max(best, after(a, depth - 1));
+    }
+    // Out of depth with compulsory strikes still to make: judge the position as it stands.
+    return best == -std::numeric_limits<double>::infinity() ? value(s, me) : best;
+}
+
+// --- maneuver ---------------------------------------------------------------
+
+// One-ply planning: units move one at a time, each to the hex that looks
+// best given where the others stand so far. Several unit orders are tried,
+// since who moves first decides who is in whose way, and the plan whose
+// final position evaluates best is kept.
+std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
+    const Side me = start.active;
+    std::vector<Action> best_plan{{Action::DoneManeuver}};
+    double best_value = -std::numeric_limits<double>::infinity();
+    std::vector<Action> actions;
+
+    for (int attempt = 0; attempt < config_.maneuver_orderings; ++attempt) {
+        BattleState s = start;
+        std::vector<Action> plan;
+
+        // ponytail: always take the summon or reinforcement. Whether the angel
+        // is worth more where it is belongs to the scorer and the master AI.
+        legal_actions(s, actions);
+        const Action* arrival = nullptr;
+        for (const Action& a : actions) {
+            const bool comes = a.kind == Action::Summon || a.kind == Action::Reinforce;
+            if (comes && (!arrival || info(static_cast<Creature>(a.target)).power * info(static_cast<Creature>(a.target)).skill >
+                                          info(static_cast<Creature>(arrival->target)).power * info(static_cast<Creature>(arrival->target)).skill))
+                arrival = &a;
+        }
+        if (arrival) {
+            plan.push_back(*arrival);
+            apply(s, plan.back());
+        }
+
+        std::vector<int> order;
+        for (int i = 0; i < s.unit_count; ++i)
+            if (s.units[i].alive && s.units[i].side == me && !s.units[i].moved) order.push_back(i);
+        if (attempt == 0) {  // fastest first: they go deep and leave the entry hexes free
+            std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+                return info(s.units[a].type).skill > info(s.units[b].type).skill;
+            });
+        } else if (attempt == 1) {  // most valuable first: they get the pick of the ground
+            std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return worth(s.units[a]) > worth(s.units[b]); });
+        } else {
+            std::shuffle(order.begin(), order.end(), rng_);
+        }
+
+        // Units of mine that can no longer get onto the board are as good as dead.
+        const auto judged = [&](const BattleState& t) {
+            double v = evaluate(t, me);
+            for (int i = 0; i < t.unit_count; ++i) {
+                const Unit& u = t.units[i];
+                if (u.alive && u.side == me && u.hex < 0 && !u.moved && reachable(t, i) == 0) v -= worth(u);
+            }
+            return v;
+        };
+
+        for (int u : order) {
+            const std::uint32_t mask = reachable(s, u);
+            double best_here = s.units[u].hex >= 0 ? judged(s) : -std::numeric_limits<double>::infinity();
+            int best_hex = -1;
+            for (int h = 0; h < kBattleHexCount; ++h) {
+                if (!(mask & (1u << h))) continue;
+                BattleState t = s;
+                apply(t, {Action::Move, static_cast<std::int8_t>(u), static_cast<std::int8_t>(h)});
+                const double v = judged(t);
+                if (v > best_here) best_here = v, best_hex = h;
+            }
+            if (best_hex >= 0) {
+                plan.push_back({Action::Move, static_cast<std::int8_t>(u), static_cast<std::int8_t>(best_hex)});
+                apply(s, plan.back());
+            }
+        }
+        plan.push_back({Action::DoneManeuver});
+        apply(s, plan.back());
+        const double v = evaluate(s, me);
+        if (v > best_value) best_value = v, best_plan = plan;
+    }
+    return best_plan;
+}
+
+Action BattleAi::choose(const BattleState& s) {
+    std::vector<Action> actions;
+    legal_actions(s, actions);
+    const Side me = acting(s);
+
+    if (s.phase == Phase::Maneuver) {
+        if (plan_.empty() || !same_point(expected_, s)) {
+            plan_ = plan_maneuver(s);
+            std::reverse(plan_.begin(), plan_.end());
+        }
+        const Action a = plan_.back();
+        plan_.pop_back();
+        expected_ = s;
+        apply(expected_, a);
+        return a;
+    }
+
+    if (s.pending == Pending::None) {
+        if (const Action* forced = forced_strike(s, actions)) return *forced;
+    }
+    Action best = actions.front();
+    double best_value = -std::numeric_limits<double>::infinity();
+    for (const Action& a : actions) {
+        double v;
+        if (a.kind == Action::DoneStrikes) {
+            v = value(s, me);
+        } else {
+            BattleState next = s;
+            apply(next, a);
+            v = strike_value(next, me, config_.strike_depth);
+        }
+        if (v > best_value) best_value = v, best = a;
+    }
+    return best;
+}
+
+}  // namespace bh

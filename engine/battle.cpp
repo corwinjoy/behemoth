@@ -354,6 +354,10 @@ bool in_contact(const BattleState& s, int unit, bool count_slain) {
     return false;
 }
 
+bool can_melee(const BattleState& s, int striker, int target) {
+    return s.units[striker].hex >= 0 && can_melee(s, s.units[striker], s.units[target]);
+}
+
 std::uint32_t reachable(const BattleState& s, int unit) {
     const Unit& u = s.units[unit];
     const CreatureInfo& c = ci(u);
