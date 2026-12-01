@@ -195,21 +195,35 @@ on its own:
   the same position are folded together.
 - Leaves are valued by the scorer if the battle is over, otherwise by
   material: units standing, wounds discounted, credit for kills.
+- The root tries every unit's strikes; below it only one unit's are tried.
+  Trying every order of the remaining strikes cost most of the run time and
+  made no measurable difference in paired play.
 
 **Maneuver phases.** A maneuver is a joint placement of up to seven
 creatures, searched as a whole rather than move by move.
 
-- *One-ply planner (built).* Creatures are placed one at a time on the hex
+- *One-ply planner ("fast").* Creatures are placed one at a time on the hex
   that evaluates best given the others so far; several move orders are tried
   (who moves first decides who is in whose way) and the best final position
   wins. Legality and pathing come from the engine by actually applying the
-  moves. Fast — about 10 ms per battle — and the baseline everything else
-  must beat.
-- *Deep planner (next).* The same candidate placements, each judged by
-  resolving the strike phase and then searching the opponent's best reply
-  placement and strikes. Dice inside the lookahead are discretised into a
-  few outcomes per contact (target survives / dies / dies with carry) from
-  the exact probabilities, not sampled.
+  moves. About 1-2 ms per battle.
+- *Deep planner ("deep").* One-ply plans are generated in several styles
+  (neutral, pressing forward, holding back, keeping away) to get genuinely
+  different placements. The best twelve are each judged by sixteen complete
+  battles played out from them - both sides one-ply, shallow strike search,
+  the same dice for every candidate - and the best mean outcome wins.
+  0.1-0.3 s per battle. What was tried and measured (paired play, same dice,
+  sides swapped; edge in battles won over the one-ply player on the sampled
+  suite):
+
+  | Deep planner's judge of a candidate | Edge over one-ply |
+  |---|---|
+  | Static evaluation after the opponent's best one-ply reply | +3.3% |
+  | Playouts to the end, 24 per candidate | +6.0% |
+  | Playouts, plus the wider variety of candidate styles | +8.7% |
+
+  More playouts per candidate and more candidates of the same style added
+  little; variety of candidates is what the playouts need.
 - Entry order is part of the problem: on several maps a slow legion cannot
   all fit on its entry side (Desert over sand admits only three skill-2
   non-natives), so the planner must send fast or native creatures deep first.
@@ -221,8 +235,9 @@ after its next move; elevation and native ground; and the clock — the
 attacker's survivors are discounted by how likely it is to run out of
 rounds, which makes a late attacker trade freely and a defender stall.
 
-Alternative under the same interface: MCTS with chance nodes, to try if the
-deep planner plateaus.
+Still open: the playout policy is the one-ply player, so the deep planner
+inherits its blind spots; a concede action; tuning the hand-set evaluation
+weights by paired play (`battle_lab --compare`).
 
 ### 6.3 Battle-outcome estimator (the battle AI's public face)
 
@@ -327,9 +342,16 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   angels and reinforcements are not yet predicted as survivors; the data
   covers turns 1-12 with no acquired angels or grown Titans; and the model is
   only as good as the AI that played the battles.
-- Still to do for M3: the outcome scorer and survivor *distribution* (the
-  model gives expectations), export for use from C++, and the
-  `estimate_battle` call itself.
+- **Revised plan (December 2026).** After the speed work a one-ply battle
+  takes 1-2 ms, and a masterboard search tree is expected to contain on the
+  order of a hundred distinct line-ups. So the master AI will first use
+  playouts directly: N one-ply battles per line-up, cached by setup, with
+  the fitted model as an instant first estimate on a cache miss if needed.
+  The model's remaining work (survivor distribution, export to C++, other
+  model families such as regression on a low-dimensional projection of the
+  pieces) waits until M6 shows what is actually needed. Any regenerated
+  data should be checked for coverage of every terrain: natives at home and
+  the Tower's defender have large advantages the model must reproduce.
 - Flee and concede-before-battle are the caller's decisions: compare
   `estimate_battle` against the fixed flee/concede outcomes.
 

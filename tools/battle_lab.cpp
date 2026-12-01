@@ -40,7 +40,7 @@ const char* const kUsage =
     "  --defender PLAYER   who plays the defender (default deep)\n"
     "                      PLAYER is human, random, fast (one-ply AI) or deep (AI that\n"
     "                      looks at the opponent's reply)\n"
-    "  --samples N         deep players: dice samples per candidate placement\n"
+    "  --samples N         deep players: playouts per candidate placement\n"
     "  --candidates N      deep players: placements examined in depth\n"
     "  --seed N            dice and player seed (default 1)\n"
     "  --batch N           play N battles and print the outcome table\n"
@@ -420,7 +420,7 @@ int main(int argc, char** argv) {
         else if (arg == "--suite") suite = value();
         else if (arg == "--compare") comparing = true;
         else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(value().c_str()));
-        else if (arg == "--samples") deep.reply_samples = std::atoi(value().c_str());
+        else if (arg == "--samples") deep.playouts = std::atoi(value().c_str());
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);

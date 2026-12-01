@@ -398,39 +398,39 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
     }
 }
 
-// How a placement turns out for `me`: roll the strike phase that follows it,
-// let the opponent make its best one-ply reply, and evaluate.
-double BattleAi::after_reply(const BattleState& placed, Side me, std::uint64_t dice_seed) {
+// How a placement turns out for `me`: the rest of the battle played out
+// once, both sides playing one-ply with a shallow strike search.
+double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed) const {
+    BattleAiConfig quick;
+    quick.scorer = config_.scorer;
+    quick.seed = dice_seed;
+    quick.strike_depth = 0;
+    quick.maneuver_orderings = 2;
+    BattleAi attacker(quick), defender(quick);
     std::mt19937_64 dice(dice_seed);
     BattleState s = placed;
-    while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
-        if (to_act(s) == Actor::Chance) {
-            apply(s, chance_outcome(s, uniform01(dice)));
-        } else {
-            apply(s, choose_strike(s, 0));
-        }
+    while (s.phase != Phase::Over) {
+        const Actor actor = to_act(s);
+        if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
+        else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
     }
-    if (s.phase == Phase::Over) return config_.scorer(s).of(me);
-
-    // The opponent to move. It picks by its own one-ply judgement; what
-    // matters here is how that leaves `me`.
-    std::vector<Plan> replies;
-    one_ply_plans(s, {}, 2, replies);
-    const auto best = std::max_element(replies.begin(), replies.end(),
-                                       [](const Plan& a, const Plan& b) { return a.value < b.value; });
-    return evaluate(best->end, me);
+    return config_.scorer(s).of(me);
 }
 
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
     std::vector<Plan> plans;
     one_ply_plans(start, {}, config_.maneuver_orderings, plans);
-    if (config_.reply_samples > 0) {
-        one_ply_plans(start, {2.0, 0.5}, 2, plans);  // press forward
-        one_ply_plans(start, {0.3, 2.0}, 2, plans);  // hold back
+    if (config_.playouts > 0) {
+        // Variety matters more than polish here: the playouts do the judging.
+        one_ply_plans(start, {}, 4, plans);
+        for (const Style& style : {Style{2.0, 0.5}, Style{4.0, 0.2}, Style{1.0, 0.0},    // press forward
+                                   Style{0.3, 2.0}, Style{0.1, 3.0}, Style{1.0, 3.0},    // hold back
+                                   Style{-1.0, 1.0}})                                    // keep away
+            one_ply_plans(start, style, 3, plans);
     }
     std::sort(plans.begin(), plans.end(), [](const Plan& a, const Plan& b) { return a.value > b.value; });
-    if (config_.reply_samples == 0 || plans.size() == 1) return plans.front().actions;
+    if (config_.playouts == 0 || plans.size() == 1) return plans.front().actions;
 
     // Only the most promising by one-ply value are examined in depth.
     if (plans.size() > static_cast<std::size_t>(config_.candidates)) plans.resize(static_cast<std::size_t>(config_.candidates));
@@ -442,7 +442,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     double best_value = -std::numeric_limits<double>::infinity();
     for (const Plan& p : plans) {
         double total = 0;
-        for (int k = 0; k < config_.reply_samples; ++k) total += after_reply(p.end, me, base + static_cast<std::uint64_t>(k));
+        for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k));
         if (total > best_value) best_value = total, best = &p;
     }
     return best->actions;

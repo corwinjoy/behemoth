@@ -1,0 +1,302 @@
+# 300 match-ups sampled by battle_gen from the legion simulation (mostly evenly matched).
+# For comparing AI versions:  battle_lab --suite tests/scenarios/sampled.txt --batch 4 --compare --attacker deep+x --defender deep
+plains left A: ranger titan troll troll lion lion ogre | D: angel gorgon gorgon cyclops cyclops
+plains right A: cyclops cyclops | D: lion centaur centaur | reinforce=centaur,lion
+brush bottom A: titan troll lion centaur ogre ogre ogre | D[200]: titan troll troll centaur ogre ogre
+jungle left A: angel cyclops cyclops cyclops centaur | D: angel cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+woods right A: ranger ranger titan warbear centaur | D: warbear lion lion centaur centaur centaur | summon=angel reinforce=centaur,warbear
+woods left A: centaur centaur centaur | D: centaur centaur centaur | reinforce=centaur,warbear
+hills left A: cyclops gargoyle gargoyle | D: ogre ogre | summon=angel reinforce=ogre
+brush bottom A: warlock warlock titan ogre ogre cyclops | D: angel gorgon gorgon gorgon cyclops cyclops ogre | reinforce=cyclops,gargoyle,gorgon
+brush bottom A: guardian warlock warlock warlock titan centaur | D: angel gorgon cyclops cyclops troll | summon=angel reinforce=cyclops,gargoyle,gorgon
+marsh right A: ranger lion lion centaur centaur | D: ranger warbear troll troll ogre ogre | reinforce=ogre,ranger,troll
+plains right A: angel cyclops cyclops gargoyle gargoyle | D: angel troll troll gargoyle gargoyle
+plains left A: angel cyclops cyclops gargoyle gargoyle centaur centaur | D: angel gorgon cyclops cyclops lion centaur centaur | summon=angel reinforce=centaur,lion
+marsh right A: titan troll troll lion ogre ogre | D: titan troll troll ogre ogre ogre | summon=angel reinforce=ogre,ranger,troll
+jungle left A: angel gorgon cyclops cyclops gargoyle gargoyle | D: angel cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+desert right A: ranger lion lion | D: troll ogre ogre
+brush bottom A: troll troll ogre | D: cyclops cyclops | summon=angel reinforce=cyclops,gargoyle,gorgon
+swamp bottom A: troll troll gargoyle gargoyle ogre ogre | D: troll troll troll ogre ogre | summon=angel reinforce=troll,wyvern
+brush right A: angel gargoyle gargoyle centaur centaur centaur cyclops | D: angel cyclops gargoyle gargoyle ogre ogre ogre | summon=angel reinforce=cyclops,gargoyle
+swamp bottom A: angel gorgon behemoth cyclops gargoyle | D: cyclops cyclops gargoyle gargoyle lion
+plains left A: cyclops cyclops | D: ogre ogre centaur | summon=angel reinforce=centaur
+brush right A: ranger ranger ranger titan troll centaur | D[100]: titan lion lion centaur ogre ogre | summon=angel
+desert left A: ranger ranger titan lion lion | D: angel cyclops cyclops cyclops gargoyle gargoyle | summon=angel
+brush bottom A[100]: wyvern warlock titan troll troll troll | D: ranger titan lion lion lion centaur
+marsh bottom A: cyclops gargoyle gargoyle | D: lion lion centaur centaur centaur
+tower bottom A: angel gorgon gorgon cyclops | D: guardian centaur centaur centaur | summon=angel reinforce=centaur,gargoyle,guardian,ogre
+marsh left A: angel gorgon gorgon cyclops cyclops cyclops | D: ranger titan troll troll lion ogre | summon=angel reinforce=ogre,ranger,troll
+desert right A[200]: titan troll centaur ogre ogre | D[300]: titan centaur ogre ogre | summon=angel
+woods left A: warlock warlock titan troll troll | D: centaur centaur | reinforce=centaur
+brush left A: gargoyle lion lion centaur centaur ogre | D: gorgon cyclops cyclops ranger | summon=angel reinforce=cyclops,gargoyle,gorgon
+tower bottom A: cyclops gargoyle gargoyle | D: gargoyle ogre ogre | summon=angel reinforce=centaur,gargoyle,ogre
+desert bottom A: angel gorgon cyclops cyclops cyclops gargoyle | D: guardian warbear lion lion centaur centaur centaur | summon=angel reinforce=lion
+woods bottom A: lion lion centaur centaur | D: centaur centaur centaur centaur | reinforce=centaur,warbear
+tower bottom A[100]: titan troll ogre ogre ogre gargoyle | D[200]: titan centaur centaur ogre | summon=angel reinforce=centaur,gargoyle,ogre,warlock
+tower bottom A: guardian titan lion lion lion ogre | D: angel gorgon gorgon cyclops cyclops ogre | reinforce=centaur,gargoyle,ogre
+brush right A: gargoyle lion centaur centaur | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+brush left A: gargoyle gargoyle | D: gorgon cyclops cyclops ranger | reinforce=cyclops,gargoyle,gorgon
+brush bottom A: angel cyclops gargoyle centaur centaur | D: angel cyclops cyclops gargoyle gargoyle centaur | summon=angel reinforce=cyclops,gargoyle,gorgon
+plains right A[100]: ranger titan troll troll ogre ogre | D: angel gorgon gorgon cyclops cyclops centaur centaur | reinforce=centaur,lion
+hills right A: centaur centaur centaur | D: ogre ogre ogre | summon=angel reinforce=minotaur,ogre
+marsh right A: ranger ranger lion lion centaur centaur | D: troll ogre | reinforce=ogre,troll
+marsh bottom A: angel cyclops cyclops gargoyle gargoyle centaur | D[300]: titan troll centaur ogre ogre | summon=angel reinforce=ogre,troll
+jungle bottom A: warbear warbear lion centaur centaur centaur | D: cyclops gargoyle gargoyle lion lion | reinforce=cyclops,gargoyle
+plains bottom A: angel cyclops cyclops gargoyle gargoyle gargoyle ogre | D: angel gargoyle gargoyle centaur centaur | summon=angel reinforce=centaur,lion
+brush bottom A: angel gorgon cyclops cyclops centaur centaur | D: angel gorgon cyclops cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle,gorgon
+woods bottom A: angel cyclops troll gargoyle gargoyle ogre ogre | D: centaur centaur centaur centaur | reinforce=centaur,warbear
+plains bottom A: ogre ogre ogre warlock | D: cyclops cyclops gargoyle gargoyle | summon=angel
+brush bottom A: gargoyle gargoyle | D: angel gorgon cyclops cyclops centaur | reinforce=cyclops,gargoyle,gorgon
+hills right A: gargoyle gargoyle lion lion centaur centaur | D[200]: ranger ranger titan minotaur minotaur ogre | reinforce=minotaur,ogre,unicorn
+brush right A: angel gorgon gorgon gorgon cyclops cyclops cyclops | D: angel gorgon gorgon gorgon cyclops cyclops cyclops | reinforce=cyclops,gargoyle,gorgon
+brush left A: ranger lion lion | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+tundra left A: troll troll | D: troll troll ogre | reinforce=troll,warbear
+plains bottom A: angel cyclops cyclops gargoyle centaur | D: cyclops cyclops ranger | reinforce=centaur,lion,ranger
+plains right A: lion centaur centaur centaur | D: ranger ranger gargoyle lion lion | summon=angel reinforce=centaur,lion,ranger
+hills right A: angel gorgon gorgon gorgon gorgon centaur | D: titan troll lion lion ogre ogre ogre | summon=angel reinforce=minotaur,ogre
+marsh left A: gorgon cyclops cyclops gargoyle gargoyle centaur ogre | D: ranger troll troll ogre ogre | summon=angel reinforce=ogre,ranger,troll
+hills left A: centaur centaur centaur | D: centaur centaur
+swamp bottom A: cyclops cyclops gargoyle gargoyle | D: troll troll troll | summon=angel reinforce=troll,wyvern
+swamp bottom A: troll ogre ogre ogre | D: cyclops gargoyle gargoyle centaur
+marsh bottom A: ranger troll troll ogre | D: ranger troll troll gargoyle | summon=angel reinforce=ogre,ranger,troll
+hills left A: cyclops cyclops | D: gargoyle gargoyle warlock
+jungle left A: guardian titan troll troll centaur guardian | D: angel cyclops cyclops gargoyle gargoyle centaur centaur | summon=angel reinforce=cyclops,gargoyle
+plains left A: angel gorgon gorgon gorgon gorgon cyclops cyclops | D[200]: warlock ranger ranger ranger titan ogre cyclops | summon=angel reinforce=centaur,lion,ranger
+brush bottom A[200]: warlock warlock ranger titan troll troll gargoyle | D: lion centaur centaur
+plains right A: ranger ranger titan warbear warbear troll troll | D: warlock ranger ranger titan centaur ogre ogre | summon=angel reinforce=centaur,lion,ranger
+mountains left A: troll troll ogre ogre | D[300]: ranger ranger titan minotaur troll | reinforce=lion,minotaur
+brush left A: angel guardian cyclops cyclops cyclops gargoyle gargoyle | D: angel gorgon gorgon gorgon cyclops cyclops | reinforce=cyclops,gargoyle,gorgon
+plains bottom A: angel cyclops gargoyle gargoyle centaur centaur | D: lion lion | reinforce=centaur,lion,ranger
+plains left A[200]: titan troll troll centaur ogre ogre ogre | D: angel gargoyle gargoyle centaur centaur centaur | summon=angel reinforce=centaur,lion
+brush left A: ranger titan troll lion lion lion ogre | D: angel gorgon gorgon gorgon cyclops | reinforce=cyclops,gargoyle,gorgon
+woods bottom A: ranger ranger ranger | D: minotaur lion lion centaur centaur centaur | reinforce=centaur,warbear
+brush left A: gorgon cyclops cyclops | D: centaur centaur
+marsh bottom A[300]: ranger ranger titan troll lion | D: warlock ranger ranger titan troll troll | summon=angel reinforce=ogre,ranger,troll
+brush left A: ogre ogre ogre | D: troll ogre ogre ogre | summon=angel
+marsh left A: angel gorgon cyclops cyclops cyclops | D: angel gorgon gorgon cyclops cyclops
+tower bottom A: angel cyclops cyclops gargoyle gargoyle centaur | D[300]: guardian titan centaur ogre | summon=angel reinforce=centaur,gargoyle,guardian,ogre,warlock
+brush bottom A[200]: ranger ranger titan lion lion | D: angel cyclops gargoyle gargoyle ogre ogre | reinforce=cyclops,gargoyle
+brush right A: centaur centaur | D: centaur centaur | summon=angel
+marsh left A: gargoyle ogre ogre ogre | D: gargoyle gargoyle | summon=angel
+brush bottom A: angel cyclops cyclops gargoyle gargoyle lion | D: gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+brush bottom A: centaur centaur | D: ogre ogre | summon=angel
+hills bottom A: troll ogre ogre | D: ogre ogre ogre lion | summon=angel reinforce=minotaur,ogre
+marsh right A: troll ogre | D: troll ogre ogre | summon=angel reinforce=ogre,troll
+jungle bottom A: titan lion lion lion centaur ogre ogre | D: ranger titan troll troll centaur
+brush right A: warlock warlock | D: ogre ogre cyclops | summon=angel reinforce=cyclops,gargoyle
+woods bottom A: cyclops cyclops ogre | D: warbear centaur centaur centaur | reinforce=centaur,warbear
+brush bottom A: troll ogre ogre ogre | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+desert left A: troll troll ogre ogre | D: cyclops gargoyle gargoyle
+marsh bottom A: ranger lion lion | D[200]: warlock ranger ranger titan troll troll minotaur | reinforce=ogre,ranger,troll
+tower bottom A: troll troll ogre ogre | D: cyclops cyclops gargoyle gargoyle ogre | summon=angel reinforce=centaur,gargoyle,ogre
+brush bottom A: ogre ogre ogre | D: gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle
+plains bottom A: wyvern warlock ranger titan troll troll troll | D: warlock ranger ranger ranger ranger titan lion | summon=angel reinforce=centaur,lion,ranger
+plains right A: angel gorgon cyclops cyclops gargoyle gargoyle centaur | D: centaur centaur centaur | reinforce=centaur,lion
+plains left A: ranger ranger troll troll ogre ogre ogre | D: angel cyclops cyclops troll troll
+brush left A[300]: warlock titan lion lion ogre ogre gargoyle | D: angel gorgon cyclops cyclops troll troll gorgon | summon=angel reinforce=cyclops,gargoyle,gorgon
+brush bottom A: angel gorgon cyclops cyclops ogre ogre | D: angel cyclops gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle
+brush left A: ranger troll troll ogre | D: cyclops gargoyle gargoyle lion centaur centaur | reinforce=cyclops,gargoyle
+swamp right A[100]: ranger ranger ranger titan lion ogre | D: gorgon gorgon
+brush right A[100]: warlock titan troll ogre ogre | D: angel cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle
+jungle left A: angel gorgon gorgon cyclops cyclops | D: angel cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+marsh bottom A: ogre ogre | D: centaur centaur | summon=angel
+marsh right A: angel cyclops gargoyle gargoyle ogre ogre | D[300]: warlock titan lion ogre ogre | reinforce=ogre,troll
+plains bottom A: ranger lion lion centaur centaur | D: ranger lion lion centaur | reinforce=centaur,lion,ranger
+mountains left A: lion lion lion | D: minotaur lion lion | reinforce=lion,minotaur
+woods left A: lion lion centaur centaur | D: warbear centaur centaur centaur | reinforce=centaur,warbear
+brush bottom A: ranger lion lion | D: ranger lion lion
+marsh right A: gargoyle gargoyle gargoyle | D: lion centaur centaur centaur
+jungle left A: ranger ranger lion lion gargoyle | D: cyclops cyclops gargoyle gargoyle lion centaur centaur | reinforce=cyclops,gargoyle
+mountains left A: ranger ranger gargoyle gargoyle lion lion | D: ranger minotaur gargoyle lion lion centaur centaur | reinforce=lion,minotaur
+jungle bottom A: gorgon cyclops cyclops gargoyle | D: cyclops cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+brush right A: ranger titan lion lion ogre ogre | D: angel cyclops cyclops gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle,gorgon
+plains right A: angel gorgon gorgon cyclops centaur | D[200]: wyvern wyvern ranger ranger titan troll centaur | reinforce=centaur,lion,ranger
+tower bottom A[200]: warlock titan troll troll troll | D: ranger ranger minotaur gargoyle lion lion | summon=angel reinforce=centaur,gargoyle,ogre
+brush bottom A: angel guardian cyclops cyclops cyclops gargoyle gargoyle | D: griffon ranger ranger lion lion lion
+brush bottom A: ranger lion lion lion centaur centaur | D: cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+plains right A: cyclops gargoyle gargoyle | D: ogre ogre gorgon
+marsh right A[300]: titan lion centaur centaur ogre ogre | D: troll ogre ogre | summon=angel reinforce=ogre,troll
+marsh bottom A[100]: ranger ranger ranger titan lion lion | D: ranger ranger ranger titan | summon=angel reinforce=ogre,ranger,troll
+plains left A: angel cyclops cyclops gargoyle gargoyle | D[200]: warlock warlock titan troll troll | summon=angel
+marsh bottom A: angel cyclops gargoyle gargoyle ogre | D: angel gargoyle gargoyle centaur centaur
+jungle bottom A: ranger troll troll ogre ogre | D: angel cyclops cyclops cyclops gargoyle gargoyle gargoyle | summon=angel reinforce=behemoth,cyclops,gargoyle
+plains bottom A: cyclops troll troll gargoyle gargoyle ogre | D: warbear lion centaur centaur centaur | summon=angel reinforce=centaur,lion
+brush bottom A: cyclops gargoyle gargoyle | D: titan centaur centaur centaur ogre
+brush bottom A: angel cyclops cyclops gargoyle gargoyle ogre | D: angel cyclops gargoyle gargoyle centaur centaur | reinforce=cyclops,gargoyle
+hills right A: lion lion centaur centaur centaur | D: minotaur minotaur lion lion centaur | summon=angel reinforce=minotaur,ogre,unicorn
+plains right A: angel ranger minotaur cyclops cyclops lion lion | D: angel gorgon cyclops cyclops cyclops centaur | reinforce=centaur
+jungle bottom A: angel gorgon cyclops cyclops cyclops lion | D: gargoyle gargoyle | reinforce=cyclops,gargoyle
+marsh right A: cyclops cyclops gargoyle gargoyle | D: angel behemoth cyclops cyclops cyclops
+plains right A: angel cyclops cyclops cyclops gargoyle gargoyle | D: angel cyclops gargoyle gargoyle ogre ogre troll | summon=angel
+swamp left A: angel gorgon gorgon gorgon cyclops | D: ogre ogre
+plains left A: centaur centaur | D: ogre ogre
+marsh left A: angel cyclops cyclops cyclops gargoyle gargoyle | D: gorgon cyclops cyclops cyclops gargoyle gargoyle
+marsh right A: ranger minotaur lion lion centaur | D: angel gorgon cyclops cyclops gargoyle gargoyle | summon=angel
+brush left A: ranger lion lion centaur centaur | D: troll troll ogre ogre warlock
+brush right A: warlock warlock titan troll centaur centaur | D: ogre ogre | summon=angel
+plains left A: centaur centaur | D: gargoyle gargoyle | summon=angel
+desert left A: guardian minotaur troll ogre ogre ogre | D[300]: warlock ranger ranger titan ogre
+marsh left A: titan troll troll ogre ogre ogre | D: cyclops gargoyle gargoyle
+brush bottom A: titan lion lion centaur centaur ogre ogre | D: ogre ogre
+woods left A: ranger ranger titan lion ogre cyclops | D[100]: titan warbear warbear troll troll lion lion | summon=angel reinforce=centaur,unicorn,warbear
+plains left A: ogre ogre ogre warbear | D: ranger lion centaur centaur | summon=angel reinforce=centaur,lion,ranger
+swamp left A: gargoyle ogre | D: lion lion | summon=angel
+desert bottom A: troll ogre ogre | D: gargoyle gargoyle
+marsh left A: titan troll lion ogre ogre ogre | D[100]: warlock titan troll troll centaur lion | summon=angel reinforce=ogre,ranger,troll
+brush right A: angel gorgon gorgon cyclops cyclops cyclops troll | D[100]: guardian guardian ranger titan troll lion | summon=angel
+brush right A: gargoyle centaur centaur | D: centaur centaur centaur | summon=angel
+brush left A: guardian centaur centaur centaur | D[300]: titan troll lion lion centaur | summon=angel
+mountains right A: centaur centaur angel | D: titan minotaur lion lion centaur | reinforce=lion,minotaur
+tower bottom A: ogre ogre minotaur | D: gargoyle gargoyle ogre | reinforce=centaur,gargoyle,ogre
+brush right A: centaur centaur centaur | D: cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+marsh right A: ogre ogre centaur | D: gorgon cyclops gargoyle gargoyle | summon=angel
+woods left A: lion centaur centaur centaur lion | D: warbear centaur centaur centaur | summon=angel reinforce=centaur,warbear
+jungle bottom A[100]: guardian warlock warlock warlock titan | D: angel gorgon gorgon cyclops cyclops cyclops centaur | summon=angel reinforce=behemoth,cyclops,gargoyle
+plains left A: warlock titan troll troll ogre ogre | D: angel ranger cyclops lion lion centaur | summon=angel reinforce=centaur,lion,ranger
+plains right A: lion lion ogre | D: centaur centaur centaur | summon=angel reinforce=centaur,lion
+marsh left A: angel gorgon cyclops cyclops cyclops centaur | D: angel cyclops cyclops gargoyle gargoyle lion
+brush right A: gargoyle gargoyle lion | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+hills left A: ranger troll troll gargoyle ogre ogre | D: minotaur minotaur troll troll ogre ogre ogre | reinforce=minotaur,ogre,unicorn
+hills right A: centaur centaur | D: warlock titan lion centaur centaur ogre ogre | reinforce=ogre
+plains right A: ogre ogre | D: ogre ogre | summon=angel
+woods left A: cyclops gargoyle gargoyle | D: centaur centaur centaur | summon=angel reinforce=centaur,warbear
+plains left A: ogre ogre | D: gorgon cyclops cyclops cyclops gargoyle gargoyle ogre
+brush right A[100]: titan lion centaur centaur centaur ogre | D[100]: titan lion centaur centaur ogre | summon=angel
+brush right A: angel gargoyle gargoyle centaur centaur | D: angel cyclops gargoyle gargoyle centaur | summon=angel reinforce=cyclops,gargoyle
+plains bottom A: titan centaur centaur ogre | D: angel gargoyle lion centaur centaur | reinforce=centaur,lion
+plains left A: ranger ranger ranger | D: guardian ranger ranger lion centaur | summon=angel reinforce=centaur,lion,ranger
+plains right A: angel gargoyle gargoyle centaur centaur | D[100]: titan lion centaur centaur ogre ogre | summon=angel reinforce=centaur,lion
+woods bottom A: angel gargoyle gargoyle lion centaur centaur centaur | D: lion centaur centaur centaur | reinforce=centaur,warbear
+swamp left A: cyclops gargoyle gargoyle centaur | D: angel cyclops gargoyle ogre | summon=angel
+plains right A: gargoyle gargoyle | D: centaur centaur centaur | summon=angel reinforce=centaur,lion
+marsh bottom A: troll troll ogre ogre | D: ogre ogre ranger | summon=angel reinforce=ogre,ranger,troll
+swamp right A: angel cyclops gargoyle gargoyle ogre | D: titan troll troll centaur ogre ogre | summon=angel reinforce=troll
+brush bottom A: gargoyle gargoyle | D: ogre ogre
+tower bottom A: angel gorgon cyclops cyclops cyclops | D[100]: warlock titan troll troll ogre ogre | summon=angel reinforce=centaur,gargoyle,ogre,warlock
+jungle right A: angel cyclops gargoyle ogre ogre | D: angel cyclops cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle
+plains right A: gargoyle gargoyle lion | D: centaur centaur ranger | summon=angel reinforce=centaur,lion,ranger
+swamp bottom A[100]: titan troll troll lion ogre ogre ogre | D: angel cyclops cyclops lion lion
+tower bottom A: ogre ogre | D: ogre ogre | reinforce=centaur,gargoyle,ogre
+marsh right A: ranger titan troll troll ogre ogre | D: angel gorgon cyclops cyclops cyclops
+plains bottom A: lion centaur centaur | D: lion centaur centaur | reinforce=centaur,lion
+plains left A: guardian lion lion centaur centaur centaur gargoyle | D: warlock warlock titan troll lion lion ogre | summon=angel reinforce=centaur,lion,ranger
+brush right A: angel gargoyle gargoyle ogre ogre | D: angel gorgon cyclops cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle,gorgon
+desert left A: gorgon cyclops cyclops gargoyle gargoyle | D: ranger gargoyle lion lion lion centaur centaur | reinforce=griffon,lion
+desert bottom A: angel cyclops cyclops gargoyle gargoyle centaur centaur | D: angel gorgon gorgon cyclops cyclops ogre
+tower bottom A: titan lion centaur centaur centaur ogre | D: warlock titan troll centaur ogre ogre | reinforce=centaur,gargoyle,ogre,warlock
+plains right A: ogre ogre ogre | D: cyclops gargoyle gargoyle ogre gorgon
+jungle bottom A[100]: ranger titan troll troll ogre | D: angel cyclops gargoyle gargoyle centaur centaur | summon=angel reinforce=cyclops,gargoyle
+jungle right A: warbear warbear centaur centaur centaur ogre | D: cyclops cyclops gargoyle gargoyle lion | summon=angel reinforce=cyclops,gargoyle
+plains left A: titan centaur centaur ogre ogre | D[100]: titan lion centaur centaur ogre | summon=angel reinforce=centaur,lion
+tower bottom A[100]: titan lion lion centaur centaur ogre ogre | D: warlock titan centaur centaur ogre | reinforce=centaur,gargoyle,ogre,warlock
+plains left A[100]: warlock ranger ranger ranger titan | D: ranger ranger lion lion | summon=angel reinforce=centaur,lion,ranger
+hills bottom A: cyclops gargoyle gargoyle | D: minotaur minotaur lion lion | summon=angel reinforce=minotaur,ogre,unicorn
+woods left A[200]: warlock ranger titan troll troll lion lion | D: centaur centaur centaur | summon=angel reinforce=centaur,warbear
+jungle bottom A: gargoyle gargoyle lion centaur centaur centaur | D: cyclops cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle
+plains right A[100]: titan troll centaur ogre ogre | D: titan lion centaur centaur ogre | reinforce=centaur,lion
+marsh right A: angel gargoyle gargoyle centaur centaur | D[300]: titan troll centaur centaur ogre ogre | reinforce=ogre,troll
+hills left A: titan troll troll troll centaur ogre | D: angel cyclops gargoyle gargoyle ogre ogre | reinforce=ogre
+jungle bottom A: warlock titan lion centaur centaur centaur ogre | D: angel cyclops cyclops cyclops gargoyle gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+brush bottom A: titan troll centaur centaur ogre ogre ogre | D: angel cyclops gargoyle gargoyle centaur centaur | reinforce=cyclops,gargoyle
+marsh right A[300]: warlock titan troll centaur centaur ogre ogre | D: angel troll gargoyle gargoyle ogre ogre | summon=angel reinforce=ogre,troll
+brush right A: lion lion centaur centaur centaur | D: cyclops gargoyle gargoyle centaur centaur | summon=angel reinforce=cyclops,gargoyle
+desert bottom A: ogre ogre ogre | D: troll ogre ogre
+plains left A: lion lion centaur centaur | D: lion lion centaur centaur | summon=angel reinforce=centaur,lion,ranger
+plains bottom A: centaur centaur | D: centaur centaur centaur | summon=angel reinforce=centaur,lion
+brush left A: ogre ogre ogre | D: cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+plains bottom A: troll troll | D: gargoyle gargoyle
+marsh left A[300]: guardian warlock titan lion lion lion | D: ogre ogre | reinforce=ogre,troll
+swamp bottom A: ranger troll troll | D: angel wyvern cyclops troll troll troll | summon=angel reinforce=troll,wyvern
+marsh bottom A: gorgon gorgon gorgon | D[100]: ranger ranger ranger ranger titan | reinforce=ogre,ranger,troll
+plains bottom A: angel cyclops troll troll gargoyle gargoyle | D: ranger titan lion lion ogre ogre angel | summon=angel reinforce=centaur,lion,ranger
+marsh bottom A: ranger ranger | D: troll troll ogre ogre ogre | summon=angel reinforce=ogre,ranger,troll
+jungle left A: lion lion centaur centaur ogre | D: cyclops cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+brush bottom A: angel gorgon gorgon cyclops cyclops gargoyle gargoyle | D: angel cyclops gargoyle gargoyle centaur centaur centaur | reinforce=cyclops,gargoyle
+plains right A: lion lion lion | D: gargoyle lion lion centaur centaur | reinforce=centaur,lion,ranger
+brush left A: ogre ogre | D: lion centaur centaur centaur
+marsh right A: angel gorgon cyclops cyclops gargoyle centaur centaur | D[100]: ranger titan warbear warbear troll troll | reinforce=ogre,ranger,troll
+tundra right A: troll ogre ogre ogre | D[100]: warlock ranger titan warbear troll troll lion | reinforce=troll,warbear
+woods right A: gargoyle lion lion centaur centaur | D: gargoyle centaur centaur centaur | reinforce=centaur,warbear
+marsh left A[200]: warlock titan lion lion lion ogre ogre | D: warlock warlock warlock titan centaur | summon=angel
+marsh bottom A: warbear centaur centaur centaur | D: cyclops gargoyle gargoyle centaur
+brush bottom A: cyclops gargoyle gargoyle gargoyle lion | D: angel gorgon cyclops cyclops warbear | summon=angel reinforce=cyclops,gargoyle,gorgon
+jungle right A: angel cyclops gargoyle gargoyle gargoyle ogre ogre | D: angel cyclops cyclops gargoyle gargoyle lion | reinforce=cyclops,gargoyle
+plains bottom A: angel minotaur gargoyle gargoyle gargoyle lion | D: warlock ranger ranger ranger titan troll | summon=angel reinforce=centaur,lion,ranger
+woods bottom A: titan centaur centaur ogre ogre | D: centaur centaur centaur | summon=angel reinforce=centaur,warbear
+plains right A: ranger troll troll | D: angel cyclops gargoyle gargoyle lion centaur centaur | summon=angel reinforce=centaur,lion
+brush left A: titan lion centaur centaur ogre | D: angel cyclops gargoyle gargoyle ogre ogre | summon=angel reinforce=cyclops,gargoyle
+plains right A: angel cyclops cyclops gargoyle gargoyle ogre ogre | D: angel gorgon cyclops cyclops gargoyle gargoyle | summon=angel
+marsh bottom A: centaur centaur centaur | D[100]: titan troll centaur centaur centaur ogre ogre | reinforce=ogre,troll
+woods bottom A[300]: titan troll troll ogre ogre ogre | D: warbear warbear lion centaur centaur centaur | reinforce=centaur,unicorn,warbear
+woods left A: cyclops cyclops cyclops | D: lion lion lion centaur centaur centaur | reinforce=centaur,warbear
+plains left A: titan lion centaur centaur ogre ogre | D: titan troll lion centaur centaur ogre ogre | summon=angel reinforce=centaur,lion
+swamp left A: ogre ogre ogre | D: cyclops cyclops | summon=angel
+brush left A: ogre ogre | D: gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+marsh right A: angel gargoyle gargoyle ogre ogre | D: troll ogre ogre lion | reinforce=ogre,troll
+tower bottom A: angel gargoyle lion lion lion | D[300]: warlock titan centaur centaur ogre | summon=angel reinforce=centaur,gargoyle,ogre,warlock
+jungle left A: angel gorgon gorgon behemoth cyclops cyclops cyclops | D: gorgon cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+mountains bottom A: angel gargoyle gargoyle centaur centaur | D[100]: titan minotaur lion lion centaur centaur | reinforce=lion,minotaur
+brush left A[100]: warlock ranger titan troll troll ogre ogre | D: angel gorgon cyclops cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle,gorgon
+marsh left A: gargoyle gargoyle | D: gargoyle gargoyle
+brush right A: troll troll ogre ogre troll | D: cyclops gargoyle gargoyle ogre ogre | summon=angel reinforce=cyclops,gargoyle
+brush bottom A: angel cyclops gargoyle gargoyle centaur | D: angel cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+jungle bottom A: ogre ogre | D: gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+hills bottom A: troll ogre ogre ogre | D: ogre ogre ogre | reinforce=minotaur,ogre
+brush bottom A: titan troll centaur ogre ogre | D: angel cyclops gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle
+plains bottom A: angel gorgon gorgon gorgon gorgon gorgon | D: ranger lion lion centaur centaur centaur centaur | summon=angel reinforce=centaur,lion,ranger
+marsh right A: ranger ranger troll troll troll | D: ranger ranger lion lion centaur centaur lion | summon=angel reinforce=ogre,ranger,troll
+plains left A: angel gorgon gorgon cyclops cyclops ogre | D: ranger ranger ranger titan troll troll centaur | summon=angel reinforce=centaur,lion,ranger
+brush left A: ranger ranger ranger troll troll troll | D: angel gorgon gorgon gorgon cyclops | summon=angel reinforce=cyclops,gargoyle,gorgon
+plains bottom A: angel cyclops gargoyle gargoyle ogre ogre ranger | D: ogre ogre ogre | summon=angel
+woods left A: cyclops cyclops gargoyle gargoyle | D[300]: titan lion lion centaur centaur ogre ogre | reinforce=centaur
+marsh bottom A[100]: warlock warlock ranger titan minotaur lion lion | D: angel gorgon gorgon cyclops cyclops cyclops | summon=angel
+jungle right A: angel cyclops gargoyle gargoyle ogre | D: angel cyclops cyclops gargoyle gargoyle angel | reinforce=cyclops,gargoyle
+marsh right A: guardian warbear lion lion centaur centaur centaur | D: gorgon gorgon gorgon cyclops cyclops
+desert right A: cyclops cyclops gargoyle | D: lion lion centaur centaur | summon=angel reinforce=lion
+marsh left A: angel cyclops gargoyle gargoyle ogre ogre ogre | D: titan lion lion centaur centaur ogre | summon=angel reinforce=ogre
+marsh left A: warlock titan lion centaur centaur ogre | D: angel gorgon cyclops cyclops ogre ogre ogre | summon=angel reinforce=ogre,troll
+tundra bottom A: titan troll ogre ogre ogre | D[200]: titan troll troll centaur ogre ogre | reinforce=troll,warbear
+jungle bottom A: ogre ogre | D: gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+brush left A: ranger troll troll ogre ogre ogre gargoyle | D: centaur centaur | summon=angel
+swamp right A: gorgon cyclops cyclops gargoyle gargoyle | D: angel gorgon cyclops lion
+tundra right A: titan minotaur troll troll centaur centaur ogre | D: ogre ogre | summon=angel
+plains bottom A: lion lion centaur centaur | D: ranger ranger | summon=angel reinforce=centaur,lion,ranger
+brush left A: angel cyclops cyclops gargoyle gargoyle ogre ogre | D: angel gorgon cyclops cyclops cyclops centaur | summon=angel reinforce=cyclops,gargoyle,gorgon
+brush right A: gargoyle gargoyle | D: gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+mountains bottom A: minotaur ogre ogre | D: gargoyle lion lion centaur centaur | summon=angel reinforce=lion,minotaur
+desert left A: gorgon cyclops cyclops gargoyle gargoyle | D: titan lion lion ogre ogre | reinforce=lion
+plains left A: ranger minotaur lion lion centaur centaur centaur | D[100]: warlock warlock titan troll ogre
+brush right A: troll troll ogre ogre angel | D: angel gorgon cyclops cyclops gargoyle ogre | reinforce=cyclops,gargoyle,gorgon
+brush bottom A: cyclops cyclops cyclops | D: cyclops gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle
+tower bottom A: ranger ranger titan troll troll troll centaur | D: angel guardian gorgon gorgon gorgon lion | reinforce=centaur,gargoyle,guardian,ogre
+plains bottom A: lion lion centaur centaur | D: ranger lion lion | reinforce=centaur,lion,ranger
+hills bottom A[300]: ranger titan warbear troll troll troll centaur | D: centaur centaur
+woods left A[300]: titan troll centaur centaur ogre ogre | D: centaur centaur | reinforce=centaur
+brush bottom A: angel guardian gorgon gorgon gorgon gorgon cyclops | D: angel guardian gorgon gorgon cyclops cyclops cyclops | reinforce=cyclops,gargoyle,gorgon
+brush bottom A: angel cyclops cyclops gargoyle gargoyle ogre ogre | D: ogre ogre troll | summon=angel
+tundra bottom A: troll gargoyle ogre ogre | D: ogre ogre ogre | summon=angel
+brush left A[100]: titan troll centaur ogre ogre | D: angel cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle
+plains left A: centaur centaur ogre | D: lion centaur centaur centaur | summon=angel reinforce=centaur,lion
+jungle right A: cyclops troll troll gargoyle gargoyle ogre | D: cyclops cyclops gargoyle gargoyle gargoyle lion | reinforce=cyclops,gargoyle
+marsh right A: gargoyle gargoyle | D: gargoyle gargoyle
+brush left A: lion lion centaur centaur | D: titan troll troll centaur ogre ogre
+brush right A: angel gorgon cyclops cyclops gargoyle gargoyle | D: angel gorgon gorgon gorgon gorgon gorgon | reinforce=cyclops,gargoyle,gorgon
+brush bottom A: ogre ogre | D: centaur centaur centaur | summon=angel
+brush bottom A: cyclops gargoyle gargoyle | D: lion centaur centaur centaur
+brush left A: troll troll ogre ogre ogre | D: troll troll gargoyle gargoyle ogre ogre | reinforce=cyclops,gargoyle
+brush right A: ogre ogre | D: ogre ogre | summon=angel
+woods left A: centaur centaur gargoyle | D: cyclops gargoyle gargoyle | summon=angel
+desert left A: cyclops cyclops | D: lion centaur centaur | summon=angel reinforce=lion
+marsh left A: ogre ogre | D: troll troll | reinforce=ogre,ranger,troll
+brush right A: cyclops gargoyle gargoyle ogre | D[100]: titan troll troll troll centaur
+mountains bottom A: troll troll | D: lion lion | summon=angel reinforce=lion,minotaur
+hills bottom A: angel cyclops gargoyle gargoyle ogre | D: ogre ogre ogre | reinforce=minotaur,ogre
+brush bottom A: minotaur lion lion centaur centaur | D: warlock ranger titan troll troll
+brush left A: lion centaur centaur centaur | D: centaur centaur troll | summon=angel
+brush bottom A: ranger ranger gargoyle lion lion centaur centaur | D: warbear centaur centaur centaur centaur | summon=angel
+desert bottom A: warbear lion centaur centaur centaur | D: warbear centaur centaur centaur | summon=angel
+hills left A: ogre ogre | D: centaur centaur | summon=angel
+brush left A: centaur centaur warlock | D: cyclops cyclops cyclops | reinforce=cyclops,gargoyle,gorgon
+tower bottom A: cyclops cyclops cyclops | D: cyclops cyclops centaur | summon=angel reinforce=centaur,gargoyle,ogre
+brush right A: gargoyle gargoyle | D: lion lion centaur centaur
+tundra right A: angel cyclops cyclops gargoyle gargoyle | D: warlock ranger titan warbear troll troll | reinforce=troll,warbear

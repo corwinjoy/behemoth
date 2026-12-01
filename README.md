@@ -17,7 +17,13 @@ Set up any battle and watch it, play it, or run it many times:
     build/release/battle_lab --batch 100000 "plains left A: lion lion | D: troll ranger"
 
 A scenario is `<terrain> <left|bottom|right> A[score]: creatures | D[score]: creatures | options`;
-the score sets Titan power. Players are `human` or `random` for now (`--help` for the rest).
+the score sets Titan power. Players are `human`, `random`, `fast` (one-ply AI) or `deep`
+(AI that judges its placements by playing the battle out); `--help` for the rest.
+
+To measure a change to the AI, play two versions against each other, every battle both
+ways round on the same dice:
+
+    build/release/battle_lab --suite tests/scenarios/sampled.txt --batch 6 --compare --attacker deep --defender fast
 
 ## Battle-outcome model
 

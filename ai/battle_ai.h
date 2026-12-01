@@ -32,19 +32,19 @@ struct BattleAiConfig {
     OutcomeScorer scorer = material_scorer;
     int maneuver_orderings = 4;  // unit orders tried per style when planning a maneuver
     int strike_depth = 2;        // strikes with a real choice searched exactly, per decision
-    // Deep planning: the best `candidates` placements are each played forward
-    // `reply_samples` times - dice rolled for the strike phase, then the
-    // opponent's best one-ply reply - and the one that holds up best is kept.
-    // reply_samples = 0 gives the fast one-ply player.
-    int candidates = 6;
-    int reply_samples = 0;
+    // Deep planning: the best `candidates` placements are each judged by
+    // `playouts` complete battles played from them, both sides one-ply, and
+    // the one with the best mean outcome is kept. Every candidate faces the
+    // same dice. playouts = 0 gives the fast one-ply player.
+    int candidates = 12;
+    int playouts = 0;
     std::uint64_t seed = 1;
     bool experiment = false;  // a change under trial: battle_lab --compare deep+x against deep
 
     static BattleAiConfig fast() { return {}; }
     static BattleAiConfig deep() {
         BattleAiConfig c;
-        c.reply_samples = 6;
+        c.playouts = 16;
         return c;
     }
 };
@@ -75,7 +75,7 @@ private:
     };
     void one_ply_plans(const BattleState& start, const Style& style, int orderings, std::vector<Plan>& out);
     std::vector<Action> plan_maneuver(const BattleState& start);
-    double after_reply(const BattleState& placed, Side me, std::uint64_t dice_seed);
+    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed) const;
     Action choose_strike(const BattleState& state, int depth) const;
     double strike_value(const BattleState& state, Side me, int depth) const;
     double value(const BattleState& state, Side me) const;  // scorer if over, else material
