@@ -368,7 +368,7 @@ over the same C++ code and of the author's fluency. Not worth switching for.
 
 ```
 docs/            DESIGN.md, rules/RULES.md
-data/            convert_colossus.py and its generated header (inputs not committed)
+data/            convert_colossus.py (Colossus XML -> engine/data_generated.inc; inputs not committed)
 engine/          rules, state, static tables       (library, no deps)
 ai/              search, evaluation, estimator     (library, depends on engine)
 tools/           cli (play in a terminal), selfplay, bench

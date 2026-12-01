@@ -56,16 +56,21 @@ counts), `DefaultTer.xml` (muster trees), `Battlelands/*.xml` (battle maps).
 - Slain **creatures** are gone for the rest of the game. Slain **lords and
   demi-lords** go back to the caretaker and can be acquired/mustered again
   [3.2, 9.5] — but not until the engagement in which they died is over [12.6].
-- Caretaker stack sizes per creature type: **VERIFY** (not in the rulebook text).
+- Caretaker stack sizes (from Colossus): Titan 6, Angel 18, Archangel 6,
+  Guardian 6, Warlock 6, Behemoth 18, Centaur 25, Colossus 10, Cyclops 28,
+  Dragon 18, Gargoyle 21, Giant 18, Gorgon 25, Griffon 18, Hydra 10, Lion 28,
+  Minotaur 21, Ogre 25, Ranger 28, Serpent 10, Troll 28, Unicorn 12,
+  Warbear 21, Wyvern 18.
 
 ### 1.2 Masterboard [2.1, 7.3–7.5]
 
 96 lands, 11 terrain types (Brush, Desert, Hills, Jungle, Marsh, Mountains,
 Plains, Swamp, Tundra, Woods, Tower). Each border between adjacent lands may
-carry signs that gate movement. Board topology and sign placement: **VERIFY**
-(map only).
+carry signs that gate movement. Board topology and sign placement are taken
+from Colossus (`engine/data_generated.inc`); the tests confirm 96 lands, six
+towers, the sign-pairing rule of [7.3] and full connectivity.
 
-### 1.3 Muster trees [18.2, Mastercharts] — **VERIFY** (from memory)
+### 1.3 Muster trees [18.2, Mastercharts]
 
 Number = how many of the previous creature are needed to muster this one.
 
@@ -86,7 +91,9 @@ Number = how many of the previous creature are needed to muster this one.
 ### 1.4 Battlelands [2.2]
 
 One 27-hex map per terrain, with per-hex hazards, elevations and hexside
-hazards. Maps: **VERIFY** (printed sheets only).
+hazards, taken from Colossus (`engine/data_generated.inc`). Not yet checked
+against the printed sheets — **VERIFY** by eye once the battle lab can draw
+them.
 
 ---
 
@@ -277,8 +284,8 @@ legions are fully revealed.
   phase; the owner chooses order and targets.
 - Roll dice = power. Each die ≥ strike number is a hit.
 - **Strike number** = 4 − attacker skill + defender skill, clamped to 1..6
-  (matches the rulebook examples: skill 2 vs 3 → 5, skill 2 vs 4 → 6).
-  **VERIFY** against the printed Strike Chart.
+  (matches the rulebook examples — skill 2 vs 3 → 5, skill 2 vs 4 → 6 — and
+  Colossus' `BattleStrike.getStrikeNumber`).
 - Hazards may modify dice and skill (§8.6).
 - Hits accumulate for the whole battle; a creature dies when hits ≥ power.
   Damage does not reduce ability. Survivors heal fully after the battle
