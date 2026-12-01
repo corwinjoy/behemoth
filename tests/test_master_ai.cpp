@@ -45,6 +45,38 @@ TEST_CASE("master AI: finishes three-player games and beats two random players")
     CHECK(ai_wins >= games / 2);
 }
 
+TEST_CASE("master AI with lookahead plays a game through against two without") {
+    const auto model = std::make_shared<BattleEstimator>(0);
+    MasterAiConfig deep;
+    deep.rollouts = 4;
+    MasterAi looking(deep, model), plain(MasterAiConfig{}, model);
+    std::mt19937_64 dice(7);
+    GameState s = new_game({200, 400, 600});
+    std::vector<GameAction> actions;
+    while (s.stage != Stage::Over && s.turn < 400) {
+        legal_actions(s, actions);
+        const int actor = to_act(s);
+        const GameAction a = actor == kChance ? actions[dice() % actions.size()] : (actor == 0 ? looking : plain).choose(s);
+        REQUIRE(std::find(actions.begin(), actions.end(), a) != actions.end());
+        apply(s, a);
+    }
+    CHECK(s.stage == Stage::Over);
+}
+
+TEST_CASE("standing: shares sum to one, and more creatures stand better") {
+    GameState s = new_game({100, 300, 500});
+    std::vector<GameAction> actions;
+    while (s.stage == Stage::Setup) {
+        legal_actions(s, actions);
+        apply(s, actions.front());
+    }
+    CHECK(standing(s, 0) + standing(s, 1) + standing(s, 2) == doctest::Approx(1));
+    CHECK(standing(s, 0) == doctest::Approx(1.0 / 3).epsilon(0.02));
+    for (Legion& l : s.legions)
+        if (l.owner == 1) l.creatures[static_cast<std::size_t>(Creature::Lion)] += 2;
+    CHECK(standing(s, 1) > standing(s, 0));
+}
+
 namespace {
 #include "ai/battle_model_generated.inc"
 }

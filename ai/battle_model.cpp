@@ -94,6 +94,8 @@ void battle_outcome_distribution(const BattleSetup& setup, double probability[kO
     for (int c = 0; c < kModelClasses; ++c) probability[c] /= sum;
 }
 
+double outcome_share(int outcome_class) { return kModelShare[outcome_class]; }
+
 BattleEstimate model_estimate(const BattleSetup& setup) {
     double p[kOutcomeClasses];
     battle_outcome_distribution(setup, p);

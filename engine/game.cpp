@@ -351,6 +351,12 @@ void finish_battle(GameState& s) {
 
 }  // namespace
 
+void end_battle(GameState& s, bool time_loss) {
+    s.battle.phase = Phase::Over;
+    s.battle.time_loss = time_loss;
+    finish_battle(s);
+}
+
 // --- queries --------------------------------------------------------------------
 
 BattleSetup battle_setup(const GameState& s, int attacker, int defender, EntrySide side) {

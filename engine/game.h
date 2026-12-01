@@ -137,6 +137,12 @@ void legal_actions(const GameState&, std::vector<GameAction>& out);  // clears `
 double probability(const GameState&, const GameAction& chance_action);
 void apply(GameState&, const GameAction&);
 
+// For simulations that settle battles without playing them: with stage ==
+// Battle, mark the units of `battle` that are to die (alive = false), then
+// call this to end the battle there and book the result. One side at least
+// must be wiped out, unless the attacker is to lose on time.
+void end_battle(GameState&, bool time_loss);
+
 // --- queries ----------------------------------------------------------------
 
 int titan_power_of(const GameState&, int player);

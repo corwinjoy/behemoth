@@ -6,15 +6,18 @@
 //   game_sim --players model+x,model,model --games 6000 --x caution=1.5,points=0.7
 //
 // Players are `ai` (battles estimated by playouts), `model` (the same AI,
-// battles estimated by the fitted model), `ai+x` / `model+x`
-// (MasterAiConfig::experiment on) or `random` (random masterboard play;
-// battles by the battle AI). Seats rotate from
+// battles estimated by the fitted model) or `random` (random masterboard
+// play; battles by the battle AI). Add `+r` for lookahead by rollouts
+// (--rollouts, --horizon, --candidates) and `+x` for the --x weights and
+// MasterAiConfig::experiment: `model+r`, `ai+r+x`. Seats rotate from
 // game to game, so results are per player type and not per Tower.
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -60,7 +63,9 @@ int main(int argc, char** argv) {
     unsigned threads = std::thread::hardware_concurrency();
     unsigned long long seed = 1;
     bool verbose = false;
+    std::string record;  // file for the standing model's training rows
     MasterAiConfig trial;  // what the +x players use
+    int rollouts = 16, horizon = 6, candidates = 6;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto next = [&]() -> std::string {
@@ -80,6 +85,10 @@ int main(int argc, char** argv) {
         else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(next().c_str()));
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
+        else if (arg == "--record") record = next();
+        else if (arg == "--rollouts") rollouts = std::atoi(next().c_str());
+        else if (arg == "--horizon") horizon = std::atoi(next().c_str());
+        else if (arg == "--candidates") candidates = std::atoi(next().c_str());
         else if (arg == "--x") {  // weights for the +x players: points=0.7,caution=1.5
             std::stringstream list(next());
             for (std::string item; std::getline(list, item, ',');) {
@@ -87,7 +96,7 @@ int main(int argc, char** argv) {
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
                 double* field = key == "points" ? &trial.points : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : nullptr;
+                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : nullptr;
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
@@ -97,7 +106,9 @@ int main(int argc, char** argv) {
         }
         else {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
-                                 "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n");
+                                 "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
+                                 "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
+                                 "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n");
             return 2;
         }
     }
@@ -112,6 +123,8 @@ int main(int argc, char** argv) {
     const auto model = std::make_shared<BattleEstimator>(0);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
+    std::FILE* rows = record.empty() ? nullptr : std::fopen(record.c_str(), "w");
+    std::mutex rows_mutex;
     const auto start = std::chrono::steady_clock::now();
     const auto work = [&] {
         for (long g; (g = next_game.fetch_add(1)) < games;) {
@@ -120,9 +133,11 @@ int main(int argc, char** argv) {
             for (int k = 0; k < n; ++k) {
                 Seat& seat = seats[static_cast<std::size_t>(k)];
                 seat.type = types[static_cast<std::size_t>((k + g) % n)];
-                MasterAiConfig config = seat.type.ends_with("+x") ? trial : MasterAiConfig{};
+                const bool x = seat.type.find("+x") != std::string::npos;
+                MasterAiConfig config = x ? trial : MasterAiConfig{};
+                if (seat.type.find("+r") != std::string::npos) config.rollouts = rollouts, config.horizon = horizon, config.candidates = candidates;
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
-                config.experiment = seat.type.ends_with("+x");
+                config.experiment = x;
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
                 seat.rng.seed(config.seed);
             }
@@ -133,8 +148,17 @@ int main(int argc, char** argv) {
             towers.resize(static_cast<std::size_t>(n));
             GameState s = new_game(towers);
             std::vector<GameAction> actions;
-            int shown = 0;
+            int shown = 0, recorded = 0;
+            std::vector<std::array<double, kStandingInputs + 2>> seen;  // turn, player, inputs
             while (s.stage != Stage::Over && s.turn <= turn_limit) {
+                if (rows && s.turn != recorded && s.stage != Stage::Setup) {
+                    recorded = s.turn;
+                    for (int p = 0; p < n; ++p) {
+                        if (!s.players[p].alive) continue;
+                        seen.push_back({static_cast<double>(s.turn), static_cast<double>(p)});
+                        standing_inputs(s, p, seen.back().data() + 2);
+                    }
+                }
                 if (verbose && s.turn != shown && s.stage != Stage::Setup) print_turn(s), shown = s.turn;
                 const int actor = to_act(s);
                 if (actor == kChance) {
@@ -164,11 +188,20 @@ int main(int argc, char** argv) {
             else if (s.winner < 0) ++draws;
             else ++wins[static_cast<std::size_t>((s.winner + g) % n)];
             if (verbose) print_turn(s), std::printf("winner: %d\n", s.winner);
+            if (rows && s.stage == Stage::Over && s.winner >= 0) {
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                for (const auto& row : seen) {
+                    std::fprintf(rows, "%ld\t%d\t%d", g, static_cast<int>(row[0]), static_cast<int>(row[1]) == s.winner);
+                    for (int k = 0; k < kStandingInputs; ++k) std::fprintf(rows, "\t%.4f", row[static_cast<std::size_t>(k) + 2]);
+                    std::fputc('\n', rows);
+                }
+            }
         }
     };
     std::vector<std::thread> pool;
     for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
     for (std::thread& t : pool) t.join();
+    if (rows) std::fclose(rows);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     std::printf("%ld games, %.0f s, mean length %.0f player-turns, %zu battle line-ups estimated\n", games, seconds,

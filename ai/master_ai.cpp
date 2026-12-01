@@ -4,6 +4,9 @@
 #include <cmath>
 #include <limits>
 
+#include "ai/battle_model.h"
+#include "ai/standing_generated.inc"
+
 namespace bh {
 namespace {
 
@@ -69,7 +72,153 @@ double exposure(const GameState& s, int owner, double strength, double value, in
     return (1 - survives) * value;
 }
 
+// Settles the battle that has just begun by a draw from the outcome model:
+// the loser is destroyed and the winner loses creatures at random until it
+// keeps about the share of its value that the drawn class stands for.
+void sample_battle(GameState& s, std::mt19937_64& rng) {
+    double p[kOutcomeClasses];
+    battle_outcome_distribution(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)), p);
+    double u = uniform01(rng);
+    int c = 0;
+    while (c + 1 < kOutcomeClasses && (u -= p[c]) >= 0) ++c;
+    const bool time_loss = c == 7;
+    const bool survives[2] = {c < 3, (c >= 3 && c < 6) || time_loss};  // attacker, defender
+    BattleState& b = s.battle;
+    double total = 0;
+    for (int i = 0; i < b.unit_count; ++i) {
+        Unit& unit = b.units[i];
+        if (!survives[static_cast<int>(unit.side)]) unit.alive = false;
+        else total += unit.value();
+    }
+    if (c < 6) {
+        const double keep = outcome_share(c) * total;
+        double left = total;
+        int order[kMaxUnits];
+        for (int i = 0; i < b.unit_count; ++i) order[i] = i;
+        for (int i = b.unit_count; i > 1; --i) std::swap(order[i - 1], order[rng() % static_cast<unsigned>(i)]);
+        for (int k = 0; k < b.unit_count; ++k) {
+            Unit& unit = b.units[order[k]];
+            if (!unit.alive || unit.type == C::Titan || left - unit.value() / 2.0 < keep) continue;
+            unit.alive = false;
+            left -= unit.value();
+        }
+    }
+    end_battle(s, time_loss);
+}
+
 }  // namespace
+
+void standing_inputs(const GameState& s, int player, double out[kStandingInputs]) {
+    double total = 0, titan_legion = 0, best = 0;
+    int legions = 0, room = 0, height = 0, angels = 0;
+    for (const Legion& l : s.legions) {
+        if (l.owner != player) continue;
+        const double w = worth(s, l);
+        total += w;
+        best = std::max(best, w);
+        if (l.count(C::Titan)) titan_legion = w;
+        ++legions;
+        room += l.height() < kMaxLegion;
+        height += l.height();
+        angels += l.count(C::Angel) + l.count(C::Archangel);
+    }
+    out[0] = std::log(std::max(total, 1.0));
+    out[1] = legions;
+    out[2] = room;
+    out[3] = s.players[player].score / 100.0;
+    out[4] = titan_legion / 100;
+    out[5] = best / 100;
+    out[6] = total / std::max(height, 1) / 10;  // quality: mean worth of a creature
+    out[7] = angels;
+    out[8] = height / 10.0;
+}
+
+// ponytail: a linear score per player, softmax over those alive. Blind to
+// where anything stands on the board; a network with the map in view is the
+// next step if this proves the limit (DESIGN.md 6.5).
+double standing(const GameState& s, int me) {
+    if (s.stage == Stage::Over) return s.winner == me ? 1 : 0;
+    if (!s.players[me].alive) return 0;
+    double mine = 0, all = 0;
+    for (int p = 0; p < s.player_count; ++p) {
+        if (!s.players[p].alive) continue;
+        double x[kStandingInputs], z = 0;
+        standing_inputs(s, p, x);
+        for (int k = 0; k < kStandingInputs; ++k) z += kStandingWeights[k] * x[k];
+        const double e = std::exp(z);
+        all += e;
+        if (p == me) mine = e;
+    }
+    return mine / all;
+}
+
+double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
+    // Each roll and each battle draws from a stream of its own, named by the
+    // turn (and the land): whatever a candidate changes, the luck everywhere
+    // else stays the same, so candidates differ by their merits and not by
+    // their dice. Without this, looking further ahead played worse.
+    const auto stream = [&](std::uint64_t what) {
+        std::uint64_t z = seed + 0x9e3779b97f4a7c15ull * (s.turn * 256ull + what + 1);
+        z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;
+        z = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+        return z ^ (z >> 31);
+    };
+    std::vector<GameAction> actions;
+    const int last = s.turn + config_.horizon;
+    while (s.stage != Stage::Over && s.turn <= last) {
+        if (to_act(s) == kChance) {
+            legal_actions(s, actions);
+            double u = static_cast<double>(stream(0) >> 11) * 0x1.0p-53;
+            std::size_t k = 0;
+            for (; k + 1 < actions.size(); ++k)
+                if ((u -= probability(s, actions[k])) < 0) break;
+            apply(s, actions[k]);
+        } else if (s.stage == Stage::Battle) {
+            std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
+            sample_battle(s, rng);
+        } else {
+            apply(s, policy_->choose(s));
+        }
+    }
+    return standing(s, me);
+}
+
+GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
+    if (candidates.size() == 1) return candidates.front();
+    if (!policy_) {
+        MasterAiConfig plain = config_;
+        plain.rollouts = 0;
+        policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
+    }
+    const int me = to_act(s);
+    const std::uint64_t base = rng_();
+    // The first candidate is the planner's own choice. Another replaces it
+    // only if it did better by more than the luck of the draw would explain:
+    // rollout k of every candidate has the same dice, so the differences
+    // are paired.
+    const int n = config_.rollouts;
+    std::vector<double> planner(static_cast<std::size_t>(n)), other(static_cast<std::size_t>(n));
+    const auto run = [&](const GameAction& a, std::vector<double>& out) {
+        GameState after = s;
+        apply(after, a);
+        for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k));
+    };
+    run(candidates.front(), planner);
+    const GameAction* best = &candidates.front();
+    double best_gain = 0;
+    for (std::size_t c = 1; c < candidates.size(); ++c) {
+        run(candidates[c], other);
+        double sum = 0, squares = 0;
+        for (std::size_t k = 0; k < other.size(); ++k) {
+            const double d = other[k] - planner[k];
+            sum += d, squares += d * d;
+        }
+        const double mean = sum / n;
+        const double error = std::sqrt(std::max(0.0, squares / n - mean * mean) / n);
+        if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = &candidates[c];
+    }
+    return *best;
+}
 
 bool MasterAi::should_flee(const GameState& s) {
     const BattleEstimate e = (*estimator_)(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)));
@@ -80,6 +229,25 @@ bool MasterAi::should_flee(const GameState& s) {
 }
 
 GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameAction>& actions) {
+    std::vector<std::pair<double, GameAction>> ranked;
+    rank_moves(s, actions, ranked);
+    const GameAction* done = nullptr;
+    for (const GameAction& a : actions)
+        if (a.kind == GameAction::DoneMoving) done = &a;
+    if (config_.rollouts > 0) {
+        // The planner's own choice goes first, so that it wins ties.
+        std::vector<GameAction> candidates;
+        const bool planner_stops = done && (ranked.empty() || ranked.front().first <= 0);
+        if (planner_stops) candidates.push_back(*done);
+        for (std::size_t i = 0; i < ranked.size() && i < static_cast<std::size_t>(config_.candidates); ++i) candidates.push_back(ranked[i].second);
+        if (done && !planner_stops) candidates.push_back(*done);
+        return best_by_rollout(s, candidates);
+    }
+    if (!ranked.empty() && (ranked.front().first > 0 || !done)) return ranked.front().second;
+    return done ? *done : actions.front();
+}
+
+void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out) {
     const int me = s.mover;
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
@@ -87,11 +255,7 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
         return config_.caution * exposure(s, me, strength, value + (l.count(C::Titan) ? config_.titan : 0), land);
     };
 
-    const GameAction* best = nullptr;
-    const GameAction* done = nullptr;
-    double best_gain = -std::numeric_limits<double>::infinity();
     for (const GameAction& a : actions) {
-        if (a.kind == GameAction::DoneMoving) done = &a;
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
         const double mine = worth(s, l);
@@ -120,16 +284,16 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
                         e.attacker_wins * (recruit_worth - at_risk(l, left, left, a.land));
             }
         }
-        const double gain = value - stay[a.legion];
-        if (gain > best_gain) best_gain = gain, best = &a;
+        out.emplace_back(value - stay[a.legion], a);
     }
-    if (best && (best_gain > 0 || !done)) return *best;
-    return done ? *done : actions.front();
+    std::stable_sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
 }
 
 GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameAction>& actions) {
     // Only a full legion splits: it sheds its two least valuable creatures,
-    // by preference a matched pair, and never the Titan.
+    // by preference a matched pair, and never the Titan. (Choosing among
+    // splits of two or three from any legion of five or more by rollout was
+    // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
     for (const GameAction& a : actions) {
@@ -173,7 +337,9 @@ GameAction MasterAi::choose(const GameState& s) {
         break;
     case Stage::Split: return choose_split(s, actions);
     case Stage::Move: return choose_move(s, actions);
-    case Stage::Flee: return *find(should_flee(s) ? GameAction::Flee : GameAction::Fight);
+    case Stage::Flee:
+        if (config_.rollouts > 0) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
+        return *find(should_flee(s) ? GameAction::Flee : GameAction::Fight);
     case Stage::AttackerConcede:
     case Stage::DefenderConcede: return *find(GameAction::Fight);
     case Stage::Battle: {

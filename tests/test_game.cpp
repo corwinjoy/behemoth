@@ -301,6 +301,14 @@ TEST_CASE("random games keep their books straight") {
             if (pick.kind == GameAction::Concede) pick = actions.front();
             const Stage before = s.stage;
             apply(s, pick);
+            // Half the battles are settled the way a simulation does it: one
+            // side wiped out, the other losing whatever it loses.
+            if (before != Stage::Battle && s.stage == Stage::Battle && rng() % 2) {
+                const Side loser = rng() % 2 ? Side::Attacker : Side::Defender;
+                for (int i = 0; i < s.battle.unit_count; ++i)
+                    if (s.battle.units[i].side == loser || rng() % 3 == 0) s.battle.units[i].alive = false;
+                end_battle(s, false);
+            }
             CAPTURE(static_cast<int>(before));
             CAPTURE(static_cast<int>(pick.kind));
             CAPTURE(static_cast<int>(s.stage));
