@@ -235,6 +235,33 @@ after its next move; elevation and native ground; and the clock — the
 attacker's survivors are discounted by how likely it is to run out of
 rounds, which makes a late attacker trade freely and a defender stall.
 
+**Keeping the Titan.** Two further terms, both about the Titan alone:
+
+- *Danger*: the hits it should expect in the next exchange from every enemy
+  in contact or really able to get there (around its guards, not just within
+  range) - including, for a defender, the Angel the attacker has yet to
+  summon, on the hexes it could reach the turn it arrives.
+- *Exposure* (a defending Titan only): the hits it would take if every open
+  hex beside it held one of the enemy's hardest hitters, the unsummoned
+  Angel among them, against the hits it has left. Reach is ignored. This is
+  what makes a weak Titan sit in a corner with its guards beside it while
+  the enemy is strong, and lets it out as the enemy dies.
+
+The second closed a hole the masterboard AI had learned to exploit. An Angel
+flies over the guards, and beside a power-6 Titan it gets two strike phases
+before anything can be done about it: twelve dice needing six hits, 61%. Five
+weak creatures attacking a strong seven-high Titan legion won 4% of the
+time without an Angel on call and 51% with one. Nothing
+short of denying the hex helps. Measured: attackers' wins against a
+defending Titan on the sampled suite, one-ply play, 41% -> 18%; the deep
+player, paired, +10% of those battles; on a suite of weak attackers with an
+Angel to summon, the attacker's wins against the deep player 60% -> 25%.
+The weight is far above the Titan's nominal worth because lower ones lost
+more Titans (41% without, 31% at 600, 19% at 2500); and the term is not
+applied to an attacking Titan, where it lost 6% of battles to the clock.
+What remains is mostly honest: when the attacker with its Angel is the
+stronger side, the guards die and the Titan with them.
+
 Still open: the playout policy is the one-ply player, so the deep planner
 inherits its blind spots; a concede action; tuning the hand-set evaluation
 weights by paired play (`battle_lab --compare`).
@@ -453,7 +480,8 @@ match-ups. The AI tests are ours to write:
   as such) to get the search right first; then switch to averaging over a
   handful of determinizations.
 
-**As built (v1, `ai/master_ai`).** A one-turn planner, not yet a search:
+**As built (`ai/master_ai`).** A one-turn planner, and on top of it
+lookahead by rollouts. The planner first:
 
 - *Moves.* Every legal move of every legion is scored against that legion
   staying put: the worth of what it could muster there; for an attack, the
@@ -471,11 +499,53 @@ match-ups. The AI tests are ours to write:
 - Measured with `tools/game_sim`: wins about 89% of 3-player games against
   two players that move at random (all battles played by the battle AI);
   AI-only games last about 19 rounds.
-- Known weaknesses, in rough order: no lookahead beyond its own move, so no
-  notion of tempo or of blocking; the split and muster rules are fixed
-  recipes; exposure uses a strength ratio where the estimator would be
-  better; the battle AI under it does not guard a Titan against a summoned
-  Angel, and the master AI knows it and snipes.
+
+*Lookahead* (`MasterAiConfig::rollouts`). The planner only proposes. Its
+best six moves, and ending the move, are each played on for six
+player-turns, sixteen times: every player follows the planner, and each
+battle is settled at once by a draw from the outcome model's eight classes
+(the loser destroyed, the winner losing creatures at random down to the
+share its class stands for). The mover's *standing* at the end - a fitted
+estimate of its chance of winning, §6.5 - is averaged, and the best move is
+made. This is rollout policy improvement, not a tree search: one decision
+deep, then the planner's policy for everyone. It is the cheap version of
+the max-n search above, and it needs no hand-made notion of exposure, tempo
+or blocking - enemies simply turn up in the rollouts.
+
+Three things made it work. Each figure is the lookahead player's share of
+600 three-player games against two one-turn planners (33% is level):
+
+| Change | Before | After |
+|---|---|---|
+| A move replaces the planner's choice only if it is better by more than one standard error of the paired difference (six turns ahead, 8 rollouts) | 41% | 64% |
+| Every roll and every battle draws from a random stream named by its turn and land, so that candidates face the same luck everywhere else (three turns ahead) | 46% | 51% |
+| Fitted standing instead of share of creature worth | 57% | 64% |
+| 16 rollouts instead of 8 | 64% | 68% |
+
+Without the first, the choice among six candidates was mostly noise, and
+some candidates are bad: looking further ahead played *worse* (46% at three
+turns, 34% at six, 22% at nine). With it, six turns beats three, and nine
+(55%) is again too noisy for eight rollouts. A stricter threshold (two
+standard errors, 60%) and a laxer one (half, 54%) both lose to one.
+
+Against two one-turn planners that estimate battles by playouts - the
+stronger opponent, since the fitted model is the weaker estimator (a
+model-only planner wins 30% against two of them) - the lookahead player
+wins 56% of 450 games.
+
+Tried and dropped: choosing splits by rollout, from the best way of
+shedding two or three creatures from any legion of five or more - no better
+than the fixed rule (41.5% against 43.0%), probably because a split pays
+off beyond the horizon.
+
+Cost: about 0.1 s per player-turn on one core at 8 rollouts.
+
+Known weaknesses, in rough order: the lookahead is one decision deep, and
+only for moves and fleeing; the split and muster rules are fixed recipes;
+battles inside rollouts come from the fitted model, which is the weaker
+estimator - the root's own attacks could be drawn from cached playouts
+instead; standing knows nothing of where legions are; and the AI still sees
+every legion's contents.
 
 ### 6.5 Stage 4 — learned evaluation
 - Network: inputs are a set of legion tokens (owner, land, contents, flags)
@@ -500,6 +570,23 @@ clearly more than a third). They sit on a flat optimum: only a lower
 weight on exposure helped, by about one point, and was adopted. More
 strength has to come from structure - lookahead - not from these weights,
 which is the argument for the search and the network above.
+
+**Second step: a fitted standing estimate.** `game_sim --record` writes, for
+every living player at every turn of a game, nine numbers - the log of its
+legions' worth, how many legions it has and how many can still grow, its
+score, the worth of the Titan's legion and of its best legion, the mean
+worth of a creature, angels, total height - and whether it won.
+`train/standing_model.py` fits a linear score per player with a softmax
+over the players alive (so nine weights in all) and writes them to
+`ai/standing_generated.inc`. On held-out games the winner's log-loss is
+0.764, against 0.804 for share of creature worth and 0.920 for knowing
+nothing. What it learned beyond worth: worth counts for about twice as much
+as its share suggests (the leader wins more than proportionally), a strong
+Titan legion and better creatures are good, and legion count by itself is
+mildly bad. In the rollouts it is worth seven points of win rate over share
+of worth (table in §6.4). It is fitted to games between one-turn planners;
+refitting to the lookahead player's own games is the obvious iteration, and
+a network that sees the board the obvious successor.
 
 ## 7. GUI
 
@@ -596,7 +683,7 @@ Each milestone ends with something runnable and a stated exit test.
 | M3 ✔ | Battle estimator | `estimate_battle` (§6.3): batch playouts with the deep planner, outcome grouping and reduction, cache; then a model fitted to those results for fast lookup | Stable outcome tables for the scenario suite; the fitted model reproduces held-out simulated match-ups within a stated error; sanity properties pass |
 | M4 ✔ | Masterboard engine | Full game for 2–6 players: splits, movement + signs + teleports, engagements, mustering, scoring, angels, titan death, elimination; `view`, events, public-knowledge tracking; CLI full game | Rule tests for RULES §2–7, 9 pass; 100k random full games terminate with invariants intact; reachability matches Colossus |
 | M5 (v1) | GUI v1 (desktop) | Godot project, GDExtension glue, battle lab screen, masterboard + battle screens, hot-seat play, battle AI as opponent | A full hot-seat game playable on Ubuntu and Windows |
-| M6 (v1) | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |
+| M6 (v2) | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |
 | M7 | Android | NDK build of the extension, touch layout | Installs and plays a full game on a phone |
 | M8 (begun) | Learned evaluation | Self-play binary, training script, ONNX inference; battle-outcome net first, then the 3-player master net | Net-guided AI beats the M6 AI head-to-head |
 | later | Maybe | Honest hidden-information play, 4–6 player AI tuning, network play, negotiation | — |

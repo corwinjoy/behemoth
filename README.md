@@ -34,8 +34,17 @@ A Godot 4 front end with the masterboard, battles, and AI opponents: see [gui/RE
     build/release/game_sim --players ai,ai,ai --games 1 --verbose     # watch one game's turns and engagements
     build/release/game_sim --players ai,random,random --games 200     # who wins, seats rotated
 
-`ai` is the masterboard AI (DESIGN.md 6.4), `random` moves at random; battles are always
-played by the battle AI. `ai+x` turns on an experimental change, for comparing versions.
+    build/release/game_sim --players model+r,model,model --games 600  # lookahead against the one-turn planner
+
+`ai` is the masterboard AI's one-turn planner with battles estimated by playouts, `model`
+the same with the fitted battle model (much faster), `random` moves at random; battles are
+always played by the battle AI. `+r` adds lookahead by rollouts (DESIGN.md 6.4), `+x` turns
+on an experimental change, for comparing versions.
+
+The lookahead judges positions by a fitted estimate of each player's chance of winning:
+
+    build/release/game_sim --players model,model,model --games 30000 --record train/data/standing.tsv
+    train/.venv/bin/python train/standing_model.py train/data/standing.tsv   # writes ai/standing_generated.inc
 
 ## Battle-outcome model
 
