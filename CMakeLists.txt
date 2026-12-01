@@ -9,6 +9,7 @@ option(BEHEMOTH_SANITIZE "Build with AddressSanitizer and UBSan (GCC/Clang)" OFF
 
 if(MSVC)
     add_compile_options(/W4 /WX /permissive-)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)  # std::getenv and friends are fine
 else()
     add_compile_options(-Wall -Wextra -Wpedantic -Wconversion -Werror)
     if(BEHEMOTH_SANITIZE)
@@ -17,9 +18,12 @@ else()
     endif()
 endif()
 
-# Rules engine. Header-only until M1 adds sources.
-add_library(engine INTERFACE)
-target_include_directories(engine INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+# Rules engine: no dependencies, no I/O, no randomness.
+add_library(engine STATIC engine/battle.cpp)
+target_include_directories(engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(battle_lab tools/battle_lab.cpp)
+target_link_libraries(battle_lab PRIVATE engine)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -30,7 +34,7 @@ if(BUILD_TESTING)
         GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(doctest)
 
-    add_executable(behemoth_tests tests/test_data.cpp)
+    add_executable(behemoth_tests tests/test_data.cpp tests/test_battle.cpp)
     target_link_libraries(behemoth_tests PRIVATE engine doctest::doctest)
     # Stops doctest forward-declaring std types, which current MSVC rejects (C5285).
     target_compile_definitions(behemoth_tests PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)

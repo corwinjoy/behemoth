@@ -153,6 +153,11 @@ inline constexpr std::array<const char*, kBattleHexCount> kBattleHexLabel = {
     "A3", "A2", "A1", "B4", "B3", "B2", "B1", "C5", "C4", "C3", "C2", "C1", "D6", "D5", "D4", "D3", "D2", "D1", "E5", "E4", "E3", "E2", "E1", "F4", "F3", "F2", "F1",
 };
 
+// Column x and row y of each hex; odd columns sit half a row lower.
+inline constexpr std::array<std::array<std::int8_t, 2>, kBattleHexCount> kBattleHexXY = {{
+    {0, 2}, {0, 3}, {0, 4}, {1, 1}, {1, 2}, {1, 3}, {1, 4}, {2, 1}, {2, 2}, {2, 3}, {2, 4}, {2, 5}, {3, 0}, {3, 1}, {3, 2}, {3, 3}, {3, 4}, {3, 5}, {4, 1}, {4, 2}, {4, 3}, {4, 4}, {4, 5}, {5, 1}, {5, 2}, {5, 3}, {5, 4},
+}};
+
 // Neighbour hex across side 0..5 (0 = up, then clockwise), or -1.
 inline constexpr std::array<std::array<std::int8_t, 6>, kBattleHexCount> kBattleHexNeighbor = {{
     {-1, 3, 4, 1, -1, -1},

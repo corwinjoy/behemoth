@@ -203,13 +203,14 @@ This is the interface the masterboard search — and the battle lab, and the
 tests — use. It is specified now because it shapes the battle AI.
 
 ```cpp
-struct BattleSetup {
+struct BattleSetup {                 // as implemented in engine/battle.h
     Terrain   terrain;
-    EntrySide entry_side;            // fixed for Tower; attacker's choice on titan teleport
-    Legion    attacker, defender;    // creature lists
+    EntrySide attacker_side;         // fixed for Tower; attacker's choice on titan teleport
+    std::vector<Creature> attacker, defender;
     int       attacker_score, defender_score;   // → titan power, angel thresholds
-    Summon    summon;                // none / angel / archangel available to the attacker
-    Stock     stock;                 // caretaker counts: limits reinforcement and acquired angels
+    bool      summon_angel, summon_archangel;   // available to the attacker
+    uint32_t  reinforcements;        // creatures the defender may muster in round 4
+    // M3 adds: caretaker stock, to limit angels acquired after the battle
 };
 
 struct BattleOutcome {

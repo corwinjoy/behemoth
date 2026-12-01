@@ -198,6 +198,11 @@ def battlelands(root):
         "    " + ", ".join(f'"{hex_label(x, y)}"' for x, y in CELLS) + ",",
         "};",
         "",
+        "// Column x and row y of each hex; odd columns sit half a row lower.",
+        "inline constexpr std::array<std::array<std::int8_t, 2>, kBattleHexCount> kBattleHexXY = {{",
+        "    " + ", ".join(f"{{{x}, {y}}}" for x, y in CELLS) + ",",
+        "}};",
+        "",
         "// Neighbour hex across side 0..5 (0 = up, then clockwise), or -1.",
         "inline constexpr std::array<std::array<std::int8_t, 6>, kBattleHexCount> "
         "kBattleHexNeighbor = {{",

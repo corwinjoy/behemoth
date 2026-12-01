@@ -1,0 +1,334 @@
+// Battle lab: set up any battle and play it, watch it, or run it many times.
+//
+//   battle_lab [options] "<scenario>"
+//
+// Scenario, one line:
+//   <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]
+//   options: summon=angel,archangel   reinforce=troll,ogre
+// e.g.
+//   battle_lab "mountains bottom A[300]: titan lion lion minotaur | D: troll troll ranger | summon=angel"
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "engine/battle.h"
+#include "engine/names.h"
+
+using namespace bh;
+
+namespace {
+
+[[noreturn]] void die(const std::string& message) {
+    std::fprintf(stderr, "battle_lab: %s\n", message.c_str());
+    std::exit(2);
+}
+
+const char* const kUsage =
+    "usage: battle_lab [options] \"<scenario>\"\n"
+    "  --attacker human|random   who plays the attacker (default random)\n"
+    "  --defender human|random   who plays the defender (default random)\n"
+    "  --seed N                  dice and random-player seed (default 1)\n"
+    "  --batch N                 play N random battles and print the outcome table\n"
+    "scenario:\n"
+    "  <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]\n"
+    "  options: summon=angel,archangel  reinforce=troll,ogre\n"
+    "example:\n"
+    "  battle_lab \"mountains bottom A[300]: titan lion lion minotaur | D: troll troll ranger | summon=angel\"\n";
+
+// --- scenario parsing ---------------------------------------------------------
+
+std::vector<std::string> split(const std::string& text, char sep) {
+    std::vector<std::string> parts;
+    std::stringstream in(text);
+    for (std::string part; std::getline(in, part, sep);) parts.push_back(part);
+    return parts;
+}
+
+Creature creature_named(const std::string& name) {
+    const int c = find_creature(name);
+    if (c < 0) die("unknown creature '" + name + "'");
+    return static_cast<Creature>(c);
+}
+
+// "A[300]: titan lion" -> creatures, score. `tag` is 'A' or 'D'.
+void parse_legion(const std::string& text, char tag, std::vector<Creature>& out, int& score) {
+    std::stringstream in(text);
+    std::string head;
+    in >> head;
+    if (head.empty() || std::toupper(static_cast<unsigned char>(head[0])) != tag || head.back() != ':')
+        die(std::string("expected '") + tag + ":' or '" + tag + "[score]:' but got '" + head + "'");
+    const auto open = head.find('[');
+    if (open != std::string::npos) score = std::atoi(head.c_str() + open + 1);
+    for (std::string name; in >> name;) out.push_back(creature_named(name));
+    if (out.empty() || out.size() > kMaxLegion) die(std::string("legion ") + tag + " needs 1 to 7 creatures");
+}
+
+BattleSetup parse_scenario(const std::string& text) {
+    const std::vector<std::string> parts = split(text, '|');
+    if (parts.size() < 2 || parts.size() > 3) die("scenario needs 'A: ... | D: ...'");
+    BattleSetup setup;
+
+    std::stringstream head(parts[0]);
+    std::string terrain, side;
+    head >> terrain >> side;
+    const int t = find_terrain(terrain);
+    if (t < 0) die("unknown terrain '" + terrain + "'");
+    setup.terrain = static_cast<Terrain>(t);
+    if (same_name(side, "right")) setup.attacker_side = EntrySide::Right;
+    else if (same_name(side, "bottom")) setup.attacker_side = EntrySide::Bottom;
+    else if (same_name(side, "left")) setup.attacker_side = EntrySide::Left;
+    else die("entry side must be left, bottom or right, not '" + side + "'");
+    std::string rest;
+    std::getline(head, rest);
+    parse_legion(rest, 'A', setup.attacker, setup.attacker_score);
+    parse_legion(parts[1], 'D', setup.defender, setup.defender_score);
+
+    if (parts.size() == 3) {
+        std::stringstream options(parts[2]);
+        for (std::string option; options >> option;) {
+            const auto eq = option.find('=');
+            const std::string key = option.substr(0, eq);
+            if (eq == std::string::npos || (key != "summon" && key != "reinforce")) die("unknown option '" + option + "'");
+            for (const std::string& name : split(option.substr(eq + 1), ',')) {
+                const Creature c = creature_named(name);
+                if (key == "reinforce") setup.reinforcements |= creature_bit(c);
+                else if (c == Creature::Angel) setup.summon_angel = true;
+                else if (c == Creature::Archangel) setup.summon_archangel = true;
+                else die("only an angel or archangel can be summoned");
+            }
+        }
+    }
+    return setup;
+}
+
+// --- display ------------------------------------------------------------------
+
+std::string short_name(Creature c) {
+    if (c == Creature::Warbear) return "Wbr";
+    if (c == Creature::Warlock) return "Wlk";
+    return std::string(info(c).name).substr(0, 3);
+}
+
+std::string unit_name(const BattleState& s, int i) {
+    const Unit& u = s.units[i];
+    std::string name = info(u.type).name;
+    name += u.side == Side::Attacker ? " a" : " d";
+    name += std::to_string(i);
+    if (u.hex >= 0) name += std::string("@") + kBattleHexLabel[static_cast<std::size_t>(u.hex)];
+    return name;
+}
+
+const char* terrain_code(HexTerrain t) {
+    switch (t) {
+    case HexTerrain::Plains: return "  ";
+    case HexTerrain::Tree: return "tr";
+    case HexTerrain::Brambles: return "br";
+    case HexTerrain::Drift: return "dr";
+    case HexTerrain::Volcano: return "vo";
+    case HexTerrain::Bog: return "bg";
+    case HexTerrain::Sand: return "sa";
+    case HexTerrain::Tower: return "tw";
+    }
+    return "??";
+}
+
+// One line of text per hex, e.g. "D4vo2 aTit0 0/9": label, hazard,
+// elevation, then side + creature + unit number and hits/power.
+// Odd columns sit half a hex lower, as on the board.
+void print_board(const BattleState& s) {
+    constexpr int kWidth = 17;
+    std::vector<std::string> canvas(12, std::string(6 * kWidth, ' '));
+    const Battleland& m = s.map();
+    for (int h = 0; h < kBattleHexCount; ++h) {
+        const auto& xy = kBattleHexXY[static_cast<std::size_t>(h)];
+        const std::size_t r = static_cast<std::size_t>(2 * xy[1] + (xy[0] & 1));
+        const std::size_t c = static_cast<std::size_t>(xy[0] * kWidth);
+        std::string cell = std::string(kBattleHexLabel[static_cast<std::size_t>(h)]) + terrain_code(m.terrain[h]) +
+                           (m.elevation[h] > 0 ? std::to_string(m.elevation[h]) : " ");
+        if (s.occupant[h] >= 0) {
+            const Unit& u = s.units[s.occupant[h]];
+            cell += std::string(" ") + (u.side == Side::Attacker ? "a" : "d") + short_name(u.type) +
+                    std::to_string(s.occupant[h]) + " " + std::to_string(u.hits) + "/" + std::to_string(u.power);
+        } else {
+            cell += " .";
+        }
+        canvas[r].replace(c, cell.size(), cell);
+    }
+    std::printf("\nRound %d, %s's half\n", s.round, s.active == Side::Attacker ? "attacker" : "defender");
+    for (const std::string& line : canvas) std::printf("%s\n", line.c_str());
+    for (int i = 0; i < s.unit_count; ++i)
+        if (s.units[i].alive && s.units[i].hex < 0) std::printf("  off board: %s\n", unit_name(s, i).c_str());
+}
+
+void print_hexsides(const BattleState& s) {
+    static const char* const names[] = {"", "dune", "cliff", "slope", "wall"};
+    const Battleland& m = s.map();
+    bool any = false;
+    for (int h = 0; h < kBattleHexCount; ++h)
+        for (int k = 0; k < 6; ++k) {
+            if (m.side[h][k] == Hexside::None) continue;
+            const int n = kBattleHexNeighbor[static_cast<std::size_t>(h)][static_cast<std::size_t>(k)];
+            std::printf("%s%s %s>%s", any ? ", " : "Hexsides (high>low): ", names[static_cast<int>(m.side[h][k])],
+                        kBattleHexLabel[static_cast<std::size_t>(h)], kBattleHexLabel[static_cast<std::size_t>(n)]);
+            any = true;
+        }
+    if (any) std::printf("\n");
+}
+
+std::string describe(const BattleState& s, const Action& a) {
+    const auto hex = [](int h) { return std::string(kBattleHexLabel[static_cast<std::size_t>(h)]); };
+    switch (a.kind) {
+    case Action::Move: return unit_name(s, a.unit) + " -> " + hex(a.target);
+    case Action::DoneManeuver: return "end maneuver";
+    case Action::Strike:
+        return unit_name(s, a.unit) + (in_contact(s, a.unit, true) ? " strikes " : " rangestrikes ") +
+               unit_name(s, a.target) + ": " + std::to_string(a.dice) + " dice, " + std::to_string(a.strike_number) + "+";
+    case Action::DoneStrikes: return "end strikes";
+    case Action::Hits: return std::to_string(a.target) + " hit" + (a.target == 1 ? "" : "s");
+    case Action::Carry: return "carry " + std::to_string(s.excess) + " to " + unit_name(s, a.target);
+    case Action::NoCarry: return "no carry";
+    case Action::Summon: return std::string("summon ") + info(static_cast<Creature>(a.target)).name;
+    case Action::Reinforce: return std::string("reinforce with ") + info(static_cast<Creature>(a.target)).name;
+    }
+    return "?";
+}
+
+// --- players ------------------------------------------------------------------
+
+using Rng = std::mt19937_64;
+
+Action roll(const BattleState& s, const std::vector<Action>& outcomes, Rng& rng) {
+    double x = std::uniform_real_distribution<double>(0, 1)(rng);
+    for (const Action& a : outcomes) {
+        x -= probability(s, a);
+        if (x < 0) return a;
+    }
+    return outcomes.back();
+}
+
+// Uniformly random, except that it brings its creatures on before doing
+// anything else, so that it at least turns up for the fight.
+Action random_action(const BattleState& s, const std::vector<Action>& actions, Rng& rng) {
+    std::vector<Action> entering;
+    for (const Action& a : actions)
+        if (a.kind == Action::Move && s.units[a.unit].hex < 0) entering.push_back(a);
+    const std::vector<Action>& pool = entering.empty() ? actions : entering;
+    return pool[std::uniform_int_distribution<std::size_t>(0, pool.size() - 1)(rng)];
+}
+
+Action human_action(const BattleState& s, const std::vector<Action>& actions) {
+    print_board(s);
+    if (actions.size() == 1) return actions[0];
+    for (std::size_t i = 0; i < actions.size(); ++i) std::printf("%3zu  %s\n", i, describe(s, actions[i]).c_str());
+    for (;;) {
+        std::printf("%s> ", to_act(s) == Actor::Attacker ? "attacker" : "defender");
+        std::fflush(stdout);
+        std::string line;
+        if (!std::getline(std::cin, line)) std::exit(0);
+        char* end = nullptr;
+        const unsigned long choice = std::strtoul(line.c_str(), &end, 10);
+        if (end != line.c_str() && choice < actions.size()) return actions[choice];
+        std::printf("enter a number from 0 to %zu\n", actions.size() - 1);
+    }
+}
+
+void print_result(const BattleState& s) {
+    const BattleResult r = result(s);
+    const char* outcome = r.time_loss ? "time loss: defender wins, no points"
+                          : r.attacker_eliminated && r.defender_eliminated ? "mutual elimination"
+                          : r.defender_eliminated ? "attacker wins" : "defender wins";
+    std::printf("\nResult after round %d: %s (attacker %d points, defender %d points)\n", s.round, outcome,
+                r.attacker_points, r.defender_points);
+    for (int i = 0; i < s.unit_count; ++i)
+        if (s.units[i].alive) std::printf("  survivor: %s\n", unit_name(s, i).c_str());
+}
+
+void play(const BattleSetup& setup, bool human_attacker, bool human_defender, Rng& rng) {
+    BattleState s = start_battle(setup);
+    print_hexsides(s);
+    std::vector<Action> actions;
+    while (s.phase != Phase::Over) {
+        legal_actions(s, actions);
+        const Actor actor = to_act(s);
+        const bool human = actor == Actor::Attacker ? human_attacker : actor == Actor::Defender && human_defender;
+        const Action a = actor == Actor::Chance ? roll(s, actions, rng)
+                         : human ? human_action(s, actions) : random_action(s, actions, rng);
+        const bool watching = !human_attacker && !human_defender;
+        if (watching && a.kind == Action::DoneManeuver) print_board(s);
+        if (!human || actions.size() == 1 || a.kind == Action::Hits) std::printf("  %s\n", describe(s, a).c_str());
+        apply(s, a);
+    }
+    print_board(s);
+    print_result(s);
+}
+
+void batch(const BattleSetup& setup, long count, Rng& rng) {
+    long attacker = 0, defender = 0, mutual = 0, time_loss = 0, actions_total = 0;
+    double attacker_points = 0, defender_points = 0;
+    std::vector<Action> actions;
+    const auto start = std::chrono::steady_clock::now();
+    for (long i = 0; i < count; ++i) {
+        BattleState s = start_battle(setup);
+        while (s.phase != Phase::Over) {
+            legal_actions(s, actions);
+            apply(s, to_act(s) == Actor::Chance ? roll(s, actions, rng) : random_action(s, actions, rng));
+            ++actions_total;
+        }
+        const BattleResult r = result(s);
+        if (r.time_loss) ++time_loss;
+        else if (r.attacker_eliminated && r.defender_eliminated) ++mutual;
+        else if (r.defender_eliminated) ++attacker;
+        else ++defender;
+        attacker_points += r.attacker_points;
+        defender_points += r.defender_points;
+    }
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    const double n = static_cast<double>(count);
+    std::printf("%ld random battles\n", count);
+    const auto percent = [n](long k) { return 100 * static_cast<double>(k) / n; };
+    std::printf("  attacker wins  %6.2f%%   mean points %.1f\n", percent(attacker), attacker_points / n);
+    std::printf("  defender wins  %6.2f%%   mean points %.1f\n", percent(defender), defender_points / n);
+    std::printf("  time loss      %6.2f%%\n", percent(time_loss));
+    std::printf("  mutual         %6.2f%%\n", percent(mutual));
+    std::printf("  %.0f battles/s, %.1f actions per battle\n", n / seconds, static_cast<double>(actions_total) / n);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    bool human_attacker = false, human_defender = false;
+    unsigned long long seed = 1;
+    long batch_count = 0;
+    std::string scenario;
+    for (int i = 1; i < argc; ++i) {
+        const std::string arg = argv[i];
+        const auto value = [&]() -> std::string {
+            if (i + 1 >= argc) die("missing value for " + arg);
+            return argv[++i];
+        };
+        const auto player = [&]() {
+            const std::string v = value();
+            if (v != "human" && v != "random") die("player must be human or random, not '" + v + "'");
+            return v == "human";
+        };
+        if (arg == "--attacker") human_attacker = player();
+        else if (arg == "--defender") human_defender = player();
+        else if (arg == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10);
+        else if (arg == "--batch") batch_count = std::atol(value().c_str());
+        else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
+        else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
+        else scenario = arg;
+    }
+    if (scenario.empty()) { std::fputs(kUsage, stderr); return 2; }
+
+    const BattleSetup setup = parse_scenario(scenario);
+    Rng rng(seed);
+    if (batch_count > 0) batch(setup, batch_count, rng);
+    else play(setup, human_attacker, human_defender, rng);
+    return 0;
+}
