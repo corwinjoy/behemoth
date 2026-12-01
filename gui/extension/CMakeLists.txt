@@ -24,7 +24,8 @@ set(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 add_library(behemoth_gd SHARED
     behemoth_gd.cpp
     ${ROOT}/engine/battle.cpp ${ROOT}/engine/masterboard.cpp ${ROOT}/engine/game.cpp
-    ${ROOT}/ai/battle_ai.cpp ${ROOT}/ai/estimator.cpp ${ROOT}/ai/battle_model.cpp ${ROOT}/ai/master_ai.cpp)
+    ${ROOT}/ai/battle_ai.cpp ${ROOT}/ai/estimator.cpp ${ROOT}/ai/battle_model.cpp ${ROOT}/ai/master_ai.cpp
+    ${ROOT}/ai/standing_net.cpp)
 target_include_directories(behemoth_gd PRIVATE ${ROOT})
 target_link_libraries(behemoth_gd PRIVATE godot-cpp)
 set_target_properties(behemoth_gd PROPERTIES
