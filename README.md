@@ -19,12 +19,23 @@ Set up any battle and watch it, play it, or run it many times:
 A scenario is `<terrain> <left|bottom|right> A[score]: creatures | D[score]: creatures | options`;
 the score sets Titan power. Players are `human` or `random` for now (`--help` for the rest).
 
-## Legion distribution
+## Battle-outcome model
 
-Which legions exist when, if two players muster and split without fighting
-(input for choosing battles to simulate):
+A model that predicts how a battle ends from its setup, fitted to battles
+played by the AI (DESIGN.md 6.3). The pipeline:
 
-    build/release/legion_sim --games 20000 --turns 16 --out legions.tsv
+    # 1. Which legions exist: two players muster and split for 12 turns, no fighting
+    build/release/legion_sim --games 20000 --turns 12 --out train/data/legions.tsv
+    # 2. Play match-ups sampled from them, mostly of similar strength (about 30 min on 14 threads)
+    build/release/battle_gen --legions train/data/legions.tsv --matchups 50000 --plays 2 \
+        --out train/data/battles_deep.tsv
+    # 3. Fit and evaluate (needs PyTorch: python3 -m venv train/.venv && train/.venv/bin/pip install torch numpy)
+    build/release/battle_gen --creatures train/creatures.tsv
+    train/.venv/bin/python train/battle_model.py train/data/battles_deep.tsv
+
+`legion_sim --ask "centaur centaur lion"` shows what a legion would muster
+land by land. Data and fitted weights are not committed; the commands above
+reproduce them.
 
 ## Licence
 

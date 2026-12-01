@@ -32,6 +32,10 @@ target_link_libraries(battle_lab PRIVATE ai)
 add_executable(legion_sim tools/legion_sim.cpp)
 target_link_libraries(legion_sim PRIVATE engine)
 
+find_package(Threads REQUIRED)
+add_executable(battle_gen tools/battle_gen.cpp)
+target_link_libraries(battle_gen PRIVATE ai Threads::Threads)
+
 include(CTest)
 if(BUILD_TESTING)
     include(FetchContent)

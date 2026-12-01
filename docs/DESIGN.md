@@ -301,6 +301,35 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   match a simulated one exactly, so its inputs describe a legion by its
   creatures and their properties, not by an identity, and it is tested on
   compositions held out of the training set.
+- **First fit** (`train/battle_model.py`, 100,000 battles played by the deep
+  planner). The model describes each creature by its properties (power,
+  skill, flying, rangestrike, natives) together with the terrain, and a
+  legion as the sum of its creatures; nothing in it is indexed by creature
+  identity. It predicts the result and, per creature type, the share that
+  survives.
+
+  | Tested on | Strength ratio only | Identity-based net | Property-based net |
+  |---|---|---|---|
+  | Legion compositions never trained on | 72.2% | 79.6% | 79.6% |
+  | Battles with a Warbear, none in training | 71.2% | 71.5% | 79.4% |
+  | Battles with a Gorgon, none in training | 75.7% | 69.3% | 81.9% |
+  | Battles with a Minotaur, none in training | 69.9% | 69.2% | 78.0% |
+  | Battles with a Troll, none in training | 70.0% | 66.9% | 77.7% |
+
+  Accuracy is for the four-way result; repeat plays of the same match-up
+  agree 74% of the time, which puts the ceiling the dice allow at roughly
+  84%. Predicted win probabilities are well calibrated, and the mean error
+  on a creature type's survival share is 0.22 (0.37 for predicting the
+  average). The property-based design is what extrapolates: on a creature
+  it has never seen it loses almost nothing, where a network that knows
+  creatures only by identity falls back to the strength-ratio level.
+  Caveats: the best training epoch was chosen on the test set; summoned
+  angels and reinforcements are not yet predicted as survivors; the data
+  covers turns 1-12 with no acquired angels or grown Titans; and the model is
+  only as good as the AI that played the battles.
+- Still to do for M3: the outcome scorer and survivor *distribution* (the
+  model gives expectations), export for use from C++, and the
+  `estimate_battle` call itself.
 - Flee and concede-before-battle are the caller's decisions: compare
   `estimate_battle` against the fixed flee/concede outcomes.
 

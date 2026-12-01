@@ -74,7 +74,7 @@ struct Game {
 double value(C c) {
     const CreatureInfo& i = info(c);
     const double points = i.power == 0 ? 24 : i.power * i.skill;  // Titan: 6 x 4
-    return points * (1 + 0.25 * i.flies + 0.25 * i.rangestrikes);
+    return points * (1 + (i.flies ? 0.25 : 0) + (i.rangestrikes ? 0.25 : 0));
 }
 Terrain terrain_of(int land) { return kLands[static_cast<std::size_t>(land)].terrain; }
 
