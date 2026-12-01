@@ -431,22 +431,36 @@ stakes wherever it used power x skill: what a strike is worth, what is
 threatened, who gets the good ground, and what the survivors of a finished
 battle come to.
 
-Measured, 18,000 three-player games each, share won by one player using
-stakes against two not (33.3% level):
+What was measured (three-player games, one-turn planners, 18,000 games a
+row unless said; 33.3% is level):
 
-| Stakes for | Share won |
+| One player's stakes, against two players with... | Share won |
 |---|---|
-| Titan only (other creatures at power x skill) | 35.4% |
-| Every unit, from its owner's standing | 35.2% |
-| Every unit, from the acting player's own standing | 35.0% |
+| Any stakes at all, against none (Titan at its old fixed 1,000) | 35% |
+| Titan's stake fixed at its value + 25, 50 or 75, against one derived from standing (80-170) | 35.5% |
+| the same at + 200 / + 400 | 33.8% / 31.5% |
+| Creature stakes from the position network (§6.5), against the linear estimate's; Titans equal | 33.2% |
+| Creature stakes from the future-worth network, against the linear estimate's | 33.2% |
+| Creature stakes scrambled at random (0.2 to 1.8 times power x skill), against the linear estimate's | 30.8% |
 
-All of the gain is the Titan: its stake comes out at 80-170 where the fixed
-bonus was 1,000, and the legion around it fights more freely for it. The
-other creatures' stakes are sound in mechanism and nearly idle in effect,
-because the fitted standing values a creature almost exactly by its
-strength - see §6.5 for why, and for what would change it. The third row is
-what is built: in a game of three it values an enemy creature's death at
-about half one's own, since the bystander gains too.
+Read together: stakes matter - scramble them and 2.5 points go - but every
+sensible way of setting the creatures' stakes plays the same, and what was
+worth having was the Titan's. A Titan valued in battle at a thousand makes
+its legion timid; the danger and exposure terms of §6.2 already look after
+it, and beyond them it is worth about three ordinary creatures. So the
+Titan's stake is a measured constant (`MasterAiConfig::titan_stake`), and
+the creatures' come from standing, from the acting player's own point of
+view: in a game of three that values an enemy creature's death at about
+half one's own, since the bystander gains too.
+
+The network does produce the stakes one would hope for - three Lions at 5
+each beside a Ranger at 49; two Ogres at 8 beside a Troll at 37 - where the
+linear estimate values a creature almost exactly by its strength. They do
+not yet win more games. The likeliest reason is the games: between these
+AIs one lasts about 24 rounds and is decided by battles and Titan kills, so
+a creature kept for what it will muster rarely pays in time. Expect this
+to change as the masterboard play gets longer-sighted; the plumbing is in
+place for it.
 
 ### 6.3a Battle lab
 
@@ -615,20 +629,48 @@ Titan legion and better creatures are good, and legion count by itself is
 mildly bad. In the rollouts it is worth seven points of win rate over share
 of worth (table in §6.4).
 
-*What it does not know, and the stakes need.* The muster-tree inputs
-("three Centaurs are a Warbear waiting for a wood; one Warbear is half a
-Unicorn") were added so that the stakes of §6.3 could tell a creature that
-completes a muster from one that only takes up room. They moved the
-log-loss from 0.7639 to 0.7634 and got weights near zero, with no premium
-for having room. That is a fact about the games it was fitted to, not about
-Titan: between these AIs a game lasts about 24 rounds and is decided by
-battles and Titan kills, so who is further up a tree hardly predicts who
-wins. Three ways on, in order of cost: fit to the lookahead player's own
-games, which are the better-played ones; fit a target nearer the question
-than the final winner - each legion's worth some turns later, which is what
-a muster ladder actually buys; and the network of this section, with every
-legion and its land in view, differenced exactly as the linear score is
-now. The plumbing (stakes in, standing differenced) does not change.
+**Third step: a network over the whole position** (`ai/standing_net`,
+`train/standing_net.py`). The linear estimate cannot tell three Centaurs
+(a Warbear waiting for a wood) from any other 36 points. Muster-tree inputs
+were added to it for that and got weights near zero (log-loss 0.7639 to
+0.7634). So, a network:
+
+- Every legion is read by the same small network (61 inputs: its creatures,
+  what it could muster where it stands right now, the terrain, Titan power,
+  height; 64 hidden, 32 out). The results are summed by player. A second
+  network turns a player's sum, the other players' sum, its score, legion
+  count and turns until it moves into a score; softmax over the living
+  players is each one's chance of winning. About 13,000 weights.
+- `game_sim --record-net` writes positions as fixed-size binary records
+  (one turn in three); training is PyTorch on the GPU, a few minutes for
+  2.3 million positions from 100,000 games; the weights are written as C++
+  tables and run by a hand-written forward pass that a test holds to the
+  trained network's own answers. No ONNX runtime: at this size it would be
+  a dependency for nothing. Revisit when the network outgrows a table.
+- Two targets were tried. *The winner*: held-out log-loss 0.753, against
+  about 0.76 for the linear estimate. *Each player's creature worth three
+  rounds on* (option: a nearer, less noisy target), turned into standing as
+  a sharpened share: 0.771 - worse at predicting the winner than predicting
+  the winner directly, though hindsight (the true worth three rounds on)
+  would give 0.645.
+
+In play neither network beats the linear estimate, in either use: as the
+judge at the end of rollouts (42.5% against 42.2%, and 42.5% against 41.5%,
+600 games each, one of each lookahead player and a plain planner), or as
+the source of stakes (§6.3). The winner network is the one shipped, behind
+`MasterAiConfig::net` (`game_sim` player suffix `+n`); the linear estimate
+stays the default because it is as strong and far simpler.
+
+*Why no gain, and what would give one.* The network is the better
+predictor, so the limit is not the evaluator's fit. (1) It still cannot see
+where legions stand relative to each other - sums by player lose that - and
+threat and blocking are most of what a position is. Legion tokens with
+their lands and attention between them is the real version of this
+network. (2) Its training games are between one-turn planners; the
+lookahead player's own games are better and slower to make (about 25
+processor-seconds each). (3) The rollouts that consume it end six turns
+out, where any reasonable judge agrees; a better judge pays when it lets
+the search look less far or more widely.
 
 ## 7. GUI
 

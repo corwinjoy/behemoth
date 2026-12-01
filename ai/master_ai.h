@@ -33,6 +33,8 @@ struct MasterAiConfig {
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 6;        // moves examined by rollout, besides ending the move
     int horizon = 6;           // player-turns simulated beyond the current one
+    double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
+    bool net = false;          // judge positions by the network (ai/standing_net.h), not the linear estimate
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
 };
@@ -43,6 +45,8 @@ struct MasterAiConfig {
 // its legions are.
 inline constexpr int kStandingInputs = 11;
 void standing_inputs(const GameState&, int player, double out[kStandingInputs]);
+// The worth of all `player`'s creatures (flyers and rangestrikers count for more).
+double player_worth(const GameState&, int player);
 // How `player` stands, 0 to 1: an estimate of its chance of winning.
 double standing(const GameState&, int player);
 
@@ -60,6 +64,7 @@ private:
     GameAction choose_split(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool may_pass);
     bool should_flee(const GameState& s);
+    double judge(const GameState& s, int player) const;
     // The planner's moves, best first, with what each gains over staying put.
     void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);

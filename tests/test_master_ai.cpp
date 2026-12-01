@@ -2,11 +2,13 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cstring>
 #include <memory>
 #include <string>
 
 #include "ai/battle_model.h"
 #include "ai/master_ai.h"
+#include "ai/standing_net.h"
 #include "engine/names.h"
 
 using namespace bh;
@@ -79,6 +81,19 @@ TEST_CASE("standing: shares sum to one, and more creatures stand better") {
 
 namespace {
 #include "ai/battle_model_generated.inc"
+#include "ai/standing_net_generated.inc"
+}
+
+TEST_CASE("standing network: the C++ forward pass reproduces the trained network's answers") {
+    PositionRow positions[8];
+    std::memcpy(positions, kNetCheckPositions, sizeof positions);
+    const LegionRow* legions = reinterpret_cast<const LegionRow*>(kNetCheckLegions);
+    for (int i = 0; i < 8; ++i) {
+        double p[kMaxPlayers];
+        net_standing(positions[i], legions, p);
+        for (int k = 0; k < 3; ++k) CHECK(p[k] == doctest::Approx(kNetChecks[i][k]).epsilon(0.001));
+        legions += positions[i].legions;
+    }
 }
 
 TEST_CASE("battle model: the C++ inputs reproduce the fitted model's own predictions") {

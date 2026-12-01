@@ -8,8 +8,9 @@
 // Players are `ai` (battles estimated by playouts), `model` (the same AI,
 // battles estimated by the fitted model) or `random` (random masterboard
 // play; battles by the battle AI). Add `+r` for lookahead by rollouts
-// (--rollouts, --horizon, --candidates) and `+x` for the --x weights and
-// MasterAiConfig::experiment: `model+r`, `ai+r+x`. Seats rotate from
+// (--rollouts, --horizon, --candidates), `+n` to judge positions by the
+// network instead of the linear estimate, and `+x` for the --x weights and
+// MasterAiConfig::experiment: `model+r`, `model+r+n`, `ai+r+x`. Seats rotate from
 // game to game, so results are per player type and not per Tower.
 #include <array>
 #include <atomic>
@@ -24,6 +25,7 @@
 #include <vector>
 
 #include "ai/master_ai.h"
+#include "ai/standing_net.h"
 #include "engine/names.h"
 
 using namespace bh;
@@ -64,6 +66,7 @@ int main(int argc, char** argv) {
     unsigned long long seed = 1;
     bool verbose = false;
     std::string record;  // file for the standing model's training rows
+    std::string record_net;  // PREFIX of .pos and .leg files for the standing network
     MasterAiConfig trial;  // what the +x players use
     int rollouts = 16, horizon = 6, candidates = 6;
     for (int i = 1; i < argc; ++i) {
@@ -86,6 +89,7 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--record") record = next();
+        else if (arg == "--record-net") record_net = next();
         else if (arg == "--rollouts") rollouts = std::atoi(next().c_str());
         else if (arg == "--horizon") horizon = std::atoi(next().c_str());
         else if (arg == "--candidates") candidates = std::atoi(next().c_str());
@@ -96,7 +100,7 @@ int main(int argc, char** argv) {
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
                 double* field = key == "points" ? &trial.points : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : nullptr;
+                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_stake" ? &trial.titan_stake : nullptr;
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
@@ -124,6 +128,8 @@ int main(int argc, char** argv) {
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     std::FILE* rows = record.empty() ? nullptr : std::fopen(record.c_str(), "w");
+    std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
+    std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::mutex rows_mutex;
     const auto start = std::chrono::steady_clock::now();
     const auto work = [&] {
@@ -138,6 +144,7 @@ int main(int argc, char** argv) {
                 if (seat.type.find("+r") != std::string::npos) config.rollouts = rollouts, config.horizon = horizon, config.candidates = candidates;
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;
+                config.net = seat.type.find("+n") != std::string::npos;
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
                 seat.rng.seed(config.seed);
             }
@@ -150,7 +157,27 @@ int main(int argc, char** argv) {
             std::vector<GameAction> actions;
             int shown = 0, recorded = 0;
             std::vector<std::array<double, kStandingInputs + 2>> seen;  // turn, player, inputs
+            std::vector<PositionRow> positions;
+            std::vector<LegionRow> legion_rows;
+            int net_recorded = 0;
+            std::vector<std::array<std::uint16_t, kMaxPlayers>> worth_at(1);  // by turn, from 1
+            const auto worths = [&] {
+                std::array<std::uint16_t, kMaxPlayers> w{};
+                for (int p = 0; p < n; ++p) w[static_cast<std::size_t>(p)] = static_cast<std::uint16_t>(player_worth(s, p));
+                return w;
+            };
             while (s.stage != Stage::Over && s.turn <= turn_limit) {
+                // One turn in three: positions a turn apart are nearly the same.
+                if (pos_file && s.turn != net_recorded && s.stage != Stage::Setup) {
+                    net_recorded = s.turn;
+                    worth_at.resize(static_cast<std::size_t>(s.turn) + 1, worths());
+                    if (dice() % 3 == 0) {
+                        positions.push_back(position_row(s));
+                        positions.back().game = static_cast<std::uint32_t>(g);
+                        for (const Legion& l : s.legions)
+                            if (l.owner >= 0) legion_rows.push_back(legion_row(s, l)), ++positions.back().legions;
+                    }
+                }
                 if (rows && s.turn != recorded && s.stage != Stage::Setup) {
                     recorded = s.turn;
                     for (int p = 0; p < n; ++p) {
@@ -188,6 +215,17 @@ int main(int argc, char** argv) {
             else if (s.winner < 0) ++draws;
             else ++wins[static_cast<std::size_t>((s.winner + g) % n)];
             if (verbose) print_turn(s), std::printf("winner: %d\n", s.winner);
+            if (pos_file && s.stage == Stage::Over && s.winner >= 0) {
+                worth_at.push_back(worths());  // how it ended
+                for (PositionRow& p : positions) {
+                    p.winner = static_cast<std::uint8_t>(s.winner);
+                    const std::size_t then = std::min(worth_at.size() - 1, static_cast<std::size_t>(p.turn + 3 * n));
+                    std::copy(worth_at[then].begin(), worth_at[then].end(), p.future);
+                }
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                std::fwrite(positions.data(), sizeof(PositionRow), positions.size(), pos_file);
+                std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
+            }
             if (rows && s.stage == Stage::Over && s.winner >= 0) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 for (const auto& row : seen) {
@@ -202,6 +240,7 @@ int main(int argc, char** argv) {
     for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
     for (std::thread& t : pool) t.join();
     if (rows) std::fclose(rows);
+    if (pos_file) std::fclose(pos_file), std::fclose(leg_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     std::printf("%ld games, %.0f s, mean length %.0f player-turns, %zu battle line-ups estimated\n", games, seconds,

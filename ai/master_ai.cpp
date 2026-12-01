@@ -5,6 +5,7 @@
 #include <limits>
 
 #include "ai/battle_model.h"
+#include "ai/standing_net.h"
 #include "ai/standing_generated.inc"
 
 namespace bh {
@@ -125,6 +126,13 @@ double ladder(const Legion& l) {
     return total;
 }
 
+double player_worth(const GameState& s, int player) {
+    double total = 0;
+    for (const Legion& l : s.legions)
+        if (l.owner == player) total += worth(s, l);
+    return total;
+}
+
 void standing_inputs(const GameState& s, int player, double out[kStandingInputs]) {
     double total = 0, titan_legion = 0, best = 0, open_ladder = 0, shut_ladder = 0;
     int legions = 0, room = 0, height = 0, angels = 0;
@@ -200,7 +208,11 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
             apply(s, policy_->choose(s));
         }
     }
-    return standing(s, me);
+    return judge(s, me);
+}
+
+double MasterAi::judge(const GameState& s, int player) const {
+    return config_.net ? net_standing(s, player) : standing(s, player);
 }
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
@@ -243,30 +255,28 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
 // What each unit in the battle that has just begun is worth to the player
 // about to act: how far that player's own standing moves if the creature
 // dies - down for its own, up for the enemy's (by less, in a game of three:
-// the bystander gains too). A Titan's death takes its player out. Scaled so
-// that the creatures of both legions together are worth their power x skill
-// as before; one that hardly matters still counts for a little.
+// the bystander gains too). Scaled so that the creatures of both legions
+// together are worth their power x skill as before; one that hardly matters
+// still counts for a little. The Titan is the exception: its stake is set
+// by measurement (MasterAiConfig::titan_stake), not by standing.
 Stakes MasterAi::stakes(const GameState& s) const {
     Stakes k;
     const int me = to_act(s);
-    const double now = standing(s, me);
-    double change[kMaxUnits], changes = 0, values = 0;
+    const double now = judge(s, me);
+    double change[kMaxUnits] = {}, changes = 0, values = 0;
     for (int i = 0; i < s.battle_units; ++i) {
         const Unit& u = s.battle.units[i];
-        const int legion = u.side == Side::Attacker ? s.attacker : s.defender;
+        if (u.type == C::Titan) continue;
         GameState without = s;
-        if (u.type == C::Titan) without.players[s.legions[legion].owner].alive = false;
-        else --without.legions[legion].creatures[idx(static_cast<int>(u.type))];
-        change[i] = std::abs(standing(without, me) - now);
-        if (u.type != C::Titan) changes += change[i], values += u.value();
+        --without.legions[u.side == Side::Attacker ? s.attacker : s.defender].creatures[idx(static_cast<int>(u.type))];
+        change[i] = std::abs(judge(without, me) - now);
+        changes += change[i], values += u.value();
     }
     if (changes <= 0) return k;
     k.count = s.battle_units;
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
-        const double scaled = change[i] * values / changes;
-        k.of[i] = u.type == C::Titan ? std::clamp(scaled, static_cast<double>(u.value()), u.value() + kTitanBonus)
-                                     : std::max(scaled, 0.2 * u.value());
+        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
     }
     return k;
 }

@@ -46,6 +46,12 @@ The lookahead judges positions by a fitted estimate of each player's chance of w
     build/release/game_sim --players model,model,model --games 30000 --record train/data/standing.tsv
     train/.venv/bin/python train/standing_model.py train/data/standing.tsv   # writes ai/standing_generated.inc
 
+A network over the whole position is there to try (`model+r+n`; DESIGN.md 6.5) - a better
+predictor of the winner, not yet a stronger player:
+
+    build/release/game_sim --players model,model,model --games 100000 --record-net train/data/net
+    train/.venv/bin/python train/standing_net.py train/data/net    # writes ai/standing_net_generated.inc
+
 ## Battle-outcome model
 
 A model that predicts how a battle ends from its setup, fitted to battles

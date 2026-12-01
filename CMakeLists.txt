@@ -23,7 +23,7 @@ add_library(engine STATIC engine/battle.cpp engine/masterboard.cpp engine/game.c
 target_include_directories(engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Players: search and evaluation on top of the engine.
-add_library(ai STATIC ai/battle_ai.cpp ai/estimator.cpp ai/battle_model.cpp ai/master_ai.cpp)
+add_library(ai STATIC ai/battle_ai.cpp ai/estimator.cpp ai/battle_model.cpp ai/master_ai.cpp ai/standing_net.cpp)
 target_link_libraries(ai PUBLIC engine)
 
 add_executable(battle_lab tools/battle_lab.cpp)
