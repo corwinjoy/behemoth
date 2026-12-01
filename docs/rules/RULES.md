@@ -206,8 +206,9 @@ always optional.
 - Any eligible legion may take a Centaur, Gargoyle or Ogre regardless of
   contents.
 - Warlock: legion contains the player's Titan, or already contains a Warlock.
-- Guardian: legion contains three identical creatures, or already contains a
-  Guardian.
+- Guardian: legion contains three identical non-lords, or already contains a
+  Guardian. (Following Colossus, demi-lords count: three Warlocks qualify.
+  The rulebook says "three identical Creatures".)
 
 ## 7. Engagements [9.x]
 
