@@ -194,23 +194,26 @@ bool can_fly_over(const Battleland& m, const CreatureInfo& c, int hex) {
     return m.terrain[hex] != HexTerrain::Volcano || native(c, HexTerrain::Volcano);
 }
 
-// ponytail: plain depth-first walk, at most 5^4 steps for a skill-4 creature.
-// Replace with precomputed per-map tables if move generation shows up in profiles.
-void explore(const BattleState& s, const CreatureInfo& c, int hex, int from_side, int moves, std::uint32_t& mask) {
-    if (s.occupant[hex] < 0) {
+// Depth-first walk. `left[hex]` is the most movement any path so far had
+// remaining there (after landing, or while flying over): arriving with no
+// more than that cannot reach anything new.
+void explore(const BattleState& s, const CreatureInfo& c, int hex, int from_side, int moves, std::uint32_t& mask,
+             std::int8_t* left) {
+    int remaining = -1;
+    if (c.flies) {
+        if (s.occupant[hex] < 0 && entry_cost(s.map(), c, hex, from_side) <= moves) mask |= bit(hex);
+        if (moves > 1 && can_fly_over(s.map(), c, hex)) remaining = moves - 1;
+    } else if (s.occupant[hex] < 0) {
         const int cost = entry_cost(s.map(), c, hex, from_side);
         if (cost <= moves) {
             mask |= bit(hex);
-            if (!c.flies && moves > cost) {
-                for (int k = 0; k < 6; ++k)
-                    if (k != from_side && neighbor(hex, k) >= 0) explore(s, c, neighbor(hex, k), opposite(k), moves - cost, mask);
-            }
+            remaining = moves - cost;
         }
     }
-    if (c.flies && moves > 1 && can_fly_over(s.map(), c, hex)) {
-        for (int k = 0; k < 6; ++k)
-            if (k != from_side && neighbor(hex, k) >= 0) explore(s, c, neighbor(hex, k), opposite(k), moves - 1, mask);
-    }
+    if (remaining <= left[hex]) return;
+    left[hex] = static_cast<std::int8_t>(remaining);
+    for (int k = 0; k < 6; ++k)
+        if (k != from_side && neighbor(hex, k) >= 0) explore(s, c, neighbor(hex, k), opposite(k), remaining, mask, left);
 }
 
 // --- strikes ----------------------------------------------------------------
@@ -327,13 +330,38 @@ void add_strikes(const BattleState& s, int ui, int ti, std::vector<Action>& out)
 
 int titan_power(int score) { return 6 + score / 100; }
 
-int hex_range(int hex1, int hex2) {
+namespace {
+int compute_range(int hex1, int hex2) {
     const int dx = std::abs(col(hex2) - col(hex1));
     const int dy = std::abs(row2(hex2) - row2(hex1));  // twice the true distance
     if (dx >= dy) return dx + 1;
     if (2 * dx >= dy) return dx + 2;
     if (dy >= 4 * dx) return (dy + 1) / 2 + 1;
     return dy / 2 + 2;
+}
+struct RangeTable {
+    std::int8_t range[kBattleHexCount][kBattleHexCount];
+    RangeTable() {
+        for (int a = 0; a < kBattleHexCount; ++a)
+            for (int b = 0; b < kBattleHexCount; ++b) range[a][b] = static_cast<std::int8_t>(compute_range(a, b));
+    }
+};
+const RangeTable kRange;
+}  // namespace
+
+int hex_range(int hex1, int hex2) { return kRange.range[hex1][hex2]; }
+
+std::uint32_t melee_targets(const BattleState& s, int unit) {
+    const Unit& u = s.units[unit];
+    std::uint32_t mask = 0;
+    if (u.hex < 0) return 0;
+    for (int k = 0; k < 6; ++k) {
+        const int n = neighbor(u.hex, k);
+        if (n < 0 || s.occupant[n] < 0 || cliff(s.map(), u.hex, k)) continue;
+        const Unit& o = s.units[s.occupant[n]];
+        if (enemies(u, o) && !o.slain()) mask |= bit(s.occupant[n]);
+    }
+    return mask;
 }
 
 bool los_blocked(const BattleState& s, int hex1, int hex2) {
@@ -363,16 +391,17 @@ std::uint32_t reachable(const BattleState& s, int unit) {
     const CreatureInfo& c = ci(u);
     std::uint32_t mask = 0;
     if (!u.alive || u.moved || in_contact(s, unit, false)) return 0;
+    std::int8_t left[kBattleHexCount] = {};  // 0: nothing gained by arriving with no movement left
     if (u.hex >= 0) {
         for (int k = 0; k < 6; ++k)
-            if (neighbor(u.hex, k) >= 0) explore(s, c, neighbor(u.hex, k), opposite(k), c.skill, mask);
+            if (neighbor(u.hex, k) >= 0) explore(s, c, neighbor(u.hex, k), opposite(k), c.skill, mask, left);
     } else if (s.terrain == Terrain::Tower && u.side == Side::Defender && s.round == 1) {
         // The Tower's defender deploys inside the walls instead of entering.
         for (int h : kTowerStartHexes)
             if (s.occupant[h] < 0) mask |= bit(h);
     } else {
         for (int h : kEntryHexes[static_cast<std::size_t>(s.entry_side(u.side))])
-            if (h >= 0) explore(s, c, h, -1, c.skill, mask);
+            if (h >= 0) explore(s, c, h, -1, c.skill, mask, left);
     }
     return mask;
 }

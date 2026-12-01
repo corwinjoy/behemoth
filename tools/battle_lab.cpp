@@ -7,7 +7,10 @@
 //   options: summon=angel,archangel   reinforce=troll,ogre
 // e.g.
 //   battle_lab "mountains bottom A[300]: titan lion lion minotaur | D: troll troll ranger | summon=angel"
+#include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -15,6 +18,7 @@
 #include <random>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "ai/battle_ai.h"
@@ -41,6 +45,11 @@ const char* const kUsage =
     "  --seed N            dice and player seed (default 1)\n"
     "  --batch N           play N battles and print the outcome table\n"
     "  --suite FILE        with --batch: play N battles of every scenario in FILE\n"
+    "  --compare           with --batch: play every battle both ways round (the two\n"
+    "                      players swap sides, same dice seed) and print how much\n"
+    "                      better the --attacker player does than the --defender one\n"
+    "  --threads T         with --compare (default: all cores)\n"
+    "                      PLAYER fast+x or deep+x turns on BattleAiConfig::experiment\n"
     "                      (one per line, # for comments) and print the totals\n"
     "scenario:\n"
     "  <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]\n"
@@ -248,6 +257,10 @@ void print_result(const BattleState& s) {
 }
 
 enum class Player { Human, Random, Fast, Deep };
+struct Spec {
+    Player player;
+    bool experiment;
+};
 
 // Both sides' players for one run; each AI keeps its own plan.
 struct Table {
@@ -323,10 +336,62 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     std::printf("  %.0f battles/s, %.1f actions per battle\n", n / seconds, static_cast<double>(actions_total) / n);
 }
 
+// A paired comparison of two AI configurations: each battle is played twice
+// from the same seed, with the players swapping sides. Reports how much more
+// often (and by how much outcome score) `x` wins as attacker than `y` does
+// in the same battles; zero means equal strength.
+void compare(const std::vector<BattleSetup>& setups, long per_setup, const BattleAiConfig& x, const BattleAiConfig& y,
+             unsigned long long seed, unsigned threads) {
+    const long count = per_setup * static_cast<long>(setups.size());
+    struct Pair { double win[2], score[2]; };
+    std::vector<Pair> pairs(static_cast<std::size_t>(count));
+    std::atomic<long> next{0};
+    const auto start = std::chrono::steady_clock::now();
+    const auto work = [&] {
+        for (long i; (i = next.fetch_add(1)) < count;) {
+            for (int swapped = 0; swapped < 2; ++swapped) {
+                BattleAiConfig a = swapped ? y : x, d = swapped ? x : y;
+                a.seed = d.seed = seed * 1000003ull + static_cast<std::uint64_t>(i);
+                BattleAi attacker(a), defender(d);
+                Rng dice(a.seed ^ 0x9e3779b97f4a7c15ull);
+                BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
+                while (s.phase != Phase::Over) {
+                    const Actor actor = to_act(s);
+                    if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
+                    else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
+                }
+                const BattleResult r = result(s);
+                Pair& p = pairs[static_cast<std::size_t>(i)];
+                p.win[swapped] = r.time_loss || r.attacker_eliminated ? (r.defender_eliminated ? 0.5 : 0) : 1;
+                p.score[swapped] = material_scorer(s).attacker;
+            }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
+    for (std::thread& t : pool) t.join();
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+
+    const double n = static_cast<double>(count);
+    double wx = 0, wy = 0, edge = 0, edge2 = 0, score = 0, score2 = 0;
+    for (const Pair& p : pairs) {
+        wx += p.win[0], wy += p.win[1];
+        const double e = (p.win[0] - p.win[1]) / 2, sc = (p.score[0] - p.score[1]) / 2;
+        edge += e, edge2 += e * e, score += sc, score2 += sc * sc;
+    }
+    const auto se = [n](double sum, double sum2) { return std::sqrt(std::max(0.0, sum2 / n - sum * sum / n / n) / n); };
+    std::printf("%ld battles each way over %zu scenario%s, %.0f s\n", count, setups.size(), setups.size() == 1 ? "" : "s", seconds);
+    std::printf("  attacker wins: first player %.1f%%, second player %.1f%%\n", 100 * wx / n, 100 * wy / n);
+    std::printf("  first player's edge: %+.1f%% wins (s.e. %.1f), %+.1f outcome score (s.e. %.1f)\n", 100 * edge / n,
+                100 * se(edge, edge2), score / n, se(score, score2));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-    Player attacker = Player::Deep, defender = Player::Deep;
+    Spec attacker{Player::Deep, false}, defender{Player::Deep, false};
+    bool comparing = false;
+    unsigned threads = std::thread::hardware_concurrency();
     std::string suite;
     BattleAiConfig deep = BattleAiConfig::deep();
     unsigned long long seed = 1;
@@ -338,19 +403,23 @@ int main(int argc, char** argv) {
             if (i + 1 >= argc) die("missing value for " + arg);
             return argv[++i];
         };
-        const auto player = [&]() {
-            const std::string v = value();
-            if (v == "human") return Player::Human;
-            if (v == "random") return Player::Random;
-            if (v == "fast") return Player::Fast;
+        const auto player = [&]() -> Spec {
+            std::string v = value();
+            const bool x = v.size() > 2 && v.substr(v.size() - 2) == "+x";
+            if (x) v.resize(v.size() - 2);
+            if (v == "human") return {Player::Human, x};
+            if (v == "random") return {Player::Random, x};
+            if (v == "fast") return {Player::Fast, x};
             if (v != "deep") die("player must be human, random, fast or deep, not '" + v + "'");
-            return Player::Deep;
+            return {Player::Deep, x};
         };
         if (arg == "--attacker") attacker = player();
         else if (arg == "--defender") defender = player();
         else if (arg == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10);
         else if (arg == "--batch") batch_count = std::atol(value().c_str());
         else if (arg == "--suite") suite = value();
+        else if (arg == "--compare") comparing = true;
+        else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(value().c_str()));
         else if (arg == "--samples") deep.reply_samples = std::atoi(value().c_str());
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
@@ -374,12 +443,18 @@ int main(int argc, char** argv) {
     }
 
     Rng rng(seed);
-    const auto ai = [&](Player p) {
-        BattleAiConfig config = p == Player::Deep ? deep : BattleAiConfig::fast();
-        config.seed = seed;
-        return BattleAi(config);
+    const auto config = [&](Spec p) {
+        BattleAiConfig c = p.player == Player::Deep ? deep : BattleAiConfig::fast();
+        c.seed = seed;
+        c.experiment = p.experiment;
+        return c;
     };
-    Table table{attacker, defender, ai(attacker), ai(defender), rng};
+    if (comparing) {
+        if (batch_count <= 0) die("--compare needs --batch N");
+        compare(setups, batch_count, config(attacker), config(defender), seed, threads);
+        return 0;
+    }
+    Table table{attacker.player, defender.player, BattleAi(config(attacker)), BattleAi(config(defender)), rng};
     if (batch_count > 0) batch(setups, batch_count, table);
     else play(setups.front(), table);
     return 0;
