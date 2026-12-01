@@ -24,15 +24,6 @@ BattleState striking(Terrain terrain, Side side) {
     return s;
 }
 
-Action roll(const BattleState& s, const std::vector<Action>& outcomes, std::mt19937_64& rng) {
-    double x = std::uniform_real_distribution<double>(0, 1)(rng);
-    for (const Action& a : outcomes) {
-        x -= probability(s, a);
-        if (x < 0) return a;
-    }
-    return outcomes.back();
-}
-
 // Plays one battle; either side may be the AI (true) or uniformly random.
 BattleState play(const BattleSetup& setup, bool ai_attacker, bool ai_defender, std::uint64_t seed) {
     std::mt19937_64 rng(seed);
@@ -42,7 +33,7 @@ BattleState play(const BattleSetup& setup, bool ai_attacker, bool ai_defender, s
     while (s.phase != Phase::Over) {
         legal_actions(s, actions);
         const Actor actor = to_act(s);
-        if (actor == Actor::Chance) apply(s, roll(s, actions, rng));
+        if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(rng)));
         else if (actor == Actor::Attacker ? ai_attacker : ai_defender) apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
         else apply(s, actions[rng() % actions.size()]);
     }
@@ -145,12 +136,17 @@ TEST_CASE("puzzle: a crowded entry side is filled from the back") {
     setup.terrain = Terrain::Desert;
     setup.attacker = {C::Ogre};
     setup.defender = {C::Troll, C::Troll, C::Troll, C::Lion, C::Lion, C::Lion, C::Lion};
-    BattleState s = start_battle(setup);
-    BattleAi ai;
-    while (s.phase == Phase::Maneuver && s.active == D) apply(s, ai.choose(s));
-    int alive = 0;
-    for (int i = 0; i < s.unit_count; ++i) alive += s.units[i].alive && s.units[i].side == D;
-    CHECK(alive == 7);
+    // Whatever move orders the planner happens to try, nobody is left behind.
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        BattleState s = start_battle(setup);
+        BattleAiConfig config;
+        config.seed = seed;
+        BattleAi ai(config);
+        while (s.phase == Phase::Maneuver && s.active == D) apply(s, ai.choose(s));
+        int alive = 0;
+        for (int i = 0; i < s.unit_count; ++i) alive += s.units[i].alive && s.units[i].side == D;
+        CHECK(alive == 7);
+    }
 }
 
 TEST_CASE("the AI beats a random player from either side") {

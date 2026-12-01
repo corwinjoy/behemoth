@@ -124,6 +124,8 @@ BattleState start_battle(const BattleSetup&);
 Actor to_act(const BattleState&);
 void legal_actions(const BattleState&, std::vector<Action>& out);  // clears `out` first
 double probability(const BattleState&, const Action& chance_action);
+// The chance outcome selected by a uniform random number u in [0, 1).
+Action chance_outcome(const BattleState&, double u);
 void apply(BattleState&, const Action&);
 BattleResult result(const BattleState&);  // meaningful once phase == Over
 

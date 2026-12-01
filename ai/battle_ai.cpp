@@ -138,7 +138,7 @@ double threat(const BattleState& s, Side me) {
     return total;
 }
 
-double position(const BattleState& s, Side me) {
+double position(const BattleState& s, Side me, double eagerness) {
     const Battleland& m = s.map();
     double total = 0, my_gap = 0;
     double mine = 0, theirs = 0;
@@ -164,7 +164,51 @@ double position(const BattleState& s, Side me) {
     // The attacker is on the clock and must close. A defender closes only
     // when it is the stronger side; otherwise it lets the attacker come.
     const double close = me == Side::Attacker ? 1.0 + 0.4 * s.round : mine > theirs ? 0.5 : -0.3;
-    return total - close * my_gap;
+    // A style can only make a side keener or more reluctant, never turn a
+    // reluctant defender into a charging one by flipping the sign.
+    return total - (close > 0 ? close * eagerness : close / eagerness) * my_gap;
+}
+
+// The worth of my off-board units that can no longer all get on: each needs
+// a hex of its own among those it can still reach, and the most valuable
+// are seated first. This is what makes a slow legion enter a narrow or
+// obstructed side from the back (fast and native creatures go deep, leaving
+// the entry hexes to those that can go no further).
+// ponytail: counts hexes reachable now; a hex reached *through* an entry
+// hex stops being reachable once that hex fills, so this can still be
+// optimistic. Good enough to order the entry; revisit if units are lost.
+double stranded(const BattleState& s, Side me) {
+    int waiting[kMaxUnits], n = 0;
+    std::uint32_t reach[kMaxUnits];
+    for (int i = 0; i < s.unit_count; ++i) {
+        const Unit& u = s.units[i];
+        if (u.alive && u.side == me && u.hex < 0 && !u.moved) waiting[n++] = i;
+    }
+    if (n == 0) return 0;
+    std::sort(waiting, waiting + n, [&](int a, int b) { return worth(s.units[a]) > worth(s.units[b]); });
+    for (int k = 0; k < n; ++k) reach[k] = reachable(s, waiting[k]);
+
+    // Bipartite matching by augmenting paths: seat[h] is who holds hex h.
+    int seat[kBattleHexCount];
+    std::fill(std::begin(seat), std::end(seat), -1);
+    std::uint32_t tried = 0;
+    const auto place = [&](auto&& self, int k) -> bool {
+        for (int h = 0; h < kBattleHexCount; ++h) {
+            if (!(reach[k] & (1u << h)) || (tried & (1u << h))) continue;
+            tried |= 1u << h;
+            if (seat[h] < 0 || self(self, seat[h])) {
+                seat[h] = k;
+                return true;
+            }
+        }
+        return false;
+    };
+    double lost = 0;
+    for (int k = 0; k < n; ++k) {
+        tried = 0;
+        if (!place(place, k)) lost += worth(s.units[waiting[k]]);
+    }
+    return lost;
 }
 
 Actor actor_of(Side s) { return s == Side::Attacker ? Actor::Attacker : Actor::Defender; }
@@ -210,10 +254,10 @@ double BattleAi::value(const BattleState& s, Side me) const {
     return s.phase == Phase::Over ? config_.scorer(s).of(me) : material(s, me);
 }
 
-double BattleAi::evaluate(const BattleState& s, Side me) const {
+double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) const {
     if (s.phase == Phase::Over) return config_.scorer(s).of(me);
-    return material(s, me) + exchange(s, me, s.active) + position(s, me) - kThreat * threat(s, me) +
-           kThreat * threat(s, other(me));
+    return material(s, me) + exchange(s, me, s.active) + position(s, me, style.close) -
+           kThreat * style.threat * threat(s, me) + kThreat * threat(s, other(me));
 }
 
 // --- strikes ----------------------------------------------------------------
@@ -277,15 +321,13 @@ double BattleAi::strike_value(const BattleState& s, Side me, int depth) const {
 
 // One-ply planning: units move one at a time, each to the hex that looks
 // best given where the others stand so far. Several unit orders are tried,
-// since who moves first decides who is in whose way, and the plan whose
-// final position evaluates best is kept.
-std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
+// since who moves first decides who is in whose way. Each order yields one
+// complete plan.
+void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int orderings, std::vector<Plan>& out) {
     const Side me = start.active;
-    std::vector<Action> best_plan{{Action::DoneManeuver}};
-    double best_value = -std::numeric_limits<double>::infinity();
     std::vector<Action> actions;
 
-    for (int attempt = 0; attempt < config_.maneuver_orderings; ++attempt) {
+    for (int attempt = 0; attempt < orderings; ++attempt) {
         BattleState s = start;
         std::vector<Action> plan;
 
@@ -293,12 +335,13 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
         // is worth more where it is belongs to the scorer and the master AI.
         legal_actions(s, actions);
         const Action* arrival = nullptr;
-        for (const Action& a : actions) {
-            const bool comes = a.kind == Action::Summon || a.kind == Action::Reinforce;
-            if (comes && (!arrival || info(static_cast<Creature>(a.target)).power * info(static_cast<Creature>(a.target)).skill >
-                                          info(static_cast<Creature>(arrival->target)).power * info(static_cast<Creature>(arrival->target)).skill))
+        const auto size = [](const Action& a) {
+            const CreatureInfo& c = info(static_cast<Creature>(a.target));
+            return c.power * c.skill;
+        };
+        for (const Action& a : actions)
+            if ((a.kind == Action::Summon || a.kind == Action::Reinforce) && (!arrival || size(a) > size(*arrival)))
                 arrival = &a;
-        }
         if (arrival) {
             plan.push_back(*arrival);
             apply(s, plan.back());
@@ -314,18 +357,10 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
         } else if (attempt == 1) {  // most valuable first: they get the pick of the ground
             std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return worth(s.units[a]) > worth(s.units[b]); });
         } else {
-            std::shuffle(order.begin(), order.end(), rng_);
+            for (std::size_t i = order.size(); i > 1; --i) std::swap(order[i - 1], order[rng_() % i]);
         }
 
-        // Units of mine that can no longer get onto the board are as good as dead.
-        const auto judged = [&](const BattleState& t) {
-            double v = evaluate(t, me);
-            for (int i = 0; i < t.unit_count; ++i) {
-                const Unit& u = t.units[i];
-                if (u.alive && u.side == me && u.hex < 0 && !u.moved && reachable(t, i) == 0) v -= worth(u);
-            }
-            return v;
-        };
+        const auto judged = [&](const BattleState& t) { return evaluate(t, me, style) - stranded(t, me); };
 
         for (int u : order) {
             const std::uint32_t mask = reachable(s, u);
@@ -345,29 +380,68 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
         }
         plan.push_back({Action::DoneManeuver});
         apply(s, plan.back());
-        const double v = evaluate(s, me);
-        if (v > best_value) best_value = v, best_plan = plan;
+
+        const auto same_end = [&](const Plan& p) {
+            return p.end.unit_count == s.unit_count && std::memcmp(p.end.occupant, s.occupant, sizeof s.occupant) == 0;
+        };
+        if (std::none_of(out.begin(), out.end(), same_end)) out.push_back({plan, s, evaluate(s, me)});
     }
-    return best_plan;
 }
 
-Action BattleAi::choose(const BattleState& s) {
+// How a placement turns out for `me`: roll the strike phase that follows it,
+// let the opponent make its best one-ply reply, and evaluate.
+double BattleAi::after_reply(const BattleState& placed, Side me, std::uint64_t dice_seed) {
+    std::mt19937_64 dice(dice_seed);
+    BattleState s = placed;
+    while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
+        if (to_act(s) == Actor::Chance) {
+            apply(s, chance_outcome(s, uniform01(dice)));
+        } else {
+            apply(s, choose_strike(s));
+        }
+    }
+    if (s.phase == Phase::Over) return config_.scorer(s).of(me);
+
+    // The opponent to move. It picks by its own one-ply judgement; what
+    // matters here is how that leaves `me`.
+    std::vector<Plan> replies;
+    one_ply_plans(s, {}, 2, replies);
+    const auto best = std::max_element(replies.begin(), replies.end(),
+                                       [](const Plan& a, const Plan& b) { return a.value < b.value; });
+    return evaluate(best->end, me);
+}
+
+std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
+    const Side me = start.active;
+    std::vector<Plan> plans;
+    one_ply_plans(start, {}, config_.maneuver_orderings, plans);
+    if (config_.reply_samples > 0) {
+        one_ply_plans(start, {2.0, 0.5}, 2, plans);  // press forward
+        one_ply_plans(start, {0.3, 2.0}, 2, plans);  // hold back
+    }
+    std::sort(plans.begin(), plans.end(), [](const Plan& a, const Plan& b) { return a.value > b.value; });
+    if (config_.reply_samples == 0 || plans.size() == 1) return plans.front().actions;
+
+    // Only the most promising by one-ply value are examined in depth.
+    if (plans.size() > static_cast<std::size_t>(config_.candidates)) plans.resize(static_cast<std::size_t>(config_.candidates));
+
+    // Every candidate faces the same dice, so the comparison is between
+    // placements and not between rolls.
+    const std::uint64_t base = rng_();
+    const Plan* best = &plans.front();
+    double best_value = -std::numeric_limits<double>::infinity();
+    for (const Plan& p : plans) {
+        double total = 0;
+        for (int k = 0; k < config_.reply_samples; ++k) total += after_reply(p.end, me, base + static_cast<std::uint64_t>(k));
+        if (total > best_value) best_value = total, best = &p;
+    }
+    return best->actions;
+}
+
+Action BattleAi::choose_strike(const BattleState& s) const {
     std::vector<Action> actions;
     legal_actions(s, actions);
     const Side me = acting(s);
-
-    if (s.phase == Phase::Maneuver) {
-        if (plan_.empty() || !same_point(expected_, s)) {
-            plan_ = plan_maneuver(s);
-            std::reverse(plan_.begin(), plan_.end());
-        }
-        const Action a = plan_.back();
-        plan_.pop_back();
-        expected_ = s;
-        apply(expected_, a);
-        return a;
-    }
-
     if (s.pending == Pending::None) {
         if (const Action* forced = forced_strike(s, actions)) return *forced;
     }
@@ -385,6 +459,19 @@ Action BattleAi::choose(const BattleState& s) {
         if (v > best_value) best_value = v, best = a;
     }
     return best;
+}
+
+Action BattleAi::choose(const BattleState& s) {
+    if (s.phase != Phase::Maneuver) return choose_strike(s);
+    if (plan_.empty() || !same_point(expected_, s)) {
+        plan_ = plan_maneuver(s);
+        std::reverse(plan_.begin(), plan_.end());
+    }
+    const Action a = plan_.back();
+    plan_.pop_back();
+    expected_ = s;
+    apply(expected_, a);
+    return a;
 }
 
 }  // namespace bh

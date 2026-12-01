@@ -569,6 +569,18 @@ double probability(const BattleState& s, const Action& a) {
     return result;
 }
 
+Action chance_outcome(const BattleState& s, double u) {
+    assert(s.pending == Pending::Roll);
+    Action a{Action::Hits, -1, 0};
+    for (int n = 0; n < s.dice; ++n) {
+        a.target = static_cast<std::int8_t>(n);
+        u -= probability(s, a);
+        if (u < 0) return a;
+    }
+    a.target = static_cast<std::int8_t>(s.dice);
+    return a;
+}
+
 void apply(BattleState& s, const Action& a) {
     switch (a.kind) {
     case Action::Move: {

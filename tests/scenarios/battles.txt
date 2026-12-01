@@ -1,0 +1,24 @@
+# Battle AI scenario suite (DESIGN.md 6.3b). One battle per line:
+#   <terrain> <left|bottom|right> A[score]: creatures | D[score]: creatures [| options]
+# Run:  battle_lab --suite tests/scenarios/battles.txt --batch 50 --attacker deep --defender fast
+
+# Early game: tower creatures and first recruits
+plains bottom A: lion lion ogre ogre centaur gargoyle | D: lion lion ogre ogre centaur gargoyle
+plains left A: titan centaur centaur gargoyle ogre | D: angel ogre ogre gargoyle centaur
+brush right A: gargoyle gargoyle cyclops cyclops ogre | D: lion lion centaur centaur centaur troll
+marsh bottom A: ogre ogre troll troll centaur | D: lion lion ranger centaur gargoyle
+woods left A: centaur centaur warbear warbear lion | D: ogre ogre troll troll gargoyle gargoyle
+hills bottom A: ogre ogre minotaur minotaur lion | D: centaur centaur lion lion ranger
+
+# Mid game
+desert right A: lion lion griffon griffon ranger ranger | D: troll troll troll cyclops cyclops gorgon | reinforce=lion
+jungle bottom A: cyclops cyclops behemoth gorgon gorgon gargoyle | D: lion lion ranger ranger minotaur troll troll | reinforce=gargoyle
+swamp left A: troll troll wyvern wyvern ranger | D: cyclops cyclops gorgon gorgon lion lion
+tundra bottom A: troll troll warbear warbear giant | D: lion lion minotaur minotaur ranger ranger
+mountains right A[300]: titan lion lion minotaur minotaur dragon | D: troll troll ranger ranger warbear warbear | summon=angel reinforce=lion
+tower bottom A: angel lion lion ranger ranger troll troll | D[200]: titan warlock centaur gargoyle ogre ogre | reinforce=ogre
+
+# Late game
+mountains bottom A: dragon dragon colossus minotaur minotaur | D: giant giant warbear warbear troll troll | reinforce=lion
+jungle left A[500]: titan serpent behemoth behemoth cyclops cyclops | D: hydra hydra griffon griffon lion lion | summon=archangel
+plains right A: angel unicorn unicorn ranger ranger ranger lion | D[400]: titan guardian warlock colossus giant | reinforce=centaur
