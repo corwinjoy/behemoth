@@ -3,6 +3,8 @@
 //   game_sim --players ai,ai,random --games 200
 //   game_sim --players ai,ai,ai --games 1 --verbose
 //
+//   game_sim --players model+x,model,model --games 6000 --x caution=1.5,points=0.7
+//
 // Players are `ai` (battles estimated by playouts), `model` (the same AI,
 // battles estimated by the fitted model), `ai+x` / `model+x`
 // (MasterAiConfig::experiment on) or `random` (random masterboard play;
@@ -58,6 +60,7 @@ int main(int argc, char** argv) {
     unsigned threads = std::thread::hardware_concurrency();
     unsigned long long seed = 1;
     bool verbose = false;
+    MasterAiConfig trial;  // what the +x players use
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto next = [&]() -> std::string {
@@ -77,9 +80,24 @@ int main(int argc, char** argv) {
         else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(next().c_str()));
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
+        else if (arg == "--x") {  // weights for the +x players: points=0.7,caution=1.5
+            std::stringstream list(next());
+            for (std::string item; std::getline(list, item, ',');) {
+                const std::size_t eq = item.find('=');
+                const std::string key = item.substr(0, eq);
+                const double v = std::atof(item.substr(eq + 1).c_str());
+                double* field = key == "points" ? &trial.points : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
+                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : nullptr;
+                if (!field) {
+                    std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
+                    return 2;
+                }
+                *field = v;
+            }
+        }
         else {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
-                                 "                [--playouts N] [--threads T] [--seed S] [--verbose]\n");
+                                 "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n");
             return 2;
         }
     }
@@ -102,7 +120,7 @@ int main(int argc, char** argv) {
             for (int k = 0; k < n; ++k) {
                 Seat& seat = seats[static_cast<std::size_t>(k)];
                 seat.type = types[static_cast<std::size_t>((k + g) % n)];
-                MasterAiConfig config;
+                MasterAiConfig config = seat.type.ends_with("+x") ? trial : MasterAiConfig{};
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = seat.type.ends_with("+x");
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);

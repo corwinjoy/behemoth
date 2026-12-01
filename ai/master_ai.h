@@ -21,7 +21,7 @@ struct MasterAiConfig {
     double titan = 1500;       // cost of losing one's own Titan: the game
     double titan_kill = 400;   // worth of killing another player's
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
-    double caution = 1.0;      // weight of exposure to enemy attack
+    double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
     bool experiment = false;   // a change under trial (game_sim --compare)
 };
 

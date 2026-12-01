@@ -491,6 +491,16 @@ match-ups. The AI tests are ours to write:
 - The game logic never needs to exist in Python. Python bindings (pybind11)
   are optional, for notebooks and analysis.
 
+**First step taken (December 2026).** With the fitted battle model as the
+estimator a complete 3-player game takes about 5 ms of processor time, so
+self-play is cheap. The master AI's five hand-set weights were put through
+a coordinate search by self-play (`game_sim --players model+x,model,model
+--x caution=0.7`, 6,000 games a trial, a trial counting only if it won
+clearly more than a third). They sit on a flat optimum: only a lower
+weight on exposure helped, by about one point, and was adopted. More
+strength has to come from structure - lookahead - not from these weights,
+which is the argument for the search and the network above.
+
 ## 7. GUI
 
 The GUI is a thin client of §5.3: draw the `view`, offer `legal_actions` as
@@ -588,7 +598,7 @@ Each milestone ends with something runnable and a stated exit test.
 | M5 (v1) | GUI v1 (desktop) | Godot project, GDExtension glue, battle lab screen, masterboard + battle screens, hot-seat play, battle AI as opponent | A full hot-seat game playable on Ubuntu and Windows |
 | M6 (v1) | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |
 | M7 | Android | NDK build of the extension, touch layout | Installs and plays a full game on a phone |
-| M8 | Learned evaluation | Self-play binary, training script, ONNX inference; battle-outcome net first, then the 3-player master net | Net-guided AI beats the M6 AI head-to-head |
+| M8 (begun) | Learned evaluation | Self-play binary, training script, ONNX inference; battle-outcome net first, then the 3-player master net | Net-guided AI beats the M6 AI head-to-head |
 | later | Maybe | Honest hidden-information play, 4–6 player AI tuning, network play, negotiation | — |
 
 Battle comes before the masterboard because it is self-contained, it is where
