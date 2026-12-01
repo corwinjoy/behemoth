@@ -3,8 +3,10 @@
 //   game_sim --players ai,ai,random --games 200
 //   game_sim --players ai,ai,ai --games 1 --verbose
 //
-// Players are `ai`, `ai+x` (MasterAiConfig::experiment on) or `random`
-// (random masterboard play; battles by the battle AI). Seats rotate from
+// Players are `ai` (battles estimated by playouts), `model` (the same AI,
+// battles estimated by the fitted model), `ai+x` / `model+x`
+// (MasterAiConfig::experiment on) or `random` (random masterboard play;
+// battles by the battle AI). Seats rotate from
 // game to game, so results are per player type and not per Tower.
 #include <atomic>
 #include <chrono>
@@ -76,7 +78,7 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else {
-            std::fprintf(stderr, "usage: game_sim [--players ai,ai+x,random,...] [--games N] [--turns LIMIT]\n"
+            std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose]\n");
             return 2;
         }
@@ -89,6 +91,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts);
+    const auto model = std::make_shared<BattleEstimator>(0);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     const auto start = std::chrono::steady_clock::now();
@@ -101,8 +104,8 @@ int main(int argc, char** argv) {
                 seat.type = types[static_cast<std::size_t>((k + g) % n)];
                 MasterAiConfig config;
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
-                config.experiment = seat.type == "ai+x";
-                seat.ai = std::make_unique<MasterAi>(config, estimator);
+                config.experiment = seat.type.ends_with("+x");
+                seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
                 seat.rng.seed(config.seed);
             }
             std::mt19937_64 dice(seed * 7919ull + static_cast<std::uint64_t>(g));

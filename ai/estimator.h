@@ -22,7 +22,8 @@ struct BattleEstimate {
 BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed = 1);
 
 // Thread-safe. Two setups that differ only in the order of their creatures
-// are the same battle.
+// are the same battle. With playouts = 0 the fitted model answers instead
+// (ai/battle_model.h): instant, and nothing is cached.
 class BattleEstimator {
 public:
     explicit BattleEstimator(int playouts = 16) : playouts_(playouts) {}

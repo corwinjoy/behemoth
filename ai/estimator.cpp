@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "ai/battle_ai.h"
+#include "ai/battle_model.h"
 
 namespace bh {
 
@@ -44,6 +45,7 @@ BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint
 }
 
 BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
+    if (playouts_ == 0) return model_estimate(setup);
     std::string key;
     const auto list = [&](std::vector<Creature> legion, int score) {
         std::sort(legion.begin(), legion.end());

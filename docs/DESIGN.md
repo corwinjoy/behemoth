@@ -352,6 +352,44 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   pieces) waits until M6 shows what is actually needed. Any regenerated
   data should be checked for coverage of every terrain: natives at home and
   the Tower's defender have large advantages the model must reproduce.
+- **Model families compared (December 2026)**, on 500,000 battles played by
+  the one-ply AI, three in ten of them moved to a random terrain so that
+  every land and creatures away from home are covered
+  (`train/battle_families.py`). Accuracy on the four-way result; repeat plays
+  of one match-up agree 72% of the time, which caps accuracy near 83%.
+
+  | Model | Held-out compositions | Unseen Warbear | Unseen Gorgon |
+  |---|---|---|---|
+  | Strength ratio | 71.1% | 71.5% | 74.2% |
+  | Logistic regression on creature counts | 77.8% | 69.8% | 65.2% |
+  | Boosted trees on creature counts | 77.5% | 70.7% | 69.8% |
+  | Logistic regression on projected legions | 78.0% | 78.7% | 80.2% |
+  | The same, properties reduced to 6 principal factors | 77.3% | 78.1% | 80.0% |
+  | Boosted trees on projected legions | 78.0% | 79.7% | 81.4% |
+  | Set network (PyTorch) | 78.9% | 80.3% | - |
+
+  "Projected" means each legion is reduced to the sums of its creatures'
+  properties (power, skill, flying, rangestrike, natives...) plus the points
+  that are native to this land. Every model that sees creatures this way
+  extrapolates to a creature it never met; every model that knows them by
+  identity falls back to the strength ratio or below. The plain regression
+  is within a point of the network, so that is what the engine uses.
+  The models follow the land: Lions attacking Cyclops and Gargoyles are
+  given 36% on Plains and 18% in Brush, 64% in the Desert; the attacker's
+  overall rate is 39% against a Tower and 51-58% elsewhere, predicted within
+  three points on every terrain.
+- **In the engine** (`ai/battle_model`): the projected regression, fitted to
+  eight outcome classes - attacker or defender wins keeping little, some or
+  most of its legion's value; mutual; time loss - and exported as a table of
+  3,000 coefficients by `train/export_battle_model.py`. No ML runtime. A test
+  holds the C++ inputs to the Python model's own predictions. Mean error on
+  the share of value the winner keeps: 0.17 for the attacker and 0.14 for
+  the defender, half that of predicting the average.
+- **Model against playouts in the master AI** (`game_sim --players
+  model,ai,ai`): with the model as its only estimator the AI wins 28% of
+  3-player games against two copies using sixteen playouts per line-up
+  (33% would be level), and plays about seventeen times faster. So: the
+  model for breadth in a search, playouts for the line-ups that decide it.
 - Flee and concede-before-battle are the caller's decisions: compare
   `estimate_battle` against the fixed flee/concede outcomes.
 
@@ -545,10 +583,10 @@ Each milestone ends with something runnable and a stated exit test.
 | M0 | Skeleton + data | CMake, CI (Linux + Windows), converter script, generated tables, data-validation tests | CI green on both OSes; validation tests pass |
 | M1 | Battle engine + battle lab | `BattleState`, maneuver, strike, carry-over, rangestrike + line of fire, hazards, time loss, summon, reinforce, angel acquisition; battle lab CLI (§6.3a) with ASCII hex map and scenario files; random battle fuzzer | Rule tests for RULES §8 pass, including the ported Colossus `LOSTest`/`CarryTest` cases; 1M random battles clean under sanitizers; playouts/s recorded; a human can play a custom battle against the random player |
 | M2 | Battle AI, to a good level | Baselines (random, greedy 1-ply); search of §6.2 driven by the outcome scorer; puzzle suite, scenario suite and ladder (§6.3b). Iterated until it stops improving | Passes the puzzle suite; wins the ladder against the greedy baseline by a clear margin; holds up to human review in the battle lab |
-| M3 | Battle estimator | `estimate_battle` (§6.3): batch playouts with the deep planner, outcome grouping and reduction, cache; then a model fitted to those results for fast lookup | Stable outcome tables for the scenario suite; the fitted model reproduces held-out simulated match-ups within a stated error; sanity properties pass |
-| M4 | Masterboard engine | Full game for 2–6 players: splits, movement + signs + teleports, engagements, mustering, scoring, angels, titan death, elimination; `view`, events, public-knowledge tracking; CLI full game | Rule tests for RULES §2–7, 9 pass; 100k random full games terminate with invariants intact; reachability matches Colossus |
-| M5 | GUI v1 (desktop) | Godot project, GDExtension glue, battle lab screen, masterboard + battle screens, hot-seat play, battle AI as opponent | A full hot-seat game playable on Ubuntu and Windows |
-| M6 | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |
+| M3 ✔ | Battle estimator | `estimate_battle` (§6.3): batch playouts with the deep planner, outcome grouping and reduction, cache; then a model fitted to those results for fast lookup | Stable outcome tables for the scenario suite; the fitted model reproduces held-out simulated match-ups within a stated error; sanity properties pass |
+| M4 ✔ | Masterboard engine | Full game for 2–6 players: splits, movement + signs + teleports, engagements, mustering, scoring, angels, titan death, elimination; `view`, events, public-knowledge tracking; CLI full game | Rule tests for RULES §2–7, 9 pass; 100k random full games terminate with invariants intact; reachability matches Colossus |
+| M5 (v1) | GUI v1 (desktop) | Godot project, GDExtension glue, battle lab screen, masterboard + battle screens, hot-seat play, battle AI as opponent | A full hot-seat game playable on Ubuntu and Windows |
+| M6 (v1) | Master AI (3 players) | Masterboard search (§6.4) using the estimator, with a richer outcome scorer | A complete 3-player game against two AIs is playable; it beats the random/greedy baselines; subjective check against Colossus' AI |
 | M7 | Android | NDK build of the extension, touch layout | Installs and plays a full game on a phone |
 | M8 | Learned evaluation | Self-play binary, training script, ONNX inference; battle-outcome net first, then the 3-player master net | Net-guided AI beats the M6 AI head-to-head |
 | later | Maybe | Honest hidden-information play, 4–6 player AI tuning, network play, negotiation | — |

@@ -44,20 +44,13 @@ played by the AI (DESIGN.md 6.3). The pipeline:
 
     # 1. Which legions exist: two players muster and split for 12 turns, no fighting
     build/release/legion_sim --games 20000 --turns 12 --out train/data/legions.tsv
-    # 2. Play match-ups sampled from them, mostly of similar strength (about 30 min on 14 threads)
-    build/release/battle_gen --legions train/data/legions.tsv --matchups 50000 --plays 2 \
-        --out train/data/battles_deep.tsv
-    # 3. Fit and evaluate (needs PyTorch: python3 -m venv train/.venv && train/.venv/bin/pip install torch numpy)
-    build/release/battle_gen --creatures train/creatures.tsv
-    train/.venv/bin/python train/battle_model.py train/data/battles_deep.tsv
+    # 2. Play match-ups sampled from them, mostly of similar strength, on every terrain (3 minutes)
+    build/release/battle_gen --legions train/data/legions.tsv --matchups 250000 --plays 2 --player fast \
+        --out train/data/battles_fast.tsv
+    # 3. Compare model families (regressions, boosted trees), and the neural network
+    train/.venv/bin/python train/battle_families.py train/data/battles_fast.tsv
+    train/.venv/bin/python train/battle_model.py train/data/battles_fast.tsv
+    # 4. Fit the one the engine uses and write its tables to ai/battle_model_generated.inc
+    train/.venv/bin/python train/export_battle_model.py train/data/battles_fast.tsv
 
-`legion_sim --ask "centaur centaur lion"` shows what a legion would muster
-land by land. Data and fitted weights are not committed; the commands above
-reproduce them.
-
-## Licence
-
-GPL-2.0-only, see [LICENSE](LICENSE). Static game data is derived from the
-[Colossus](https://github.com/cleka/colossus-titan) project (GPLv2).
-
-Design and plan: [docs/DESIGN.md](docs/DESIGN.md).
+Python needs `numpy`, `scikit-learn` and (for the network only) `torch`.

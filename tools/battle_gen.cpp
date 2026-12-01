@@ -11,7 +11,8 @@
 // similar strength - close fights are where the outcome is in doubt - with a
 // minority of lopsided ones. A share of legions get one creature added or
 // removed, so that the data is not confined to the stacks the muster
-// simulation happened to produce.
+// simulation happened to produce, and three battles in ten are moved to a
+// terrain drawn at random.
 //
 // Output, one row per battle played, tab separated:
 //   matchup terrain side attacker_score defender_score summon reinforce
@@ -108,6 +109,10 @@ BattleSetup sample(const std::vector<Stack>& stacks, Rng& rng) {
     BattleSetup setup;
     const Stack& d = draw(stacks, rng);
     setup.terrain = d.terrain;
+    // A legion mostly fights where it mustered; three times in ten it is
+    // caught anywhere, so that the rare terrains (and creatures away from
+    // home) are covered too.
+    if (uniform01(rng) < 0.3) setup.terrain = static_cast<Terrain>(rng() % kTerrainCount);
     setup.defender = d.creatures;
     vary(setup.defender, stacks, rng);
     const double ds = strength(setup.defender);

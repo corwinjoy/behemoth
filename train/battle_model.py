@@ -193,6 +193,13 @@ def tensors(d, mask, device):
     return {k: torch.tensor(d[k][mask]).to(device) for k in keys}
 
 
+def forward_in_batches(model, data, batch=16384):
+    """The model's outputs over a whole data set, without holding it all on the GPU at once."""
+    n = data["result"].shape[0]
+    outs = [model({k: v[i:i + batch] for k, v in data.items()}) for i in range(0, n, batch)]
+    return tuple(torch.cat(parts) for parts in zip(*outs))
+
+
 def fit(model, train, test, epochs, device, batch=1024, lr=2e-3):
     model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
@@ -212,7 +219,7 @@ def fit(model, train, test, epochs, device, batch=1024, lr=2e-3):
             sched.step()
         model.eval()
         with torch.no_grad():
-            _, m = loss_and_metrics(model(test), test)
+            _, m = loss_and_metrics(forward_in_batches(model, test), test)
         if best is None or m["logloss"] + m["survive_bce"] < best["logloss"] + best["survive_bce"]:
             best = dict(m, epoch=epoch + 1)
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -308,7 +315,7 @@ def main():
     # Calibration of the set model's attacker-win probability on the test set.
     model = models["set"].eval()
     with torch.no_grad():
-        p = torch.softmax(model(te)[0], 1)[:, 0].cpu().numpy()
+        p = torch.softmax(forward_in_batches(model, te)[0], 1)[:, 0].cpu().numpy()
     won = (d["result"][test] == 0)
     print("\nset model, predicted chance the attacker wins vs how often it did (test set):")
     for lo in np.arange(0, 1, 0.1):
