@@ -1,6 +1,8 @@
 # The masterboard: 96 lands, their signs, and the legions on them.
 extends Control
 
+const Marks := preload("res://marks.gd")
+
 signal land_clicked(index: int)
 signal land_inspected(index: int)  # right click: look, don't act
 
@@ -248,7 +250,7 @@ func _draw() -> void:
 	# The muster tree of the land under the mouse, below it.
 	if hover_land >= 0 and muster_chart.has(lands[hover_land]["terrain"]):
 		var steps: Array = muster_chart[lands[hover_land]["terrain"]]
-		var cs2 := 30.0
+		var cs2 := 40.0
 		var gap := 24.0
 		var total: float = steps.size() * cs2 + max(0, steps.size() - 1) * gap + 8.0
 		var tower: bool = steps.is_empty()
@@ -270,6 +272,7 @@ func _draw() -> void:
 			var mt := _texture("res://assets/creatures/%s.png" % steps[k]["creature"])
 			if mt:
 				draw_texture_rect(mt, Rect2(x, at2.y + 4.0, cs2, cs2), false)
+				Marks.band_for(self, Rect2(x, at2.y + 4.0, cs2, cs2), steps[k]["creature"], font)
 	# Contents, on top of everything: the selected legion, and whatever the mouse is over.
 	var shown_rows: Dictionary = {}
 	for l in legions:
@@ -300,7 +303,9 @@ func _draw_contents(l: Dictionary, row: int) -> void:
 		var cell := Rect2(anchor + Vector2(4.0 + cs * k, 4.0), Vector2(cs - 2.0, cs - 2.0))
 		var tex: Texture2D = _texture("res://assets/creatures/%s.png" % creatures[k]) if creatures[k] != "" else null
 		if tex:
+			draw_rect(cell, Color.WHITE)
 			draw_texture_rect(tex, cell, false)
+			Marks.band_for(self, cell, creatures[k], get_theme_default_font())
 		else:
 			draw_rect(cell, Color(0.2, 0.2, 0.2))
 			draw_string(get_theme_default_font(), cell.position + Vector2(cs * 0.3, cs * 0.68), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(cs * 0.6), Color(1, 1, 1, 0.8))

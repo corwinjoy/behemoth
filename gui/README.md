@@ -32,8 +32,15 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   between two copies of that AI (30-55%: hard but winnable; where it is
   close, either side is worth taking). Titan power is
   fixed at 6 and there are no summons or reinforcements yet.
-- **Battlefield terrain**: hover over a hex and a note beside the map says
-  what its hazard, height and edges do.
+- **Battlefield terrain** is drawn as on the printed battlelands (Colossus'
+  artwork and the rulebook's signs): each hazard hex has its own pattern,
+  and hexside hazards run along the edge of the higher hex - hatching for a
+  slope, teeth for a cliff, dots for a dune, battlements for a wall. Higher
+  ground is darker. A legend in the corner names what is on this field;
+  hover over a hex for what its hazard, height and edges do.
+- **Creature counters** everywhere (legion contents, the split editor, the
+  muster chart, the simulator's cards) carry the numbers and marks printed
+  on the pieces: power, skill, a star for a flyer, a bolt for a rangestriker.
 - **Splitting**: click a legion and its creatures appear in two rows, "Stays"
   and "New legion"; click a creature or drag it to move it across, then
   "Split off the new legion". Each legion is split on its own. "Finish

@@ -1,6 +1,7 @@
 # A battleland: 27 hexes with their hazards, and the creatures fighting on it.
 extends Control
 
+const Marks := preload("res://marks.gd")
 const STRIKES_WIDTH := 380.0
 # Which cells of a 3 by 3 grid (0..8, row by row) carry a spot, by face.
 const PIPS := {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]}
@@ -13,7 +14,7 @@ const HEX_COLOR := {
 	"Plains": Color("dfe0b2"), "Tree": Color("3f7a3f"), "Brambles": Color("9ac46a"), "Drift": Color("e6f1f7"),
 	"Volcano": Color("d9634a"), "Bog": Color("7c8c6a"), "Sand": Color("ecd28a"), "Tower": Color("c4c6cc"),
 }
-const SIDE_COLOR := [Color.TRANSPARENT, Color("c9a227"), Color("b02a2a"), Color("7a5a2a"), Color("555a66")]
+const SIDE_COLOR := [Color.TRANSPARENT, Color("9c6a3c"), Color("7a2f22"), Color("6b4a2a"), Color("2c2f36")]
 const SIDE_NAME := ["", "dune", "cliff", "slope", "wall"]
 # What each hazard does (docs/rules/RULES.md 8.5), for the note shown under the mouse.
 const HEX_EFFECT := {
@@ -95,6 +96,84 @@ func _layout() -> void:
 func _corner(center: Vector2, k: int) -> Vector2:
 	# Flat-topped hexagon; corner 0 is the left end of the top side.
 	return center + Vector2(cos(deg_to_rad(-120 + 60 * k)), sin(deg_to_rad(-120 + 60 * k))) * _radius
+
+
+# One hexside hazard, from corner a to corner b of the hex centred at `centre` (its high side).
+func _draw_side(a: Vector2, b: Vector2, centre: Vector2, kind: int, r: float) -> void:
+	var along := (b - a).normalized()
+	var out := ((a + b) / 2.0 - centre).normalized()
+	var length := a.distance_to(b)
+	var color: Color = SIDE_COLOR[kind]
+	if kind == 3:      # slope: hatching
+		draw_line(a, b, color, max(2.0, r * 0.035), true)
+		var n := 9
+		for t in n:
+			var p := a + along * length * (t + 0.5) / n
+			draw_line(p, p + out * r * 0.13, color, max(1.5, r * 0.03), true)
+	elif kind == 2:    # cliff: teeth
+		draw_line(a, b, color, max(3.0, r * 0.05), true)
+		var n := 5
+		for t in n:
+			var p := a + along * length * (t + 0.5) / n
+			var half := length / n * 0.42
+			draw_colored_polygon(PackedVector2Array([p - along * half, p + along * half, p + out * r * 0.17]), color)
+	elif kind == 1:    # dune: two rows of dots
+		draw_line(a, b, color, max(2.0, r * 0.035), true)
+		var n := 9
+		for t in n:
+			var p := a + along * length * (t + 0.5) / n
+			draw_circle(p + out * r * 0.07, r * 0.035, color, true, -1.0, true)
+			if t < n - 1:
+				draw_circle(p + along * length / n * 0.5 + out * r * 0.14, r * 0.028, color, true, -1.0, true)
+	else:              # wall: battlements
+		draw_line(a, b, color, max(4.0, r * 0.07), true)
+		var n := 5
+		for t in n:
+			var p := a + along * length * (t + 0.5) / n
+			var half := length / n * 0.27
+			draw_colored_polygon(PackedVector2Array([p - along * half, p + along * half, p + along * half + out * r * 0.12, p - along * half + out * r * 0.12]), color)
+
+
+# What the signs on this battlefield mean: only those that are on it.
+func _draw_legend(font: Font) -> void:
+	var hazards: Array = []
+	var edges: Array = []
+	var heights := false
+	for h in hexes:
+		if h["terrain"] != "Plains" and h["terrain"] != "Tower" and not hazards.has(h["terrain"]):
+			hazards.append(h["terrain"])
+		if int(h["elevation"]) > 0:
+			heights = true
+		for side in h["sides"]:
+			if int(side) != 0 and not edges.has(int(side)):
+				edges.append(int(side))
+	edges.sort()
+	var rows: int = hazards.size() + edges.size() + (1 if heights else 0)
+	if rows == 0:
+		return
+	var line := 30.0
+	var box := Rect2(8.0, 46.0, 168.0, rows * line + 26.0)
+	draw_rect(box, Color(0.08, 0.08, 0.1, 0.85))
+	draw_string(font, box.position + Vector2(8, 17), "Legend (hover a hex)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.7))
+	var y := box.position.y + 26.0
+	for name in hazards:
+		var swatch := Rect2(box.position.x + 8, y, 34, line - 4)
+		draw_rect(swatch, HEX_COLOR.get(name, Color.GRAY))
+		var art := _texture("res://assets/hazards/%s_Hazard.png" % name)
+		if art:
+			draw_texture_rect_region(art, swatch, Rect2(art.get_width() * 0.25, art.get_height() * 0.25, art.get_width() * 0.5, art.get_height() * 0.4), Color(1, 1, 1, 0.9))
+		draw_string(font, Vector2(box.position.x + 50, y + 18), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		y += line
+	for kind in edges:
+		var swatch := Rect2(box.position.x + 8, y, 34, line - 4)
+		draw_rect(swatch, HEX_COLOR["Plains"])
+		_draw_side(swatch.position + Vector2(2, 9), swatch.position + Vector2(32, 9), swatch.position + Vector2(17, -40), kind, 62.0)
+		draw_string(font, Vector2(box.position.x + 50, y + 18), "%s (high side above)" % String(SIDE_NAME[kind]).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+		y += line
+	if heights:
+		for step in 3:
+			draw_rect(Rect2(box.position.x + 8 + step * 11.5, y, 11.5, line - 4), HEX_COLOR["Plains"].darkened(0.08 * step))
+		draw_string(font, Vector2(box.position.x + 50, y + 18), "Darker: higher", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 
 
 # The strikes of this phase, newest last: who struck whom, what was needed
@@ -184,36 +263,7 @@ func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	draw_rect(rect, border, false, 4.0 if (id == selected_unit or highlight_units.has(id)) else 1.5)
 	if id == hint_unit:
 		draw_rect(rect.grow(6.0), Color("2f8dff"), false, 5.0)
-	# Along the bottom: power-skill as printed on the counter (power is the
-	# dice it strikes with and the hits it takes), and once wounded, hits left.
-	var band := Rect2(rect.position + Vector2(0, rect.size.y * 0.72), Vector2(rect.size.x, rect.size.y * 0.28))
-	draw_rect(band, Color(0, 0, 0, 0.72))
-	var fs := int(rect.size.y * 0.24)
-	var base := band.position + Vector2(rect.size.x * 0.05, band.size.y * 0.82)
-	# Between the two numbers, as on the counters: a star for a flyer, a
-	# lightning bolt for a rangestriker, both for both, else a dash.
-	var power := str(int(u["power"]))
-	var skill := str(int(u["skill"]))
-	draw_string(font, base, power, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-	var x := base.x + font.get_string_size(power, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 2.0
-	var mid_y := base.y - fs * 0.34
-	if u.get("flies", false):
-		var r := fs * 0.3
-		var c := Vector2(x + r, mid_y)
-		for k in 3:  # a six-pointed star: three strokes through the centre
-			var d := Vector2(cos(PI * k / 3.0 + PI / 2.0), sin(PI * k / 3.0 + PI / 2.0)) * r
-			draw_line(c - d, c + d, Color("ffe45c"), 2.0, true)
-		x += r * 2.0 + 2.0
-	if u.get("rangestrikes", false):
-		var w := fs * 0.85
-		var h := fs * 0.22
-		draw_polyline(PackedVector2Array([Vector2(x, mid_y - h), Vector2(x + w * 0.42, mid_y + h * 0.6),
-			Vector2(x + w * 0.52, mid_y - h * 0.6), Vector2(x + w, mid_y + h)]), Color("7df9ff"), 2.2, true)
-		x += w + 2.0
-	if not u.get("flies", false) and not u.get("rangestrikes", false):
-		draw_string(font, Vector2(x, base.y), "-", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-		x += font.get_string_size("-", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 2.0
-	draw_string(font, Vector2(x, base.y), skill, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	Marks.band(self, rect, int(u["power"]), int(u["skill"]), bool(u.get("flies", false)), bool(u.get("rangestrikes", false)), font)
 	if int(u["hits"]) > 0:
 		# Hits taken, in a red disc on the corner, as hit markers are laid on
 		# the counter in the board game; a slain creature is crossed out (it
@@ -264,23 +314,24 @@ func _draw() -> void:
 			for p in outline:
 				inner.append(p.lerp(_centers[i], 0.12))
 			draw_polyline(inner, Color("2f8dff"), 7.0, true)
+		# The hazard's own pattern, as drawn on the printed battlelands (Colossus' artwork).
+		var art := _texture("res://assets/hazards/%s_Hazard.png" % h["terrain"])
+		if art:
+			var wide := _radius * 2.0
+			var high := wide * art.get_height() / art.get_width()
+			draw_texture_rect(art, Rect2(_centers[i] - Vector2(wide, high) / 2.0, Vector2(wide, high)), false, Color(1, 1, 1, 0.85))
 		var fs := int(_radius * 0.2)
-		draw_string(font, _centers[i] + Vector2(-_radius * 0.45, -_radius * 0.62), str(h["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.6))
-		var note := "" if h["terrain"] == "Plains" else String(h["terrain"])
-		if int(h["elevation"]) > 0:
-			note += " +%d" % int(h["elevation"])
-		draw_string(font, _centers[i] + Vector2(-_radius * 0.45, _radius * 0.78), note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.6))
-	# Hexside hazards belong to the hex on their high side.
+		draw_string_outline(font, _centers[i] + Vector2(-_radius * 0.45, -_radius * 0.62), str(h["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(1, 1, 1, 0.6))
+		draw_string(font, _centers[i] + Vector2(-_radius * 0.45, -_radius * 0.62), str(h["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.7))
+	# Hexside hazards belong to the hex on their high side, and are drawn from
+	# its edge outwards in the board's own signs: hatching for a slope, teeth
+	# for a cliff, dots for a dune, battlements for a wall.
 	for i in hexes.size():
 		var sides: PackedInt32Array = hexes[i]["sides"]
 		for k in 6:
-			if sides[k] == 0:
-				continue
-			var a: Vector2 = _corner(_centers[i], k).lerp(_centers[i], 0.07)
-			var b: Vector2 = _corner(_centers[i], (k + 1) % 6).lerp(_centers[i], 0.07)
-			draw_line(a, b, SIDE_COLOR[sides[k]], _radius * 0.11, true)
-			var fs2 := int(_radius * 0.17)
-			draw_string(font, (a + b) / 2.0 + (_centers[i] - (a + b) / 2.0).normalized() * _radius * 0.2 - Vector2(_radius * 0.15, 0), SIDE_NAME[sides[k]], HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, SIDE_COLOR[sides[k]].darkened(0.3))
+			if sides[k] != 0:
+				_draw_side(_corner(_centers[i], k), _corner(_centers[i], (k + 1) % 6), _centers[i], sides[k], _radius)
+	_draw_legend(font)
 	var chit := _radius * 1.05
 	var waiting := [[], []]
 	for u in units:

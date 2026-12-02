@@ -496,6 +496,21 @@ public:
         undo_known_.pop_back();
     }
 
+    // Every creature's numbers: name -> power, skill, flies, rangestrikes.
+    Dictionary creatures() const {
+        Dictionary out;
+        for (int c = 0; c < bh::kCreatureCount; ++c) {
+            const bh::CreatureInfo& i = bh::kCreatures[static_cast<std::size_t>(c)];
+            Dictionary d;
+            d["power"] = i.power;
+            d["skill"] = i.skill;
+            d["flies"] = i.flies;
+            d["rangestrikes"] = i.rangestrikes;
+            out[creature_name(c)] = d;
+        }
+        return out;
+    }
+
     // The muster trees as printed on the board: per terrain, each creature
     // and how many of the one before it are needed to muster it.
     Array muster_chart() const {
@@ -597,6 +612,7 @@ protected:
         ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);
         ClassDB::bind_method(D_METHOD("undo"), &Behemoth::undo);
         ClassDB::bind_method(D_METHOD("muster_chart"), &Behemoth::muster_chart);
+        ClassDB::bind_method(D_METHOD("creatures"), &Behemoth::creatures);
         ClassDB::bind_method(D_METHOD("ai_choice"), &Behemoth::ai_choice);
         ClassDB::bind_method(D_METHOD("chance_choice"), &Behemoth::chance_choice);
         ClassDB::bind_method(D_METHOD("lands"), &Behemoth::lands);

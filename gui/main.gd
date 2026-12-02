@@ -8,6 +8,8 @@ extends Control
 
 const BoardView := preload("res://board_view.gd")
 const BattleView := preload("res://battle_view.gd")
+const Chit := preload("res://chit.gd")
+const Marks := preload("res://marks.gd")
 const PLAYER_NAME := ["Red", "Blue", "Green", "Gold", "Black", "Brown"]
 const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("a0a0a0"), Color("b07a4a")]
 const SELECTED_KINDS := ["Move", "Split", "BattleMove", "Strike"]
@@ -216,6 +218,7 @@ func _ready() -> void:
 	log_box.custom_minimum_size = Vector2(0, 210)
 	panel.add_child(log_box)
 
+	Marks.info = ClassDB.instantiate("Behemoth").creatures()
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
 		if args[i] == "--shot" and i + 1 < args.size():
@@ -418,7 +421,7 @@ func _build_chart() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var swatch := ColorRect.new()
 		swatch.color = BoardView.TERRAIN_COLOR.get(entry["terrain"], Color.GRAY)
-		swatch.custom_minimum_size = Vector2(12, 24)
+		swatch.custom_minimum_size = Vector2(12, 36)
 		line.add_child(swatch)
 		var name := Label.new()
 		name.text = entry["terrain"]
@@ -437,15 +440,9 @@ func _build_chart() -> void:
 				need.text = "%d>" % int(steps[k]["needed"])
 				need.add_theme_font_size_override("font_size", small)
 				line.add_child(need)
-			var back := ColorRect.new()
-			back.color = Color.WHITE
-			back.custom_minimum_size = Vector2(24, 24)
-			var chit := TextureRect.new()
-			chit.texture = load("res://assets/creatures/%s.png" % steps[k]["creature"])
-			chit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			chit.set_anchors_preset(Control.PRESET_FULL_RECT)
-			chit.tooltip_text = steps[k]["creature"]
-			back.add_child(chit)
+			var back := _chit(steps[k]["creature"], Color(0.2, 0.2, 0.2))
+			back.custom_minimum_size = Vector2(36, 36)
+			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			line.add_child(back)
 		rows.add_child(line)
 	var key := Label.new()
@@ -695,21 +692,12 @@ func _build_engagement() -> void:
 
 
 func _chit(name: String, color: Color) -> Control:
-	var back := ColorRect.new()
-	back.color = color
-	back.custom_minimum_size = Vector2(48, 48)
-	back.tooltip_text = name
-	var picture := TextureRect.new()
-	picture.texture = load("res://assets/creatures/%s.png" % name)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
-	picture.offset_left = 2
-	picture.offset_top = 2
-	picture.offset_right = -2
-	picture.offset_bottom = -2
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	back.add_child(picture)
-	return back
+	var chit := Chit.new()
+	chit.creature = name
+	chit.color = color
+	chit.custom_minimum_size = Vector2(48, 48)
+	chit.tooltip_text = name
+	return chit
 
 
 func _split_move(from_side: int, name: String) -> void:
@@ -1195,15 +1183,7 @@ func _update_inspector() -> void:
 			chits.add_child(unknown)
 			chits.move_child(unknown, 0)
 		for name in listed:
-			var back := ColorRect.new()
-			back.color = PLAYER_COLOR[owner]
-			back.custom_minimum_size = Vector2(44, 44)
-			var chit := TextureRect.new()
-			chit.texture = load("res://assets/creatures/%s.png" % name)
-			chit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			chit.set_anchors_preset(Control.PRESET_FULL_RECT)
-			chit.tooltip_text = name
-			back.add_child(chit)
+			var back := _chit(name, PLAYER_COLOR[owner])
 			chits.add_child(back)
 		inspect_box.add_child(chits)
 
