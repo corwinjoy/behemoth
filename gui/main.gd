@@ -60,9 +60,9 @@ const LAB_BATTLES := [
 	{"title": "Bog dwellers", "who": 1, "odds": 47,
 		"line": "marsh left A: lion lion lion centaur centaur gargoyle | D: troll troll ogre ogre ranger",
 		"blurb": "Only Ogres, Trolls and Rangers (and Wyverns, Hydras) may stand in a bog; nobody else can enter, and flyers cannot land. Fight from where they cannot follow."},
-	{"title": "The Dragon's volcano", "who": 0, "odds": 55,
+	{"title": "The Dragon's volcano", "who": 1, "odds": 41,
 		"line": "mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon minotaur minotaur lion lion lion",
-		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down. Seven heavy, slow attackers must climb into it."},
+		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down. You have the Dragon; seven heavy, slow attackers are climbing towards it."},
 	{"title": "Frozen out", "who": 0, "odds": 43,
 		"line": "tundra right A: lion lion minotaur minotaur ranger ranger griffon | D: troll troll warbear warbear warbear giant",
 		"blurb": "Drift costs a stranger one hit at the start of every strike phase it stands there, and slows it. Trolls, Warbears and Giants are at home: fight them on the open ground."},
@@ -289,7 +289,7 @@ func _build_lab_dialog() -> void:
 		var title := Label.new()
 		var odds := int(b["odds"])
 		var role: String = "attacking" if int(b["who"]) == 0 else "defending"
-		title.text = "%s  (%s)\nYou %s: %d%% - %s" % [b["title"], terrain, "attack" if role == "attacking" else "defend", odds, "close, either side works" if odds >= 42 else "uphill"]
+		title.text = "%s  (%s)\nYou %s: %d%% - %s" % [b["title"], terrain, "attack" if role == "attacking" else "defend", odds, "close, either side works" if odds >= 40 else "uphill"]
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		title.custom_minimum_size = Vector2(296, 0)
 		title.add_theme_font_size_override("font_size", 14)

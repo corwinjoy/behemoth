@@ -981,3 +981,189 @@ TEST_CASE("random battles keep their invariants and always end") {
     // Every kind of ending should turn up.
     for (int n : decided) CHECK(n > 0);
 }
+
+TEST_CASE("line of fire in the Mountains: slopes, cliffs, height and the volcano") {
+    // The map: D4 is the volcano (height 2, slopes on five sides, a cliff
+    // towards C3); D3 and D5 are height 1, D2 height 0, D6 and B1 height 2.
+    // Checked against Colossus (the same algorithm) and against a separate
+    // reading of the rulebook's hazard chart over every pair of hexes.
+    BattleState s = empty_battle(Terrain::Mountains);
+    const auto h = [](const char* label) { return find_hex(label); };
+    // Down two slopes from the top of the first: clear. And back up, the target atop the last.
+    CHECK(!los_blocked(s, h("D4"), h("D2")));
+    CHECK(!los_blocked(s, h("D2"), h("D4")));
+    // Across the volcano's peak - three slopes, only one end atop one: blocked.
+    CHECK(los_blocked(s, h("D6"), h("D3")));
+    // Two slopes with neither end atop one: blocked (over the shoulder at D3).
+    CHECK(los_blocked(s, h("D2"), h("C4")));
+    // A cliff is crossed only from or to the hex atop it: here both ends are atop one.
+    CHECK(!los_blocked(s, h("B1"), h("D4")));
+    // From the foot of the volcano's cliff nothing is fired across it.
+    CHECK(los_blocked(s, h("C3"), h("E4")));
+
+    // A creature in the way blocks unless it is lower than both shooter and target.
+    add_unit(s, Side::Defender, Creature::Lion, h("D5"));
+    CHECK(!los_blocked(s, h("D4"), h("D6")));  // D5 is lower than both
+    add_unit(s, Side::Defender, Creature::Lion, h("D3"));
+    CHECK(los_blocked(s, h("D4"), h("D2")));   // D3 is higher than the target
+    CHECK(los_blocked(s, h("D2"), h("D4")));
+
+    // A Dragon in the volcano: two more dice, and shots at it need one more.
+    BattleState t = empty_battle(Terrain::Mountains);
+    const int dragon = add_unit(t, Side::Defender, Creature::Dragon, h("D4"));
+    const int ranger = add_unit(t, Side::Attacker, Creature::Ranger, h("D2"));
+    t.active = Side::Defender;
+    CHECK(can_rangestrike(t, dragon, ranger));
+    CHECK(strike_dice(t, dragon, ranger) == 9 / 2 + 2);
+    CHECK(strike_number(t, dragon, ranger) == 4 - 3 + 4);
+    CHECK(can_rangestrike(t, ranger, dragon));
+    CHECK(strike_dice(t, ranger, dragon) == 4 / 2);
+    CHECK(strike_number(t, ranger, dragon) == 4 - (4 - 1) + 3);
+}
+
+// --- line of fire against the rulebook, everywhere ------------------------------
+//
+// The engine's line of fire is Colossus' algorithm. What follows is a second,
+// separate reading of the rulebook's hazard chart (11.7) and of 13.3, written
+// from the text and sharing no code with the engine: the shot's path is found
+// by walking the straight line between hex centres, and the chart's sentences
+// are applied to the hexsides it crosses. The two must agree for every pair
+// of hexes on every battleland but the Tower (walls have their own rules,
+// tested elsewhere).
+namespace {
+
+struct Point {
+    double x, y;
+};
+
+Point centre_of(int h) {
+    const int c = kBattleHexXY[static_cast<std::size_t>(h)][0], r = kBattleHexXY[static_cast<std::size_t>(h)][1];
+    return {c * 1.5, (r + 0.5 * (c & 1)) * std::sqrt(3.0)};
+}
+
+int hex_under(Point p) {
+    int best = -1;
+    double nearest = 1.01;
+    for (int h = 0; h < kBattleHexCount; ++h) {
+        const Point c = centre_of(h);
+        const double d = std::hypot(c.x - p.x, c.y - p.y);
+        if (d < nearest) nearest = d, best = h;
+    }
+    return best;
+}
+
+// The side of `a` that faces its neighbour `b`: 0 north, then clockwise.
+int side_facing(int a, int b) {
+    const Point p = centre_of(a), q = centre_of(b);
+    double degrees = std::atan2(q.x - p.x, -(q.y - p.y)) * 180 / 3.14159265358979323846;
+    if (degrees < 0) degrees += 360;
+    return static_cast<int>(std::lround(degrees / 60)) % 6;
+}
+
+// The hexes the line passes through; `nudge` picks a side where it runs along a hexside (13.3).
+std::vector<int> straight_path(int from, int to, double nudge) {
+    const Point a = centre_of(from), b = centre_of(to);
+    const double length = std::hypot(b.x - a.x, b.y - a.y);
+    const double nx = -(b.y - a.y) / length, ny = (b.x - a.x) / length;
+    std::vector<int> hexes = {from};
+    for (int i = 1; i < 400; ++i) {
+        const double t = i / 400.0;
+        const int h = hex_under({a.x + (b.x - a.x) * t + nx * nudge, a.y + (b.y - a.y) * t + ny * nudge});
+        if (h >= 0 && h != hexes.back()) hexes.push_back(h);
+    }
+    if (hexes.back() != to) hexes.push_back(to);
+    return hexes;
+}
+
+// The hazard chart, for a path with nobody on it.
+bool chart_blocks(const Battleland& m, const std::vector<int>& path) {
+    const int shooter = path.front(), target = path.back();
+    int slopes = 0, cliffs = 0, dunes = 0;
+    bool s_slope = false, t_slope = false, s_steep = false, t_steep = false, s_dune = false, t_dune = false, stray = false;
+    for (std::size_t i = 0; i + 1 < path.size(); ++i) {
+        if (hex_range(path[i], path[i + 1]) != 2) return true;                      // off the board
+        if (i > 0 && m.terrain[path[i]] == HexTerrain::Tree) return true;           // "may not pass through a Tree hex"
+        for (int pass = 0; pass < 2; ++pass) {  // a hexside belongs to the hex atop it
+            const int high = path[i + static_cast<std::size_t>(pass)], low = path[i + 1 - static_cast<std::size_t>(pass)];
+            const Hexside h = m.side[high][side_facing(high, low)];
+            if (h == Hexside::None) continue;
+            if (h == Hexside::Slope) {
+                ++slopes;
+                s_slope |= high == shooter, t_slope |= high == target;
+            } else {  // Cliff: "only if the rangestriker is atop that Cliff ... (and vice versa)"; Dune: "only if the
+                      // rangestriker or target occupies the hex to which the Dune is connected"
+                ++(h == Hexside::Cliff ? cliffs : dunes);
+                if (high == shooter) s_steep = true, s_dune |= h == Hexside::Dune;
+                else if (high == target) t_steep = true, t_dune |= h == Hexside::Dune;
+                else stray = true;
+            }
+        }
+    }
+    if (stray || cliffs + dunes > 2) return true;
+    if (cliffs + dunes == 2) return !(s_steep && t_steep);  // two Dunes, or a Cliff and a Dune: one at each end
+    if (cliffs == 1) return false;                           // "before or after any number of Slopes"
+    const int crossed = slopes + dunes;
+    const bool s_atop = s_slope || s_dune, t_atop = t_slope || t_dune;
+    if (crossed == 0) return false;
+    if (crossed <= 2) return !(s_atop || t_atop);            // "one or two Slopes only if the hex ... is occupied by either"
+    // "three slopes if the rangestriker or the target is directly atop the third": read as Colossus reads it,
+    // both ends atop one. The looser reading (either end) lets shots through the Mountains' volcano peak.
+    if (crossed == 3) return !(s_atop && t_atop);
+    return true;
+}
+
+}  // namespace
+
+TEST_CASE("line of fire agrees with the hazard chart for every pair of hexes on every battleland") {
+    int pairs = 0;
+    for (int ti = 0; ti < kTerrainCount; ++ti) {
+        const auto terrain = static_cast<Terrain>(ti);
+        if (terrain == Terrain::Tower) continue;
+        const BattleState s = empty_battle(terrain);
+        const Battleland& m = s.map();
+        for (int from = 0; from < kBattleHexCount; ++from)
+            for (int to = 0; to < kBattleHexCount; ++to) {
+                const int range = hex_range(from, to);
+                if (range < 3 || range > 4 || m.terrain[from] == HexTerrain::Tree || m.terrain[to] == HexTerrain::Tree) continue;
+                CAPTURE(kTerrainName[static_cast<std::size_t>(ti)]);
+                CAPTURE(kBattleHexLabel[static_cast<std::size_t>(from)]);
+                CAPTURE(kBattleHexLabel[static_cast<std::size_t>(to)]);
+                // Along a hexside the shooter chooses the path: blocked only if both are.
+                const bool chart = chart_blocks(m, straight_path(from, to, 0.05)) && chart_blocks(m, straight_path(from, to, -0.05));
+                CHECK(los_blocked(s, from, to) == chart);
+                ++pairs;
+            }
+    }
+    CHECK(pairs > 3000);
+}
+
+TEST_CASE("a creature in the way blocks a shot unless it is lower than both ends or at the foot of an end's cliff") {
+    // Every shot of range 3 with a single path, on every battleland, with a creature put in the hex between.
+    int shots = 0, let_through = 0;
+    for (int ti = 0; ti < kTerrainCount; ++ti) {
+        const auto terrain = static_cast<Terrain>(ti);
+        if (terrain == Terrain::Tower) continue;
+        const BattleState clear = empty_battle(terrain);
+        const Battleland& m = clear.map();
+        for (int from = 0; from < kBattleHexCount; ++from)
+            for (int to = 0; to < kBattleHexCount; ++to) {
+                if (hex_range(from, to) != 3 || los_blocked(clear, from, to)) continue;
+                const std::vector<int> path = straight_path(from, to, 0.05);
+                if (path != straight_path(from, to, -0.05) || path.size() != 3) continue;
+                const int between = path[1];
+                if (m.terrain[between] == HexTerrain::Tree || m.terrain[between] == HexTerrain::Volcano) continue;
+                BattleState s = clear;
+                add_unit(s, Side::Defender, Creature::Ogre, between);
+                const bool lower = m.elevation[between] < std::min(m.elevation[from], m.elevation[to]);
+                const bool foot = m.side[from][side_facing(from, between)] == Hexside::Cliff || m.side[to][side_facing(to, between)] == Hexside::Cliff;
+                CAPTURE(kTerrainName[static_cast<std::size_t>(ti)]);
+                CAPTURE(kBattleHexLabel[static_cast<std::size_t>(from)]);
+                CAPTURE(kBattleHexLabel[static_cast<std::size_t>(to)]);
+                CHECK(los_blocked(s, from, to) == !(lower || foot));
+                ++shots;
+                let_through += lower || foot;
+            }
+    }
+    CHECK(shots > 500);
+    CHECK(let_through > 10);  // the exceptions do occur
+}

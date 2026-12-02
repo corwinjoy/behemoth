@@ -27,9 +27,9 @@ const HEX_EFFECT := {
 	"Tower": "Tower: the high ground inside the walls.",
 }
 const SIDE_EFFECT := ["",
-	"Dune on its edge (natives: Lion, Griffon, Hydra): a native striking down across it rolls two more dice; a stranger striking up rolls one fewer. Limits shots.",
-	"Cliff on its edge: cannot be crossed on foot or struck across - creatures either side are not in contact. Limits shots.",
-	"Slope on its edge (natives: Ogre, Lion, Minotaur, Unicorn, Dragon, Colossus): slows strangers on foot going up; a native striking down rolls one more die; a stranger striking up is at skill -1.",
+	"Dune on its edge (natives: Lion, Griffon, Hydra): a native striking down across it rolls two more dice; a stranger striking up rolls one fewer. A shot may cross one dune only if the shooter or the target stands in the dune's hex, two only if each stands in one.",
+	"Cliff on its edge: cannot be crossed on foot or struck across - creatures either side are not in contact. A shot may cross it only from or to the hex atop it, and then any number of slopes besides; a creature at its foot does not block that shot.",
+	"Slope on its edge (natives: Ogre, Lion, Minotaur, Unicorn, Dragon, Colossus): slows strangers on foot going up; a native striking down rolls one more die; a stranger striking up is at skill -1. A shot may cross one or two slopes only if the shooter or the target stands atop one of them, three only if both do.",
 	"Wall on its edge: slows creatures on foot going up; striking down is at skill +1, striking up at skill -1, and shots lose skill for each wall crossed going up."]
 const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("707070"), Color("8a5a36")]
 
@@ -187,7 +187,7 @@ func _draw_hover(font: Font) -> void:
 	if HEX_EFFECT.has(h["terrain"]):
 		lines.append(HEX_EFFECT[h["terrain"]])
 	if int(h["elevation"]) > 0 and h["terrain"] != "Tree":
-		lines.append("Height %d: higher ground. Shots need a clear line; nothing lower blocks it." % int(h["elevation"]))
+		lines.append("Height %d. Height itself does not stop a shot - slopes and cliffs do - but a creature in the way blocks one unless it stands lower than both shooter and target." % int(h["elevation"]))
 	var seen_sides: Dictionary = {}
 	for side in h["sides"]:
 		if int(side) != 0 and not seen_sides.has(side):
