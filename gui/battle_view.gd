@@ -82,11 +82,17 @@ func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	elif highlight_units.has(id):
 		border = highlight_units[id]
 	draw_rect(rect, border, false, 4.0 if (id == selected_unit or highlight_units.has(id)) else 1.5)
+	# Along the bottom: power-skill as printed on the counter (power is the
+	# dice it strikes with and the hits it takes), and once wounded, hits left.
+	var band := Rect2(rect.position + Vector2(0, rect.size.y * 0.72), Vector2(rect.size.x, rect.size.y * 0.28))
+	draw_rect(band, Color(0, 0, 0, 0.72))
+	var fs := int(rect.size.y * 0.24)
+	var base := band.position + Vector2(rect.size.x * 0.05, band.size.y * 0.82)
+	draw_string(font, base, "%d-%d" % [int(u["power"]), int(u["skill"])], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if int(u["hits"]) > 0:
-		var text := "-%d" % int(u["hits"])
-		var fs := int(rect.size.x * 0.42)
-		draw_string_outline(font, rect.position + Vector2(rect.size.x * 0.05, rect.size.y * 0.95), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color.WHITE)
-		draw_string(font, rect.position + Vector2(rect.size.x * 0.05, rect.size.y * 0.95), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("c01818"))
+		var left := "%d left" % (int(u["power"]) - int(u["hits"]))
+		var w := font.get_string_size(left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(font, Vector2(band.end.x - w - rect.size.x * 0.05, base.y), left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("ff6b5e"))
 	_unit_rects[id] = rect
 
 

@@ -65,7 +65,9 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   chance of winning.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
-  above (defender) the map.
+  above (defender) the map. Each counter shows power-skill along the
+  bottom, as printed on the pieces - power is both the dice it strikes with
+  and the hits it can take - and, once wounded, how many hits it has left.
 - A player with only one legal action has it taken for them.
 
 Every legion's contents are visible to everyone for now: the AI plays with
