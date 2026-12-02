@@ -58,9 +58,9 @@ const LAB_BATTLES := [
 	{"title": "Bog dwellers", "who": 1, "odds": 47,
 		"line": "marsh left A: lion lion lion centaur centaur gargoyle | D: troll troll ogre ogre ranger",
 		"blurb": "Only Ogres, Trolls and Rangers (and Wyverns, Hydras) may stand in a bog; nobody else can enter, and flyers cannot land. Fight from where they cannot follow."},
-	{"title": "The Dragons' volcano", "who": 0, "odds": 33,
-		"line": "mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon dragon minotaur minotaur lion",
-		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down. An uphill attack in every sense."},
+	{"title": "The Dragon's volcano", "who": 0, "odds": 55,
+		"line": "mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon minotaur minotaur lion lion lion",
+		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down. Seven heavy, slow attackers must climb into it."},
 	{"title": "Frozen out", "who": 0, "odds": 43,
 		"line": "tundra right A: lion lion minotaur minotaur ranger ranger griffon | D: troll troll warbear warbear warbear giant",
 		"blurb": "Drift costs a stranger one hit at the start of every strike phase it stands there, and slows it. Trolls, Warbears and Giants are at home: fight them on the open ground."},
@@ -887,6 +887,13 @@ func _refresh() -> void:
 			battle.set_hexes(game.battle_hexes(battle_terrain))
 		battle.units = b["units"]
 		battle.attacker_owner = int(state["mover"])
+		battle.striking = b["striking"]
+		# Whose creatures act now: the player to act, or for dice the side whose strike it is.
+		battle.acting_attacker = (int(state["actor"]) == int(state["mover"])) if int(state["actor"]) >= 0 else battle.acting_attacker
+		battle.can_act = {}
+		for a in actions:
+			if a["kind"] == "BattleMove" or a["kind"] == "Strike":
+				battle.can_act[int(a["unit"])] = true
 		battle.defender_owner = int(b["defender_owner"])
 		battle.attacker_side = int(b["attacker_side"])
 	_update_panel()
@@ -1081,6 +1088,18 @@ func _update_panel() -> void:
 				advice.text += " - the legion with %s (ringed)" % what
 			if state["stage"] == "Move" and selected_legion < 0:
 				board.highlight[_land_of(id)] = Color("7df9ff")
+		elif a["kind"] == "BattleMove" and selected_unit >= 0:
+			# In a maneuver the advice is about the creature selected, so that words and blue hex agree.
+			var mine_name := ""
+			for u in state["battle"]["units"]:
+				if int(u["id"]) == selected_unit:
+					mine_name = u["creature"]
+			if battle_moves.has(selected_unit):
+				advice.text = "AI suggests: this %s to %s (outlined in blue)" % [mine_name, battle.hexes[int(battle_moves[selected_unit])]["label"]]
+			else:
+				advice.text = "AI suggests: leave this %s where it is" % mine_name
+		elif a["kind"] == "DoneManeuver" and selected_unit >= 0 and not battle_moves.has(selected_unit):
+			advice.text = "AI suggests: nothing more for this creature - it would end the maneuver"
 		elif a["kind"] == "InitialSplit":
 			advice.text = "AI suggests: with the Titan, %s; the rest with the Angel." % ", ".join(a["part"])
 		elif a["kind"] == "DoneSplitting":

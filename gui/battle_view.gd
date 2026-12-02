@@ -40,6 +40,9 @@ var attacker_side := 3
 var highlight_hexes: Dictionary = {}
 var highlight_units: Dictionary = {}
 var hover_hex := -1
+var acting_attacker := true   # whose creatures are being moved or are striking now
+var striking := false
+var can_act: Dictionary = {}  # unit id -> true: it still has a move or a strike to make
 var hint_hex := -1    # where the AI would move the selected creature
 var hint_unit := -1   # whom it would strike with it
 var strikes: Array = []   # this phase's strikes, for _draw_strikes
@@ -189,19 +192,30 @@ func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	var base := band.position + Vector2(rect.size.x * 0.05, band.size.y * 0.82)
 	draw_string(font, base, "%d-%d" % [int(u["power"]), int(u["skill"])], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if int(u["hits"]) > 0:
-		# Hits left, in a red disc on the corner; a slain creature is crossed out
-		# (it stays, and may still strike back, until the phase ends).
-		var left := int(u["power"]) - int(u["hits"])
+		# Hits taken, in a red disc on the corner, as hit markers are laid on
+		# the counter in the board game; a slain creature is crossed out (it
+		# stays, and may still strike back, until the phase ends).
 		var r := rect.size.x * 0.21
 		var c := rect.position + Vector2(rect.size.x - r * 0.8, r * 0.8)
-		draw_circle(c, r, Color("c01818"))
+		draw_circle(c, r, Color("c01818"), true, -1.0, true)
 		draw_arc(c, r, 0, TAU, 24, Color.WHITE, 2.0, true)
-		var t := str(max(left, 0))
+		var t := str(int(u["hits"]))
 		var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r * 1.5)).x
 		draw_string(font, c + Vector2(-tw / 2.0, r * 0.52), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r * 1.5), Color.WHITE)
-		if left <= 0:
+		if int(u["hits"]) >= int(u["power"]):
 			draw_line(rect.position, rect.end, Color("ff2d20"), 4.0, true)
 			draw_line(Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), Color("ff2d20"), 4.0, true)
+	# Whose turn it is to do something: a creature with a move or strike still
+	# to make has a bright frame; one that has moved or struck is greyed.
+	if bool(u["attacker"]) == acting_attacker:
+		if can_act.has(id):
+			if id != selected_unit:
+				draw_rect(rect.grow(3.0), Color("ffffff"), false, 3.0)
+		elif (striking and u["struck"]) or (not striking and u["moved"]):
+			draw_rect(rect, Color(0.1, 0.1, 0.12, 0.55))
+			var done := "struck" if striking else "moved"
+			var dw := font.get_string_size(done, HORIZONTAL_ALIGNMENT_LEFT, -1, int(rect.size.y * 0.2)).x
+			draw_string(font, rect.position + Vector2((rect.size.x - dw) / 2.0, rect.size.y * 0.5), done, HORIZONTAL_ALIGNMENT_LEFT, -1, int(rect.size.y * 0.2), Color(1, 1, 1, 0.9))
 	_unit_rects[id] = rect
 
 

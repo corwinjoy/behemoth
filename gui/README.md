@@ -29,7 +29,7 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   side the attacker enters by, the two legions). Attack, defend, play both
   sides or watch; the AI plays its slower, stronger game. Each card
   gives the odds for the side suggested: how often it won over 200 battles
-  between two copies of that AI (30-53%: hard but winnable; where it is
+  between two copies of that AI (30-55%: hard but winnable; where it is
   close, either side is worth taking). Titan power is
   fixed at 6 and there are no summons or reinforcements yet.
 - **Battlefield terrain**: hover over a hex and a note beside the map says
@@ -96,7 +96,10 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map. Each counter shows power-skill along the
   bottom, as printed on the pieces - power is both the dice it strikes with
-  and the hits it can take - and, once wounded, how many hits it has left.
+  and the hits it can take - and, once wounded, the hits it has taken in a
+  red disc, as hit markers are laid on a counter. On the side whose turn it
+  is, a creature that can still move or strike has a bright frame and one
+  that has is greyed and marked "moved" or "struck".
 - A player with only one legal action has it taken for them.
 
 Every legion's contents are visible to everyone for now: the AI plays with
