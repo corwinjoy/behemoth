@@ -65,6 +65,8 @@ struct MasterAiConfig {
     bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
     int me = -1;               // the player it plays, when hidden
     bool redraw = true;        // hidden: each rollout on a draw of its own of what cannot be seen (else one a turn; DESIGN.md 6.7)
+    double habit = 0;          // hidden: draws keep like creatures together, by this much (LegionTracker::sample)
+    double trust = 0;          // hidden: how often a draw believes a legion is what a sensible split left it
     bool policy_opening = true;  // false: the opening before the study (Titan with two Centaurs and an Ogre,
                                  // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)

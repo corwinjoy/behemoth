@@ -236,7 +236,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     if (config_.hidden && config_.redraw && actual_)
         for (int k = 0; k < n; ++k) {
             std::mt19937_64 draw(base ^ (0xd1b54a32d192ed03ull * static_cast<std::uint64_t>(k + 1)));
-            drawn.push_back(tracker_.sample(*actual_, draw));
+            drawn.push_back(tracker_.sample(*actual_, draw, config_.habit, config_.trust));
         }
     const auto run = [&](const GameState& after, std::vector<double>& out) {
         for (int k = 0; k < n; ++k) {
@@ -521,7 +521,7 @@ GameAction MasterAi::choose(const GameState& actual) {
     GameState believed;
     if (config_.hidden) {
         std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);
-        believed = tracker_.sample(actual, draw);
+        believed = tracker_.sample(actual, draw, config_.habit, config_.trust);
     }
     const GameState& s = config_.hidden ? believed : actual;
     actual_ = config_.hidden ? &actual : nullptr;
