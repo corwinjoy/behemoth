@@ -705,6 +705,14 @@ legion's contents; and rollouts remain one decision deep - a policy output
 on the same network, to replace the one-turn planner inside the rollouts,
 is the step after this.
 
+### 6.6 Openings (in progress)
+The starting split, the mulligan and the use of a first-turn 6 are being
+measured by drawing them at random for every player and tabulating the
+results (`game_sim` players marked `+o`, `--opening-log`,
+`train/opening_analysis.py`). Findings so far, the tables behind them and
+the steps left before a policy is encoded are in
+[opening-study/README.md](opening-study/README.md).
+
 ## 7. GUI
 
 The GUI is a thin client of §5.3: draw the `view`, offer `legal_actions` as

@@ -13,6 +13,7 @@
 // (horizon= and rollouts= among them) and MasterAiConfig::experiment:
 // `model+r`, `model+r+l`, `ai+r+x`. Seats rotate from
 // game to game, so results are per player type and not per Tower.
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -35,6 +36,7 @@ namespace {
 
 struct Seat {
     std::string type;
+    int ai_six = -1;  // the first-turn-6 plan drawn for a +o player
     std::unique_ptr<MasterAi> ai;
     std::mt19937_64 rng;
 };
@@ -67,6 +69,9 @@ int main(int argc, char** argv) {
     unsigned long long seed = 1;
     bool verbose = false;
     std::string record;  // file for the standing model's training rows
+    std::vector<int> o_splits = {0, 1, 2, 3, 4, 5, 6}, o_six = {0, 1, 2, 3, 4}, o_mulligans;
+    for (int m = 0; m < 64; ++m) o_mulligans.push_back(m);
+    std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     MasterAiConfig trial;  // what the +x players use
     int rollouts = 16, horizon = 3, candidates = 6;
@@ -91,6 +96,13 @@ int main(int argc, char** argv) {
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
+        else if (arg == "--opening-log") opening_log = next();
+        else if (arg == "--o-splits" || arg == "--o-six" || arg == "--o-mulligans") {  // what +o players draw from
+            std::vector<int>& list = arg == "--o-splits" ? o_splits : arg == "--o-six" ? o_six : o_mulligans;
+            list.clear();
+            std::stringstream items(next());
+            for (std::string item; std::getline(items, item, ',');) list.push_back(std::atoi(item.c_str()));
+        }
         else if (arg == "--rollouts") rollouts = std::atoi(next().c_str());
         else if (arg == "--horizon") horizon = std::atoi(next().c_str());
         else if (arg == "--candidates") candidates = std::atoi(next().c_str());
@@ -134,6 +146,10 @@ int main(int argc, char** argv) {
     std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
+    std::FILE* opening_file = opening_log.empty() ? nullptr : std::fopen(opening_log.c_str(), "w");
+    if (opening_file)
+        std::fputs("game\tplayer\ttower\ttowers\tforced\tplan\tsplit\troll1\tmulligan\troll\ttele\ttele_land\ttele_terrain\t"
+                   "muster_titan\tmuster_angel\tstand4\tstand8\twon\tturns\n", opening_file);
     std::mutex rows_mutex;
     const auto start = std::chrono::steady_clock::now();
     const auto work = [&] {
@@ -154,6 +170,12 @@ int main(int argc, char** argv) {
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;
                 config.net = seat.type.find("+l") == std::string::npos;
+                if (seat.type.find("+o") != std::string::npos) {  // an opening drawn at random
+                    std::mt19937_64 draw(config.seed ^ 0x5bd1e995u);
+                    config.opening.split = o_splits[draw() % o_splits.size()];
+                    config.opening.mulligan = o_mulligans[draw() % o_mulligans.size()];
+                    config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
+                }
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
                 seat.rng.seed(config.seed);
             }
@@ -164,6 +186,14 @@ int main(int argc, char** argv) {
             towers.resize(static_cast<std::size_t>(n));
             GameState s = new_game(towers);
             std::vector<GameAction> actions;
+            // What each player did on its first turn.
+            struct First {
+                int split = -1, roll1 = 0, mulligan = 0, roll = 0, tele = 0, tele_land = 0, tele_terrain = -1;
+                int muster[2] = {-1, -1};  // by the Titan's legion, by the Angel's
+                double stand[2] = {0, 0};  // after 4 and 8 rounds
+            };
+            std::vector<First> first(static_cast<std::size_t>(n));
+            int stood = 0;
             int shown = 0, recorded = 0;
             std::vector<std::array<double, kStandingInputs + 2>> seen;  // turn, player, inputs
             std::vector<PositionRow> positions;
@@ -193,12 +223,21 @@ int main(int argc, char** argv) {
                 }
                 if (verbose && s.turn != shown && s.stage != Stage::Setup) print_turn(s), shown = s.turn;
                 const int actor = to_act(s);
+                if (opening_file && stood < 2 && s.turn > (stood + 1) * 4 * n) {
+                    for (int p = 0; p < n; ++p) first[static_cast<std::size_t>(p)].stand[stood] = net_standing(s, p);
+                    ++stood;
+                }
                 if (actor == kChance) {
                     legal_actions(s, actions);
                     double u = uniform01(dice);
                     std::size_t k = 0;
                     for (; k + 1 < actions.size(); ++k)
                         if ((u -= probability(s, actions[k])) < 0) break;
+                    if (s.players[s.mover].turns == 0 && actions[k].kind == GameAction::Roll) {
+                        First& f = first[static_cast<std::size_t>(s.mover)];
+                        if (f.roll1 == 0) f.roll1 = actions[k].value;
+                        f.roll = actions[k].value;
+                    }
                     apply(s, actions[k]);
                     continue;
                 }
@@ -213,9 +252,36 @@ int main(int argc, char** argv) {
                 if (verbose && s.stage == Stage::PickEngagement)
                     std::printf("  engagement: %s  attacks  %s\n", describe(s, legion_at(s, a.land, s.mover)).c_str(),
                                 describe(s, enemy_at(s, a.land, s.mover)).c_str());
+                if (s.stage == Stage::Setup || s.players[actor].turns == 0) {
+                    First& f = first[static_cast<std::size_t>(actor)];
+                    if (a.kind == GameAction::InitialSplit)
+                        for (int k = 0; k < 7; ++k)
+                            if (std::count(a.part.begin(), a.part.begin() + 3, Creature::Centaur) == kOpeningSplits[k][0] &&
+                                std::count(a.part.begin(), a.part.begin() + 3, Creature::Gargoyle) == kOpeningSplits[k][1])
+                                f.split = k;
+                    if (a.kind == GameAction::Mulligan) f.mulligan = 1;
+                    if (a.kind == GameAction::Move && a.teleport) {
+                        f.tele = s.legions[a.legion].count(Creature::Titan) ? 1 : 2;
+                        f.tele_land = kLands[static_cast<std::size_t>(a.land)].label;
+                        f.tele_terrain = static_cast<int>(kLands[static_cast<std::size_t>(a.land)].terrain);
+                    }
+                    if (a.kind == GameAction::Muster) f.muster[s.legions[a.legion].count(Creature::Titan) ? 0 : 1] = a.value;
+                }
                 apply(s, a);
             }
             turns += s.turn;
+            if (opening_file && s.stage == Stage::Over && s.winner >= 0) {
+                int tower_bits = 0;
+                for (int p = 0; p < n; ++p) tower_bits |= 1 << (kLands[s.players[p].tower].label / 100);
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                for (int p = 0; p < n; ++p) {
+                    const First& f = first[static_cast<std::size_t>(p)];
+                    const bool forced = seats[static_cast<std::size_t>(p)].type.find("+o") != std::string::npos;
+                    std::fprintf(opening_file, "%ld\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.4f\t%.4f\t%d\t%d\n", g, p,
+                                 kLands[s.players[p].tower].label, tower_bits, forced, forced ? seats[static_cast<std::size_t>(p)].ai_six : -1, f.split, f.roll1, f.mulligan, f.roll, f.tele,
+                                 f.tele_land, f.tele_terrain, f.muster[0], f.muster[1], f.stand[0], f.stand[1], s.winner == p, s.turn);
+                }
+            }
             if (s.stage != Stage::Over) ++unfinished;
             else if (s.winner < 0) ++draws;
             else ++wins[static_cast<std::size_t>((s.winner + g) % n)];
@@ -241,6 +307,7 @@ int main(int argc, char** argv) {
     for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
     for (std::thread& t : pool) t.join();
     if (rows) std::fclose(rows);
+    if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 

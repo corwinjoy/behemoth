@@ -301,6 +301,27 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
     return done ? *done : actions.front();
 }
 
+// The first turn: the mulligan, and what to do with a 6.
+GameAction MasterAi::choose_first_move(const GameState& s, std::vector<GameAction> actions) {
+    const Opening& o = config_.opening;
+    for (const GameAction& a : actions)
+        if (a.kind == GameAction::Mulligan && o.mulligan >= 0 && (o.mulligan >> (s.roll - 1) & 1)) return a;
+    if (s.roll == 6 && o.six >= 0) {
+        const auto wanted = [&](const GameAction& a) {
+            if (a.kind != GameAction::Move || !a.teleport) return false;
+            const bool titan = s.legions[a.legion].count(C::Titan), tower = kLands[idx(a.land)].terrain == Terrain::Tower;
+            const int kind = (o.six - 1) % 4;  // 0 Titan to Tower, 1 Titan to land, 2 Angel to Tower, 3 Angel to land
+            return o.six > 0 && titan == (kind < 2) && tower == (kind % 2 == 0);
+        };
+        std::vector<GameAction> teleports;
+        for (const GameAction& a : actions)
+            if (wanted(a)) teleports.push_back(a);
+        if (!s.teleport_used && !teleports.empty()) return o.six <= 4 ? teleports[rng_() % teleports.size()] : choose_move(s, teleports);
+        std::erase_if(actions, [](const GameAction& a) { return a.kind == GameAction::Move && a.teleport; });
+    }
+    return choose_move(s, actions);
+}
+
 void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out) {
     const int me = s.mover;
     double stay[kMaxLegions];
@@ -384,13 +405,17 @@ GameAction MasterAi::choose(const GameState& s) {
         return nullptr;
     };
     switch (s.stage) {
-    case Stage::Setup:
-        // The usual division: the Titan with two Centaurs and an Ogre.
+    case Stage::Setup: {
+        const int* with_titan = kOpeningSplits[config_.opening.split >= 0 ? config_.opening.split : 1];
         for (const GameAction& a : actions)
-            if (a.part[0] == C::Centaur && a.part[1] == C::Centaur && a.part[2] == C::Ogre) return a;
+            if (std::count(a.part.begin(), a.part.begin() + 3, C::Centaur) == with_titan[0] &&
+                std::count(a.part.begin(), a.part.begin() + 3, C::Gargoyle) == with_titan[1] &&
+                std::count(a.part.begin(), a.part.begin() + 3, C::Ogre) == with_titan[2])
+                return a;
         break;
+    }
     case Stage::Split: return choose_split(s, actions);
-    case Stage::Move: return choose_move(s, actions);
+    case Stage::Move: return s.players[s.mover].turns == 0 ? choose_first_move(s, actions) : choose_move(s, actions);
     case Stage::Flee:
         if (config_.rollouts > 0) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
         return *find(should_flee(s) ? GameAction::Flee : GameAction::Fight);

@@ -22,6 +22,18 @@
 
 namespace bh {
 
+// The first decisions of a game, forced: for measuring them (game_sim
+// players marked +o draw these at random). -1 leaves a decision to the AI.
+struct Opening {
+    int split = -1;     // what goes with the Titan: index into kOpeningSplits
+    int mulligan = -1;  // bit r-1 set: roll again if the first roll is r
+    int six = -1;       // on a first-turn 6: 0 no teleport, 1 Titan's legion to a Tower, 2 Titan's to
+                        // another land, 3 Angel's to a Tower, 4 Angel's to another land, each to a land
+                        // drawn at random; 5-8 the same four with the AI choosing the land
+};
+// Centaurs, Gargoyles, Ogres that start with the Titan; the Angel has the rest.
+inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
+
 struct MasterAiConfig {
     BattleAiConfig battle = BattleAiConfig::fast();
     std::uint64_t seed = 1;
@@ -36,6 +48,7 @@ struct MasterAiConfig {
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
+    Opening opening;
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
 };
 
@@ -59,6 +72,7 @@ public:
 
 private:
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
+    GameAction choose_first_move(const GameState& s, std::vector<GameAction> actions);
     GameAction choose_split(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool may_pass);
     bool should_flee(const GameState& s);
