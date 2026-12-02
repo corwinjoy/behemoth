@@ -19,6 +19,7 @@ var highlight: Dictionary = {} # land index -> Color
 var selected_legion := -1
 var muster_hint: Dictionary = {}  # land index -> names of what the selected legion could muster there
 var hover_land := -1
+var muster_chart: Dictionary = {} # terrain -> steps, to show under the land the mouse is over
 var hint_legion := -1             # the legion the AI's suggestion is about: its marker is ringed
 var notes: Dictionary = {}        # land index -> short text drawn on it (hints: odds of an attack, the AI's pick)
 var pinned_land := -1             # contents stay shown here (right click)
@@ -108,16 +109,36 @@ func _draw() -> void:
 	if _polys.is_empty():
 		return
 	var font := get_theme_default_font()
+	# Lands: the terrain colour, a lighter face inside a darker rim, and the
+	# board's own name and picture for the terrain (Colossus' artwork).
 	for i in lands.size():
 		var land: Dictionary = lands[i]
 		var poly: PackedVector2Array = _polys[i]
-		draw_colored_polygon(poly, TERRAIN_COLOR.get(land["terrain"], Color.GRAY))
+		var color: Color = TERRAIN_COLOR.get(land["terrain"], Color.GRAY)
+		draw_colored_polygon(poly, color.darkened(0.22))
+		var face := PackedVector2Array()
+		for p in poly:
+			face.append(p.lerp(_centers[i], 0.1))
+		draw_colored_polygon(face, color.lightened(0.08))
 		var outline := poly.duplicate()
 		outline.append(poly[0])
-		draw_polyline(outline, Color(0, 0, 0, 0.55), 1.5, true)
+		draw_polyline(outline, Color(0.05, 0.05, 0.05, 0.9), 2.0, true)
+	for i in lands.size():
+		var art := _texture("res://assets/lands/%s%s.png" % [lands[i]["terrain"], "_i" if _inverted(lands[i]) else ""])
+		if art:
+			var side := _scale * 5.3
+			draw_texture_rect(art, Rect2(Vector2(_centers[i]) - Vector2(side, side) / 2.0, Vector2(side, side)), false, Color(0, 0, 0, 0.6))
+	for i in lands.size():
 		if highlight.has(i):
-			draw_polyline(outline, highlight[i], 5.0, true)
-	# Signs: drawn on the border, pointing at the land they lead to.
+			var ring: PackedVector2Array = _polys[i].duplicate()
+			ring.append(_polys[i][0])
+			draw_polyline(ring, Color(0, 0, 0, 0.8), 9.0, true)
+			draw_polyline(ring, highlight[i], 5.5, true)
+	# Signs, on the border they lead across: big, white on black, so that a
+	# route can be read at a glance. A block is a square (must leave by it),
+	# an arch a half ring, arrows point the way; three arrows are three.
+	var ink := Color(0.04, 0.04, 0.04)
+	var paper := Color(1, 1, 1, 0.96)
 	for i in lands.size():
 		var exits: PackedInt32Array = lands[i]["exits"]
 		var poly: PackedVector2Array = _polys[i]
@@ -130,25 +151,35 @@ func _draw() -> void:
 			var along := (b - a).normalized()
 			var count := 3 if exits[k] == 4 else 1
 			for n in count:
-				var mid := a.lerp(b, 0.5 if count == 1 else 0.25 + 0.25 * n)
-				var w := _scale * 0.42
+				var mid: Vector2 = a.lerp(b, 0.5 if count == 1 else 0.22 + 0.28 * n) - out * _scale * 0.12
+				var w := _scale * (0.62 if count == 1 else 0.5)
+				var shape: PackedVector2Array
 				if exits[k] == 1:      # block
-					draw_colored_polygon(PackedVector2Array([mid - along * w - out * w * 0.5, mid + along * w - out * w * 0.5,
-						mid + along * w + out * w * 0.5, mid - along * w + out * w * 0.5]), Color(0.1, 0.1, 0.1))
+					shape = PackedVector2Array([mid - along * w * 0.8 - out * w * 0.55, mid + along * w * 0.8 - out * w * 0.55,
+						mid + along * w * 0.8 + out * w * 0.55, mid - along * w * 0.8 + out * w * 0.55])
 				elif exits[k] == 2:    # arch
-					draw_arc(mid - out * w * 0.3, w * 0.8, out.angle() - PI / 2, out.angle() + PI / 2, 10, Color(0.1, 0.1, 0.1), 2.5, true)
+					shape = PackedVector2Array()
+					for step in 9:
+						var t := PI * step / 8.0
+						shape.append(mid - out * w * 0.5 + (along * cos(t) + out * sin(t)) * w * 0.95)
 				else:                  # arrow(s)
-					draw_colored_polygon(PackedVector2Array([mid - along * w * 0.7 - out * w * 0.5, mid + along * w * 0.7 - out * w * 0.5,
-						mid + out * w * 0.8]), Color(0.1, 0.1, 0.1))
+					shape = PackedVector2Array([mid - along * w * 0.85 - out * w * 0.55, mid + along * w * 0.85 - out * w * 0.55, mid + out * w * 0.95])
+				draw_colored_polygon(shape, paper)
+				var edge := shape.duplicate()
+				edge.append(shape[0])
+				draw_polyline(edge, ink, max(2.0, _scale * 0.16), true)
+				if exits[k] == 1:
+					draw_colored_polygon(shape, ink)
+	# The land's number, on a disc at its top.
 	for i in lands.size():
 		var c: Vector2 = _centers[i]
 		var label := str(lands[i]["label"])
-		var fs := int(max(9.0, _scale * 0.8))
+		var fs := int(max(10.0, _scale * 0.82))
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(font, c + Vector2(-w / 2.0, -_scale * 1.25), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.8))
-		var name: String = String(lands[i]["terrain"]).substr(0, 3)
-		var w2 := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 2).x
-		draw_string(font, c + Vector2(-w2 / 2.0, _scale * 1.9), name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 2, Color(0, 0, 0, 0.55))
+		# Opposite the terrain's name, which the artwork puts at the wide end.
+		var at := c + Vector2(-w / 2.0, (-_scale * 1.3) if _inverted(lands[i]) else (_scale * 1.95))
+		draw_rect(Rect2(at + Vector2(-3, -fs * 0.85), Vector2(w + 6, fs * 1.05)), Color(1, 1, 1, 0.55))
+		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.95))
 	# Legions: a marker each, side by side where several share a land.
 	var by_land: Dictionary = {}
 	for l in legions:
@@ -199,6 +230,31 @@ func _draw() -> void:
 		var at: Vector2 = Vector2(_centers[land_index]) + Vector2(-nw / 2.0, -_scale * 0.25)
 		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, 6, Color.BLACK)
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, Color("7df9ff"))
+	# The muster tree of the land under the mouse, below it.
+	if hover_land >= 0 and muster_chart.has(lands[hover_land]["terrain"]):
+		var steps: Array = muster_chart[lands[hover_land]["terrain"]]
+		var cs2 := 30.0
+		var gap := 24.0
+		var total: float = steps.size() * cs2 + max(0, steps.size() - 1) * gap + 8.0
+		var tower: bool = steps.is_empty()
+		if tower:
+			total = 300.0
+		var at2: Vector2 = Vector2(_centers[hover_land]) + Vector2(-total / 2.0, _scale * 2.9)
+		at2.x = clamp(at2.x, 2.0, max(2.0, size.x - total - 2.0))
+		at2.y = min(at2.y, size.y - cs2 - 10.0)
+		draw_rect(Rect2(at2, Vector2(total, cs2 + 8.0)), Color(0.08, 0.08, 0.1, 0.92))
+		draw_rect(Rect2(at2, Vector2(total, cs2 + 8.0)), TERRAIN_COLOR.get(lands[hover_land]["terrain"], Color.GRAY), false, 2.0)
+		if tower:
+			draw_string(font, at2 + Vector2(6, 16), "Centaur, Gargoyle or Ogre; Warlock with", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+			draw_string(font, at2 + Vector2(6, 32), "Titan or Warlock; Guardian for 3 of a kind", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		for k in steps.size():
+			var x := at2.x + 4.0 + k * (cs2 + gap)
+			if k > 0:
+				draw_string(font, Vector2(x - gap + 3.0, at2.y + cs2 * 0.75), "%d>" % int(steps[k]["needed"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+			draw_rect(Rect2(x, at2.y + 4.0, cs2, cs2), Color.WHITE)
+			var mt := _texture("res://assets/creatures/%s.png" % steps[k]["creature"])
+			if mt:
+				draw_texture_rect(mt, Rect2(x, at2.y + 4.0, cs2, cs2), false)
 	# Contents, on top of everything: the selected legion, and whatever the mouse is over.
 	var shown_rows: Dictionary = {}
 	for l in legions:

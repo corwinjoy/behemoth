@@ -34,9 +34,13 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   last", "Undo all") until the phase is ended. Ending movement asks for
   confirmation and says which legions moved and where the attacks are;
   battles come next, then mustering.
-- **Muster chart**: the column on the left, as printed on the board - per
-  terrain, each creature and how many of the one before it muster it. The
-  "Musters" button hides it to give the board the room.
+- **Muster trees**: hover over a land and its terrain's tree appears below
+  it - each creature and how many of the one before it muster it. The
+  "Musters" button shows the whole chart over the board's corner.
+- **The board** uses the terrain names and pictures of the printed board
+  (Colossus' artwork) on the terrain colours. Signs on the borders are
+  white on black: an arrow points the way, three arrows are three, a half
+  disc is an arch, a black square a block.
 - **Looking at other legions**: right-click a land to pin its legions'
   contents on the board (right-click again to unpin). A creature a legion
   mustered in the last round sits on the corner of its marker, and the side
@@ -57,6 +61,11 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   creature by creature, the land and the side the attacker enters by, what
   each legion is worth in points, what fleeing costs, and the AI's estimate
   of who would win, from battles it plays out.
+- **Strikes** are listed beside the battle map as they happen: who strikes
+  whom, how many dice and what number is needed and why (the two skills,
+  the terrain, a number raised for the sake of a carry), then the dice,
+  with the hits ringed in red. The engine works in hits, so the faces shown
+  are drawn to give that many.
 - **"AI hints"** (off by default): the panel says what the AI would do in
   your place and stars the matching button (musters, flee or fight, splits
   and battle moves included). On the board, the legion it would move is

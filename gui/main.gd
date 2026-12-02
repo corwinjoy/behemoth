@@ -33,7 +33,7 @@ var log_box: RichTextLabel
 var count_box: SpinBox
 var mode_box: OptionButton
 var chart: PanelContainer
-var chart_wanted := true
+var chart_wanted := false     # the whole chart, over the board's corner; hovering a land shows that land's tree
 var confirm: ConfirmationDialog
 var confirm_moves := true      # ask before ending the movement phase (the click test turns this off)
 var table: Control
@@ -185,6 +185,8 @@ func _new_game() -> void:
 	board.set_lands(game.lands())
 	if chart == null:
 		_build_chart()
+		for entry in game.muster_chart():
+			board.muster_chart[entry["terrain"]] = entry["steps"]
 	humans.clear()
 	human_seat = randi() % n if mode_box.selected == 0 else -1
 	seen.clear()
@@ -202,30 +204,33 @@ func _new_game() -> void:
 # there and how many of the creature before are needed for the next.
 func _build_chart() -> void:
 	chart = PanelContainer.new()
-	table.get_parent().add_child(chart)
-	table.get_parent().move_child(chart, 0)  # a column of its own, left of the board
+	chart.position = Vector2(4, 4)  # over the board's empty top-left corner
+	chart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chart.self_modulate = Color(1, 1, 1, 0.9)
+	table.add_child(chart)
+	chart.visible = false
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 1)
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chart.add_child(rows)
-	var small := 12
+	var small := 11
 	for entry in game.muster_chart():
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 2)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var swatch := ColorRect.new()
 		swatch.color = BoardView.TERRAIN_COLOR.get(entry["terrain"], Color.GRAY)
-		swatch.custom_minimum_size = Vector2(14, 30)
+		swatch.custom_minimum_size = Vector2(12, 24)
 		line.add_child(swatch)
 		var name := Label.new()
 		name.text = entry["terrain"]
-		name.custom_minimum_size = Vector2(76, 0)
+		name.custom_minimum_size = Vector2(64, 0)
 		name.add_theme_font_size_override("font_size", small)
 		line.add_child(name)
 		var steps: Array = entry["steps"]
 		if steps.is_empty():  # the Tower has no tree
 			var note := Label.new()
-			note.text = "Centaur, Gargoyle or Ogre;\nWarlock if Titan or Warlock there;\nGuardian for 3 of a kind"
+			note.text = "Centaur, Gargoyle, Ogre;\nWarlock: Titan/Warlock;\nGuardian: 3 of a kind"
 			note.add_theme_font_size_override("font_size", small - 1)
 			line.add_child(note)
 		for k in steps.size():
@@ -236,7 +241,7 @@ func _build_chart() -> void:
 				line.add_child(need)
 			var back := ColorRect.new()
 			back.color = Color.WHITE
-			back.custom_minimum_size = Vector2(30, 30)
+			back.custom_minimum_size = Vector2(24, 24)
 			var chit := TextureRect.new()
 			chit.texture = load("res://assets/creatures/%s.png" % steps[k]["creature"])
 			chit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -246,7 +251,7 @@ func _build_chart() -> void:
 			line.add_child(back)
 		rows.add_child(line)
 	var key := Label.new()
-	key.text = "n> : n of the creature before muster the next.\nAny creature also musters itself or anything before it."
+	key.text = "n> : n of the one before\nmuster the next"
 	key.add_theme_font_size_override("font_size", small - 1)
 	key.modulate = Color(1, 1, 1, 0.75)
 	rows.add_child(key)

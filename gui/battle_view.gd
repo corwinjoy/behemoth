@@ -2,6 +2,8 @@
 extends Control
 
 const STRIKES_WIDTH := 380.0
+# Which cells of a 3 by 3 grid (0..8, row by row) carry a spot, by face.
+const PIPS := {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]}
 
 signal hex_clicked(index: int)
 signal unit_clicked(id: int)
@@ -79,7 +81,7 @@ func _corner(center: Vector2, k: int) -> Vector2:
 func _draw_strikes(font: Font) -> void:
 	if strikes.is_empty():
 		return
-	var die := 26.0
+	var die := 30.0
 	var line := 20.0
 	var width := STRIKES_WIDTH
 	var x := size.x - width - 8.0
@@ -105,7 +107,12 @@ func _draw_strikes(font: Font) -> void:
 				draw_rect(cell, Color.WHITE if hit else Color(0.75, 0.75, 0.75))
 				if hit:
 					draw_rect(cell.grow(2.0), Color("ff2d20"), false, 3.0)
-				draw_string(font, cell.position + Vector2(cell.size.x / 2.0 - 5.0, die - 6.0), str(faces[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.BLACK)
+				# Pips, as on a die: a 3 by 3 grid with the usual spots filled.
+				var spots: Array = PIPS[int(faces[k])]
+				var pip: float = min(cell.size.x, cell.size.y) * 0.11
+				for spot in spots:
+					var at := cell.position + Vector2(cell.size.x * (0.22 + 0.28 * (int(spot) % 3)), cell.size.y * (0.22 + 0.28 * (int(spot) / 3)))
+					draw_circle(at, pip, Color.BLACK)
 			draw_string(font, Vector2(x + width - 104, ty + 8.0 + die - 6.0), s["result"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff6b5e") if int(s["hits"]) > 0 else Color(1, 1, 1, 0.7))
 		y += h + 6.0
 

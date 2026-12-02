@@ -9,8 +9,9 @@ config/features=PackedStringArray("4.5")
 
 [display]
 
-window/size/viewport_width=1500
-window/size/viewport_height=950
+window/size/viewport_width=1600
+window/size/viewport_height=1000
+window/size/mode=2
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
