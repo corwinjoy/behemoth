@@ -13,6 +13,7 @@
 #pragma once
 
 #include <memory>
+#include <random>
 #include <utility>
 #include <vector>
 
@@ -22,15 +23,22 @@
 
 namespace bh {
 
-// The first decisions of a game, forced: for measuring them (game_sim
-// players marked +o draw these at random). -1 leaves a decision to the AI.
+// The first decisions of a game. -1 leaves a decision to the opening policy
+// (opening_policy(), DESIGN.md 6.6); game_sim players marked +o force them,
+// drawn at random, to measure them.
 struct Opening {
     int split = -1;     // what goes with the Titan: index into kOpeningSplits
     int mulligan = -1;  // bit r-1 set: roll again if the first roll is r
     int six = -1;       // on a first-turn 6: 0 no teleport, 1 Titan's legion to a Tower, 2 Titan's to
                         // another land, 3 Angel's to a Tower, 4 Angel's to another land, each to a land
-                        // drawn at random; 5-8 the same four with the AI choosing the land
+                        // drawn at random; 5-8 the same four with the AI choosing the land;
+                        // 9 Titan's legion to a Tower nobody started in, at random (any Tower if none)
 };
+// The measured opening (DESIGN.md 6.6) for a game of `players`, for an AI
+// with or without lookahead, drawn with `rng`: which of the near-equal
+// options is taken is left to chance, so that the opening does not give away
+// where the Titan is.
+Opening opening_policy(int players, bool lookahead, std::mt19937_64& rng);
 // Centaurs, Gargoyles, Ogres that start with the Titan; the Angel has the rest.
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
 
@@ -49,7 +57,9 @@ struct MasterAiConfig {
     bool spread_rolls = false; // trial: spread the next three movement rolls evenly over the rollouts
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
-    Opening opening;
+    Opening opening;           // forced first decisions; -1: the policy's
+    bool policy_opening = true;  // false: the opening before the study (Titan with two Centaurs and an Ogre,
+                                 // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
 };
 
@@ -82,6 +92,7 @@ public:
 private:
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_first_move(const GameState& s, std::vector<GameAction> actions);
+    Opening opening_for(const GameState& s, int player) const;
     GameAction choose_split(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool may_pass);
     bool should_flee(const GameState& s);

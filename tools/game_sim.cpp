@@ -11,7 +11,9 @@
 // (--rollouts, --horizon, --candidates), `+l` to judge positions by the
 // linear estimate instead of the network, and `+x` for the --x weights
 // (horizon= and rollouts= among them) and MasterAiConfig::experiment:
-// `model+r`, `model+r+l`, `ai+r+x`. Seats rotate from
+// `model+r`, `model+r+l`, `ai+r+x`. `+o` draws the opening at random
+// (--o-splits, --o-mulligans, --o-six, --opening-log; DESIGN.md 6.6) and
+// `+0` plays the opening the AI had before that study. Seats rotate from
 // game to game, so results are per player type and not per Tower.
 #include <algorithm>
 #include <array>
@@ -175,6 +177,7 @@ int main(int argc, char** argv) {
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;
                 config.net = seat.type.find("+l") == std::string::npos;
+                config.policy_opening = seat.type.find("+0") == std::string::npos;  // +0: the opening before the study
                 if (seat.type.find("+o") != std::string::npos) {  // an opening drawn at random
                     std::mt19937_64 draw(config.seed ^ 0x5bd1e995u);
                     config.opening.split = o_splits[draw() % o_splits.size()];

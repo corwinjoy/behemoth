@@ -139,3 +139,58 @@ TEST_CASE("battle model: natives at home and the Tower's walls show in the estim
     setup.terrain = Terrain::Tower;
     CHECK(model_estimate(setup).attacker_wins < open_ground);
 }
+
+// Plays one AI for every seat until player 0 has had its first turn; player
+// 0's rolls on that turn are `rolls` in order.
+static GameState first_turn(MasterAi& ai, std::vector<int> rolls) {
+    std::mt19937_64 dice(3);
+    GameState s = new_game({100, 300, 500});
+    std::vector<GameAction> actions;
+    while (s.players[0].turns == 0) {
+        legal_actions(s, actions);
+        GameAction a = actions[dice() % actions.size()];
+        if (to_act(s) != kChance) a = ai.choose(s);
+        else if (s.mover == 0 && a.kind == GameAction::Roll && !rolls.empty()) {
+            for (const GameAction& r : actions)
+                if (r.value == rolls.front()) a = r;
+            rolls.erase(rolls.begin());
+        }
+        apply(s, a);
+    }
+    return s;
+}
+
+TEST_CASE("opening policy: gargoyles split, a 2 rolled again, a 1 kept, a 6 takes the Titan to an empty Tower") {
+    const auto model = std::make_shared<BattleEstimator>(0);
+    int with_centaurs = 0, titan_teleports = 0;
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        MasterAiConfig config;
+        config.seed = config.battle.seed = seed;
+        MasterAi ai(config, model);
+        const GameState s = first_turn(ai, {2, 6});
+        CHECK(s.players[0].mulligan_used);
+        for (const Legion& l : s.legions) {
+            if (l.owner != 0) continue;
+            CHECK(l.count(Creature::Gargoyle) <= 1 + (l.height() > 4));  // one each at the start
+            with_centaurs += l.count(Creature::Titan) && l.count(Creature::Centaur) == 2;
+            // The Titan's legion teleports to the Tower of a player who is not
+            // in the game, for a Warlock.
+            const int label = kLands[static_cast<std::size_t>(l.land)].label;
+            if (label == 200 || label == 400 || label == 600) {
+                CHECK(l.count(Creature::Warlock) == 1);
+                titan_teleports += l.count(Creature::Titan);
+            }
+        }
+    }
+    CHECK(with_centaurs > 0);  // the Titan goes with either pair
+    CHECK(with_centaurs < 40);
+    CHECK(titan_teleports == 40);
+
+    MasterAiConfig old;
+    old.policy_opening = false;
+    MasterAi before(old, model);
+    CHECK(!first_turn(before, {2, 6}).players[0].mulligan_used);
+    MasterAiConfig config;
+    MasterAi keeps(config, model);
+    CHECK(!first_turn(keeps, {1}).players[0].mulligan_used);
+}

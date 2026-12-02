@@ -347,22 +347,70 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
     return done ? *done : actions.front();
 }
 
+// The measured opening (DESIGN.md 6.6; tables in docs/opening-study).
+Opening opening_policy(int players, bool lookahead, std::mt19937_64& rng) {
+    Opening o;
+    // Split the gargoyles and keep the Centaur pair and the Ogre pair whole,
+    // the Titan with either pair. With four or more players the lookahead
+    // player does as well with both gargoyles with the Angel (the planner
+    // does not: it loses the weak Titan legion), so then those two as well.
+    static constexpr int kPairs[] = {0, 5}, kFour[] = {0, 5, 1, 4};
+    o.split = lookahead && players >= 4 ? kFour[rng() % 4] : kPairs[rng() % 2];
+    // Roll again on a 2 and a 3, and on a 5 with three players or a 4 with
+    // more: once a 6 is used well, a weak first roll is worth trading for
+    // another chance at one.
+    o.mulligan = 1 << 1 | 1 << 2 | (players == 3 ? 1 << 4 : 1 << 3);
+    // A 6: the Titan's legion to a Tower nobody started in, for a Warlock.
+    // Not randomised: a teleport shows the lord that makes it and only a
+    // Titan musters a Warlock, so no second choice would hide the Titan, and
+    // every other use of the 6 costs three points or more.
+    o.six = 9;
+    return o;
+}
+
+// The opening this AI plays as `player`: what is forced, the policy's draw
+// for the rest. The same every time it is asked about the same player.
+Opening MasterAi::opening_for(const GameState& s, int player) const {
+    Opening o = config_.opening;
+    if (!config_.policy_opening) {
+        if (o.split < 0) o.split = 1;
+        if (o.mulligan < 0) o.mulligan = 0;
+        return o;  // six stays -1: a 6 like any other roll
+    }
+    std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + static_cast<std::uint64_t>(player) + 1);
+    const Opening policy = opening_policy(s.player_count, config_.rollouts > 0, draw);
+    if (o.split < 0) o.split = policy.split;
+    if (o.mulligan < 0) o.mulligan = policy.mulligan;
+    if (o.six < 0) o.six = policy.six;
+    return o;
+}
+
 // The first turn: the mulligan, and what to do with a 6.
 GameAction MasterAi::choose_first_move(const GameState& s, std::vector<GameAction> actions) {
-    const Opening& o = config_.opening;
+    const Opening o = opening_for(s, s.mover);
     for (const GameAction& a : actions)
         if (a.kind == GameAction::Mulligan && o.mulligan >= 0 && (o.mulligan >> (s.roll - 1) & 1)) return a;
     if (s.roll == 6 && o.six >= 0) {
-        const auto wanted = [&](const GameAction& a) {
+        const auto home = [&](int land) {
+            for (int p = 0; p < s.player_count; ++p)
+                if (s.players[p].tower == land) return true;
+            return false;
+        };
+        const auto wanted = [&](const GameAction& a, int plan) {
             if (a.kind != GameAction::Move || !a.teleport) return false;
             const bool titan = s.legions[a.legion].count(C::Titan), tower = kLands[idx(a.land)].terrain == Terrain::Tower;
-            const int kind = (o.six - 1) % 4;  // 0 Titan to Tower, 1 Titan to land, 2 Angel to Tower, 3 Angel to land
-            return o.six > 0 && titan == (kind < 2) && tower == (kind % 2 == 0);
+            if (plan == 9) return titan && tower && !home(a.land);
+            const int kind = (plan - 1) % 4;  // 0 Titan to Tower, 1 Titan to land, 2 Angel to Tower, 3 Angel to land
+            return plan > 0 && titan == (kind < 2) && tower == (kind % 2 == 0);
         };
         std::vector<GameAction> teleports;
         for (const GameAction& a : actions)
-            if (wanted(a)) teleports.push_back(a);
-        if (!s.teleport_used && !teleports.empty()) return o.six <= 4 ? teleports[rng_() % teleports.size()] : choose_move(s, teleports);
+            if (wanted(a, o.six)) teleports.push_back(a);
+        if (o.six == 9 && teleports.empty())  // every Tower is someone's home
+            for (const GameAction& a : actions)
+                if (wanted(a, 1)) teleports.push_back(a);
+        if (!s.teleport_used && !teleports.empty())
+            return o.six <= 4 || o.six == 9 ? teleports[rng_() % teleports.size()] : choose_move(s, teleports);
         std::erase_if(actions, [](const GameAction& a) { return a.kind == GameAction::Move && a.teleport; });
     }
     return choose_move(s, actions);
@@ -452,7 +500,7 @@ GameAction MasterAi::choose(const GameState& s) {
     };
     switch (s.stage) {
     case Stage::Setup: {
-        const int* with_titan = kOpeningSplits[config_.opening.split >= 0 ? config_.opening.split : 1];
+        const int* with_titan = kOpeningSplits[opening_for(s, s.mover).split];
         for (const GameAction& a : actions)
             if (std::count(a.part.begin(), a.part.begin() + 3, C::Centaur) == with_titan[0] &&
                 std::count(a.part.begin(), a.part.begin() + 3, C::Gargoyle) == with_titan[1] &&

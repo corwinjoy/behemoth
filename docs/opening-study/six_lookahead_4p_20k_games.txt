@@ -1,0 +1,128 @@
+19636 player-games, 4 players a game; level is 25.0%
+
+Starting split, by Tower
+                            100            200            300            400            500            600            all   (win% ± s.e., s8%)
+T:CCG A:GOO       25.9±1.1 23.5  26.7±1.1 25.1  28.5±1.1 26.5  27.6±1.1 26.6  31.0±1.1 28.5  30.2±1.1 29.7  28.3±0.5 26.7
+T:CCO A:GGO                   -              -              -              -              -              -              -
+T:CGG A:COO                   -              -              -              -              -              -              -
+T:GGO A:CCO                   -              -              -              -              -              -              -
+T:COO A:CGG                   -              -              -              -              -              -              -
+T:GOO A:CCG       24.9±1.1 23.5  25.4±1.1 25.1  27.3±1.1 25.4  27.6±1.1 27.3  28.5±1.1 27.5  31.5±1.2 30.9  27.5±0.5 26.6
+T:CGO A:CGO                   -              -              -              -              -              -              -
+
+Gargoyles
+                            100            200            300            400            500            600            all   (win% ± s.e., s8%)
+both with Titan               -              -              -              -              -              -              -
+both with Angel               -              -              -              -              -              -              -
+one each          25.4±0.8 23.5  26.1±0.8 25.1  27.9±0.8 25.9  27.6±0.8 27.0  29.8±0.8 28.0  30.8±0.8 30.3  27.9±0.3 26.6
+
+Starting split with no neighbour
+                            100            200            300            400            500            600            all   (win% ± s.e., s8%)
+T:CCG A:GOO                   -              -              -              -              -              -  31.2±1.5 29.0
+T:CCO A:GGO                   -              -              -              -              -              -              -
+T:CGG A:COO                   -              -              -              -              -              -              -
+T:GGO A:CCO                   -              -              -              -              -              -              -
+T:COO A:CGG                   -              -              -              -              -              -              -
+T:GOO A:CCG                   -              -              -              -              -              -  32.5±1.5 29.1
+T:CGO A:CGO                   -              -              -              -              -              -              -
+
+Starting split with neighbour at +100
+                            100            200            300            400            500            600            all   (win% ± s.e., s8%)
+T:CCG A:GOO       23.4±1.9 23.4  26.9±2.0 24.3  29.2±2.1 25.0  29.5±2.1 26.3  30.1±2.0 28.6  32.2±2.1 32.0  28.5±0.8 26.6
+T:CCO A:GGO                   -              -              -              -              -              -              -
+T:CGG A:COO                   -              -              -              -              -              -              -
+T:GGO A:CCO                   -              -              -              -              -              -              -
+T:COO A:CGG                   -              -              -              -              -              -              -
+T:GOO A:CCG       21.7±1.9 23.2  25.3±2.0 24.3  29.1±2.0 25.7  27.1±2.0 26.2  28.3±2.0 27.3  33.1±2.1 32.4  27.4±0.8 26.5
+T:CGO A:CGO                   -              -              -              -              -              -              -
+
+Starting split with neighbour at -100
+                            100            200            300            400            500            600            all   (win% ± s.e., s8%)
+T:CCG A:GOO       30.5±2.1 25.2  25.1±2.0 25.6  27.6±2.0 27.7  26.7±1.9 27.0  34.5±2.1 31.0  30.8±2.1 29.5  29.2±0.8 27.7
+T:CCO A:GGO                   -              -              -              -              -              -              -
+T:CGG A:COO                   -              -              -              -              -              -              -
+T:GGO A:CCO                   -              -              -              -              -              -              -
+T:COO A:CGG                   -              -              -              -              -              -              -
+T:GOO A:CCG       25.8±2.0 24.2  25.2±2.0 25.9  28.3±2.0 25.6  29.5±2.1 29.4  29.9±2.1 29.0  32.2±2.2 31.5  28.4±0.8 27.5
+T:CGO A:CGO                   -              -              -              -              -              -              -
+
+Starting split with both
+                            100            200            300            400            500            600            all   (win% ± s.e., s8%)
+T:CCG A:GOO       24.9±1.9 21.5  26.3±2.0 24.7  26.7±2.0 25.8  25.4±1.9 25.9  26.4±2.0 24.4  28.3±1.9 27.2  26.4±0.8 25.0
+T:CCO A:GGO                   -              -              -              -              -              -              -
+T:CGG A:COO                   -              -              -              -              -              -              -
+T:GGO A:CCO                   -              -              -              -              -              -              -
+T:COO A:CGG                   -              -              -              -              -              -              -
+T:GOO A:CCG       25.7±2.0 22.2  22.5±1.9 24.1  23.6±1.9 24.6  24.9±2.0 25.3  25.8±2.0 24.8  27.7±2.0 28.6  25.0±0.8 24.9
+T:CGO A:CGO                   -              -              -              -              -              -              -
+
+Mulligan: win% (s8%) keeping the first roll / rolling again, by first roll and Tower
+roll 1     nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   n=0
+roll 2     nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   n=0
+roll 3     nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   n=0
+roll 4     nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   n=0
+roll 5     nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   nan/ nan ( nan/ nan)   n=0
+roll 6    25.4/ nan (23.5/ nan)  26.1/ nan (25.1/ nan)  27.9/ nan (25.9/ nan)  27.6/ nan (27.0/ nan)  29.8/ nan (28.0/ nan)  30.8/ nan (30.3/ nan)  27.9/ nan (26.6/ nan)   n=19636
+                               100                       200                       300                       400                       500                       600                       all
+
+A first-turn 6, by Tower
+                            100            200            300            400            500            600            all
+no teleport       24.7±1.7 21.3  24.7±1.7 23.3  27.0±1.7 23.9  24.4±1.7 23.7  29.3±1.8 25.8  31.3±1.8 27.2  26.9±0.7 24.2
+Titan to Tower    27.1±1.8 26.8  28.7±1.8 27.8  29.8±1.8 29.1  32.9±1.8 30.2  34.0±1.9 30.4  32.7±1.8 33.6  30.9±0.7 29.7
+Titan to land                 -              -              -              -              -              -              -
+Angel to Tower                -              -              -              -              -              -              -
+Angel to land                 -              -              -              -              -              -              -
+T to Tower (AI)               -              -              -              -              -              -              -
+T to land (AI)    23.3±1.6 21.8  22.3±1.7 24.7  27.9±1.7 25.3  25.1±1.7 26.1  27.9±1.8 27.7  29.5±1.8 29.5  26.0±0.7 25.8
+A to Tower (AI)               -              -              -              -              -              -              -
+A to land (AI)                -              -              -              -              -              -              -
+
+Titan's (land at random) legion teleports: by where it lands, and by what it musters there
+  Tower       30.9±0.7 29.7  n=3902
+  musters Warlock     30.9±0.7 29.7  n=3902
+  best lands: 200 34.2% (s8 30.0, n=512), 400 33.3% (s8 29.2, n=673), 500 30.5% (s8 30.2, n=791), 300 29.8% (s8 28.9, n=617), 600 29.4% (s8 29.4, n=855), 100 28.9% (s8 30.9, n=454)
+  worst lands: 100 28.9% (s8 30.9, n=454), 600 29.4% (s8 29.4, n=855), 300 29.8% (s8 28.9, n=617), 500 30.5% (s8 30.2, n=791)
+
+Titan's (AI's choice of land) legion teleports: by where it lands, and by what it musters there
+  Brush       25.3±0.6 25.5  n=4535
+  Jungle      24.2±2.0 23.1  n=454
+  Marsh       25.7±0.9 24.2  n=2119
+  Plains      27.9±1.6 24.7  n=796
+  Tower       30.7±0.7 29.5  n=3859
+  musters Gargoyle    25.2±0.6 25.3  n=4989
+  musters Lion        27.9±1.6 24.7  n=796
+  musters Troll       25.7±0.9 24.2  n=2119
+  musters Warlock     30.7±0.7 29.5  n=3859
+  best lands: 100 33.8% (s8 28.8, n=636), 38 31.7% (s8 28.0, n=300), 300 31.2% (s8 31.0, n=640), 400 30.8% (s8 30.0, n=640), 200 30.6% (s8 29.2, n=648), 500 30.2% (s8 29.7, n=656), 31 29.9% (s8 30.0, n=638), 10 28.4% (s8 25.4, n=655)
+  worst lands: 17 24.8% (s8 25.6, n=621), 3 25.9% (s8 25.7, n=556), 24 27.1% (s8 27.1, n=524), 600 27.5% (s8 28.3, n=639)
+
+A first-turn 6, by neighbours (win% ± s.e., s8%)
+                   no neighbour  next up takennext down taken     both taken
+no teleport       27.6±2.3 25.2  28.0±1.3 24.9  27.2±1.3 24.4  25.3±1.3 23.0
+Titan to Tower    34.3±2.4 30.2  28.5±1.3 28.6  33.2±1.4 31.0  30.0±1.3 29.4
+T to land (AI)    28.6±2.4 28.2  27.9±1.3 26.8  28.8±1.3 27.7  20.5±1.2 22.2
+
+Titan's legion teleports to a land drawn at random: by destination and home Tower (win% ± s.e., s8%)
+                            100            200            300            400            500            600            all      n
+no teleport       24.7±1.7 21.3  24.7±1.7 23.3  27.0±1.7 23.9  24.4±1.7 23.7  29.3±1.8 25.8  31.3±1.8 27.2  26.9±0.7 24.2
+200 Tower         30.2±4.0 27.7              -              -              -              -  39.5±4.0 33.7  34.2±2.1 30.0    512
+400 Tower         30.2±4.3 26.9  27.5±3.6 27.1  34.2±3.8 30.1              -  40.0±4.6 29.2  35.8±4.1 32.7  33.3±1.8 29.2    673
+500 Tower         28.2±3.9 27.1  30.3±3.7 27.5  32.6±3.5 29.0  31.8±3.3 31.0              -  28.3±3.8 36.6  30.5±1.6 30.2    791
+300 Tower         22.2±3.7 27.1  28.9±3.7 28.3              -              -  35.0±4.7 26.7  30.3±3.8 32.2  29.8±1.8 28.9    617
+600 Tower         24.6±4.0 24.9  27.7±3.6 26.8  24.1±3.3 27.6  34.2±3.4 31.8  32.6±3.1 32.9              -  29.4±1.6 29.4    855
+100 Tower                     -              -              -  30.7±4.6 29.4              -  28.9±4.0 32.7  28.9±2.1 30.9    454
+
+  by what the Titan's legion musters where it lands
+    Warlock     30.9±0.7 29.7  n=3902
+
+What becomes of each split: Titan's legion height and worth, the player's other legions' worth,
+after 4 and 8 rounds (means over players still alive), and the share whose Titan had fallen by then
+                  win%    h4    T4  rest4    h8    T8  rest8  dead4  dead8 dead16
+T:CCG A:GOO       28.3  5.76    93    116  5.45   101    173    3.8   14.2   41.4
+T:CCO A:GGO        nan   nan   nan    nan   nan   nan    nan    nan    nan    nan
+T:CGG A:COO        nan   nan   nan    nan   nan   nan    nan    nan    nan    nan
+T:GGO A:CCO        nan   nan   nan    nan   nan   nan    nan    nan    nan    nan
+T:COO A:CGG        nan   nan   nan    nan   nan   nan    nan    nan    nan    nan
+T:GOO A:CCG       27.5  5.78    95    115  5.50   103    175    4.3   14.2   41.5
+T:CGO A:CGO        nan   nan   nan    nan   nan   nan    nan    nan    nan    nan
+
