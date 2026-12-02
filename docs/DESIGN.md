@@ -603,6 +603,15 @@ and a planner, 6,000 games per row (difference's standard error about 1.2):
 |---|---|---|---|---|
 | 16 | 6 | 42.5 | 44.4 | −1.9 |
 | 32 | 6 | 46.5 | 42.7 | +3.8 |
+| 32 | 9 | 42.4 | 46.0 | −3.6 |
+
+Depth pays only when there are rollouts enough to average out its noise:
+six turns loses at 16 rollouts and wins at 32, and nine loses even at 32.
+Longer play-outs are noisier because every roll and battle compounds, and
+the paired doubt threshold then keeps the planner's move more often. So
+the missing long-term play (blocking, holding the centre) is not simply a
+matter of looking further with this rollout policy; the cheaper levers are
+more candidates and a better judge at a short horizon.
 
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better
