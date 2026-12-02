@@ -95,7 +95,8 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   whom, how many dice and what number is needed and why (the two skills,
   the terrain, a number raised for the sake of a carry), then the dice,
   with the hits ringed in red. When a strike phase ends the list stays up
-  and play waits until you click "Continue" or the battlefield. The engine works in hits, so the faces shown
+  and play waits until you click "Continue" or the battlefield; the slain
+  stay where they fell, crossed out, until then. The engine works in hits, so the faces shown
   are drawn to give that many.
 - **"AI hints"** (off by default): the panel says what the AI would do in
   your place and stars the matching button (musters, flee or fight, splits

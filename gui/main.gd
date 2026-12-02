@@ -43,6 +43,7 @@ var open_box: CheckBox         # show every legion's contents, or only what has 
 var musters_box: RichTextLabel
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
+var last_struck := -1          # the creature the latest strike was aimed at
 var strikes_held := false      # a strike phase has ended: its strikes stay up, and play waits, until dismissed
 var lab := false               # a battle on its own, from the battle simulator
 var lab_dialog: AcceptDialog
@@ -700,6 +701,7 @@ func _apply(index: int) -> void:
 			seen[int(a["legion"])] = []
 		seen[int(a["legion"])].append({"creature": a["creature"], "turn": int(state["turn"]), "shows": a["shows"]})
 	var was_striking: bool = state.has("battle") and state["battle"]["striking"]
+	var before: Array = state["battle"]["units"] if state.has("battle") else []
 	game.apply(index)
 	steps += 1
 	# The end of a strike phase, with someone at the table to read it: hold.
@@ -707,6 +709,24 @@ func _apply(index: int) -> void:
 		var after: Dictionary = game.state()
 		if not after.has("battle") or not after["battle"]["striking"]:
 			strikes_held = true
+			# The dead leave the field as the phase ends; until the strikes are
+			# dismissed they are shown where they fell, crossed out.
+			var shown: Array = []
+			var standing: Dictionary = {}
+			if after.has("battle"):
+				for u in after["battle"]["units"]:
+					standing[int(u["id"])] = true
+					shown.append(u)
+			for u in before:
+				if standing.has(int(u["id"])):
+					continue
+				var fallen: Dictionary = u.duplicate()
+				if after.has("battle"):
+					fallen["hits"] = fallen["power"]  # it is gone: it was slain
+				elif a["kind"] == "Hits" and int(u["id"]) == last_struck:
+					fallen["hits"] = min(int(fallen["power"]), int(fallen["hits"]) + int(a["hits"]))  # the battle's last blow
+				shown.append(fallen)
+			battle.units = shown
 	_deselect()
 	_refresh()
 
@@ -974,6 +994,7 @@ func _show_strike(a: Dictionary) -> void:
 			why += "; %d dice, not %d, for the terrain" % [int(a["plain_dice"]), int(a["striker_power"])]
 		if int(a["number"]) != int(a["plain_number"]) or int(a["dice"]) != int(a["plain_dice"]):
 			why += "; taken as %d dice at %d+ so that the excess can carry" % [int(a["dice"]), int(a["number"])]
+		last_struck = int(a["target"])
 		battle.strikes.append({"owner": owner, "number": int(a["number"]), "why": why,
 			"title": "%s %s %s" % [PLAYER_NAME[owner], "shoots at" if a["ranged"] else "strikes", String(a["text"]).split(" strikes ")[1].split(":")[0]] if " strikes " in String(a["text"]) else String(a["text"]),
 			"need": "%s rolls %d dice, needing %d or more" % [a["striker"], int(a["dice"]), int(a["number"])]})
@@ -1047,13 +1068,14 @@ func _refresh() -> void:
 		if b["terrain"] != battle_terrain or battle.hexes.is_empty():
 			battle_terrain = b["terrain"]
 			battle.set_hexes(game.battle_hexes(battle_terrain))
-		battle.units = b["units"]
+		if not strikes_held:
+			battle.units = b["units"]
 		battle.attacker_owner = int(state["mover"])
 		battle.striking = b["striking"]
 		# Whose creatures act now: the player to act, or for dice the side whose strike it is.
 		battle.acting_attacker = (int(state["actor"]) == int(state["mover"])) if int(state["actor"]) >= 0 else battle.acting_attacker
 		battle.can_act = {}
-		for a in actions:
+		for a in (actions if not strikes_held else []):
 			if a["kind"] == "BattleMove" or a["kind"] == "Strike":
 				battle.can_act[int(a["unit"])] = true
 		battle.defender_owner = int(b["defender_owner"])
@@ -1221,10 +1243,11 @@ func _update_panel() -> void:
 		buttons.add_child(ok)
 		var note := Label.new()
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		note.text = "The strike phase is over. Look the strikes over, then click here or anywhere on the battlefield."
+		note.text = "The strike phase is over. The slain are still shown, crossed out, where they fell. Look the strikes over, then click here or anywhere on the battlefield."
 		note.modulate = Color(1, 1, 1, 0.7)
 		buttons.add_child(note)
 		mine = false  # nothing else until then
+		shown = []
 	if mine:
 		var help := Label.new()
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
