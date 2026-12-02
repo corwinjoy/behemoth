@@ -787,9 +787,31 @@ lookahead player and with six no Tower is empty. The GUI's AI plays the
 policy (it is the default).
 
 `MasterAiConfig::policy_opening = false` (`game_sim` players marked `+0`)
-keeps the old opening for comparison. Still open: all of this is measured
-with every legion visible; with hidden contents a mixed split is worth
-something of its own that these games cannot show.
+keeps the old opening for comparison.
+
+*A first-turn 6 when contents are hidden* (§6.7). Teleporting the Titan to
+muster a Warlock tells everyone where the Titan is. Measured with every
+player hidden (`+h`) and, for comparison, with everyone seeing all: one
+player a game has its first roll made a 6 and draws its plan; 40,000
+three-player games each (lookahead, 4 rollouts, splits 0 and 5, no
+mulligan, same seeds):
+
+| Plan | Everyone sees all | Everyone hidden |
+|---|---|---|
+| No teleport | 34.5 ± 0.5 | 33.3 ± 0.5 |
+| Titan's legion to a Tower at random | 39.1 ± 0.6 | 37.1 ± 0.5 |
+| - to a Tower nobody started in (the policy) | 39.1 ± 0.5 | 37.3 ± 0.5 |
+| - to a Tower the AI chooses | 39.3 ± 0.5 | 36.4 ± 0.5 |
+| Angel's legion to a Tower | 34.7 ± 0.5 | 34.6 ± 0.5 |
+
+The Warlock still pays: four points over not teleporting when contents are
+hidden, against four and a half when they are not. Giving the Titan away
+costs at most a point or so (the difference of differences, −0.6, is
+within its standard error of about 1). The opening stands. These players
+do not set out to hunt a Titan they know the place of, or to hide their
+own, so a stronger hidden-information player may value the secret more.
+Still open: with hidden contents a mixed split may be worth something of
+its own.
 
 ### 6.7 Hidden information
 In the real game a player sees the heights of other legions and only what
