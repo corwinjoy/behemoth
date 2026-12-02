@@ -353,7 +353,7 @@ func _build_split_editor() -> void:
 					split_stay = l["creatures"].duplicate()
 	var actor := int(state["actor"])
 	var title := Label.new()
-	title.text = "Divide your starting creatures. Click or drag a creature to move it across." if setup else "Splitting the legion in %s. Click or drag a creature to move it across." % _land_label_of(of)
+	title.text = "You start in Tower %d (outlined). Divide your starting creatures: click or drag a creature to move it across." % int(state["players"][actor]["tower"]) if setup else "Splitting the legion in %s. Click or drag a creature to move it across." % _land_label_of(of)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	buttons.add_child(title)
 	for side in 2:
@@ -658,6 +658,12 @@ func _update_panel() -> void:
 	battle.highlight_units.clear()
 	battle.selected_unit = selected_unit
 	var shown: Array = []
+	if mine and state["stage"] == "Setup":  # no legions yet: show where this player starts
+		var label := int(state["players"][int(state["actor"])]["tower"])
+		for i in board.lands.size():
+			if int(board.lands[i]["label"]) == label:
+				board.highlight[i] = Color.WHITE
+				board.notes[i] = "You start here"
 	if mine:
 		for i in actions.size():
 			var a: Dictionary = actions[i]
