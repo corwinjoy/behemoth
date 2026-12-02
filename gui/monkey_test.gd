@@ -35,6 +35,9 @@ func _process(_delta: float) -> bool:
 		if int(s["actor"]) < 0:
 			main._apply(main.game.chance_choice())
 			continue
+		if main.strikes_held:  # the strikes stay up until dismissed: a click on the field does it
+			main._on_hex_clicked(-1)
+			assert(not main.strikes_held)
 		var actions: Array = main.actions
 		# Mostly sensible play, so that games get somewhere; sometimes anything legal.
 		var i: int = main.game.ai_choice() if randf() < 0.8 else randi() % actions.size()

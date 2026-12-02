@@ -81,7 +81,7 @@ func _corner(center: Vector2, k: int) -> Vector2:
 func _draw_strikes(font: Font) -> void:
 	if strikes.is_empty():
 		return
-	var die := 30.0
+	var die := 32.0
 	var line := 20.0
 	var width := STRIKES_WIDTH
 	var x := size.x - width - 8.0
@@ -100,19 +100,19 @@ func _draw_strikes(font: Font) -> void:
 			draw_string(font, Vector2(x + 8, ty), s["why"], HORIZONTAL_ALIGNMENT_LEFT, width - 16, 13, Color(1, 1, 1, 0.7))
 		if s.has("faces"):
 			var faces: Array = s["faces"]
-			var step: float = min(die + 5.0, (width - 120.0) / max(1, faces.size()))
+			var step: float = min(die + 6.0, (width - 120.0) / max(1, faces.size()))
+			var d: float = step - 5.0   # dice are square, whatever room there is
 			for k in faces.size():
-				var cell := Rect2(x + 8 + k * step, ty + 8.0, step - 4.0, die)
+				var cell := Rect2(x + 9 + k * step, ty + 9.0 + (die - d) / 2.0, d, d)
 				var hit: bool = int(faces[k]) >= int(s["number"])
-				draw_rect(cell, Color.WHITE if hit else Color(0.75, 0.75, 0.75))
+				draw_rect(cell, Color(0.98, 0.98, 0.96) if hit else Color(0.7, 0.7, 0.7))
+				draw_rect(cell, Color(0, 0, 0, 0.55), false, 1.0)
 				if hit:
-					draw_rect(cell.grow(2.0), Color("ff2d20"), false, 3.0)
-				# Pips, as on a die: a 3 by 3 grid with the usual spots filled.
-				var spots: Array = PIPS[int(faces[k])]
-				var pip: float = min(cell.size.x, cell.size.y) * 0.11
-				for spot in spots:
-					var at := cell.position + Vector2(cell.size.x * (0.22 + 0.28 * (int(spot) % 3)), cell.size.y * (0.22 + 0.28 * (int(spot) / 3)))
-					draw_circle(at, pip, Color.BLACK)
+					draw_rect(cell.grow(2.5), Color("ff2d20"), false, 2.5)
+				# Pips as on a die: the usual spots of a 3 by 3 grid, round and smooth.
+				for spot in PIPS[int(faces[k])]:
+					var at := cell.position + Vector2(d * (0.25 + 0.25 * (int(spot) % 3)), d * (0.25 + 0.25 * (int(spot) / 3)))
+					draw_circle(at, d * 0.085, Color(0.05, 0.05, 0.05), true, -1.0, true)
 			draw_string(font, Vector2(x + width - 104, ty + 8.0 + die - 6.0), s["result"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff6b5e") if int(s["hits"]) > 0 else Color(1, 1, 1, 0.7))
 		y += h + 6.0
 
@@ -220,3 +220,4 @@ func _gui_input(event: InputEvent) -> void:
 			if event.position.distance_to(_centers[i]) < _radius * 0.86:
 				hex_clicked.emit(i)
 				return
+		hex_clicked.emit(-1)  # empty ground or the strike list: still a click

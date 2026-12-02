@@ -44,9 +44,10 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   it - each creature and how many of the one before it muster it. The
   "Musters" button shows the whole chart over the board's corner.
 - **The board** uses the terrain pictures of the printed board, without the names
-  (Colossus' artwork) on the terrain colours. Signs are black with a white
-  edge, each land's just inside its own border: an arrow points the way
-  out, three arrows are three, a half ring is an arch, a bar a block.
+  (Colossus' artwork) on the terrain colours. Signs sit on the borders in
+  white: an arrow points the way, three arrows are three, a half ring is an
+  arch, a square a block. Where both lands have a sign on a border the two
+  are side by side, as on the printed board.
 - **Looking at other legions**: right-click a land to pin its legions'
   contents on the board (right-click again to unpin). A creature a legion
   mustered in the last round sits on the corner of its marker, and the side
@@ -70,7 +71,8 @@ watch the AI play itself, or play every seat yourself, then *New game*.
 - **Strikes** are listed beside the battle map as they happen: who strikes
   whom, how many dice and what number is needed and why (the two skills,
   the terrain, a number raised for the sake of a carry), then the dice,
-  with the hits ringed in red. The engine works in hits, so the faces shown
+  with the hits ringed in red. When a strike phase ends the list stays up
+  and play waits until you click "Continue" or the battlefield. The engine works in hits, so the faces shown
   are drawn to give that many.
 - **"AI hints"** (off by default): the panel says what the AI would do in
   your place and stars the matching button (musters, flee or fight, splits

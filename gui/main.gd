@@ -41,6 +41,7 @@ var open_box: CheckBox         # show every legion's contents, or only what has 
 var musters_box: RichTextLabel
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
+var strikes_held := false      # a strike phase has ended: its strikes stay up, and play waits, until dismissed
 var lab := false               # a battle on its own, from the battle simulator
 var lab_dialog: AcceptDialog
 var lab_text: LineEdit
@@ -364,7 +365,7 @@ func _human_to_act() -> bool:
 
 
 func _process(delta: float) -> void:
-	if game == null or state.is_empty() or state["stage"] == "Over" or _human_lost() or (lab and not state.has("battle")):
+	if game == null or state.is_empty() or strikes_held or state["stage"] == "Over" or _human_lost() or (lab and not state.has("battle")):
 		return
 	var actor := int(state["actor"])
 	# A player's only legal action is taken for them - except ending the
@@ -419,8 +420,14 @@ func _apply(index: int) -> void:
 		if not seen.has(int(a["legion"])):
 			seen[int(a["legion"])] = []
 		seen[int(a["legion"])].append({"creature": a["creature"], "turn": int(state["turn"]), "shows": a["shows"]})
+	var was_striking: bool = state.has("battle") and state["battle"]["striking"]
 	game.apply(index)
 	steps += 1
+	# The end of a strike phase, with someone at the table to read it: hold.
+	if was_striking and not battle.strikes.is_empty() and humans.has(true):
+		var after: Dictionary = game.state()
+		if not after.has("battle") or not after["battle"]["striking"]:
+			strikes_held = true
 	_deselect()
 	_refresh()
 
@@ -675,10 +682,17 @@ func _ask(title: String, yes: String, no: String, text: String, index: int) -> v
 
 # Keeps the battle view's list of this phase's strikes: the strike as it is
 # declared, then its dice once they are rolled, then any carry.
+func _dismiss_strikes() -> void:
+	strikes_held = false
+	battle.strikes = []
+	_refresh()
+
+
 func _show_strike(a: Dictionary) -> void:
 	var kind: String = a["kind"]
 	if kind in ["BattleMove", "DoneManeuver", "BattleSummon", "Reinforce"] or not state.has("battle"):
-		battle.strikes = []
+		if not strikes_held:  # held: they stay until the player has looked them over
+			battle.strikes = []
 		return
 	if kind == "Strike":
 		var b: Dictionary = state["battle"]
@@ -738,8 +752,9 @@ func _refresh() -> void:
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
 		hint = game.ai_choice()
 	var in_battle := state.has("battle")
-	board.visible = not in_battle and not lab
-	battle.visible = in_battle or lab  # the simulator leaves the field as it ended
+	# The simulator leaves the field as it ended; so does a strike phase being read.
+	board.visible = not in_battle and not lab and not strikes_held
+	battle.visible = in_battle or lab or strikes_held
 	if chart:  # no use in a battle, and the battle wants the room
 		chart.visible = chart_wanted and not in_battle
 	board.legions = state["legions"]
@@ -910,6 +925,17 @@ func _update_panel() -> void:
 			board.notes[land] = "★ " + String(board.notes.get(land, ""))
 	for child in buttons.get_children():
 		child.queue_free()
+	if strikes_held:
+		var ok := Button.new()
+		ok.text = "Continue - clear the strikes"
+		ok.pressed.connect(_dismiss_strikes)
+		buttons.add_child(ok)
+		var note := Label.new()
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.text = "The strike phase is over. Look the strikes over, then click here or anywhere on the battlefield."
+		note.modulate = Color(1, 1, 1, 0.7)
+		buttons.add_child(note)
+		mine = false  # nothing else until then
 	if mine:
 		var help := Label.new()
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1092,6 +1118,9 @@ func _on_land_clicked(index: int) -> void:
 
 
 func _on_unit_clicked(id: int) -> void:
+	if strikes_held:
+		_dismiss_strikes()
+		return
 	if not _human_to_act():
 		return
 	narrowed.clear()
@@ -1110,6 +1139,9 @@ func _on_unit_clicked(id: int) -> void:
 
 
 func _on_hex_clicked(index: int) -> void:
+	if strikes_held:
+		_dismiss_strikes()
+		return
 	if not _human_to_act() or selected_unit < 0:
 		return
 	_choose(_matching("BattleMove", "unit", selected_unit, "target", index))
