@@ -602,6 +602,7 @@ and a planner, 6,000 games per row (difference's standard error about 1.2):
 | Rollouts | Horizon | Further | Three turns | Difference |
 |---|---|---|---|---|
 | 16 | 6 | 42.5 | 44.4 | −1.9 |
+| 32 | 6 | 46.5 | 42.7 | +3.8 |
 
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better
