@@ -737,6 +737,29 @@ which is what better-matched play looks like. The retrained network is the
 one shipped. With it and 16 rollouts the lookahead player wins 70% of games
 against two one-turn planners.
 
+*Retrained on current play (December 2026).* After the opening policy
+(§6.6) and twelve candidates (§6.4), the network was retrained from fresh
+games: 100,000 planner games and 20,000 lookahead games (8 rollouts),
+the lookahead games counted twice. A second network was trained the same
+way on 20,000 lookahead games in which every player was hidden (§6.7),
+and a third on both. Each, judging for one lookahead player against two
+with the old network (6,000 three-player games, 8 rollouts, level 33.3,
+±0.6):
+
+| Trained on | In hidden games | In open games |
+|---|---|---|
+| Open games | 35.7 | 37.0 |
+| Hidden games | 35.9 | 35.9 |
+| Both | 35.9 | 35.2 |
+
+All three gain two to four points, and each as much in the kind of game it
+was not trained on: what helps is fresh games of the current players, not
+anything about hidden contents (the network judges a drawn position, which
+is a whole one either way). The one trained on open games is the built-in
+network now (held-out log-loss 0.771). `game_sim --net FILE` with players
+marked `+n` sets a network saved by `standing_net.py --save` against the
+built-in one.
+
 Still open here: the network is trained to predict the winner of games
 between particular players, so it inherits their habits; it sees every
 legion's contents; and rollouts remain one decision deep - a policy output
