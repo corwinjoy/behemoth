@@ -887,7 +887,13 @@ in a legion others have never seen. So with this play, perfect information
 is not why games are short, nor why the AI lacks long-term plans.
 
 *What seeing everything is worth.* One hidden player against two that see
-all wins 29.3% (level 33.3, ±0.6): about four points.
+all wins 29.3% (level 33.3, ±0.6): about four points. With a draw for every rollout
+and the retrained network (§6.5) it wins 30.3%: three points. Where they
+go is not in the battles: in 3,000 such games (4 rollouts) the hidden
+player and the open ones attack as often (3.56 and 3.51 a game), win as
+many of their attacks (56%), are attacked as often, hold or flee alike, and
+lose their Titans as often attacking (0.155, 0.153) and defending (0.114,
+0.111). The cost is spread thin over where legions go and what they muster.
 
 *One draw a turn, or one a rollout.* At first the hidden player drew one
 position a turn and decided on it as if it were true. Giving each rollout
