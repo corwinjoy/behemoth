@@ -15,6 +15,21 @@ const HEX_COLOR := {
 }
 const SIDE_COLOR := [Color.TRANSPARENT, Color("c9a227"), Color("b02a2a"), Color("7a5a2a"), Color("555a66")]
 const SIDE_NAME := ["", "dune", "cliff", "slope", "wall"]
+# What each hazard does (docs/rules/RULES.md 8.5), for the note shown under the mouse.
+const HEX_EFFECT := {
+	"Tree": "Tree: nobody may enter, and flyers cannot land. Blocks line of fire.",
+	"Brambles": "Bramble (natives: Gargoyle, Cyclops, Gorgon, Behemoth, Serpent): slows everyone else. A stranger striking or shooting a native here needs one more; a stranger striking out of bramble is at skill -1.",
+	"Drift": "Drift (natives: Troll, Warbear, Giant, Colossus): slows everyone else, and a stranger standing here takes one hit at the start of each strike phase.",
+	"Volcano": "Volcano: only a Dragon may enter. From here it strikes and shoots with two more dice, and shots at it need one more.",
+	"Bog": "Bog (natives: Ogre, Troll, Ranger, Wyvern, Hydra): nobody else may enter, and other flyers cannot land.",
+	"Sand": "Sand (natives: Lion, Griffon, Hydra): slows everyone else on foot.",
+	"Tower": "Tower: the high ground inside the walls.",
+}
+const SIDE_EFFECT := ["",
+	"Dune on its edge (natives: Lion, Griffon, Hydra): a native striking down across it rolls two more dice; a stranger striking up rolls one fewer. Limits shots.",
+	"Cliff on its edge: cannot be crossed on foot or struck across - creatures either side are not in contact. Limits shots.",
+	"Slope on its edge (natives: Ogre, Lion, Minotaur, Unicorn, Dragon, Colossus): slows strangers on foot going up; a native striking down rolls one more die; a stranger striking up is at skill -1.",
+	"Wall on its edge: slows creatures on foot going up; striking down is at skill +1, striking up at skill -1, and shots lose skill for each wall crossed going up."]
 const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("707070"), Color("8a5a36")]
 
 var hexes: Array = []
@@ -24,6 +39,7 @@ var defender_owner := 1
 var attacker_side := 3
 var highlight_hexes: Dictionary = {}
 var highlight_units: Dictionary = {}
+var hover_hex := -1
 var hint_hex := -1    # where the AI would move the selected creature
 var hint_unit := -1   # whom it would strike with it
 var strikes: Array = []   # this phase's strikes, for _draw_strikes
@@ -80,6 +96,37 @@ func _corner(center: Vector2, k: int) -> Vector2:
 
 # The strikes of this phase, newest last: who struck whom, what was needed
 # and why, and the dice, with the hits ringed in red.
+# What the ground under the mouse does.
+func _draw_hover(font: Font) -> void:
+	if hover_hex < 0 or hover_hex >= hexes.size():
+		return
+	var h: Dictionary = hexes[hover_hex]
+	var lines: Array = []
+	if HEX_EFFECT.has(h["terrain"]):
+		lines.append(HEX_EFFECT[h["terrain"]])
+	if int(h["elevation"]) > 0 and h["terrain"] != "Tree":
+		lines.append("Height %d: higher ground. Shots need a clear line; nothing lower blocks it." % int(h["elevation"]))
+	var seen_sides: Dictionary = {}
+	for side in h["sides"]:
+		if int(side) != 0 and not seen_sides.has(side):
+			seen_sides[side] = true
+			lines.append(SIDE_EFFECT[int(side)])
+	if lines.is_empty():
+		lines.append("Open ground: no effect.")
+	var text := "%s  -  %s" % [h["label"], "\n".join(lines)]
+	# In the strip beside the map, at its foot (the strikes are listed from its top).
+	var width: float = STRIKES_WIDTH if size.x > 800.0 else min(620.0, size.x - 24.0)
+	var box := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width - 16.0, 14)
+	var at := Vector2(size.x - width - 8.0, size.y - box.y - 24.0)
+	draw_rect(Rect2(at, Vector2(width, box.y + 12.0)), Color(0.08, 0.08, 0.1, 0.93))
+	draw_rect(Rect2(at, Vector2(width, box.y + 12.0)), Color(1, 1, 1, 0.5), false, 1.0)
+	draw_multiline_string(font, at + Vector2(8, 20), text, HORIZONTAL_ALIGNMENT_LEFT, width - 16.0, 14, -1, Color.WHITE)
+	var ring := PackedVector2Array()
+	for k in 7:
+		ring.append(_corner(_centers[hover_hex], k % 6))
+	draw_polyline(ring, Color(1, 1, 1, 0.55), 2.0, true)
+
+
 func _draw_strikes(font: Font) -> void:
 	if strikes.is_empty():
 		return
@@ -217,9 +264,18 @@ func _draw() -> void:
 				text = "Attacker, entering from %s" % ["", "the right", "", "below", "", "the left"][attacker_side]
 			draw_string(font, Vector2(12, size.y - chit - 14.0 if side == 0 else 18.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))
 	_draw_strikes(font)
+	_draw_hover(font)
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var over := -1
+		for i in _centers.size():
+			if event.position.distance_to(_centers[i]) < _radius * 0.86:
+				over = i
+		if over != hover_hex:
+			hover_hex = over
+			queue_redraw()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for id in _unit_rects:
 			if _unit_rects[id].has_point(event.position):

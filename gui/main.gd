@@ -46,20 +46,44 @@ var lab := false               # a battle on its own, from the battle simulator
 var lab_dialog: AcceptDialog
 var lab_text: LineEdit
 var lab_side: OptionButton
-const LAB_PRESETS := [
-	"plains bottom A: lion lion ogre ogre centaur gargoyle | D: lion lion ogre ogre centaur gargoyle",
-	"plains left A: lion lion centaur centaur ogre angel | D: titan troll troll lion lion ogre ogre",
-	"brush right A: gargoyle gargoyle cyclops cyclops ogre | D: lion lion centaur centaur centaur troll",
-	"marsh bottom A: ogre ogre troll troll centaur | D: lion lion ranger centaur gargoyle",
-	"woods left A: centaur centaur warbear warbear lion | D: ogre ogre troll troll gargoyle gargoyle",
-	"hills bottom A: ogre ogre minotaur minotaur lion | D: centaur centaur lion lion ranger",
-	"desert right A: lion lion griffon griffon ranger ranger | D: troll troll troll cyclops cyclops gorgon",
-	"jungle bottom A: cyclops cyclops behemoth gorgon gorgon gargoyle | D: lion lion ranger ranger minotaur troll troll",
-	"swamp left A: troll troll wyvern wyvern ranger | D: cyclops cyclops gorgon gorgon lion lion",
-	"tundra bottom A: troll troll warbear warbear giant | D: lion lion minotaur minotaur ranger ranger",
-	"mountains right A: titan lion lion minotaur minotaur dragon | D: troll troll ranger ranger warbear warbear",
-	"tower bottom A: angel lion lion ranger ranger troll troll | D: titan warlock centaur gargoyle ogre ogre",
+# One battle per terrain, each chosen to show what is peculiar to it.
+# who: the side worth playing first (0 attack, 1 defend).
+const LAB_BATTLES := [
+	{"title": "Hold the Tower", "who": 1,
+		"line": "tower bottom A: lion lion ranger ranger troll troll angel | D: titan warlock centaur gargoyle ogre ogre",
+		"blurb": "A weak garrison behind walls: striking down a wall is at skill +1, up at -1, and shots lose skill for every wall. Can the Titan's guard hold seven rounds?"},
+	{"title": "Bog dwellers", "who": 1,
+		"line": "marsh left A: lion lion centaur centaur cyclops gargoyle | D: troll troll ogre ogre ranger",
+		"blurb": "Only Ogres, Trolls and Rangers (and Wyverns, Hydras) may stand in a bog; nobody else can enter, and flyers cannot land. Fight from where they cannot follow."},
+	{"title": "The Dragon's volcano", "who": 0,
+		"line": "mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon minotaur minotaur lion lion",
+		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down."},
+	{"title": "Frozen out", "who": 0,
+		"line": "tundra right A: lion lion minotaur minotaur ranger ranger griffon | D: troll troll warbear warbear giant",
+		"blurb": "Drift costs a non-native one hit at the start of every strike phase it stands there, and slows it. Trolls, Warbears and Giants are at home."},
+	{"title": "Into the brambles", "who": 0,
+		"line": "brush left A: lion lion troll troll ranger centaur centaur | D: cyclops cyclops gorgon gargoyle gargoyle",
+		"blurb": "Gargoyles, Cyclopes and Gorgons in bramble are harder to hit (one more needed), and a stranger striking out of bramble is at skill -1."},
+	{"title": "No clear shot", "who": 0,
+		"line": "jungle bottom A: ranger ranger ranger gorgon gorgon lion lion | D: behemoth behemoth cyclops cyclops gargoyle",
+		"blurb": "Trees cannot be entered and block every line of fire; brambles shelter the natives. Shooters must find an angle or come to blows with Behemoths."},
+	{"title": "Down the dunes", "who": 1,
+		"line": "desert left A: troll troll cyclops cyclops ogre ogre gargoyle | D: lion lion lion griffon griffon",
+		"blurb": "Sand slows strangers on foot. A Lion or Griffon striking down across a dune rolls two more dice; a stranger striking up rolls one fewer."},
+	{"title": "King of the hill", "who": 1,
+		"line": "hills right A: centaur centaur warbear warbear ranger ranger troll | D: minotaur minotaur ogre ogre unicorn",
+		"blurb": "Slopes: a native (Ogre, Lion, Minotaur, Unicorn) striking down rolls one more die, a stranger striking up is at skill -1 and climbs slowly. Trees break the field up."},
+	{"title": "Nowhere to land", "who": 0,
+		"line": "swamp bottom A: griffon griffon gargoyle gargoyle lion lion cyclops | D: wyvern wyvern troll troll troll",
+		"blurb": "Bogs and trees leave little firm ground. Flyers that are not native cannot land in a bog, so wings count for less than they should."},
+	{"title": "Among the trees", "who": 0,
+		"line": "woods left A: ranger ranger ranger lion lion troll troll | D: warbear warbear centaur centaur unicorn",
+		"blurb": "Trees block movement and shots: few lanes, few targets. Rangers lose most of their fire and the fight is settled hand to hand."},
+	{"title": "Guard the Titan", "who": 1,
+		"line": "plains left A: angel lion lion centaur centaur ogre | D: titan troll troll lion lion ogre ogre",
+		"blurb": "Open ground and nothing to hide behind. The stronger legion must keep an Angel, which flies over the line, from ever standing next to its Titan."},
 ]
+var lab_choice := 0
 var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var hint := -1                 # the action the AI would take here, or -1
@@ -129,7 +153,7 @@ func _ready() -> void:
 	var lab_button := Button.new()
 	lab_button.text = "Battle simulator"
 	lab_button.tooltip_text = "Set up any battle and play it or watch it"
-	lab_button.pressed.connect(func() -> void: lab_dialog.popup_centered())
+	lab_button.pressed.connect(func() -> void: lab_dialog.popup_centered(Vector2i(1190, 900)))
 	var setup2 := HBoxContainer.new()  # a second row, so that the panel stays narrow and the board wide
 	panel.add_child(setup2)
 	setup2.add_child(lab_button)
@@ -206,26 +230,102 @@ func _build_lab_dialog() -> void:
 	lab_dialog = AcceptDialog.new()
 	lab_dialog.title = "Battle simulator"
 	lab_dialog.ok_button_text = "Fight"
-	lab_dialog.min_size = Vector2(760, 0)
+	lab_dialog.min_size = Vector2(1190, 600)
 	var box := VBoxContainer.new()
 	lab_dialog.add_child(box)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(1160, 420)
+	box.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+	var cards: Array = []
+	var pick := func(i: int) -> void:
+		lab_choice = i
+		lab_text.text = LAB_BATTLES[i]["line"]
+		lab_side.select(int(LAB_BATTLES[i]["who"]))
+		for k in cards.size():
+			cards[k].self_modulate = Color(1.6, 1.6, 1.2) if k == i else Color(1, 1, 1)
+	for i in LAB_BATTLES.size():
+		var b: Dictionary = LAB_BATTLES[i]
+		var terrain: String = String(b["line"]).split(" ")[0].capitalize()
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(376, 200)
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		card.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				pick.call(i)
+				if event.double_click:
+					lab_dialog.hide()
+					_start_battle(lab_text.text, lab_side.selected))
+		var column := VBoxContainer.new()
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(column)
+		var head := HBoxContainer.new()
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var swatch := ColorRect.new()  # the terrain: its colour and its picture
+		swatch.color = BoardView.TERRAIN_COLOR.get(terrain, Color.GRAY)
+		swatch.custom_minimum_size = Vector2(64, 46)
+		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ResourceLoader.exists("res://assets/lands/%s_icon.png" % terrain):
+			var icon := TextureRect.new()
+			icon.texture = load("res://assets/lands/%s_icon.png" % terrain)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+			icon.modulate = Color(0, 0, 0, 0.65)
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			swatch.add_child(icon)
+		head.add_child(swatch)
+		var title := Label.new()
+		title.text = "%s\n%s" % [b["title"], terrain]
+		title.add_theme_font_size_override("font_size", 16)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_child(title)
+		column.add_child(head)
+		var halves := String(b["line"]).split("|")
+		for side in 2:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 2)
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var tag := Label.new()
+			tag.text = "Attack" if side == 0 else "Defend"
+			tag.custom_minimum_size = Vector2(52, 0)
+			tag.add_theme_font_size_override("font_size", 12)
+			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(tag)
+			for name in halves[side].split(":")[1].strip_edges().split(" ", false):
+				var chit := _chit(String(name).capitalize(), PLAYER_COLOR[side])
+				chit.custom_minimum_size = Vector2(36, 36)
+				chit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				row.add_child(chit)
+			column.add_child(row)
+		var blurb := Label.new()
+		blurb.text = b["blurb"]
+		blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		blurb.custom_minimum_size = Vector2(360, 0)
+		blurb.add_theme_font_size_override("font_size", 12)
+		blurb.modulate = Color(1, 1, 1, 0.8)
+		blurb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(blurb)
+		grid.add_child(card)
+		cards.append(card)
 	var help := Label.new()
+	help.text = "Click a battle (double-click to start it), or write your own:  <terrain> <left | bottom | right>  A: creature ...  |  D: creature ...   - the side is where the attacker enters; one to seven creatures each."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.custom_minimum_size = Vector2(740, 0)
-	help.text = "A battle on its own. Pick one below or write your own:\n   <terrain> <left | bottom | right>  A: creature creature ...  |  D: creature creature ...\nThe side is where the attacker enters. One to seven creatures a side; a Titan fights at power 6."
+	help.custom_minimum_size = Vector2(1150, 0)  # an autowrapped label with no width asks for endless height
+	help.add_theme_font_size_override("font_size", 12)
 	box.add_child(help)
-	var presets := OptionButton.new()
-	for line in LAB_PRESETS:
-		presets.add_item(line)
-	box.add_child(presets)
 	lab_text = LineEdit.new()
-	lab_text.text = LAB_PRESETS[0]
 	box.add_child(lab_text)
-	presets.item_selected.connect(func(i: int) -> void: lab_text.text = LAB_PRESETS[i])
 	lab_side = OptionButton.new()
 	for item in ["You attack, the AI defends", "You defend, the AI attacks", "You play both sides", "Watch the AI play both"]:
 		lab_side.add_item(item)
 	box.add_child(lab_side)
+	pick.call(0)
 	lab_dialog.confirmed.connect(func() -> void: _start_battle(lab_text.text, lab_side.selected))
 	add_child(lab_dialog)
 

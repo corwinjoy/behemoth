@@ -20,12 +20,17 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   act), then a land outlined in yellow (move) or red (attack). Clicking any
   land shows the legions in it. Choices that are not places - splitting,
   mustering, fleeing, taking an Angel - are buttons on the right.
-- **Battle simulator** (button, top right): any battle on its own. Pick a
-  preset or write one - `plains left A: lion lion ogre | D: troll troll
-  centaur` (terrain, the side the attacker enters by, the two legions) - and
-  choose to attack, defend, play both sides or watch. The AI here plays its
-  slower, stronger game. Titan power is fixed at 6 and there are no
-  summons or reinforcements yet.
+- **Battle simulator** (button, top right): any battle on its own. Eleven
+  are set up, one per terrain, each picked to show what that ground does -
+  holding the Tower's walls, bog dwellers, the Dragon's volcano, drift,
+  bramble, trees, dunes, slopes - shown as cards with the terrain's picture
+  and both legions. Click one (double-click starts it), or write your own:
+  `plains left A: lion lion ogre | D: troll troll centaur` (terrain, the
+  side the attacker enters by, the two legions). Attack, defend, play both
+  sides or watch; the AI plays its slower, stronger game. Titan power is
+  fixed at 6 and there are no summons or reinforcements yet.
+- **Battlefield terrain**: hover over a hex and a note beside the map says
+  what its hazard, height and edges do.
 - **Splitting**: click a legion and its creatures appear in two rows, "Stays"
   and "New legion"; click a creature or drag it to move it across, then
   "Split off the new legion". Each legion is split on its own. "Finish
