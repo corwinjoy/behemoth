@@ -220,6 +220,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
+        plain.hidden = false;  // in its rollouts, the position imagined is the position
         policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
     }
     const std::uint64_t base = rng_();
@@ -477,7 +478,13 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
     return best ? *best : actions.back();
 }
 
-GameAction MasterAi::choose(const GameState& s) {
+GameAction MasterAi::choose(const GameState& actual) {
+    GameState believed;
+    if (config_.hidden) {
+        std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);
+        believed = tracker_.sample(actual, draw);
+    }
+    const GameState& s = config_.hidden ? believed : actual;
     std::vector<GameAction> actions;
     legal_actions(s, actions);
     const auto find = [&](GameAction::Kind kind) -> const GameAction* {

@@ -19,6 +19,7 @@
 
 #include "ai/battle_ai.h"
 #include "ai/estimator.h"
+#include "ai/legion_info.h"
 #include "engine/game.h"
 
 namespace bh {
@@ -56,6 +57,8 @@ struct MasterAiConfig {
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     Opening opening;           // forced first decisions; -1: the policy's
+    bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
+    int me = -1;               // the player it plays, when hidden
     bool policy_opening = true;  // false: the opening before the study (Titan with two Centaurs and an Ogre,
                                  // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
@@ -74,10 +77,16 @@ class MasterAi {
 public:
     // The estimator may be shared between players and threads.
     MasterAi(const MasterAiConfig& config, std::shared_ptr<BattleEstimator> estimator)
-        : config_(config), battle_(config.battle), estimator_(std::move(estimator)), rng_(config.seed) {}
+        : config_(config), battle_(config.battle), estimator_(std::move(estimator)), rng_(config.seed), tracker_(config.me) {}
 
-    // `state` must have a player (not chance) to act.
+    // `state` must have a player (not chance) to act. A hidden AI decides on
+    // a position drawn from what it knows (LegionTracker::sample), the same
+    // draw throughout a turn.
     GameAction choose(const GameState& state);
+    // A hidden AI learns from every action taken in the game, by anyone.
+    void observe(const GameState& before, const GameAction& a, const GameState& after) {
+        if (config_.hidden) tracker_.observe(before, a, after);
+    }
 
     // The planner's view of the moves on offer, best first, with what each
     // gains over the legion staying put (for hints; choose() may look further).
@@ -105,7 +114,8 @@ private:
     std::shared_ptr<BattleEstimator> estimator_;
     std::mt19937_64 rng_;
     int staked_turn_ = -1, staked_land_ = -1;  // the battle that battle_ has its stakes for
-    std::unique_ptr<MasterAi> policy_;  // what every player is taken to do in a rollout
+    std::unique_ptr<MasterAi> policy_;
+    LegionTracker tracker_;  // what every player is taken to do in a rollout
 };
 
 }  // namespace bh

@@ -13,7 +13,8 @@
 // (horizon= and rollouts= among them) and MasterAiConfig::experiment:
 // `model+r`, `model+r+l`, `ai+r+x`. `+o` draws the opening at random
 // (--o-splits, --o-mulligans, --o-six, --opening-log; DESIGN.md 6.6) and
-// `+0` plays the opening the AI had before that study. Seats rotate from
+// `+0` plays the opening the AI had before that study; `+h` sees only what
+// the rules show of other players' legions (DESIGN.md 6.7). Seats rotate from
 // game to game, so results are per player type and not per Tower.
 #include <algorithm>
 #include <array>
@@ -177,6 +178,8 @@ int main(int argc, char** argv) {
                 config.experiment = x;
                 config.net = seat.type.find("+l") == std::string::npos;
                 config.policy_opening = seat.type.find("+0") == std::string::npos;  // +0: the opening before the study
+                config.hidden = seat.type.find("+h") != std::string::npos;          // +h: sees only what the rules show
+                config.me = k;
                 if (seat.type.find("+o") != std::string::npos) {  // an opening drawn at random
                     std::mt19937_64 draw(config.seed ^ 0x5bd1e995u);
                     config.opening.split = o_splits[draw() % o_splits.size()];
@@ -186,6 +189,8 @@ int main(int argc, char** argv) {
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
                 seat.rng.seed(config.seed);
             }
+            bool any_hidden = false;
+            for (const std::string& t : types) any_hidden |= t.find("+h") != std::string::npos;
             std::mt19937_64 dice(seed * 7919ull + static_cast<std::uint64_t>(g));
             // Towers at random.
             std::vector<int> towers = {100, 200, 300, 400, 500, 600};
@@ -257,7 +262,13 @@ int main(int argc, char** argv) {
                         if (f.roll1 == 0) f.roll1 = actions[k].value;
                         f.roll = actions[k].value;
                     }
-                    apply(s, actions[k]);
+                    if (any_hidden) {
+                        const GameState before = s;
+                        apply(s, actions[k]);
+                        for (Seat& other : seats) other.ai->observe(before, actions[k], s);  // dice in battle kill
+                    } else {
+                        apply(s, actions[k]);
+                    }
                     continue;
                 }
                 Seat& seat = seats[static_cast<std::size_t>(actor)];
@@ -286,7 +297,13 @@ int main(int argc, char** argv) {
                     }
                     if (a.kind == GameAction::Muster) f.muster[s.legions[a.legion].count(Creature::Titan) ? 0 : 1] = a.value;
                 }
-                apply(s, a);
+                if (any_hidden) {
+                    const GameState before = s;
+                    apply(s, a);
+                    for (Seat& other : seats) other.ai->observe(before, a, s);
+                } else {
+                    apply(s, a);
+                }
                 if (opening_file)
                     for (int p = 0; p < n; ++p)
                         if (!s.players[p].alive && !first[static_cast<std::size_t>(p)].died) first[static_cast<std::size_t>(p)].died = s.turn;
