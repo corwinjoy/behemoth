@@ -2,6 +2,7 @@
 extends Control
 
 signal land_clicked(index: int)
+signal land_inspected(index: int)  # right click: look, don't act
 
 const SQRT3 := 1.7320508
 const TERRAIN_COLOR := {
@@ -18,6 +19,10 @@ var highlight: Dictionary = {} # land index -> Color
 var selected_legion := -1
 var muster_hint: Dictionary = {}  # land index -> names of what the selected legion could muster there
 var hover_land := -1
+var pinned_land := -1             # contents stay shown here (right click)
+var recent: Dictionary = {}       # legion id -> creature it mustered in the last round
+var hidden_owner := {}            # owners whose legions are shown only as far as known
+var known: Dictionary = {}        # legion id -> Array of creature names known to be in it
 var _polys: Array = []         # per land: PackedVector2Array
 var _centers: Array = []
 var _scale := 16.0
@@ -165,6 +170,13 @@ func _draw() -> void:
 			var fs2 := int(_scale * 0.95)
 			draw_string_outline(font, pos + Vector2(m * 0.62, m * 1.02), h, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color.BLACK)
 			draw_string(font, pos + Vector2(m * 0.62, m * 1.02), h, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color.WHITE)
+			# What it mustered in the last round, on its corner.
+			if recent.has(int(l["id"])):
+				var badge := Rect2(pos - Vector2(m * 0.3, m * 0.3), Vector2(m * 0.7, m * 0.7))
+				draw_rect(badge.grow(1.5), Color.WHITE)
+				var badge_tex := _texture("res://assets/creatures/%s.png" % recent[int(l["id"])])
+				if badge_tex:
+					draw_texture_rect(badge_tex, badge, false)
 	# What the selected legion would muster in each land it can move to.
 	for land_index in muster_hint:
 		var names: Array = muster_hint[land_index]
@@ -179,7 +191,7 @@ func _draw() -> void:
 	# Contents, on top of everything: the selected legion, and whatever the mouse is over.
 	var shown_rows: Dictionary = {}
 	for l in legions:
-		if int(l["id"]) == selected_legion or int(l["land"]) == hover_land:
+		if int(l["id"]) == selected_legion or int(l["land"]) == hover_land or int(l["land"]) == pinned_land:
 			var row := int(shown_rows.get(l["land"], 0))
 			shown_rows[l["land"]] = row + 1
 			_draw_contents(l, row)
@@ -188,6 +200,11 @@ func _draw() -> void:
 # A legion's creatures in a row, on a plate of its owner's colour.
 func _draw_contents(l: Dictionary, row: int) -> void:
 	var creatures: Array = l["creatures"]
+	if hidden_owner.has(int(l["owner"])):  # what has been seen, and blanks for the rest
+		var seen: Array = known.get(int(l["id"]), [])
+		creatures = seen.duplicate()
+		for k in int(l["height"]) - seen.size():
+			creatures.append("")
 	var cs: float = clamp(_scale * 2.4, 34.0, 56.0)
 	var plate := Vector2(cs * creatures.size() + 8.0, cs + 8.0)
 	var anchor: Vector2 = Vector2(_centers[int(l["land"])]) + Vector2(-plate.x / 2.0, -_scale * 2.2 - plate.y * (row + 1))
@@ -198,9 +215,13 @@ func _draw_contents(l: Dictionary, row: int) -> void:
 	draw_rect(Rect2(anchor, plate), color.darkened(0.25))
 	draw_rect(Rect2(anchor, plate), Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.9), false, 2.0)
 	for k in creatures.size():
-		var tex := _texture("res://assets/creatures/%s.png" % creatures[k])
+		var cell := Rect2(anchor + Vector2(4.0 + cs * k, 4.0), Vector2(cs - 2.0, cs - 2.0))
+		var tex: Texture2D = _texture("res://assets/creatures/%s.png" % creatures[k]) if creatures[k] != "" else null
 		if tex:
-			draw_texture_rect(tex, Rect2(anchor + Vector2(4.0 + cs * k, 4.0), Vector2(cs - 2.0, cs - 2.0)), false)
+			draw_texture_rect(tex, cell, false)
+		else:
+			draw_rect(cell, Color(0.2, 0.2, 0.2))
+			draw_string(get_theme_default_font(), cell.position + Vector2(cs * 0.3, cs * 0.68), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(cs * 0.6), Color(1, 1, 1, 0.8))
 
 
 func _land_at(point: Vector2) -> int:
@@ -216,6 +237,11 @@ func _gui_input(event: InputEvent) -> void:
 		if over != hover_land:
 			hover_land = over
 			queue_redraw()
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		var at := _land_at(event.position)
+		pinned_land = -1 if at == pinned_land else at
+		land_inspected.emit(pinned_land)
+		queue_redraw()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for i in _polys.size():
 			if Geometry2D.is_point_in_polygon(event.position, _polys[i]):

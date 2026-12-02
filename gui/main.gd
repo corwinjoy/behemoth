@@ -36,6 +36,10 @@ var chart: PanelContainer
 var confirm: ConfirmationDialog
 var confirm_moves := true      # ask before ending the movement phase (the click test turns this off)
 var table: Control
+var open_box: CheckBox         # show every legion's contents, or only what has been seen
+var musters_box: RichTextLabel
+var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
+var human_seat := -1
 
 # For automated screenshots:  godot --path gui -- --shot out.png --steps 400 [--battle]
 var shot_path := ""
@@ -56,6 +60,9 @@ func _ready() -> void:
 	board = BoardView.new()
 	board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	board.land_clicked.connect(_on_land_clicked)
+	board.land_inspected.connect(func(index: int) -> void:
+		inspected_land = index
+		_update_panel())
 	table.add_child(board)
 	battle = BattleView.new()
 	battle.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -111,6 +118,16 @@ func _ready() -> void:
 	players_box.bbcode_enabled = true
 	players_box.fit_content = true
 	panel.add_child(players_box)
+	open_box = CheckBox.new()
+	open_box.text = "Show all legions' contents"
+	open_box.tooltip_text = "Off: opponents' legions show only what they have been seen to muster"
+	open_box.button_pressed = true
+	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
+	panel.add_child(open_box)
+	musters_box = RichTextLabel.new()
+	musters_box.bbcode_enabled = true
+	musters_box.fit_content = true
+	panel.add_child(musters_box)
 	inspect_box = VBoxContainer.new()
 	panel.add_child(inspect_box)
 	var scroll := ScrollContainer.new()
@@ -151,7 +168,8 @@ func _new_game() -> void:
 	if chart == null:
 		_build_chart()
 	humans.clear()
-	var human_seat := randi() % n
+	human_seat = randi() % n if mode_box.selected == 0 else -1
+	seen.clear()
 	for p in n:
 		humans.append(mode_box.selected == 2 or (mode_box.selected == 0 and p == human_seat))
 	log_box.clear()
@@ -222,13 +240,18 @@ func _deselect() -> void:
 	narrowed.clear()
 
 
+# Playing against the AI and out of the game: nothing left to play for.
+func _human_lost() -> bool:
+	return human_seat >= 0 and not state.is_empty() and not state["players"][human_seat]["alive"]
+
+
 func _human_to_act() -> bool:
 	var actor := int(state.get("actor", -2))
 	return actor >= 0 and humans[actor]
 
 
 func _process(delta: float) -> void:
-	if game == null or state.is_empty() or state["stage"] == "Over":
+	if game == null or state.is_empty() or state["stage"] == "Over" or _human_lost():
 		return
 	var actor := int(state["actor"])
 	# A player's only legal action is taken for them - except ending the
@@ -267,7 +290,9 @@ func _apply(index: int) -> void:
 	if actor >= 0:
 		who = "[color=#%s]%s[/color]" % [PLAYER_COLOR[actor].to_html(false), PLAYER_NAME[actor]]
 	if a["kind"] == "Move" or a["kind"] == "Split":
-		_log("%s: %s (from %s: %s)" % [who, a["text"], _land_label_of(int(a["legion"])), game.legion_summary(int(a["legion"]))])
+		# With contents hidden, the log does not give an opponent's legion away either.
+		var what: String = game.legion_summary(int(a["legion"])) if open_box.button_pressed or humans[actor] else "%d creatures" % _height_of(int(a["legion"]))
+		_log("%s: %s (from %s: %s)" % [who, a["text"] if a["kind"] == "Move" or open_box.button_pressed or humans[actor] else "Split off %d" % int(a["text"].split(" ").size() - 2), _land_label_of(int(a["legion"])), what])
 	elif not a["kind"] in ["DoneManeuver", "DoneStrikes", "NoCarry", "DoneSplitting", "DoneMoving", "DoneMustering", "BattleMove"]:
 		_log("%s: %s" % [who, a["text"]])
 	# Moves, splits and musters can be taken back until the phase is ended:
@@ -276,6 +301,10 @@ func _apply(index: int) -> void:
 		game.push_undo()
 	else:
 		game.clear_undo()
+	if a["kind"] == "Muster":
+		if not seen.has(int(a["legion"])):
+			seen[int(a["legion"])] = []
+		seen[int(a["legion"])].append({"creature": a["creature"], "turn": int(state["turn"])})
 	game.apply(index)
 	steps += 1
 	_deselect()
@@ -326,6 +355,13 @@ func _press(index: int) -> void:
 	confirm.popup_centered()
 
 
+func _height_of(legion: int) -> int:
+	for l in state["legions"]:
+		if int(l["id"]) == legion:
+			return int(l["height"])
+	return 0
+
+
 func _land_label_of(legion: int) -> String:
 	for l in state["legions"]:
 		if int(l["id"]) == legion:
@@ -344,6 +380,13 @@ func _refresh() -> void:
 	board.visible = not in_battle
 	battle.visible = in_battle
 	board.legions = state["legions"]
+	# A legion that is gone takes what was known of it along (its slot may be used again).
+	var present: Dictionary = {}
+	for l in state["legions"]:
+		present[int(l["id"])] = true
+	for id in seen.keys():
+		if not present.has(id):
+			seen.erase(id)
 	if in_battle:
 		var b: Dictionary = state["battle"]
 		if b["terrain"] != battle_terrain or battle.hexes.is_empty():
@@ -358,6 +401,8 @@ func _refresh() -> void:
 
 func _status_text() -> String:
 	var stage: String = state["stage"]
+	if _human_lost() and stage != "Over":
+		return "Game over: you have been eliminated"
 	if stage == "Over":
 		var w := int(state["winner"])
 		return "Game over: %s" % ("a draw" if w < 0 else PLAYER_NAME[w] + " wins")
@@ -387,6 +432,35 @@ func _update_panel() -> void:
 			line += "  (you)"
 		text += line + "\n"
 	players_box.text = text
+
+	# What each legion has been seen to muster: the last round's on the board
+	# and in the list, all of it when contents are hidden.
+	var count: int = state["players"].size()
+	var round_start: int = int(state["turn"]) - count
+	board.recent.clear()
+	board.known.clear()
+	board.hidden_owner.clear()
+	if not open_box.button_pressed:
+		for p in count:
+			if not humans[p]:
+				board.hidden_owner[p] = true
+	var lines := ""
+	for l in state["legions"]:
+		var id := int(l["id"])
+		if not seen.has(id):
+			continue
+		var left: Array = l["creatures"].duplicate()  # a creature mustered and since lost is no longer known
+		var names: Array = []
+		for entry in seen[id]:
+			if left.has(entry["creature"]):
+				left.erase(entry["creature"])
+				names.append(entry["creature"])
+			if int(entry["turn"]) > round_start:
+				board.recent[id] = entry["creature"]
+				lines += "[color=#%s]%s[/color] in %s: +%s\n" % [PLAYER_COLOR[int(l["owner"])].to_html(false), PLAYER_NAME[int(l["owner"])],
+					str(board.lands[int(l["land"])]["label"]), entry["creature"]]
+		board.known[id] = names
+	musters_box.text = ("Mustered this round:\n" + lines) if lines != "" else ""
 
 	# Highlights and the buttons on offer.
 	var mine := _human_to_act()
@@ -439,6 +513,11 @@ func _update_panel() -> void:
 		hint.text = _hint()
 		hint.modulate = Color(1, 1, 1, 0.7)
 		buttons.add_child(hint)
+	# Musters: the strongest first - mustering up is the usual choice.
+	shown.sort_custom(func(x: int, y: int) -> bool:
+		var wx := int(actions[x].get("worth", -1))
+		var wy := int(actions[y].get("worth", -1))
+		return wx > wy if wx != wy else x < y)
 	for i in shown:
 		var button := Button.new()
 		button.text = actions[i]["text"]
@@ -503,7 +582,14 @@ func _update_inspector() -> void:
 		title.modulate = PLAYER_COLOR[owner].lightened(0.3) if int(l["id"]) == selected_legion else PLAYER_COLOR[owner]
 		inspect_box.add_child(title)
 		var chits := HBoxContainer.new()
-		for name in l["creatures"]:
+		var listed: Array = l["creatures"]
+		if board.hidden_owner.has(owner):
+			listed = board.known.get(int(l["id"]), []).duplicate()
+			var unknown := Label.new()
+			unknown.text = "  + %d unseen" % (int(l["height"]) - listed.size())
+			chits.add_child(unknown)
+			chits.move_child(unknown, 0)
+		for name in listed:
 			var back := ColorRect.new()
 			back.color = PLAYER_COLOR[owner]
 			back.custom_minimum_size = Vector2(44, 44)

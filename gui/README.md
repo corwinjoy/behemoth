@@ -31,6 +31,17 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
 - **Muster chart**: the column on the left, as printed on the board - per
   terrain, each creature and how many of the one before it muster it. The
   "Musters" button hides it to give the board the room.
+- **Looking at other legions**: right-click a land to pin its legions'
+  contents on the board (right-click again to unpin). A creature a legion
+  mustered in the last round sits on the corner of its marker, and the side
+  panel lists the round's musters.
+- **"Show all legions' contents"** (on by default, since the AI also plays
+  with open information): turn it off and opponents' legions show only what
+  they have been seen to muster, with blanks for the rest; the log stops
+  naming their creatures too. This is the start of hidden-information
+  play: battles do not yet reveal anything, and there are no estimates.
+- Muster choices are listed strongest first. Against the AI, the game ends
+  for you when you are eliminated.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map.

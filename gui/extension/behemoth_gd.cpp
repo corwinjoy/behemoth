@@ -226,6 +226,10 @@ public:
                 x["attack"] = attack;
                 x["teleport"] = a.teleport;
             }
+            if (a.kind == bh::GameAction::Muster || a.kind == bh::GameAction::Acquire) {
+                x["creature"] = creature_name(a.value);
+                x["worth"] = bh::kCreatures[a.value].power * bh::kCreatures[a.value].skill;
+            }
             x["unit"] = battle ? a.battle.unit : -1;
             x["target"] = battle ? a.battle.target : -1;
             out.push_back(x);
