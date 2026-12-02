@@ -25,34 +25,50 @@ not be encoded.**
 
 ## Findings so far (3 players; 33.3% is level)
 
-Tables in this directory: `planner_3p_400k_games.txt` (complete),
-`planner_3p_focused_partial.txt` (269,000 of 300,000 player-rows; splits 0
-and 5 only, AI-chosen teleports), `lookahead_3p_partial_7k_games.txt`
-(7,279 of 20,000 games - stopped early; standard errors about 0.9).
+Tables in this directory: `planner_3p_400k_games.txt` (planner, 400,000
+games), `lookahead_3p_80k_games.txt` (lookahead, 80,000 games in two runs of
+40,000, seeds 41 and 42; the second run also logs what becomes of each
+legion), `six_planner_3p_400k_games.txt` (a first-turn 6, below), and
+`planner_3p_focused_partial.txt` (an earlier partial run, splits 0 and 5
+only, AI-chosen teleports).
 
-**Split.** T: = with the Titan, A: = with the Angel.
+**Split.** T: = with the Titan, A: = with the Angel. Win %, 3 players.
 
-| Split | Planner (±0.1) | Lookahead, partial (±0.9) |
+| Split | Planner (±0.1) | Lookahead (±0.3) |
 |---|---|---|
-| T:CCG A:GOO (gargoyles split, pairs kept) | 37.8 | 35.3 |
-| T:GOO A:CCG (gargoyles split, pairs kept) | 37.6 | 34.5 |
-| T:CGO A:CGO | 33.6 | 30.8 |
-| T:CGG A:COO (gargoyles with Titan) | 32.5 | 31.7 |
-| T:GGO A:CCO (gargoyles with Titan) | 32.6 | 30.7 |
-| T:CCO A:GGO (gargoyles with Angel; the AI's current split) | 29.7 | 35.3 |
-| T:COO A:CGG (gargoyles with Angel) | 29.6 | 35.0 |
+| T:CCG A:GOO (gargoyles split, pairs kept) | 37.8 | 35.5 |
+| T:GOO A:CCG (gargoyles split, pairs kept) | 37.8 | 35.2 |
+| T:COO A:CGG (gargoyles with Angel) | 29.4 | 34.2 |
+| T:CCO A:GGO (gargoyles with Angel; the AI's current split) | 29.9 | 33.8 |
+| T:CGG A:COO (gargoyles with Titan) | 32.5 | 31.8 |
+| T:GGO A:CCO (gargoyles with Titan) | 32.5 | 31.4 |
+| T:CGO A:CGO | 33.5 | 31.5 |
 
-- Splitting the gargoyles and keeping the Centaur pair and the Ogre pair
-  whole is at or near the top for both players, at every Tower, and whatever
-  the neighbours (planner tables by neighbour are in the file).
-- Gargoyles with the Angel is the planner's worst and level with the best
-  for the lookahead player. Likely reading: it leaves the Titan's legion
-  weak (it musters nothing on turn 1 29% of the time, against 9%), which the
-  planner then loses and the lookahead player knows to keep out of harm's
-  way. To be confirmed with the full lookahead run.
-- Gargoyles with the Titan is poor for both, although it musters a Cyclops
-  on turn 1 two times in three and stands *well* after four rounds. Not yet
-  understood; worth a look at what happens to that legion afterwards.
+- **Settled: split the gargoyles and keep the Centaur pair and the Ogre pair
+  whole.** Best for both players, and the two ways of doing it (Titan with
+  the Centaurs or with the Ogres) are level (35.5 and 35.2, difference
+  within one standard error), so the policy can draw between them.
+- **Gargoyles with the Angel: second best for the lookahead player, not
+  level with the best.** The partial run's 35.3 was luck: over 80,000 games
+  it is 1.3 to 1.7 points behind (four to five standard errors). The planner
+  rates it far worse (8 points behind) because it leaves the Titan's legion
+  weak - it musters nothing on turn 1 about 31% of the time against 12% for
+  the best splits, and in planner games the Titan falls by round 16 33% of
+  the time against 26%. The lookahead player keeps that legion out of harm's
+  way (Titan fallen by round 16: 35% against 34%), so it loses little. The
+  network's standing after 8 rounds badly underrates it (s8 27% against a
+  34% win rate): it reads a weak Titan legion as a weak position.
+- **Why gargoyles with the Titan does poorly although the Titan musters a
+  Cyclops on turn 1 55% of the time:** the Titan's legion is fine - after 8
+  rounds it is the strongest of any split (worth 102 against 100 for the
+  best split; lookahead run), and the Titan falls no more often. What lags
+  is everything else the player has: the worth of its other legions after
+  4 rounds is 104-105 against 113-114, and after 8 rounds 165-166 against
+  185-186. The likely reason (not measured directly): a lone Gargoyle
+  gives the Angel's legion a third muster line (a second Gargoyle in Brush
+  or Jungle, then a Cyclops); with both in the Titan's legion only that
+  legion has it. Same picture for the planner (other legions 180-182 against 203
+  after 8 rounds).
 - Colossus (`variants/Default/DefaultHint.java`) mostly puts both gargoyles
   with the Titan - the option that does worst here. Its fallback code mixes
   "CMU" (gargoyles together) and "MIT" (split) by Tower.
@@ -113,13 +129,9 @@ policy.
    Data is not in git (`train/data/` is ignored); regenerate it. On 16 cores
    the planner run took 27 minutes and the lookahead run would have taken
    about 110.
-2. Finish the lookahead confirmation, ideally bigger than planned (the split
-   question needs standard errors near 0.5):
-
-       build/release/game_sim --players model+r+o,model+r+o,model+r+o --games 40000 --rollouts 4 \
-           --seed 41 --opening-log train/data/opening_lookahead.tsv
-       train/.venv/bin/python train/opening_analysis.py train/data/opening_lookahead.tsv
-
+2. ~~Lookahead confirmation of the split~~ - done (80,000 games; table above).
+   On a 192-core machine the lookahead player plays about 36 games a second
+   and the planner about 1,900.
 3. Titan-teleport destinations, fairly: restrict to the Titan's legion and
    look at land by land, per home Tower, with the lookahead player
    (`--o-six 1,2,5,6 --o-splits 0,5`; plans 1-4 draw the land at random, 5-8
