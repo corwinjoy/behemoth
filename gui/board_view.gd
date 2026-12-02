@@ -19,6 +19,7 @@ var highlight: Dictionary = {} # land index -> Color
 var selected_legion := -1
 var muster_hint: Dictionary = {}  # land index -> names of what the selected legion could muster there
 var hover_land := -1
+var notes: Dictionary = {}        # land index -> short text drawn on it (hints: odds of an attack, the AI's pick)
 var pinned_land := -1             # contents stay shown here (right click)
 var recent: Dictionary = {}       # legion id -> creature it mustered in the last round
 var hidden_owner := {}            # owners whose legions are shown only as far as known
@@ -188,6 +189,13 @@ func _draw() -> void:
 			var tex := _texture("res://assets/creatures/%s.png" % names[k])
 			if tex:
 				draw_texture_rect(tex, Rect2(at, Vector2(cs, cs)), false)
+	for land_index in notes:
+		var text: String = notes[land_index]
+		var nfs := int(_scale * 1.05)
+		var nw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
+		var at: Vector2 = Vector2(_centers[land_index]) + Vector2(-nw / 2.0, -_scale * 0.25)
+		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, 6, Color.BLACK)
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, Color("7df9ff"))
 	# Contents, on top of everything: the selected legion, and whatever the mouse is over.
 	var shown_rows: Dictionary = {}
 	for l in legions:

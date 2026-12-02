@@ -53,6 +53,16 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   still to come here.
 - Muster choices are listed strongest first. Against the AI, the game ends
   for you when you are eliminated.
+- **Before a battle** (flee, concede or fight): the panel shows both legions
+  creature by creature, the land and the side the attacker enters by, what
+  each legion is worth in points, what fleeing costs, and the AI's estimate
+  of who would win, from battles it plays out.
+- **"AI hints"** (off by default): the panel says what the AI would do in
+  your place and stars the matching button (musters, flee or fight, splits
+  and battle moves included). On the board, the legion it would move is
+  outlined in light blue; with a legion selected, a star marks the best
+  place for that legion, and each land it could attack shows the estimated
+  chance of winning.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map.

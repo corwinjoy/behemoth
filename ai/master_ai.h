@@ -70,6 +70,10 @@ public:
     // `state` must have a player (not chance) to act.
     GameAction choose(const GameState& state);
 
+    // The planner's view of the moves on offer, best first, with what each
+    // gains over the legion staying put (for hints; choose() may look further).
+    void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
+
 private:
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_first_move(const GameState& s, std::vector<GameAction> actions);
@@ -77,8 +81,6 @@ private:
     GameAction choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool may_pass);
     bool should_flee(const GameState& s);
     double judge(const GameState& s, int player) const;
-    // The planner's moves, best first, with what each gains over staying put.
-    void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     double rollout(GameState s, int me, std::uint64_t seed);
     Stakes stakes(const GameState& s) const;

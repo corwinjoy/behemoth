@@ -40,6 +40,8 @@ var open_box: CheckBox         # show every legion's contents, or only what has 
 var musters_box: RichTextLabel
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
+var hints_box: CheckBox        # show what the AI would do
+var hint := -1                 # the action the AI would take here, or -1
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
 var split_of := -1
 var split_stay: Array = []
@@ -128,6 +130,14 @@ func _ready() -> void:
 	open_box.button_pressed = true
 	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
 	panel.add_child(open_box)
+	hints_box = CheckBox.new()
+	hints_box.text = "AI hints"
+	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
+	hints_box.toggled.connect(func(on: bool) -> void:
+		if game:
+			game.set_hints(on)
+			_refresh())
+	panel.add_child(hints_box)
 	musters_box = RichTextLabel.new()
 	musters_box.bbcode_enabled = true
 	musters_box.fit_content = true
@@ -168,6 +178,7 @@ func _new_game() -> void:
 		towers.shuffle()
 	towers.resize(n)
 	game.new_game(PackedInt32Array(towers), 12345 if shot_path != "" else randi())
+	game.set_hints(hints_box.button_pressed)
 	board.set_lands(game.lands())
 	if chart == null:
 		_build_chart()
@@ -389,6 +400,44 @@ func _build_split_editor() -> void:
 	buttons.add_child(go)
 
 
+# What is about to be fought: both legions, the ground, the stakes and the odds.
+func _build_engagement() -> void:
+	var e: Dictionary = game.engagement()
+	if e.is_empty():
+		return
+	var title := Label.new()
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 17)
+	title.text = "Battle in %s (%s). The attacker enters from %s." % [str(e["land"]), e["terrain"], e["side"]]
+	buttons.add_child(title)
+	for side in 2:
+		var id := int(e["attacker"] if side == 0 else e["defender"])
+		for l in state["legions"]:
+			if int(l["id"]) != id:
+				continue
+			var owner := int(l["owner"])
+			var label := Label.new()
+			label.modulate = PLAYER_COLOR[owner].lightened(0.2)
+			label.text = "%s %s%s - %d creatures, worth %d points" % [PLAYER_NAME[owner], "attacks" if side == 0 else "defends",
+				" (you)" if humans[owner] else "", int(l["height"]), int(e["attacker_value"] if side == 0 else e["defender_value"])]
+			buttons.add_child(label)
+			var row := HBoxContainer.new()
+			for name in l["creatures"]:
+				row.add_child(_chit(name, PLAYER_COLOR[owner]))
+			buttons.add_child(row)
+	var odds := Label.new()
+	odds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var a_wins := int(round(100.0 * float(e["attacker_wins"])))
+	var d_wins := int(round(100.0 * float(e["defender_wins"])))
+	odds.text = "If fought (the AI's estimate from played-out battles): attacker wins %d%%, defender wins %d%%%s." % [a_wins, d_wins,
+		"" if a_wins + d_wins >= 99 else ", neither %d%%" % (100 - a_wins - d_wins)]
+	if state["stage"] == "Flee":
+		odds.text += "\nFleeing: the defender's legion is lost and the attacker scores %d points (half). Losing a battle gives the full %d." % [int(e["defender_value"]) / 2, int(e["defender_value"])]
+	else:
+		odds.text += "\nConceding gives the other side the legion's full points without a fight."
+	buttons.add_child(odds)
+
+
 func _chit(name: String, color: Color) -> Control:
 	var back := ColorRect.new()
 	back.color = color
@@ -504,6 +553,10 @@ func _log(text: String) -> void:
 func _refresh() -> void:
 	state = game.state()
 	actions = game.actions()
+	# What the AI would do in the player's place (the lookahead's choice: a moment's thought).
+	hint = -1
+	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
+		hint = game.ai_choice()
 	var in_battle := state.has("battle")
 	board.visible = not in_battle
 	battle.visible = in_battle
@@ -596,6 +649,7 @@ func _update_panel() -> void:
 	# Highlights and the buttons on offer.
 	var mine := _human_to_act()
 	board.highlight.clear()
+	board.notes.clear()
 	board.muster_hint.clear()
 	board.selected_legion = selected_legion
 	battle.highlight_hexes.clear()
@@ -619,6 +673,8 @@ func _update_panel() -> void:
 				if int(a["legion"]) == selected_legion:
 					if kind == "Move":
 						board.highlight[int(a["land"])] = Color("ff3b30") if a["attack"] else Color("fff23a")
+						if a.has("win"):  # hints: the estimated chance of winning the attack
+							board.notes[int(a["land"])] = "%d%%" % int(round(100.0 * float(a["win"])))
 						if not a["musters"].is_empty():
 							board.muster_hint[int(a["land"])] = a["musters"]
 					else:
@@ -641,14 +697,38 @@ func _update_panel() -> void:
 				shown.append(i)
 			else:
 				shown.append(i)
+	# Hints for the legion selected: the planner's best place for it, starred.
+	if mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0:
+		var best := -1
+		for i in actions.size():
+			var a: Dictionary = actions[i]
+			if a["kind"] == "Move" and int(a["legion"]) == selected_legion and a.has("gain") and float(a["gain"]) > 0:
+				if best < 0 or float(a["gain"]) > float(actions[best]["gain"]):
+					best = i
+		if best >= 0:
+			var land := int(actions[best]["land"])
+			board.notes[land] = "★ " + String(board.notes.get(land, ""))
 	for child in buttons.get_children():
 		child.queue_free()
 	if mine:
-		var hint := Label.new()
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint.text = _hint()
-		hint.modulate = Color(1, 1, 1, 0.7)
-		buttons.add_child(hint)
+		var help := Label.new()
+		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		help.text = _hint()
+		help.modulate = Color(1, 1, 1, 0.7)
+		buttons.add_child(help)
+	if mine and hint >= 0:
+		var a: Dictionary = actions[hint]
+		var advice := Label.new()
+		advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		advice.modulate = Color("7df9ff")
+		advice.text = "AI suggests: " + String(a["text"])
+		if a["kind"] in ["Move", "Split"]:
+			advice.text += " (legion in %s)" % _land_label_of(int(a["legion"]))
+			if state["stage"] == "Move" and selected_legion < 0:
+				board.highlight[_land_of(int(a["legion"]))] = Color("7df9ff")
+		if state["stage"] == "Move" and selected_legion >= 0 and int(a.get("legion", -1)) != selected_legion:
+			advice.text += "\nFor this legion the star marks the best place; no star: best left where it is."
+		buttons.add_child(advice)
 	# Musters: the strongest first - mustering up is the usual choice.
 	shown.sort_custom(func(x: int, y: int) -> bool:
 		var wx := int(actions[x].get("worth", -1))
@@ -663,9 +743,14 @@ func _update_panel() -> void:
 		button.text = actions[i]["text"]
 		if actions[i]["kind"] == "DoneSplitting":
 			button.text = "Finish splitting - all legions"
+		if i == hint:
+			button.text = "★ " + button.text
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_press.bind(i))
 		buttons.add_child(button)
+	# After the buttons, so that the decision itself is never scrolled out of sight.
+	if state["stage"] in ["Flee", "AttackerConcede", "DefenderConcede"]:
+		_build_engagement()
 	if mine and game.undo_depth() > 0:
 		var back := Button.new()
 		back.text = "Undo last"

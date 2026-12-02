@@ -233,9 +233,19 @@ public:
         Array out;
         if (!started_) return out;
         bh::legal_actions(state_, actions_);
+        // Hints: the planner's gain for every move, and the estimator's odds for every attack.
+        std::vector<std::pair<double, bh::GameAction>> ranked;
+        const bool hinting = hints_ && state_.stage == bh::Stage::Move;
+        if (hinting) ais_[static_cast<std::size_t>(state_.mover)]->rank_moves(state_, actions_, ranked);
         for (std::size_t i = 0; i < actions_.size(); ++i) {
             const bh::GameAction& a = actions_[i];
             Dictionary x;
+            if (hinting && a.kind == bh::GameAction::Move) {
+                for (const auto& [gain, move] : ranked)
+                    if (move == a) x["gain"] = gain;
+                const int foe = bh::enemy_at(state_, a.land, state_.mover);
+                if (foe >= 0) x["win"] = (*estimator_)(bh::battle_setup(state_, a.legion, foe, static_cast<bh::EntrySide>(a.value))).attacker_wins;
+            }
             x["text"] = String(action_text(state_, a).c_str());
             const bool battle = a.kind == bh::GameAction::Battle;
             static const char* kinds[] = {"InitialSplit", "Split", "DoneSplitting", "Roll", "Mulligan", "Move", "DoneMoving", "Engage", "Flee",
@@ -331,6 +341,31 @@ public:
         for (int i = 0; i < bh::kMaxLegions; ++i)
             for (int c = 0; c < bh::kCreatureCount; ++c)
                 known_[at(i)][at(c)] = state_.legions[i].owner < 0 ? std::uint8_t{0} : std::min(known_[at(i)][at(c)], state_.legions[i].creatures[at(c)]);
+    }
+
+    void set_hints(bool on) { hints_ = on; }
+
+    // The engagement being resolved: who, where, what each side stands to
+    // gain, and how the estimator thinks a battle would go.
+    Dictionary engagement() {
+        Dictionary d;
+        const bh::GameState& s = state_;
+        if (!started_ || s.attacker < 0 || s.defender < 0 || s.legions[s.attacker].owner < 0 || s.legions[s.defender].owner < 0) return d;
+        const bh::Legion& a = s.legions[s.attacker];
+        const auto side = static_cast<bh::EntrySide>(a.entry_side);
+        const bh::BattleEstimate e = (*estimator_)(bh::battle_setup(s, s.attacker, s.defender, side));
+        d["attacker"] = s.attacker;
+        d["defender"] = s.defender;
+        d["land"] = bh::kLands[a.land].label;
+        d["terrain"] = bh::kTerrainName[static_cast<std::size_t>(bh::kLands[a.land].terrain)];
+        d["side"] = kSideName[static_cast<int>(side)];
+        d["attacker_value"] = bh::legion_value(s, s.attacker);
+        d["defender_value"] = bh::legion_value(s, s.defender);
+        d["attacker_wins"] = e.attacker_wins;
+        d["defender_wins"] = e.defender_wins;
+        d["attacker_left"] = e.attacker_left;
+        d["defender_left"] = e.defender_left;
+        return d;
     }
 
     // Taking moves back. The caller remembers the position before any action
@@ -438,6 +473,8 @@ protected:
         ClassDB::bind_method(D_METHOD("state"), &Behemoth::state);
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
+        ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);
+        ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
         ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);
@@ -452,6 +489,7 @@ protected:
 
 private:
     bool started_ = false;
+    bool hints_ = false;
     bh::GameState state_{};
     std::vector<bh::GameState> undo_;
     using Known = std::array<bh::Counts, bh::kMaxLegions>;

@@ -23,6 +23,7 @@ func _process(_delta: float) -> bool:
 	if frames == 2:
 		main.mode_box.select(2)  # hot seat: every seat is "human"
 		main.confirm_moves = false
+		main.hints_box.button_pressed = true  # so that the hint paths run too
 		main._new_game()
 	if frames < 3:
 		return false
@@ -127,6 +128,6 @@ func _narrow(i: int) -> void:
 # A button in the side panel, found by its text.
 func _press(text: String) -> void:
 	for child in main.buttons.get_children():
-		if child is Button and child.text == text and not child.is_queued_for_deletion():
+		if child is Button and (child.text == text or child.text == "★ " + text) and not child.is_queued_for_deletion():
 			child.pressed.emit()
 			return
