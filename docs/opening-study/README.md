@@ -97,28 +97,41 @@ Colossus rerolls 2 and 5. The value of rerolling rises with how well a 6 is
 then played, so settle the 6 first and re-measure 3, 4 and 5 under the final
 policy.
 
-**A first-turn 6.**
+**A first-turn 6.** Measured with `game_sim --o-first-six`: one player a
+game has its first roll made a 6 and draws its plan for it (splits 0 and 5
+only, no mulligan). Planner 400,000 games (±0.2), lookahead 40,000 (±0.5 to
+0.8). Tables: `six_planner_3p_400k_games.txt`, `six_lookahead_3p_40k_games.txt`.
 
-| Plan | Planner | Planner, focused | Lookahead, partial (±1.8) |
-|---|---|---|---|
-| No teleport | 33.4 | 34.7 | 34.2 |
-| Titan's legion to a Tower (musters a Warlock) - Tower at random | 40.9 | 41.2 | 40.0 |
-| the same, AI chooses the Tower | | 40.3 | |
-| Titan's legion to another land - at random | 29.1 | | 29.4 |
-| the same, AI chooses the land | | 36.7 | |
-| Angel's legion to a Tower | 34.8 | 33.4 (AI's choice) | 34.7 |
-| Angel's legion to another land | 31.6 | 34.8 (AI's choice) | 31.2 |
+| Plan | Planner | Lookahead |
+|---|---|---|
+| No teleport | 34.6 | 35.7 |
+| Titan's legion to a Tower (musters a Warlock), Tower at random | 41.1 | 40.2 |
+| - to a Tower nobody started in | 41.6 | 40.4 |
+| - to a Tower that is some player's home | 36.7 | 37.3 |
+| the same, AI chooses the Tower | 40.9 | 39.2 |
+| Titan's legion to another land at random | 28.8 | 31.0 |
+| - where it musters a Lion (Titan with the Centaurs) | 37.1 | 40.5±2.0 |
+| - where it musters a Troll (Titan with the Ogres) | 36.3 | 37.2±1.9 |
+| - where it musters nothing | 24.3 | 27.6 |
+| Titan's legion to a land the AI chooses | 37.4 | 35.8 |
 
-- Under perfect information the Warlock wins clearly: Titan to a Tower is 4
-  to 6 points better than the best the AI finds by teleporting the Titan to a
-  land for a strong muster (Lion or Troll, about 37%), and 6 to 7 better than
-  not teleporting.
-- Which Tower: one nobody started in (42.6% against 36.9% for a Tower that is
-  some player's home). Distance round the board hardly matters.
-- A few individual lands did as well as the Towers for the Titan in the
-  focused run (lands 31, 20, 41, 27: 41-42%, but n = 350-1,100 each). That is
-  the "next to the inner ring" idea and it has not had a fair test yet: the
-  AI's own choice of land is evidently not the best one. Next step below.
+- **Settled for 3 players: teleport the Titan's legion to a Tower nobody
+  started in and muster a Warlock.** About 5 points over not teleporting
+  for both players, at every home Tower, and whatever the neighbours (6
+  plans by neighbour in the tables: Titan to a Tower is first in all four
+  neighbour cases for both players).
+- **The inner-ring idea, tested land by land per home Tower: no land beats
+  the Towers.** The best lands are where the Titan's legion musters its next
+  creature up (a Lion in Plains with the Centaur pair, a Troll in Marsh with
+  the Ogre pair); they come to 36-40%, at best level with an empty Tower
+  for the lookahead player (40.5±2.0 for a Lion) and 4-5 points behind for
+  the planner. The innermost lands (1000-6000, Mountains and Tundra) are
+  the worst destinations on the board (20-26%): nothing to muster there
+  and every enemy can reach them. The AI's own choice of land (37.4 / 35.8)
+  is the planner's pick, and the lookahead player's is no better.
+- Neither player picks Towers well: given the choice they pick a home Tower
+  more often (lookahead 26% of the time against 19% at random) and lose a
+  point by it. The policy chooses among the empty Towers at random.
 - Caveat already noted by the user: this is with every legion's contents
   visible. With hidden contents the Warlock teleport announces where the
   Titan is.
@@ -132,12 +145,7 @@ policy.
 2. ~~Lookahead confirmation of the split~~ - done (80,000 games; table above).
    On a 192-core machine the lookahead player plays about 36 games a second
    and the planner about 1,900.
-3. Titan-teleport destinations, fairly: restrict to the Titan's legion and
-   look at land by land, per home Tower, with the lookahead player
-   (`--o-six 1,2,5,6 --o-splits 0,5`; plans 1-4 draw the land at random, 5-8
-   let the AI choose - see `Opening` in `ai/master_ai.h`). The log has
-   `tele_land`; the analysis script lists best and worst lands but not yet
-   by home Tower.
+3. ~~Titan-teleport destinations by home Tower~~ - done (above).
 4. 4, 5 and 6 players (planner first, then lookahead):
 
        build/release/game_sim --players model+l+o,model+l+o,model+l+o,model+l+o --games 150000 \
