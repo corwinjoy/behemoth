@@ -596,6 +596,13 @@ At 8 rollouts the extra candidates are within noise. From 12 rollouts on
 they help: about +2.9 ± 0.5 points pooled. A stricter doubt at 8 rollouts
 looks better, but only by about one standard error over doubt 1.
 
+*Looking further ahead* (`--x horizon=`), against a three-turn lookahead
+and a planner, 6,000 games per row (difference's standard error about 1.2):
+
+| Rollouts | Horizon | Further | Three turns | Difference |
+|---|---|---|---|---|
+| 16 | 6 | 42.5 | 44.4 | −1.9 |
+
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better
 than the fixed rule (41.5% against 43.0%), probably because a split pays
