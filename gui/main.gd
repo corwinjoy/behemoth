@@ -46,42 +46,45 @@ var lab := false               # a battle on its own, from the battle simulator
 var lab_dialog: AcceptDialog
 var lab_text: LineEdit
 var lab_side: OptionButton
-# One battle per terrain, each chosen to show what is peculiar to it.
-# who: the side worth playing first (0 attack, 1 defend).
+# One battle per terrain, each chosen to show what is peculiar to it, and
+# balanced by play: "odds" is how often the side given in "who" (0 attack,
+# 1 defend) won over 200 battles between two copies of the deep battle AI
+# (a time loss counts for the defender). Hard but winnable; where it is
+# close either side is worth taking.
 const LAB_BATTLES := [
-	{"title": "Hold the Tower", "who": 1,
-		"line": "tower bottom A: lion lion ranger ranger troll troll angel | D: titan warlock centaur gargoyle ogre ogre",
-		"blurb": "A weak garrison behind walls: striking down a wall is at skill +1, up at -1, and shots lose skill for every wall. Can the Titan's guard hold seven rounds?"},
-	{"title": "Bog dwellers", "who": 1,
-		"line": "marsh left A: lion lion centaur centaur cyclops gargoyle | D: troll troll ogre ogre ranger",
+	{"title": "Hold the Tower", "who": 1, "odds": 53,
+		"line": "tower bottom A: lion lion ranger ranger troll angel | D: titan warlock centaur gargoyle ogre ogre",
+		"blurb": "A weak garrison behind walls: striking down a wall is at skill +1, up at -1, and shots lose skill for every wall. Hold for seven rounds and the attacker is gone - most wins here are on the clock."},
+	{"title": "Bog dwellers", "who": 1, "odds": 47,
+		"line": "marsh left A: lion lion lion centaur centaur gargoyle | D: troll troll ogre ogre ranger",
 		"blurb": "Only Ogres, Trolls and Rangers (and Wyverns, Hydras) may stand in a bog; nobody else can enter, and flyers cannot land. Fight from where they cannot follow."},
-	{"title": "The Dragon's volcano", "who": 0,
-		"line": "mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon minotaur minotaur lion lion",
-		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down."},
-	{"title": "Frozen out", "who": 0,
-		"line": "tundra right A: lion lion minotaur minotaur ranger ranger griffon | D: troll troll warbear warbear giant",
-		"blurb": "Drift costs a non-native one hit at the start of every strike phase it stands there, and slows it. Trolls, Warbears and Giants are at home."},
-	{"title": "Into the brambles", "who": 0,
-		"line": "brush left A: lion lion troll troll ranger centaur centaur | D: cyclops cyclops gorgon gargoyle gargoyle",
-		"blurb": "Gargoyles, Cyclopes and Gorgons in bramble are harder to hit (one more needed), and a stranger striking out of bramble is at skill -1."},
-	{"title": "No clear shot", "who": 0,
-		"line": "jungle bottom A: ranger ranger ranger gorgon gorgon lion lion | D: behemoth behemoth cyclops cyclops gargoyle",
-		"blurb": "Trees cannot be entered and block every line of fire; brambles shelter the natives. Shooters must find an angle or come to blows with Behemoths."},
-	{"title": "Down the dunes", "who": 1,
-		"line": "desert left A: troll troll cyclops cyclops ogre ogre gargoyle | D: lion lion lion griffon griffon",
-		"blurb": "Sand slows strangers on foot. A Lion or Griffon striking down across a dune rolls two more dice; a stranger striking up rolls one fewer."},
-	{"title": "King of the hill", "who": 1,
-		"line": "hills right A: centaur centaur warbear warbear ranger ranger troll | D: minotaur minotaur ogre ogre unicorn",
+	{"title": "The Dragons' volcano", "who": 0, "odds": 33,
+		"line": "mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon dragon minotaur minotaur lion",
+		"blurb": "Only a Dragon may enter the volcano; from it, it strikes and shoots with two more dice and is harder to shoot. Slopes favour Lions and Minotaurs striking down. An uphill attack in every sense."},
+	{"title": "Frozen out", "who": 0, "odds": 43,
+		"line": "tundra right A: lion lion minotaur minotaur ranger ranger griffon | D: troll troll warbear warbear warbear giant",
+		"blurb": "Drift costs a stranger one hit at the start of every strike phase it stands there, and slows it. Trolls, Warbears and Giants are at home: fight them on the open ground."},
+	{"title": "Into the brambles", "who": 0, "odds": 47,
+		"line": "brush left A: lion lion troll troll ranger centaur centaur | D: cyclops cyclops gorgon gorgon gargoyle",
+		"blurb": "Gargoyles, Cyclopes and Gorgons in bramble are harder to hit (one more needed), and a stranger striking out of bramble is at skill -1. Numbers against cover."},
+	{"title": "No clear shot", "who": 0, "odds": 43,
+		"line": "jungle bottom A: ranger ranger ranger gorgon gorgon lion lion | D: behemoth behemoth behemoth cyclops cyclops gargoyle",
+		"blurb": "Trees cannot be entered and block every line of fire; brambles shelter the natives. Five shooters must find an angle or come to blows with three Behemoths."},
+	{"title": "Down the dunes", "who": 1, "odds": 44,
+		"line": "desert left A: troll troll cyclops cyclops gorgon ogre ogre | D: lion lion lion griffon griffon",
+		"blurb": "Sand slows strangers on foot. A Lion or Griffon striking down across a dune rolls two more dice; a stranger striking up rolls one fewer. Five natives against seven heavier strangers."},
+	{"title": "King of the hill", "who": 1, "odds": 44,
+		"line": "hills right A: centaur centaur warbear ranger ranger troll | D: minotaur minotaur ogre ogre unicorn",
 		"blurb": "Slopes: a native (Ogre, Lion, Minotaur, Unicorn) striking down rolls one more die, a stranger striking up is at skill -1 and climbs slowly. Trees break the field up."},
-	{"title": "Nowhere to land", "who": 0,
-		"line": "swamp bottom A: griffon griffon gargoyle gargoyle lion lion cyclops | D: wyvern wyvern troll troll troll",
-		"blurb": "Bogs and trees leave little firm ground. Flyers that are not native cannot land in a bog, so wings count for less than they should."},
-	{"title": "Among the trees", "who": 0,
-		"line": "woods left A: ranger ranger ranger lion lion troll troll | D: warbear warbear centaur centaur unicorn",
-		"blurb": "Trees block movement and shots: few lanes, few targets. Rangers lose most of their fire and the fight is settled hand to hand."},
-	{"title": "Guard the Titan", "who": 1,
-		"line": "plains left A: angel lion lion centaur centaur ogre | D: titan troll troll lion lion ogre ogre",
-		"blurb": "Open ground and nothing to hide behind. The stronger legion must keep an Angel, which flies over the line, from ever standing next to its Titan."},
+	{"title": "Nowhere to land", "who": 0, "odds": 41,
+		"line": "swamp bottom A: griffon griffon gargoyle gargoyle lion lion cyclops | D: wyvern wyvern wyvern troll troll troll",
+		"blurb": "Bogs and trees leave little firm ground. Flyers that are not native cannot land in a bog, so four pairs of wings count for less than they should."},
+	{"title": "Among the trees", "who": 0, "odds": 30,
+		"line": "woods left A: ranger ranger ranger lion lion troll troll | D: warbear warbear warbear unicorn unicorn centaur",
+		"blurb": "Trees block movement and shots: few lanes, few targets. Rangers lose most of their fire, and the fight is settled hand to hand against Warbears and Unicorns. The hardest of the set."},
+	{"title": "Guard the Titan", "who": 1, "odds": 43,
+		"line": "plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre",
+		"blurb": "Open ground and nothing to hide behind. An Angel flies over the line and three Rangers shoot past it; keep both off the Titan for seven rounds. The defender all but never wins by killing - only by lasting."},
 ]
 var lab_choice := 0
 var hints_box: CheckBox        # show what the AI would do
@@ -281,8 +284,12 @@ func _build_lab_dialog() -> void:
 			swatch.add_child(icon)
 		head.add_child(swatch)
 		var title := Label.new()
-		title.text = "%s\n%s" % [b["title"], terrain]
-		title.add_theme_font_size_override("font_size", 16)
+		var odds := int(b["odds"])
+		var role: String = "attacking" if int(b["who"]) == 0 else "defending"
+		title.text = "%s  (%s)\nYou %s: %d%% - %s" % [b["title"], terrain, "attack" if role == "attacking" else "defend", odds, "close, either side works" if odds >= 42 else "uphill"]
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.custom_minimum_size = Vector2(296, 0)
+		title.add_theme_font_size_override("font_size", 14)
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		head.add_child(title)
 		column.add_child(head)

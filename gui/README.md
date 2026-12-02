@@ -27,7 +27,10 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   and both legions. Click one (double-click starts it), or write your own:
   `plains left A: lion lion ogre | D: troll troll centaur` (terrain, the
   side the attacker enters by, the two legions). Attack, defend, play both
-  sides or watch; the AI plays its slower, stronger game. Titan power is
+  sides or watch; the AI plays its slower, stronger game. Each card
+  gives the odds for the side suggested: how often it won over 200 battles
+  between two copies of that AI (30-53%: hard but winnable; where it is
+  close, either side is worth taking). Titan power is
   fixed at 6 and there are no summons or reinforcements yet.
 - **Battlefield terrain**: hover over a hex and a note beside the map says
   what its hazard, height and edges do.
