@@ -9,6 +9,7 @@
 
 #include "ai/battle_model.h"
 #include "ai/master_ai.h"
+#include "ai/move_policy.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
 
@@ -83,6 +84,15 @@ TEST_CASE("standing: shares sum to one, and more creatures stand better") {
 namespace {
 #include "ai/battle_model_generated.inc"
 #include "ai/standing_net_generated.inc"
+#include "ai/move_policy_generated.inc"
+}
+
+TEST_CASE("move scorer: the C++ forward pass reproduces the trained network's scores") {
+    for (int k = 0; k < 8; ++k) {
+        MoveFeatures f;
+        for (int i = 0; i < kMoveFeatures; ++i) f[static_cast<std::size_t>(i)] = kMoveCheckInputs[k * kMoveFeatures + i];
+        CHECK(move_score(f) == doctest::Approx(kMoveCheckScores[k]).epsilon(1e-4));
+    }
 }
 
 TEST_CASE("standing network: the C++ forward pass reproduces the trained network's answers") {

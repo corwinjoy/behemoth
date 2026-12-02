@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <span>
 
 #include "ai/battle_model.h"
+#include "ai/move_policy.h"
 #include "ai/standing_net.h"
 #include "ai/standing_generated.inc"
 
@@ -107,6 +109,17 @@ void sample_battle(GameState& s, std::mt19937_64& rng) {
     end_battle(s, time_loss);
 }
 
+// The part of a move's features that is about the game, not the move.
+void game_features(const GameState& s, MoveFeatures& f) {
+    int legions = 0, unmoved = 0;
+    for (const Legion& l : s.legions)
+        if (l.owner == s.mover) ++legions, unmoved += !l.moved;
+    f[18] = static_cast<float>(legions) / 12.0f;
+    f[19] = static_cast<float>(s.turn) / 60.0f;
+    f[20] = static_cast<float>(unmoved) / 12.0f;
+    f[21] = static_cast<float>(s.players[s.mover].score) / 100.0f;
+}
+
 }  // namespace
 
 // How far up the muster trees a legion is: for every step of every tree,
@@ -186,6 +199,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
     };
     std::vector<GameAction> actions;
     const int last = s.turn + config_.horizon;
+    std::uint64_t decisions = 0;
     while (s.stage != Stage::Over && s.turn <= last) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
@@ -198,6 +212,8 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
             std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
             sample_battle(s, rng);
         } else {
+            // A drawing policy draws from the stream too, so that candidates stay paired.
+            if (config_.temperature > 0) policy_->rng_.seed(stream(1000 + static_cast<std::uint64_t>(++decisions)));
             apply(s, policy_->choose(s));
         }
     }
@@ -216,7 +232,7 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
 }
 
 // Which of the positions `me` could bring about is best, by rollouts.
-std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me) {
+std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me, std::vector<std::pair<double, double>>* gains) {
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
@@ -252,6 +268,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         }
     };
     run(afters.front(), planner);
+    if (gains) gains->assign(1, {0.0, 0.0});
     std::size_t best = 0;
     double best_gain = 0;
     for (std::size_t c = 1; c < afters.size(); ++c) {
@@ -263,6 +280,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         }
         const double mean = sum / n;
         const double error = std::sqrt(std::max(0.0, squares / n - mean * mean) / n);
+        if (gains) gains->emplace_back(mean, error);
         if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = c;
     }
     return best;
@@ -339,18 +357,63 @@ bool MasterAi::should_flee(const GameState& s) {
 
 GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameAction>& actions) {
     std::vector<std::pair<double, GameAction>> ranked;
-    rank_moves(s, actions, ranked);
+    std::vector<MoveFeatures> features;
+    const bool learned = config_.learned_moves && config_.rollouts == 0;
+    const bool want_features = move_log != nullptr || learned;
+    rank_moves(s, actions, ranked, want_features ? &features : nullptr);
     const GameAction* done = nullptr;
     for (const GameAction& a : actions)
         if (a.kind == GameAction::DoneMoving) done = &a;
     if (config_.rollouts > 0) {
         // The planner's own choice goes first, so that it wins ties.
         std::vector<GameAction> candidates;
+        std::vector<MoveFeatures> candidate_features;
+        MoveFeatures stop{};
+        if (want_features) game_features(s, stop), stop[0] = 1;
         const bool planner_stops = done && (ranked.empty() || ranked.front().first <= 0);
-        if (planner_stops) candidates.push_back(*done);
-        for (std::size_t i = 0; i < ranked.size() && i < static_cast<std::size_t>(config_.candidates); ++i) candidates.push_back(ranked[i].second);
-        if (done && !planner_stops) candidates.push_back(*done);
-        return best_by_rollout(s, candidates);
+        if (planner_stops) candidates.push_back(*done), candidate_features.push_back(stop);
+        for (std::size_t i = 0; i < ranked.size() && i < static_cast<std::size_t>(config_.candidates); ++i) {
+            candidates.push_back(ranked[i].second);
+            if (want_features) candidate_features.push_back(features[i]);
+        }
+        if (done && !planner_stops) candidates.push_back(*done), candidate_features.push_back(stop);
+        if (!move_log || candidates.size() == 1) return best_by_rollout(s, candidates);
+        std::vector<GameState> afters(candidates.size(), s);
+        for (std::size_t c = 0; c < candidates.size(); ++c) apply(afters[c], candidates[c]);
+        std::vector<std::pair<double, double>> gains;
+        const std::size_t best = best_position(afters, s.mover, &gains);
+        for (std::size_t c = 0; c < candidates.size(); ++c)
+            move_log->push_back({logged_, static_cast<float>(gains[c].first), static_cast<float>(gains[c].second), candidate_features[c]});
+        ++logged_;
+        return candidates[best];
+    }
+    if (learned && (done || !ranked.empty())) {
+        // The scorer chooses among the moves the lookahead would try.
+        const GameAction* pick = nullptr;
+        double best = 0;
+        if (done) {
+            MoveFeatures stop{};
+            game_features(s, stop);
+            stop[0] = 1;
+            pick = done, best = move_score(stop);
+        }
+        for (std::size_t i = 0; i < ranked.size() && i < static_cast<std::size_t>(config_.candidates); ++i) {
+            const double score = move_score(features[i]);
+            if (!pick || score > best) pick = &ranked[i].second, best = score;
+        }
+        return *pick;
+    }
+    if (config_.temperature > 0 && config_.rollouts == 0 && done && !ranked.empty()) {
+        // Ending the move is worth 0; draw among it and the best few.
+        const std::size_t k = std::min(ranked.size(), static_cast<std::size_t>(config_.candidates));
+        const double top = std::max(ranked.front().first, 0.0);
+        double total = std::exp(-top / config_.temperature);
+        for (std::size_t i = 0; i < k; ++i) total += std::exp((ranked[i].first - top) / config_.temperature);
+        double u = uniform01(rng_) * total - std::exp(-top / config_.temperature);
+        if (u < 0) return *done;
+        for (std::size_t i = 0; i < k; ++i)
+            if ((u -= std::exp((ranked[i].first - top) / config_.temperature)) < 0) return ranked[i].second;
+        return ranked[k - 1].second;
     }
     if (!ranked.empty() && (ranked.front().first > 0 || !done)) return ranked.front().second;
     return done ? *done : actions.front();
@@ -423,14 +486,50 @@ GameAction MasterAi::choose_first_move(const GameState& s, std::vector<GameActio
     return choose_move(s, actions);
 }
 
-void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out) {
+void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out,
+                          std::vector<MoveFeatures>* features) {
     const int me = s.mover;
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
         return config_.caution * exposure(s, me, strength, value + (l.count(C::Titan) ? config_.titan : 0), land);
     };
+    MoveFeatures base{};
+    if (features) game_features(s, base);
+    std::vector<MoveFeatures> found;
+    // What a legion of `strength` standing on `land` would have in reach a
+    // turn from now: enemy worth it could attack, weighted by the rolls that
+    // get there and the chance of winning; and the same of the enemy's
+    // against it. Only for the features.
+    const LandMask enemies = occupied(s, me);
+    const auto reach = [&](int land, double strength, float& chances, float& threats) {
+        chances = threats = 0;
+        const Terrain here = kLands[idx(land)].terrain;
+        int rolls[kMaxLegions] = {};
+        for (int roll = 1; roll <= 6; ++roll) {
+            LandMask ends, engagements;
+            normal_moves(land, roll, enemies, ends, engagements);
+            for (int e = 0; e < kMaxLegions; ++e)
+                if (s.legions[e].owner >= 0 && s.legions[e].owner != me && engagements[idx(s.legions[e].land)]) ++rolls[e];
+        }
+        for (int e = 0; e < kMaxLegions; ++e) {
+            const Legion& foe = s.legions[e];
+            if (foe.owner < 0 || foe.owner == me || foe.land == land) continue;
+            const double theirs = worth(s, foe);
+            chances += static_cast<float>(rolls[e] / 6.0 * chance_to_beat(strength, theirs, kLands[idx(foe.land)].terrain) * theirs / 100);
+            LandMask foes = occupied(s, foe.owner);
+            foes.set(idx(land));
+            int against = 0;
+            for (int roll = 1; roll <= 6; ++roll) {
+                LandMask ends, engagements;
+                normal_moves(foe.land, roll, foes, ends, engagements);
+                against += engagements[idx(land)];
+            }
+            threats += static_cast<float>(against / 6.0 * chance_to_beat(theirs, strength, here));
+        }
+    };
 
+    const std::size_t first = out.size();
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
@@ -443,26 +542,57 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int recruit = best_recruit(s, l, terrain);
         const double recruit_worth = recruit >= 0 ? worth(recruit, 0) : 0;
         const int foe = enemy_at(s, a.land, me);
+        MoveFeatures f = base;
         double value;
         if (foe < 0) {
-            value = recruit_worth - at_risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
+            const double risk = at_risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
+            value = recruit_worth - risk;
+            f[3] = static_cast<float>(risk / 100);
         } else {
-            const Legion& f = s.legions[foe];
+            const Legion& foe_legion = s.legions[foe];
             const BattleEstimate e = (*estimator_)(battle_setup(s, a.legion, foe, static_cast<EntrySide>(a.value)));
             const double theirs = legion_value(s, foe);
-            const bool flees = !f.count(C::Titan) && !f.count(C::Angel) && !f.count(C::Archangel) && e.defender_wins < 0.1;
+            const bool flees = !foe_legion.count(C::Titan) && !foe_legion.count(C::Angel) && !foe_legion.count(C::Archangel) && e.defender_wins < 0.1;
+            f[5] = 1, f[6] = flees, f[22] = static_cast<float>(theirs / 100);
             if (flees) {
-                value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - at_risk(l, mine, mine, a.land);
+                const double risk = at_risk(l, mine, mine, a.land);
+                value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - risk;
+                f[3] = static_cast<float>(risk / 100), f[7] = 1, f[11] = static_cast<float>(theirs / 100), f[12] = static_cast<float>(theirs / 200);
             } else {
                 const double left = e.attacker_left;
+                const double risk = at_risk(l, left, left, a.land);
                 value = (left - legion_value(s, a.legion)) + config_.points * (e.attacker_points - e.defender_points) +
                         config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies +
-                        e.attacker_wins * (recruit_worth - at_risk(l, left, left, a.land));
+                        e.attacker_wins * (recruit_worth - risk);
+                f[3] = static_cast<float>(e.attacker_wins * risk / 100), f[7] = static_cast<float>(e.attacker_wins);
+                f[8] = static_cast<float>(e.attacker_titan_dies), f[9] = static_cast<float>(e.defender_titan_dies);
+                f[10] = static_cast<float>((left - legion_value(s, a.legion)) / 100), f[11] = static_cast<float>((theirs - e.defender_left) / 100);
+                f[12] = static_cast<float>((e.attacker_points - e.defender_points) / 100);
             }
         }
         out.emplace_back(value - stay[a.legion], a);
+        if (features) {
+            f[1] = static_cast<float>((value - stay[a.legion]) / 100);
+            f[2] = static_cast<float>(recruit_worth / 100);
+            f[4] = static_cast<float>(-stay[a.legion] / 100);
+            f[13] = static_cast<float>(mine / 100);
+            f[14] = static_cast<float>(l.height()) / 7.0f;
+            f[15] = l.count(C::Titan) > 0;
+            f[16] = terrain == Terrain::Tower;
+            f[17] = a.teleport;
+            reach(a.land, mine + (foe < 0 ? recruit_worth : 0), f[23], f[24]);
+            reach(l.land, mine, f[25], f[26]);
+            found.push_back(f);
+        }
     }
-    std::stable_sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::vector<std::size_t> order(out.size() - first);
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return out[first + a].first > out[first + b].first; });
+    std::vector<std::pair<double, GameAction>> sorted;
+    for (std::size_t i : order) sorted.push_back(out[first + i]);
+    std::copy(sorted.begin(), sorted.end(), out.begin() + static_cast<std::ptrdiff_t>(first));
+    if (features)
+        for (std::size_t i : order) features->push_back(found[i]);
 }
 
 GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameAction>& actions) {
@@ -473,13 +603,17 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
     for (const GameAction& a : actions) {
-        if (a.kind != GameAction::Split || a.part_size != 2 || s.legions[a.legion].height() < kMaxLegion) continue;
-        if (a.part[0] == C::Titan || a.part[1] == C::Titan) continue;
+        if (a.kind != GameAction::Split || a.part_size != config_.split_off || s.legions[a.legion].height() < config_.split_height) continue;
         const Legion& l = s.legions[a.legion];
-        double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
-        if (a.part[0] == a.part[1]) score += 20;
-        for (int k = 0; k < 2; ++k)
-            if (a.part[0] != a.part[1] && l.count(a.part[idx(k)]) == 2) score -= 10;  // breaks up a pair
+        const auto part = std::span(a.part.data(), a.part_size);
+        if (std::count(part.begin(), part.end(), C::Titan)) continue;
+        double score = 0;
+        for (std::size_t k = 0; k < part.size(); ++k) {
+            const auto shed = std::count(part.begin(), part.end(), part[k]);
+            score -= worth(static_cast<int>(part[k]), 0);
+            if (shed >= 2) score += 10;                                         // a matched pair goes together
+            else if (l.count(part[k]) == 2) score -= 10;                        // breaks up a pair
+        }
         if (score > best_score) best_score = score, best = &a;
     }
     return best ? *best : actions.back();  // DoneSplitting is last
