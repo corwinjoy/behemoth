@@ -123,11 +123,14 @@ func _draw() -> void:
 		var outline := poly.duplicate()
 		outline.append(poly[0])
 		draw_polyline(outline, Color(0.05, 0.05, 0.05, 0.9), 2.0, true)
+	# The terrain's picture from the printed board (Colossus' artwork), without its name.
 	for i in lands.size():
-		var art := _texture("res://assets/lands/%s%s.png" % [lands[i]["terrain"], "_i" if _inverted(lands[i]) else ""])
+		var art := _texture("res://assets/lands/%s_icon.png" % lands[i]["terrain"])
 		if art:
-			var side := _scale * 5.3
-			draw_texture_rect(art, Rect2(Vector2(_centers[i]) - Vector2(side, side) / 2.0, Vector2(side, side)), false, Color(0, 0, 0, 0.6))
+			var fit: float = min(_scale * 3.3 / art.get_width(), _scale * 2.3 / art.get_height())
+			var extent := Vector2(art.get_width(), art.get_height()) * fit
+			var middle: Vector2 = Vector2(_centers[i]) + Vector2(0, _scale * (-0.35 if _inverted(lands[i]) else 0.35))
+			draw_texture_rect(art, Rect2(middle - extent / 2.0, extent), false, Color(0, 0, 0, 0.5))
 	for i in lands.size():
 		if highlight.has(i):
 			var ring: PackedVector2Array = _polys[i].duplicate()
@@ -176,8 +179,8 @@ func _draw() -> void:
 		var label := str(lands[i]["label"])
 		var fs := int(max(10.0, _scale * 0.82))
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		# Opposite the terrain's name, which the artwork puts at the wide end.
-		var at := c + Vector2(-w / 2.0, (-_scale * 1.3) if _inverted(lands[i]) else (_scale * 1.95))
+		# At the narrow end, away from the middle where the legions stand.
+		var at := c + Vector2(-w / 2.0, (_scale * 1.95) if _inverted(lands[i]) else (-_scale * 1.25))
 		draw_rect(Rect2(at + Vector2(-3, -fs * 0.85), Vector2(w + 6, fs * 1.05)), Color(1, 1, 1, 0.55))
 		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.95))
 	# Legions: a marker each, side by side where several share a land.

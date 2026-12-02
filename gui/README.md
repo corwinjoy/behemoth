@@ -37,7 +37,7 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
 - **Muster trees**: hover over a land and its terrain's tree appears below
   it - each creature and how many of the one before it muster it. The
   "Musters" button shows the whole chart over the board's corner.
-- **The board** uses the terrain names and pictures of the printed board
+- **The board** uses the terrain pictures of the printed board, without the names
   (Colossus' artwork) on the terrain colours. Signs on the borders are
   white on black: an arrow points the way, three arrows are three, a half
   disc is an arch, a black square a block.
