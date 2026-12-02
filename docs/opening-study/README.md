@@ -17,6 +17,9 @@ mulligan:
    a 4 with more. Keep a 1 or a 6.
 3. **A first-turn 6:** the Titan's legion teleports to a Tower nobody started
    in (any Tower if there is none) and musters a Warlock.
+   This holds when legion contents are hidden, though the teleport shows
+   where the Titan is: +4.0 points over not teleporting, against +4.6 when
+   everyone sees all (DESIGN.md 6.6).
 
 Against the old opening it gains 2.8 points of win rate with three players,
 falling to 0.7 with six, and ten points for the one-turn planner. The rest
