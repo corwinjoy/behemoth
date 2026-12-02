@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <deque>
 #include <stdexcept>
 #include <vector>
 
@@ -46,7 +47,8 @@ const NetWeights* load_net_weights(const std::string& path) {
     std::int32_t head[8];
     const bool ok = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455431 && head[2] == kNetLegionInputs &&
                     head[3] == kNetHidden && head[4] == D && head[5] == kNetHeads && head[6] == kNetFeed && head[7] == kNetPlayerInputs;
-    auto* w = new NetWeights;  // kept for the life of the program
+    static std::deque<NetWeights> kept;  // for the life of the program; a deque never moves its elements
+    NetWeights* w = &kept.emplace_back();
     w->layers = head[1];
     const std::size_t L = static_cast<std::size_t>(w->layers), sizes[] = {
         std::size_t{kNetLegionInputs} * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
