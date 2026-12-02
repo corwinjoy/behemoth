@@ -34,11 +34,10 @@ struct Opening {
                         // drawn at random; 5-8 the same four with the AI choosing the land;
                         // 9 Titan's legion to a Tower nobody started in, at random (any Tower if none)
 };
-// The measured opening (DESIGN.md 6.6) for a game of `players`, for an AI
-// with or without lookahead, drawn with `rng`: which of the near-equal
-// options is taken is left to chance, so that the opening does not give away
-// where the Titan is.
-Opening opening_policy(int players, bool lookahead, std::mt19937_64& rng);
+// The measured opening (DESIGN.md 6.6) for a game of `players`, drawn with
+// `rng`: which pair the Titan takes is left to chance, so that the opening
+// does not give it away.
+Opening opening_policy(int players, std::mt19937_64& rng);
 // Centaurs, Gargoyles, Ogres that start with the Titan; the Angel has the rest.
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
 

@@ -348,14 +348,12 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
 }
 
 // The measured opening (DESIGN.md 6.6; tables in docs/opening-study).
-Opening opening_policy(int players, bool lookahead, std::mt19937_64& rng) {
+Opening opening_policy(int players, std::mt19937_64& rng) {
     Opening o;
     // Split the gargoyles and keep the Centaur pair and the Ogre pair whole,
-    // the Titan with either pair. With four or more players the lookahead
-    // player does as well with both gargoyles with the Angel (the planner
-    // does not: it loses the weak Titan legion), so then those two as well.
-    static constexpr int kPairs[] = {0, 5}, kFour[] = {0, 5, 1, 4};
-    o.split = lookahead && players >= 4 ? kFour[rng() % 4] : kPairs[rng() % 2];
+    // the Titan with either pair at random: best or level with the best at
+    // every player count, for the planner and the lookahead player alike.
+    o.split = rng() % 2 ? 0 : 5;
     // Roll again on a 2 and a 3, and on a 5 with three players or a 4 with
     // more: once a 6 is used well, a weak first roll is worth trading for
     // another chance at one.
@@ -378,7 +376,7 @@ Opening MasterAi::opening_for(const GameState& s, int player) const {
         return o;  // six stays -1: a 6 like any other roll
     }
     std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + static_cast<std::uint64_t>(player) + 1);
-    const Opening policy = opening_policy(s.player_count, config_.rollouts > 0, draw);
+    const Opening policy = opening_policy(s.player_count, draw);
     if (o.split < 0) o.split = policy.split;
     if (o.mulligan < 0) o.mulligan = policy.mulligan;
     if (o.six < 0) o.six = policy.six;
