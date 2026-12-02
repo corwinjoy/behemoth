@@ -51,7 +51,7 @@ struct MasterAiConfig {
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
-    int candidates = 6;        // moves examined by rollout, besides ending the move
+    int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate

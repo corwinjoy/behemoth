@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     MasterAiConfig trial;  // what the +x players use
-    int rollouts = 16, horizon = 3, candidates = 6;
+    int rollouts = 16, horizon = 3, candidates = 12;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto next = [&]() -> std::string {

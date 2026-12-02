@@ -543,7 +543,7 @@ lookahead by rollouts. The planner first:
   AI-only games last about 19 rounds.
 
 *Lookahead* (`MasterAiConfig::rollouts`). The planner only proposes. Its
-best six moves, and ending the move, are each played on for a few
+best twelve moves (six until the measurement below), and ending the move, are each played on for a few
 player-turns (three, since the network of §6.5 became the judge; six
 before), sixteen times: every player follows the planner, and each
 battle is settled at once by a draw from the outcome model's eight classes
@@ -595,6 +595,8 @@ about 0.9 points:
 At 8 rollouts the extra candidates are within noise. From 12 rollouts on
 they help: about +2.9 ± 0.5 points pooled. A stricter doubt at 8 rollouts
 looks better, but only by about one standard error over doubt 1.
+Twelve is now the default: it costs about a quarter more time per turn
+(often fewer than twelve moves are worth trying).
 
 *Looking further ahead* (`--x horizon=`), against a three-turn lookahead
 and a planner, 6,000 games per row (difference's standard error about 1.2):
