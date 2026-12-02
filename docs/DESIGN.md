@@ -864,10 +864,19 @@ is not why games are short, nor why the AI lacks long-term plans.
 *What seeing everything is worth.* One hidden player against two that see
 all wins 29.3% (level 33.3, ±0.6): about four points.
 
+*One draw a turn, or one a rollout.* At first the hidden player drew one
+position a turn and decided on it as if it were true. Giving each rollout
+a draw of its own (rollout k of every candidate imagines the unseen the
+same way, so the comparison stays paired; a candidate is the mover's own
+act and changes nothing the draw fills in) averages over what it does not
+know, at no extra cost. One such player against two that draw once a turn,
+all hidden: 33.8% at 8 rollouts (6,000 games, ±0.6), 34.8% at 16 (18,000
+games, ±0.35) - one and a half points where there are rollouts enough to
+average. It is the default (`MasterAiConfig::redraw`).
+
 Not yet: split habits (Colossus weighs each split by how likely the player
 was to make it; here every split consistent with what was seen is equally
-likely), more than one draw per decision, and any play that values keeping
-things hidden. The GUI still uses its own simpler tracker.
+likely), and any play that values keeping things hidden. The GUI still uses its own simpler tracker.
 
 ## 7. GUI
 
