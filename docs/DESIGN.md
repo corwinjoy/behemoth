@@ -791,6 +791,62 @@ keeps the old opening for comparison. Still open: all of this is measured
 with every legion visible; with hidden contents a mixed split is worth
 something of its own that these games cannot show.
 
+### 6.7 Hidden information
+In the real game a player sees the heights of other legions and only what
+the rules show of their contents. `ai/legion_info` (`LegionTracker`, after
+Colossus' `PredictSplits`) keeps, for one observer, what it can know of
+every legion; a `MasterAi` with `hidden = true` (`game_sim` players marked
+`+h`) decides each turn on one position drawn from it.
+
+*What the rules show.* A muster shows the creature that qualified it and
+what is mustered (where there is a choice, the AI assumes the least telling
+recruiter is shown, the same rule the GUI uses); a teleport shows the lord;
+acquired and summoned angels are public; a battle shows both legions whole
+at the start and the survivors at the end, musters included. Heights are
+public. A split shows nothing of who went where. A legion that flees or
+concedes before battle is seen only by the two players involved.
+
+*What the tracker keeps.* For each legion and creature, the fewest it can
+hold and the most. Beyond the bounds it uses one fact a split cannot hide:
+the creatures in a player's legions that have not been seen whole since
+their last split add up to a known total - what the player started with,
+plus every public gain, less every public loss, less what the legions seen
+since hold. So seeing one legion tells about the others; with two left
+unseen, seeing one gives the other exactly. A private reveal (flee or
+concede to someone else) makes that total unknown to the onlookers; the
+two players involved keep it. A draw from the tracker first spreads the
+pooled creatures over the unseen legions within their bounds and heights,
+lords first, preferring legions without one. Across whole AI games an
+onlooker knows 39% of legions exactly at the start of a turn; a test holds
+the true contents inside the bounds throughout and checks that hidden
+players play complete games legally.
+
+*Does hiding contents change the game?* The question was whether perfect
+information makes games short - Titans easy to hunt - and so hides the
+value of long-term play. Three-player lookahead games (8 rollouts, 6,000
+games each, same seeds):
+
+| | Everyone sees all | Everyone hidden |
+|---|---|---|
+| Mean length, player-turns | 62.5 ± 0.4 | 60.5 ± 0.4 |
+| Median length | 58 | 57 |
+| Titan deaths per game | 2.00 | 2.00 |
+| Median player-turn of a Titan's death | 48 | 47 |
+
+Hidden games are not longer; if anything slightly shorter. The tracker
+knows a good deal (heights, musters and battles give away most of it), and
+these players do nothing to hide anything - no feints, no keeping the Titan
+in a legion others have never seen. So with this play, perfect information
+is not why games are short, nor why the AI lacks long-term plans.
+
+*What seeing everything is worth.* One hidden player against two that see
+all wins 29.3% (level 33.3, ±0.6): about four points.
+
+Not yet: split habits (Colossus weighs each split by how likely the player
+was to make it; here every split consistent with what was seen is equally
+likely), more than one draw per decision, and any play that values keeping
+things hidden. The GUI still uses its own simpler tracker.
+
 ## 7. GUI
 
 The GUI is a thin client of §5.3: draw the `view`, offer `legal_actions` as
