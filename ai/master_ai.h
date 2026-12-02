@@ -61,6 +61,7 @@ struct MasterAiConfig {
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     double gang = 0;           // collaboration: damage to an enemy weighs by its share of the threat to win,
                                // to this power (0: every enemy alike; DESIGN.md 6.8)
+    double gang_lead = 0;      // ... only once one enemy's share of that threat is this many times the average (0: always)
     Opening opening;           // forced first decisions; -1: the policy's
     bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
     int me = -1;               // the player it plays, when hidden

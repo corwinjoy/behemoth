@@ -428,7 +428,7 @@ GameAction MasterAi::choose_first_move(const GameState& s, std::vector<GameActio
 // `me` wins, times the number of enemies, to the power `gang`. Hurting the
 // leader counts for more; fighting a straggler, which only helps the leader,
 // for less. Clamped so that no enemy is ever free to attack or not worth it.
-static void threat_weights(const GameState& s, int me, double gang, double out[kMaxPlayers]) {
+static void threat_weights(const GameState& s, int me, double gang, double lead, double out[kMaxPlayers]) {
     std::fill(out, out + kMaxPlayers, 1.0);
     if (gang == 0) return;
     double chance[kMaxPlayers] = {}, others = 0;
@@ -436,6 +436,7 @@ static void threat_weights(const GameState& s, int me, double gang, double out[k
     for (int q = 0; q < s.player_count; ++q)
         if (q != me && s.players[q].alive) chance[q] = standing(s, q), others += chance[q], ++enemies;
     if (enemies < 2 || others <= 0) return;
+    if (lead > 0 && *std::max_element(chance, chance + kMaxPlayers) * enemies / others < lead) return;  // no runaway leader
     for (int q = 0; q < s.player_count; ++q)
         if (q != me && s.players[q].alive) out[q] = std::clamp(std::pow(chance[q] * enemies / others, gang), 0.25, 4.0);
 }
@@ -443,7 +444,7 @@ static void threat_weights(const GameState& s, int me, double gang, double out[k
 void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out) {
     const int me = s.mover;
     double threat[kMaxPlayers];
-    threat_weights(s, me, config_.gang, threat);
+    threat_weights(s, me, config_.gang, config_.gang_lead, threat);
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
