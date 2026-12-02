@@ -8,6 +8,7 @@
 //   game.apply(i)     -> do the i-th of those
 //   game.ai_choice()  -> the index the AI would pick
 //   game.chance_choice() -> a dice outcome, sampled
+#include <algorithm>
 #include <memory>
 #include <random>
 #include <string>
@@ -117,6 +118,7 @@ public:
             config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + p;
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
+        undo_.clear();
         started_ = true;
     }
 
@@ -206,6 +208,24 @@ public:
             x["kind"] = battle ? battle_kinds[a.battle.kind] : kinds[a.kind];
             x["legion"] = a.legion;
             x["land"] = a.land;
+            if (a.kind == bh::GameAction::Move) {
+                // What the legion could muster on arriving, best first (nothing if it has to fight first).
+                const bh::Legion& l = state_.legions[a.legion];
+                const bool attack = bh::enemy_at(state_, a.land, state_.mover) >= 0;
+                Array musters;
+                if (!attack && l.height() < bh::kMaxLegion) {
+                    const std::uint32_t options = bh::muster_options(l.creatures, bh::kLands[static_cast<std::size_t>(a.land)].terrain, state_.stock);
+                    std::vector<int> order;
+                    for (int c = 0; c < bh::kCreatureCount; ++c)
+                        if (options & (1u << c)) order.push_back(c);
+                    const auto worth = [](int c) { return bh::kCreatures[static_cast<std::size_t>(c)].power * bh::kCreatures[static_cast<std::size_t>(c)].skill; };
+                    std::stable_sort(order.begin(), order.end(), [&](int p, int q) { return worth(p) > worth(q); });
+                    for (int c : order) musters.push_back(creature_name(c));
+                }
+                x["musters"] = musters;
+                x["attack"] = attack;
+                x["teleport"] = a.teleport;
+            }
             x["unit"] = battle ? a.battle.unit : -1;
             x["target"] = battle ? a.battle.target : -1;
             out.push_back(x);
@@ -217,6 +237,39 @@ public:
         bh::legal_actions(state_, actions_);
         ERR_FAIL_INDEX(index, static_cast<int>(actions_.size()));
         bh::apply(state_, actions_[static_cast<std::size_t>(index)]);
+    }
+
+    // Taking moves back. The caller remembers the position before any action
+    // it may want to undo, and forgets them all once the dice or another
+    // player have been involved.
+    void push_undo() { undo_.push_back(state_); }
+    void clear_undo() { undo_.clear(); }
+    int undo_depth() const { return static_cast<int>(undo_.size()); }
+    void undo() {
+        ERR_FAIL_COND(undo_.empty());
+        state_ = undo_.back();
+        undo_.pop_back();
+    }
+
+    // The muster trees as printed on the board: per terrain, each creature
+    // and how many of the one before it are needed to muster it.
+    Array muster_chart() const {
+        Array out;
+        for (int t = 0; t < bh::kTerrainCount; ++t) {
+            Dictionary row;
+            row["terrain"] = bh::kTerrainName[static_cast<std::size_t>(t)];
+            Array steps;
+            const bh::MusterTree& tree = bh::kMusterTrees[static_cast<std::size_t>(t)];
+            for (int i = 0; i < tree.size; ++i) {
+                Dictionary step;
+                step["creature"] = creature_name(static_cast<int>(tree.step[i].creature));
+                step["needed"] = tree.step[i].needed;
+                steps.push_back(step);
+            }
+            row["steps"] = steps;
+            out.push_back(row);
+        }
+        return out;
     }
 
     int ai_choice() {
@@ -289,6 +342,11 @@ protected:
         ClassDB::bind_method(D_METHOD("state"), &Behemoth::state);
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
+        ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
+        ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
+        ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);
+        ClassDB::bind_method(D_METHOD("undo"), &Behemoth::undo);
+        ClassDB::bind_method(D_METHOD("muster_chart"), &Behemoth::muster_chart);
         ClassDB::bind_method(D_METHOD("ai_choice"), &Behemoth::ai_choice);
         ClassDB::bind_method(D_METHOD("chance_choice"), &Behemoth::chance_choice);
         ClassDB::bind_method(D_METHOD("lands"), &Behemoth::lands);
@@ -299,6 +357,7 @@ protected:
 private:
     bool started_ = false;
     bh::GameState state_{};
+    std::vector<bh::GameState> undo_;
     std::vector<bh::GameAction> actions_;
     std::mt19937_64 rng_;
     std::shared_ptr<bh::BattleEstimator> estimator_;

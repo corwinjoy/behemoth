@@ -32,6 +32,10 @@ var buttons: VBoxContainer
 var log_box: RichTextLabel
 var count_box: SpinBox
 var mode_box: OptionButton
+var chart: PanelContainer
+var confirm: ConfirmationDialog
+var confirm_moves := true      # ask before ending the movement phase (the click test turns this off)
+var table: Control
 
 # For automated screenshots:  godot --path gui -- --shot out.png --steps 400 [--battle]
 var shot_path := ""
@@ -45,7 +49,7 @@ func _ready() -> void:
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(row)
 
-	var table := Control.new()
+	table = Control.new()
 	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	table.clip_contents = true
 	row.add_child(table)
@@ -86,6 +90,18 @@ func _ready() -> void:
 	start.text = "New game"
 	start.pressed.connect(_new_game)
 	setup.add_child(start)
+	var chart_button := Button.new()
+	chart_button.text = "Musters"
+	chart_button.tooltip_text = "Show or hide the muster chart"
+	chart_button.pressed.connect(func() -> void:
+		if chart:
+			chart.visible = not chart.visible)
+	setup.add_child(chart_button)
+	confirm = ConfirmationDialog.new()
+	confirm.title = "End movement?"
+	confirm.ok_button_text = "End movement"
+	confirm.cancel_button_text = "Keep moving"
+	add_child(confirm)
 
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -132,6 +148,8 @@ func _new_game() -> void:
 	towers.resize(n)
 	game.new_game(PackedInt32Array(towers), 12345 if shot_path != "" else randi())
 	board.set_lands(game.lands())
+	if chart == null:
+		_build_chart()
 	humans.clear()
 	var human_seat := randi() % n
 	for p in n:
@@ -142,6 +160,60 @@ func _new_game() -> void:
 	_refresh()
 	if mode_box.selected == 0:
 		_log("You are [color=#%s]%s[/color]." % [PLAYER_COLOR[human_seat].to_html(false), PLAYER_NAME[human_seat]])
+
+
+# The muster chart, as printed on the board: per terrain, what is mustered
+# there and how many of the creature before are needed for the next.
+func _build_chart() -> void:
+	chart = PanelContainer.new()
+	table.get_parent().add_child(chart)
+	table.get_parent().move_child(chart, 0)  # a column of its own, left of the board
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 1)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chart.add_child(rows)
+	var small := 12
+	for entry in game.muster_chart():
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 2)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var swatch := ColorRect.new()
+		swatch.color = BoardView.TERRAIN_COLOR.get(entry["terrain"], Color.GRAY)
+		swatch.custom_minimum_size = Vector2(14, 30)
+		line.add_child(swatch)
+		var name := Label.new()
+		name.text = entry["terrain"]
+		name.custom_minimum_size = Vector2(76, 0)
+		name.add_theme_font_size_override("font_size", small)
+		line.add_child(name)
+		var steps: Array = entry["steps"]
+		if steps.is_empty():  # the Tower has no tree
+			var note := Label.new()
+			note.text = "Centaur, Gargoyle or Ogre;\nWarlock if Titan or Warlock there;\nGuardian for 3 of a kind"
+			note.add_theme_font_size_override("font_size", small - 1)
+			line.add_child(note)
+		for k in steps.size():
+			if k > 0:
+				var need := Label.new()
+				need.text = "%d>" % int(steps[k]["needed"])
+				need.add_theme_font_size_override("font_size", small)
+				line.add_child(need)
+			var back := ColorRect.new()
+			back.color = Color.WHITE
+			back.custom_minimum_size = Vector2(30, 30)
+			var chit := TextureRect.new()
+			chit.texture = load("res://assets/creatures/%s.png" % steps[k]["creature"])
+			chit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			chit.set_anchors_preset(Control.PRESET_FULL_RECT)
+			chit.tooltip_text = steps[k]["creature"]
+			back.add_child(chit)
+			line.add_child(back)
+		rows.add_child(line)
+	var key := Label.new()
+	key.text = "n> : n of the creature before muster the next.\nAny creature also musters itself or anything before it."
+	key.add_theme_font_size_override("font_size", small - 1)
+	key.modulate = Color(1, 1, 1, 0.75)
+	rows.add_child(key)
 
 
 func _deselect() -> void:
@@ -159,7 +231,9 @@ func _process(delta: float) -> void:
 	if game == null or state.is_empty() or state["stage"] == "Over":
 		return
 	var actor := int(state["actor"])
-	if actor >= 0 and humans[actor] and actions.size() > 1:
+	# A player's only legal action is taken for them - except ending the
+	# movement phase, and anything while there are moves to take back.
+	if actor >= 0 and humans[actor] and (actions.size() > 1 or actions[0]["kind"] == "DoneMoving" or game.undo_depth() > 0):
 		return
 	clock += delta
 	var watching := not humans.has(true)
@@ -196,10 +270,60 @@ func _apply(index: int) -> void:
 		_log("%s: %s (from %s: %s)" % [who, a["text"], _land_label_of(int(a["legion"])), game.legion_summary(int(a["legion"]))])
 	elif not a["kind"] in ["DoneManeuver", "DoneStrikes", "NoCarry", "DoneSplitting", "DoneMoving", "DoneMustering", "BattleMove"]:
 		_log("%s: %s" % [who, a["text"]])
+	# Moves, splits and musters can be taken back until the phase is ended:
+	# nothing has been rolled and nobody else has acted.
+	if actor >= 0 and humans[actor] and a["kind"] in ["Move", "Split", "Muster"] and state["stage"] in ["Split", "Move", "Muster"]:
+		game.push_undo()
+	else:
+		game.clear_undo()
 	game.apply(index)
 	steps += 1
 	_deselect()
 	_refresh()
+
+
+func _undo(all := false) -> void:
+	while game.undo_depth() > 0:
+		game.undo()
+		_log("(taken back)")
+		if not all:
+			break
+	_deselect()
+	_refresh()
+
+
+# A button was pressed. Ending the movement phase asks first.
+func _press(index: int) -> void:
+	if actions[index]["kind"] != "DoneMoving" or not confirm_moves:
+		_apply(index)
+		return
+	var actor := int(state["actor"])
+	var moved := 0
+	var stayed: Array = []
+	var attacks: Array = []
+	for l in state["legions"]:
+		if int(l["owner"]) != actor:
+			continue
+		if l["moved"]:
+			moved += 1
+		else:
+			stayed.append(str(board.lands[int(l["land"])]["label"]))
+		for e in state["legions"]:
+			if int(e["owner"]) != actor and int(e["land"]) == int(l["land"]):
+				attacks.append(str(board.lands[int(l["land"])]["label"]))
+	var text := "%d legion%s moved." % [moved, "" if moved == 1 else "s"]
+	if not stayed.is_empty():
+		text += "\nNot moved: in %s." % ", ".join(stayed)
+	if not attacks.is_empty():
+		text += "\nAttacking in %s - battles come next, then mustering." % ", ".join(attacks)
+	else:
+		text += "\nNo attacks - mustering comes next."
+	text += "\n\nMoves cannot be taken back after this."
+	confirm.dialog_text = text
+	for c in confirm.confirmed.get_connections():
+		confirm.confirmed.disconnect(c["callable"])
+	confirm.confirmed.connect(_apply.bind(index), CONNECT_ONE_SHOT)
+	confirm.popup_centered()
 
 
 func _land_label_of(legion: int) -> String:
@@ -267,6 +391,7 @@ func _update_panel() -> void:
 	# Highlights and the buttons on offer.
 	var mine := _human_to_act()
 	board.highlight.clear()
+	board.muster_hint.clear()
 	board.selected_legion = selected_legion
 	battle.highlight_hexes.clear()
 	battle.highlight_units.clear()
@@ -283,7 +408,9 @@ func _update_panel() -> void:
 			if kind == "Move" or kind == "Split" or (kind == "Muster" and state["stage"] == "Muster"):
 				if int(a["legion"]) == selected_legion:
 					if kind == "Move":
-						board.highlight[int(a["land"])] = Color("ff3b30") if "attacking" in String(a["text"]) else Color("fff23a")
+						board.highlight[int(a["land"])] = Color("ff3b30") if a["attack"] else Color("fff23a")
+						if not a["musters"].is_empty():
+							board.muster_hint[int(a["land"])] = a["musters"]
 					else:
 						shown.append(i)
 				elif selected_legion < 0:
@@ -316,8 +443,18 @@ func _update_panel() -> void:
 		var button := Button.new()
 		button.text = actions[i]["text"]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.pressed.connect(_apply.bind(i))
+		button.pressed.connect(_press.bind(i))
 		buttons.add_child(button)
+	if mine and game.undo_depth() > 0:
+		var back := Button.new()
+		back.text = "Undo last"
+		back.pressed.connect(_undo)
+		buttons.add_child(back)
+		if game.undo_depth() > 1:
+			var back_all := Button.new()
+			back_all.text = "Undo all (%d)" % game.undo_depth()
+			back_all.pressed.connect(_undo.bind(true))
+			buttons.add_child(back_all)
 	if mine and (selected_legion >= 0 or selected_unit >= 0 or not narrowed.is_empty()):
 		var cancel := Button.new()
 		cancel.text = "Cancel selection"
@@ -333,7 +470,7 @@ func _update_panel() -> void:
 func _hint() -> String:
 	match String(state["stage"]):
 		"Split": return "Click a legion to split it, or finish."
-		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack)."
+		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
 		"Muster": return "Click a legion that moved to muster for it, or finish."
 		"Battle":
 			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else "Click one of your creatures, then a hex outlined in yellow."
@@ -361,8 +498,9 @@ func _update_inspector() -> void:
 			continue
 		var title := Label.new()
 		var owner := int(l["owner"])
-		title.text = "%s legion in %s" % [PLAYER_NAME[owner], str(board.lands[land]["label"])]
-		title.modulate = PLAYER_COLOR[owner]
+		title.text = "%s legion in %s%s%s" % [PLAYER_NAME[owner], str(board.lands[land]["label"]),
+			"  (moved)" if l["moved"] else "", "   << SELECTED" if int(l["id"]) == selected_legion else ""]
+		title.modulate = PLAYER_COLOR[owner].lightened(0.3) if int(l["id"]) == selected_legion else PLAYER_COLOR[owner]
 		inspect_box.add_child(title)
 		var chits := HBoxContainer.new()
 		for name in l["creatures"]:

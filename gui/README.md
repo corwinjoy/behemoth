@@ -20,6 +20,17 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   act), then a land outlined in yellow (move) or red (attack). Clicking any
   land shows the legions in it. Choices that are not places - splitting,
   mustering, fleeing, taking an Angel - are buttons on the right.
+- **Seeing what is where**: the selected legion's creatures are shown beside
+  it on the board, and hovering over any land shows the legions there. With
+  a legion selected, each land it can move to shows what it could muster on
+  arriving (the best two; nothing if it has to fight first).
+- **Taking moves back**: splits, moves and musters can be undone ("Undo
+  last", "Undo all") until the phase is ended. Ending movement asks for
+  confirmation and says which legions moved and where the attacks are;
+  battles come next, then mustering.
+- **Muster chart**: the column on the left, as printed on the board - per
+  terrain, each creature and how many of the one before it muster it. The
+  "Musters" button hides it to give the board the room.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map.

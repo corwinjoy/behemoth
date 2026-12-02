@@ -9,6 +9,7 @@ var turns_wanted := 60
 var done := 0
 var frames := 0
 var by_kind: Dictionary = {}
+var undone := 0
 
 
 func _initialize() -> void:
@@ -21,13 +22,14 @@ func _process(_delta: float) -> bool:
 	frames += 1
 	if frames == 2:
 		main.mode_box.select(2)  # hot seat: every seat is "human"
+		main.confirm_moves = false
 		main._new_game()
 	if frames < 3:
 		return false
 	for burst in 200:
 		var s: Dictionary = main.state
 		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
-			print("OK: %d actions through the click handlers, by kind: %s" % [done, by_kind])
+			print("OK: %d actions through the click handlers (%d moves undone and redone), by kind: %s" % [done, undone, by_kind])
 			return true
 		if int(s["actor"]) < 0:
 			main._apply(main.game.chance_choice())
@@ -37,7 +39,8 @@ func _process(_delta: float) -> bool:
 		var i: int = main.game.ai_choice() if randf() < 0.8 else randi() % actions.size()
 		var a: Dictionary = actions[i]
 		var kind: String = a["kind"]
-		var before := str(main.game.state())
+		# (The legal actions are part of it: declining a carry changes nothing else that shows.)
+		var before := _position()
 		if actions.size() == 1:
 			main._apply(0)
 		elif kind == "Move":
@@ -62,13 +65,33 @@ func _process(_delta: float) -> bool:
 			_press(a["text"])
 		else:
 			_press(a["text"])
-		if str(main.game.state()) == before:
+		if _position() == before:
 			print("FAIL: clicking did not perform '%s' (%s) in stage %s" % [a["text"], kind, s["stage"]])
 			quit(1)
 			return true
+		# Now and then, take a move back and make it again.
+		if kind == "Move" and main.game.undo_depth() > 0 and randf() < 0.2:
+			var after := _position()
+			main._undo()
+			if _position() != before:
+				print("FAIL: undo did not restore the position")
+				quit(1)
+				return true
+			_select_legion(int(a["legion"]))
+			main._on_land_clicked(int(a["land"]))
+			_narrow(i)
+			if _position() != after:
+				print("FAIL: the move could not be made again after undo")
+				quit(1)
+				return true
+			undone += 1
 		by_kind[kind] = int(by_kind.get(kind, 0)) + 1
 		done += 1
 	return false
+
+
+func _position() -> String:
+	return str(main.game.state()) + str(main.game.actions())
 
 
 func _select_legion(legion: int) -> void:

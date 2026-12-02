@@ -16,6 +16,8 @@ var lands: Array = []          # from Behemoth.lands()
 var legions: Array = []        # from state()["legions"]
 var highlight: Dictionary = {} # land index -> Color
 var selected_legion := -1
+var muster_hint: Dictionary = {}  # land index -> names of what the selected legion could muster there
+var hover_land := -1
 var _polys: Array = []         # per land: PackedVector2Array
 var _centers: Array = []
 var _scale := 16.0
@@ -25,6 +27,9 @@ var _textures: Dictionary = {}
 
 func _ready() -> void:
 	resized.connect(_layout)
+	mouse_exited.connect(func() -> void:
+		hover_land = -1
+		queue_redraw())
 
 
 func set_lands(l: Array) -> void:
@@ -160,9 +165,57 @@ func _draw() -> void:
 			var fs2 := int(_scale * 0.95)
 			draw_string_outline(font, pos + Vector2(m * 0.62, m * 1.02), h, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color.BLACK)
 			draw_string(font, pos + Vector2(m * 0.62, m * 1.02), h, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Color.WHITE)
+	# What the selected legion would muster in each land it can move to.
+	for land_index in muster_hint:
+		var names: Array = muster_hint[land_index]
+		var cs := _scale * 1.7
+		var count: int = min(names.size(), 2)
+		for k in count:
+			var at: Vector2 = Vector2(_centers[land_index]) + Vector2((k - (count - 1) / 2.0) * cs * 1.05 - cs / 2.0, _scale * 0.1)
+			draw_rect(Rect2(at - Vector2(1, 1), Vector2(cs + 2, cs + 2)), Color(1, 1, 1, 0.95))
+			var tex := _texture("res://assets/creatures/%s.png" % names[k])
+			if tex:
+				draw_texture_rect(tex, Rect2(at, Vector2(cs, cs)), false)
+	# Contents, on top of everything: the selected legion, and whatever the mouse is over.
+	var shown_rows: Dictionary = {}
+	for l in legions:
+		if int(l["id"]) == selected_legion or int(l["land"]) == hover_land:
+			var row := int(shown_rows.get(l["land"], 0))
+			shown_rows[l["land"]] = row + 1
+			_draw_contents(l, row)
+
+
+# A legion's creatures in a row, on a plate of its owner's colour.
+func _draw_contents(l: Dictionary, row: int) -> void:
+	var creatures: Array = l["creatures"]
+	var cs: float = clamp(_scale * 2.4, 34.0, 56.0)
+	var plate := Vector2(cs * creatures.size() + 8.0, cs + 8.0)
+	var anchor: Vector2 = Vector2(_centers[int(l["land"])]) + Vector2(-plate.x / 2.0, -_scale * 2.2 - plate.y * (row + 1))
+	anchor.x = clamp(anchor.x, 2.0, max(2.0, size.x - plate.x - 2.0))
+	if anchor.y < 2.0:  # no room above: go below the land
+		anchor.y = _centers[int(l["land"])].y + _scale * 2.2 + plate.y * row
+	var color: Color = PLAYER_COLOR[int(l["owner"]) % 6]
+	draw_rect(Rect2(anchor, plate), color.darkened(0.25))
+	draw_rect(Rect2(anchor, plate), Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.9), false, 2.0)
+	for k in creatures.size():
+		var tex := _texture("res://assets/creatures/%s.png" % creatures[k])
+		if tex:
+			draw_texture_rect(tex, Rect2(anchor + Vector2(4.0 + cs * k, 4.0), Vector2(cs - 2.0, cs - 2.0)), false)
+
+
+func _land_at(point: Vector2) -> int:
+	for i in _polys.size():
+		if Geometry2D.is_point_in_polygon(point, _polys[i]):
+			return i
+	return -1
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var over := _land_at(event.position)
+		if over != hover_land:
+			hover_land = over
+			queue_redraw()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for i in _polys.size():
 			if Geometry2D.is_point_in_polygon(event.position, _polys[i]):
