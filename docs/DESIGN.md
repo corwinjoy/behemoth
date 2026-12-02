@@ -705,13 +705,53 @@ legion's contents; and rollouts remain one decision deep - a policy output
 on the same network, to replace the one-turn planner inside the rollouts,
 is the step after this.
 
-### 6.6 Openings (in progress)
-The starting split, the mulligan and the use of a first-turn 6 are being
-measured by drawing them at random for every player and tabulating the
-results (`game_sim` players marked `+o`, `--opening-log`,
-`train/opening_analysis.py`). Findings so far, the tables behind them and
-the steps left before a policy is encoded are in
-[opening-study/README.md](opening-study/README.md).
+### 6.6 Openings
+The starting split, the mulligan and the use of a first-turn 6 were
+measured by drawing them at random for every player and tabulating who won
+(`game_sim` players marked `+o`, `--opening-log`, `--o-first-six`,
+`train/opening_analysis.py`, `train/mulligan_table.py`), with the one-turn
+planner and with the lookahead player, at 3 to 6 players: over two
+million games in all, all perfect-information. The tables, the method and
+the commands are in [opening-study/README.md](opening-study/README.md).
+What came out, and is now the AI's opening (`opening_policy` in
+`ai/master_ai.cpp`, used for whatever `MasterAiConfig::opening` leaves
+unforced):
+
+- **Split.** Split the two Gargoyles between the legions and keep the
+  Centaur pair and the Ogre pair whole; whether the Titan takes the
+  Centaurs or the Ogres makes no difference, so it is drawn at random. Both
+  Gargoyles with the Titan - Colossus' usual choice - is among the worst:
+  the Titan's legion musters well, but the other legion grows slowly. Both
+  Gargoyles with the Angel (the AI's old opening) leaves a weak Titan
+  legion: the planner loses it and rates the split worst by eight points,
+  the lookahead player keeps it out of harm's way, and with four or more
+  players does as well with it as with the gargoyles split (drawing among
+  all four was tried and gained nothing measurable, so it was dropped).
+- **A first-turn 6.** Teleport the Titan's legion to a Tower nobody started
+  in and muster a Warlock: 3.4 to 7 points over not teleporting at every
+  player count, Tower and neighbour arrangement. Tested land by land, no
+  other destination does better; the inner ring is the worst. This is not
+  randomised: a teleport shows the lord that makes it, and only a Titan
+  musters a Warlock, so no alternative would hide the Titan.
+- **Mulligan.** Roll again on a 2 (+2.4 to +4.8 points) and a 3, on a 5
+  with three players and a 4 with more; keep a 1 and a 6. Rerolling pays
+  more once the 6 is used well, which is why these were measured last,
+  under the rest of the policy.
+- Neighbours (whether the next Towers round the board are taken) changed
+  nothing. Only the mulligan depends on the number of players.
+
+Against players on the old opening, the policy wins 36.1% of 3-player games
+(level 33.3, 20,000 games, lookahead), 26.1% of 4-player (level 25), 20.9%
+of 5-player (level 20) and 17.4% of 6-player (level 16.7, 42,000 games);
+the one-turn planner gains ten points (43.0% of 3-player games). The gain
+shrinks with more players because the old split is level there for the
+lookahead player and with six no Tower is empty. The GUI's AI plays the
+policy (it is the default).
+
+`MasterAiConfig::policy_opening = false` (`game_sim` players marked `+0`)
+keeps the old opening for comparison. Still open: all of this is measured
+with every legion visible; with hidden contents a mixed split is worth
+something of its own that these games cannot show.
 
 ## 7. GUI
 
