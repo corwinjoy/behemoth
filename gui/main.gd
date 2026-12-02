@@ -40,6 +40,10 @@ var open_box: CheckBox         # show every legion's contents, or only what has 
 var musters_box: RichTextLabel
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
+# The split being put together: which legion (-2: the starting eight), and the creatures on each side.
+var split_of := -1
+var split_stay: Array = []
+var split_go: Array = []
 
 # For automated screenshots:  godot --path gui -- --shot out.png --steps 400 [--battle]
 var shot_path := ""
@@ -235,6 +239,7 @@ func _build_chart() -> void:
 
 
 func _deselect() -> void:
+	split_of = -1  # the split editor starts afresh
 	selected_legion = -1
 	selected_unit = -1
 	narrowed.clear()
@@ -321,8 +326,124 @@ func _undo(all := false) -> void:
 	_refresh()
 
 
-# A button was pressed. Ending the movement phase asks first.
+# The split editor: the legion's creatures in two rows. Click a creature, or
+# drag it, to move it to the other row; then "Split".
+func _build_split_editor() -> void:
+	var setup: bool = state["stage"] == "Setup"
+	var of := -2 if setup else selected_legion
+	if split_of != of:  # a new legion: everything stays to begin with
+		split_of = of
+		split_go = []
+		split_stay = ["Centaur", "Centaur", "Gargoyle", "Gargoyle", "Ogre", "Ogre"]
+		if not setup:
+			for l in state["legions"]:
+				if int(l["id"]) == of:
+					split_stay = l["creatures"].duplicate()
+	var actor := int(state["actor"])
+	var title := Label.new()
+	title.text = "Divide your starting creatures. Click or drag a creature to move it across." if setup else "Splitting the legion in %s. Click or drag a creature to move it across." % _land_label_of(of)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	buttons.add_child(title)
+	for side in 2:
+		var names: Array = split_stay if side == 0 else split_go
+		var label := Label.new()
+		if setup:
+			label.text = "With the Angel (%d)" % (names.size() + 1) if side == 0 else "With the Titan (%d)" % (names.size() + 1)
+		else:
+			label.text = "Stays (%d)" % names.size() if side == 0 else "New legion (%d)" % names.size()
+		buttons.add_child(label)
+		var row := PanelContainer.new()
+		row.custom_minimum_size = Vector2(0, 58)
+		var can_drop := func(_at: Vector2, data: Variant) -> bool:
+			return data is Dictionary and data.has("split_side") and int(data["split_side"]) != side
+		var drop := func(_at: Vector2, data: Variant) -> void:
+			_split_move(int(data["split_side"]), data["name"])
+		row.set_drag_forwarding(Callable(), can_drop, drop)
+		var chits := HBoxContainer.new()
+		row.add_child(chits)
+		if setup:  # the lords are not for moving
+			chits.add_child(_chit("Angel" if side == 0 else "Titan", PLAYER_COLOR[actor].darkened(0.4)))
+		for name in names:
+			var chit := _chit(name, PLAYER_COLOR[actor])
+			chit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			chit.gui_input.connect(func(event: InputEvent) -> void:
+				if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+					_split_move(side, name))
+			chit.set_drag_forwarding(func(_at: Vector2) -> Variant:
+				chit.set_drag_preview(_chit(name, PLAYER_COLOR[actor]))
+				return {"split_side": side, "name": name}, can_drop, drop)
+			chits.add_child(chit)
+		buttons.add_child(row)
+	var index := _split_action()
+	var go := Button.new()
+	go.text = "Divide like this" if setup else "Split off the new legion"
+	go.disabled = index < 0
+	if index >= 0:
+		go.pressed.connect(_apply.bind(index))
+	elif setup:
+		go.text = "Each lord needs three creatures"
+	elif split_go.is_empty():
+		go.text = "Move creatures to the new legion"
+	else:
+		go.text = "Not allowed: each legion needs at least two"
+	buttons.add_child(go)
+
+
+func _chit(name: String, color: Color) -> Control:
+	var back := ColorRect.new()
+	back.color = color
+	back.custom_minimum_size = Vector2(48, 48)
+	back.tooltip_text = name
+	var picture := TextureRect.new()
+	picture.texture = load("res://assets/creatures/%s.png" % name)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	picture.offset_left = 2
+	picture.offset_top = 2
+	picture.offset_right = -2
+	picture.offset_bottom = -2
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(picture)
+	return back
+
+
+func _split_move(from_side: int, name: String) -> void:
+	var from: Array = split_stay if from_side == 0 else split_go
+	var to: Array = split_go if from_side == 0 else split_stay
+	if from.has(name):
+		from.erase(name)
+		to.append(name)
+		to.sort()
+	_update_panel.call_deferred()  # not while the chit that was clicked is still handling the click
+
+
+# The legal split that matches the editor, or -1.
+func _split_action() -> int:
+	var want: Array = split_go.duplicate()
+	want.sort()
+	for i in actions.size():
+		var a: Dictionary = actions[i]
+		if a["kind"] == "InitialSplit" or (a["kind"] == "Split" and int(a["legion"]) == split_of):
+			var part: Array = a["part"].duplicate()
+			part.sort()
+			if part == want:
+				return i
+	return -1
+
+
+# A button was pressed. Ending the split or movement phase asks first.
 func _press(index: int) -> void:
+	if actions[index]["kind"] == "DoneSplitting" and confirm_moves:
+		var me := int(state["actor"])
+		var text := "Splitting ends for all your legions.\n"
+		text += "You made %d split%s this turn.\n" % [game.undo_depth(), "" if game.undo_depth() == 1 else "s"]
+		for l in state["legions"]:
+			if int(l["owner"]) == me:
+				text += "\nLegion in %s: %d high%s" % [str(board.lands[int(l["land"])]["label"]), int(l["height"]),
+					" - full, it cannot muster" if int(l["height"]) >= 7 else ""]
+		text += "\n\nSplits cannot be taken back after this."
+		_ask("Finish splitting?", "Finish splitting", "Keep splitting", text, index)
+		return
 	if actions[index]["kind"] != "DoneMoving" or not confirm_moves:
 		_apply(index)
 		return
@@ -348,6 +469,13 @@ func _press(index: int) -> void:
 	else:
 		text += "\nNo attacks - mustering comes next."
 	text += "\n\nMoves cannot be taken back after this."
+	_ask("End movement?", "End movement", "Keep moving", text, index)
+
+
+func _ask(title: String, yes: String, no: String, text: String, index: int) -> void:
+	confirm.title = title
+	confirm.ok_button_text = yes
+	confirm.cancel_button_text = no
 	confirm.dialog_text = text
 	for c in confirm.confirmed.get_connections():
 		confirm.confirmed.disconnect(c["callable"])
@@ -482,7 +610,12 @@ func _update_panel() -> void:
 				if narrowed.has(i):
 					shown.append(i)
 				continue
-			if kind == "Move" or kind == "Split" or (kind == "Muster" and state["stage"] == "Muster"):
+			if kind == "Split" or kind == "InitialSplit":
+				# Put together in the split editor, not picked from a list.
+				if kind == "Split" and selected_legion < 0:
+					board.highlight[_land_of(int(a["legion"]))] = Color(1, 1, 1, 0.9)
+				continue
+			if kind == "Move" or (kind == "Muster" and state["stage"] == "Muster"):
 				if int(a["legion"]) == selected_legion:
 					if kind == "Move":
 						board.highlight[int(a["land"])] = Color("ff3b30") if a["attack"] else Color("fff23a")
@@ -521,9 +654,15 @@ func _update_panel() -> void:
 		var wx := int(actions[x].get("worth", -1))
 		var wy := int(actions[y].get("worth", -1))
 		return wx > wy if wx != wy else x < y)
+	if mine and (state["stage"] == "Setup" or (state["stage"] == "Split" and selected_legion >= 0)):
+		_build_split_editor()
+	else:
+		split_of = -1
 	for i in shown:
 		var button := Button.new()
 		button.text = actions[i]["text"]
+		if actions[i]["kind"] == "DoneSplitting":
+			button.text = "Finish splitting - all legions"
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_press.bind(i))
 		buttons.add_child(button)
@@ -551,7 +690,7 @@ func _update_panel() -> void:
 
 func _hint() -> String:
 	match String(state["stage"]):
-		"Split": return "Click a legion to split it, or finish."
+		"Split": return "Click a legion to split it. Each legion is split on its own; \"Finish splitting\" ends the phase for all of them, and splits can be undone until then."
 		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
 		"Muster": return "Click a legion that moved to muster for it, or finish."
 		"Battle":
@@ -573,7 +712,7 @@ func _update_inspector() -> void:
 	var land := inspected_land
 	if selected_legion >= 0:
 		land = _land_of(selected_legion)
-	if land < 0 or state.has("battle"):
+	if land < 0 or state.has("battle") or split_of != -1:  # the split editor shows the legion itself
 		return
 	for l in state["legions"]:
 		if int(l["land"]) != land:

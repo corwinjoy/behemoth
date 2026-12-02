@@ -60,9 +60,25 @@ func _process(_delta: float) -> bool:
 			_narrow(i)
 		elif kind == "Engage":
 			main._on_land_clicked(int(a["land"]))
-		elif kind == "Split" or (kind == "Muster" and s["stage"] == "Muster"):
+		elif kind == "Split" or kind == "InitialSplit":
+			# Through the split editor: move the creatures across one by one, then the button.
+			if kind == "Split":
+				_select_legion(int(a["legion"]))
+			main._update_panel()
+			for name in a["part"]:
+				main._split_move(0, name)
+			main._update_panel()
+			var found: int = main._split_action()
+			if found < 0 or str(actions[found]["part"]) != str(a["part"]):
+				print("FAIL: the split editor did not find the split of %s (stay %s, go %s)" % [a["part"], main.split_stay, main.split_go])
+				quit(1)
+				return true
+			_press("Divide like this" if kind == "InitialSplit" else "Split off the new legion")
+		elif kind == "Muster" and s["stage"] == "Muster":
 			_select_legion(int(a["legion"]))
 			_press(a["text"])
+		elif kind == "DoneSplitting":
+			_press("Finish splitting - all legions")
 		else:
 			_press(a["text"])
 		if _position() == before:

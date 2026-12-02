@@ -262,6 +262,11 @@ public:
                 x["attack"] = attack;
                 x["teleport"] = a.teleport;
             }
+            if (a.kind == bh::GameAction::Split || a.kind == bh::GameAction::InitialSplit) {
+                Array part;  // what goes to the new legion (at the start: what goes with the Titan)
+                for (int k = 0; k < a.part_size; ++k) part.push_back(creature_name(static_cast<int>(a.part[static_cast<std::size_t>(k)])));
+                x["part"] = part;
+            }
             if (a.kind == bh::GameAction::Muster) {
                 const auto [shown, count] = shown_to_muster(state_.legions[a.legion], bh::kLands[state_.legions[a.legion].land].terrain, a.value);
                 x["shows"] = count == 0 ? String() : String((std::to_string(count) + " " + creature_name(shown)).c_str());

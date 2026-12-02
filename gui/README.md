@@ -20,6 +20,12 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   act), then a land outlined in yellow (move) or red (attack). Clicking any
   land shows the legions in it. Choices that are not places - splitting,
   mustering, fleeing, taking an Angel - are buttons on the right.
+- **Splitting**: click a legion and its creatures appear in two rows, "Stays"
+  and "New legion"; click a creature or drag it to move it across, then
+  "Split off the new legion". Each legion is split on its own. "Finish
+  splitting - all legions" ends the phase and asks first, listing every
+  legion's height; until then splits can be undone. The starting eight are
+  divided the same way.
 - **Seeing what is where**: the selected legion's creatures are shown beside
   it on the board, and hovering over any land shows the legions there. With
   a legion selected, each land it can move to shows what it could muster on
