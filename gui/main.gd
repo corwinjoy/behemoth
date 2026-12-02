@@ -9,6 +9,7 @@ extends Control
 const BoardView := preload("res://board_view.gd")
 const BattleView := preload("res://battle_view.gd")
 const Chit := preload("res://chit.gd")
+const ResultView := preload("res://result_view.gd")
 const Marks := preload("res://marks.gd")
 const PLAYER_NAME := ["Red", "Blue", "Green", "Gold", "Black", "Brown"]
 const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("a0a0a0"), Color("b07a4a")]
@@ -45,6 +46,10 @@ var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: wha
 var human_seat := -1
 var last_struck := -1          # the creature the latest strike was aimed at
 var strikes_held := false      # a strike phase has ended: its strikes stay up, and play waits, until dismissed
+var result: Control            # the end of a simulated battle, over the field
+var result_shown := false
+var lab_last := ""             # the battle being fought in the simulator, and who plays it
+var lab_who := 0
 var lab := false               # a battle on its own, from the battle simulator
 var lab_dialog: AcceptDialog
 var lab_text: LineEdit
@@ -136,6 +141,10 @@ func _ready() -> void:
 	battle.unit_clicked.connect(_on_unit_clicked)
 	battle.visible = false
 	table.add_child(battle)
+	result = ResultView.new()
+	result.set_anchors_preset(Control.PRESET_FULL_RECT)
+	result.visible = false
+	table.add_child(result)
 
 	var margin := MarginContainer.new()
 	margin.custom_minimum_size = Vector2(350, 0)
@@ -536,6 +545,10 @@ func _start_battle(scenario: String, who: int) -> void:
 	game = fresh
 	game.set_hints(hints_box.button_pressed)
 	lab = true
+	lab_last = scenario
+	lab_who = who
+	result.visible = false
+	result_shown = false
 	humans = [who == 0 or who == 2, who == 1 or who == 2]
 	human_seat = -1
 	seen.clear()
@@ -550,6 +563,7 @@ func _start_battle(scenario: String, who: int) -> void:
 
 func _new_game() -> void:
 	lab = false
+	result.visible = false
 	game = ClassDB.instantiate("Behemoth")
 	var n := int(count_box.value)
 	var towers := [100, 200, 300, 400, 500, 600]
@@ -972,6 +986,34 @@ func _ask(title: String, yes: String, no: String, text: String, index: int) -> v
 
 # Keeps the battle view's list of this phase's strikes: the strike as it is
 # declared, then its dice once they are rolled, then any carry.
+# The simulated battle is over: who won, with what left, for how many points.
+func _show_result() -> void:
+	result_shown = true
+	var left: Array = [[], []]
+	var alive := [false, false]
+	for l in state["legions"]:
+		if int(l["id"]) < 2:
+			alive[int(l["id"])] = true
+			left[int(l["id"])] = l["creatures"]
+	if alive[0] == alive[1]:
+		result.show_result("Mutual destruction", ["Both legions are gone. Nobody scores."], [], Color(0.7, 0.7, 0.7), false)
+		return
+	var winner := 0 if alive[0] else 1
+	var points := int(state["players"][winner]["score"])
+	var role: String = "attacker" if winner == 0 else "defender"
+	var mine: bool = humans[winner] and not humans[1 - winner]
+	var theirs: bool = humans[1 - winner] and not humans[winner]
+	var title: String = "Victory!" if mine else ("Defeat" if theirs else "The %s wins" % role)
+	var lines: Array = ["%s creature%s left standing" % [left[winner].size(), "" if left[winner].size() == 1 else "s"]]
+	if points > 0:
+		lines.append("%d points scored" % points)
+	elif winner == 1:
+		lines.append("The attacker ran out of time: no points, but the legion is saved")
+	if theirs:
+		lines.append("The %s holds the field." % role)
+	result.show_result(title, lines, left[winner], PLAYER_COLOR[winner], mine or not theirs)
+
+
 func _dismiss_strikes() -> void:
 	strikes_held = false
 	battle.strikes = []
@@ -1081,6 +1123,8 @@ func _refresh() -> void:
 		battle.defender_owner = int(b["defender_owner"])
 		battle.attacker_side = int(b["attacker_side"])
 	_update_panel()
+	if lab and not in_battle and not strikes_held and not result_shown:
+		_show_result()
 
 
 func _status_text() -> String:
@@ -1161,7 +1205,7 @@ func _update_panel() -> void:
 	musters_box.text = ("Mustered this round:\n" + lines) if lines != "" else ""
 
 	# Highlights and the buttons on offer.
-	var mine := _human_to_act()
+	var mine := _human_to_act() and not (lab and not state.has("battle"))  # a simulated battle ends there
 	board.highlight.clear()
 	board.hint_legion = -1
 	board.notes.clear()
@@ -1236,6 +1280,15 @@ func _update_panel() -> void:
 			board.notes[land] = "★ " + String(board.notes.get(land, ""))
 	for child in buttons.get_children():
 		child.queue_free()
+	if lab and not state.has("battle") and not strikes_held:
+		var again := Button.new()
+		again.text = "Fight it again"
+		again.pressed.connect(func() -> void: _start_battle(lab_last, lab_who))
+		buttons.add_child(again)
+		var other := Button.new()
+		other.text = "Choose another battle"
+		other.pressed.connect(func() -> void: lab_dialog.popup_centered(Vector2i(1190, 900)))
+		buttons.add_child(other)
 	if strikes_held:
 		var ok := Button.new()
 		ok.text = "Continue - clear the strikes"

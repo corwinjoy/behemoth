@@ -32,6 +32,9 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   between two copies of that AI (30-55%: hard but winnable; where it is
   close, either side is worth taking). Titan power is
   fixed at 6 and there are no summons or reinforcements yet.
+- **When a simulated battle ends** a panel over the field says who won, shows
+  the creatures left standing and the points scored; if you won, they
+  cheer. "Fight it again" and "Choose another battle" are on the right.
 - **Your own battles**: under the cards is an editor - name, terrain, the
   side the attacker enters by, and the two legions, built by clicking the
   creature palette (left click adds to the attacker, right click to the
