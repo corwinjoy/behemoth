@@ -19,6 +19,7 @@ var highlight: Dictionary = {} # land index -> Color
 var selected_legion := -1
 var muster_hint: Dictionary = {}  # land index -> names of what the selected legion could muster there
 var hover_land := -1
+var hint_legion := -1             # the legion the AI's suggestion is about: its marker is ringed
 var notes: Dictionary = {}        # land index -> short text drawn on it (hints: odds of an attack, the AI's pick)
 var pinned_land := -1             # contents stay shown here (right click)
 var recent: Dictionary = {}       # legion id -> creature it mustered in the last round
@@ -167,6 +168,8 @@ func _draw() -> void:
 			else:
 				draw_rect(rect, PLAYER_COLOR[int(l["owner"]) % 6])
 			draw_rect(rect, Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.8), false, 3.0 if int(l["id"]) == selected_legion else 1.0)
+			if int(l["id"]) == hint_legion:
+				draw_rect(rect.grow(4.0), Color("7df9ff"), false, 3.0)
 			var h := str(l["height"])
 			var fs2 := int(_scale * 0.95)
 			draw_string_outline(font, pos + Vector2(m * 0.62, m * 1.02), h, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, 4, Color.BLACK)

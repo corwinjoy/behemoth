@@ -352,6 +352,12 @@ func _build_split_editor() -> void:
 				if int(l["id"]) == of:
 					split_stay = l["creatures"].duplicate()
 	var actor := int(state["actor"])
+	# With hints: the creatures the AI would move across are ringed, if its suggestion is about this legion.
+	var ai_part: Array = []
+	var ai_here := false
+	if hint >= 0 and (actions[hint]["kind"] == "InitialSplit" or (actions[hint]["kind"] == "Split" and int(actions[hint]["legion"]) == of)):
+		ai_part = actions[hint]["part"].duplicate()
+		ai_here = true
 	var title := Label.new()
 	title.text = "You start in Tower %d (outlined). Divide your starting creatures: click or drag a creature to move it across." % int(state["players"][actor]["tower"]) if setup else "Splitting the legion in %s. Click or drag a creature to move it across." % _land_label_of(of)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -375,8 +381,23 @@ func _build_split_editor() -> void:
 		row.add_child(chits)
 		if setup:  # the lords are not for moving
 			chits.add_child(_chit("Angel" if side == 0 else "Titan", PLAYER_COLOR[actor].darkened(0.4)))
+		var to_ring: Array = ai_part.duplicate()
+		if side == 1:  # those already across need no ring; those across by mistake get none either
+			to_ring = []
+		else:
+			for name in split_go:
+				to_ring.erase(name)
 		for name in names:
 			var chit := _chit(name, PLAYER_COLOR[actor])
+			if to_ring.has(name):
+				to_ring.erase(name)
+				var ring := ReferenceRect.new()
+				ring.border_color = Color("7df9ff")
+				ring.border_width = 3.0
+				ring.editor_only = false
+				ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+				ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				chit.add_child(ring)
 			chit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			chit.gui_input.connect(func(event: InputEvent) -> void:
 				if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -386,6 +407,28 @@ func _build_split_editor() -> void:
 				return {"split_side": side, "name": name}, can_drop, drop)
 			chits.add_child(chit)
 		buttons.add_child(row)
+	if hint >= 0:
+		var note := Label.new()
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.modulate = Color("7df9ff")
+		if ai_here:
+			note.text = "AI: move the ringed creatures to the %s." % ("Titan" if setup else "new legion")
+			var use := Button.new()
+			use.text = "Set up the AI's split"
+			use.pressed.connect(func() -> void:
+				split_stay.append_array(split_go)
+				split_go = []
+				for name in ai_part:
+					split_stay.erase(name)
+					split_go.append(name)
+				split_stay.sort()
+				split_go.sort()
+				_update_panel())
+			buttons.add_child(note)
+			buttons.add_child(use)
+		else:
+			note.text = "AI: it would not split this legion now."
+			buttons.add_child(note)
 	var index := _split_action()
 	var go := Button.new()
 	go.text = "Divide like this" if setup else "Split off the new legion"
@@ -651,6 +694,7 @@ func _update_panel() -> void:
 	# Highlights and the buttons on offer.
 	var mine := _human_to_act()
 	board.highlight.clear()
+	board.hint_legion = -1
 	board.notes.clear()
 	board.muster_hint.clear()
 	board.selected_legion = selected_legion
@@ -730,10 +774,23 @@ func _update_panel() -> void:
 		advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		advice.modulate = Color("7df9ff")
 		advice.text = "AI suggests: " + String(a["text"])
-		if a["kind"] in ["Move", "Split"]:
-			advice.text += " (legion in %s)" % _land_label_of(int(a["legion"]))
+		if a["kind"] in ["Move", "Split", "Muster"] and int(a["legion"]) >= 0:
+			# Say which legion: two can share a land, above all after a split.
+			var id := int(a["legion"])
+			board.hint_legion = id
+			var what: String = game.legion_summary(id)
+			if a["kind"] == "Move":
+				advice.text = "AI suggests: move the legion in %s with %s (ringed) %s" % [_land_label_of(id), what, String(a["text"]).substr(0, 1).to_lower() + String(a["text"]).substr(1)]
+			elif a["kind"] == "Split":
+				advice.text = "AI suggests: from the legion in %s with %s (ringed), split off %s. The rest stays." % [_land_label_of(id), what, ", ".join(a["part"])]
+			else:
+				advice.text += " - the legion with %s (ringed)" % what
 			if state["stage"] == "Move" and selected_legion < 0:
-				board.highlight[_land_of(int(a["legion"]))] = Color("7df9ff")
+				board.highlight[_land_of(id)] = Color("7df9ff")
+		elif a["kind"] == "InitialSplit":
+			advice.text = "AI suggests: with the Titan, %s; the rest with the Angel." % ", ".join(a["part"])
+		elif a["kind"] == "DoneSplitting":
+			advice.text = "AI suggests: no (more) splits."
 		if state["stage"] == "Move" and selected_legion >= 0 and int(a.get("legion", -1)) != selected_legion:
 			advice.text += "\nFor this legion the star marks where the AI would send it; no star: it would leave it."
 		buttons.add_child(advice)
