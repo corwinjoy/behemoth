@@ -577,6 +577,25 @@ stronger opponent, since the fitted model is the weaker estimator (a
 model-only planner wins 30% against two of them) - the lookahead player
 wins 56% of 450 games.
 
+*Twelve candidates instead of six* (`--x candidates=12`). The 12-candidate
+player's share against a 6-candidate lookahead and a planner, 10,000
+three-player games per row (seed 8); the difference's standard error is
+about 0.9 points:
+
+| Rollouts | 12 candidates | 6 candidates | Difference |
+|---|---|---|---|
+| 8 (control: both six) | 42.6 | 43.2 | −0.6 |
+| 8 | 43.0 | 42.0 | +1.0 |
+| 8, doubt 1.5 | 43.8 | 41.3 | +2.5 |
+| 8, doubt 2 | 43.5 | 42.0 | +1.5 |
+| 12 | 44.3 | 41.9 | +2.4 |
+| 16 | 45.4 | 41.6 | +3.8 |
+| 32 | 45.1 | 42.7 | +2.4 |
+
+At 8 rollouts the extra candidates are within noise. From 12 rollouts on
+they help: about +2.9 ± 0.5 points pooled. A stricter doubt at 8 rollouts
+looks better, but only by about one standard error over doubt 1.
+
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better
 than the fixed rule (41.5% against 43.0%), probably because a split pays
