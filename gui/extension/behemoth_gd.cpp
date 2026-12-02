@@ -22,6 +22,7 @@
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
 #include "ai/master_ai.h"
@@ -150,6 +151,57 @@ public:
         undo_.clear();
         known_ = {};
         started_ = true;
+    }
+
+    // A battle on its own, for the battle simulator: the two legions are
+    // put on the first land of the terrain and the battle begins. The
+    // attacker is player 0. False if a name is unknown or a legion is not
+    // of one to seven creatures.
+    bool new_battle(const String& terrain, int side, const PackedStringArray& attacker, const PackedStringArray& defender, int seed) {
+        const int t = bh::find_terrain(terrain.utf8().get_data());
+        if (t < 0 || attacker.size() < 1 || attacker.size() > bh::kMaxLegion || defender.size() < 1 || defender.size() > bh::kMaxLegion) return false;
+        bh::GameState s = bh::new_game({200, 100});
+        int land = 0;
+        while (static_cast<int>(bh::kLands[static_cast<std::size_t>(land)].terrain) != t) ++land;
+        const PackedStringArray* lists[2] = {&attacker, &defender};
+        for (int p = 0; p < 2; ++p) {
+            bh::Legion& l = s.legions[p];
+            l = bh::Legion{};
+            l.owner = static_cast<std::int8_t>(p);
+            l.land = l.start_land = static_cast<std::uint8_t>(land);
+            for (int i = 0; i < lists[p]->size(); ++i) {
+                const int c = bh::find_creature((*lists[p])[i].utf8().get_data());
+                if (c < 0) return false;
+                ++l.creatures[static_cast<std::size_t>(c)];
+            }
+        }
+        const auto entry = static_cast<bh::EntrySide>(side == 1 || side == 5 ? side : 3);
+        s.legions[0].entry_side = static_cast<std::uint8_t>(entry);
+        s.legions[0].moved = true;
+        s.mover = 0;
+        s.turn = 1;
+        s.attacker = 0;
+        s.defender = 1;
+        s.defender_owner = 1;
+        s.battle = bh::start_battle(bh::battle_setup(s, 0, 1, entry));
+        s.battle_units = s.battle.unit_count;
+        s.donor = -1;
+        s.stage = bh::Stage::Battle;
+        state_ = s;
+        rng_.seed(static_cast<std::uint64_t>(seed));
+        estimator_ = std::make_shared<bh::BattleEstimator>(12);
+        ais_.clear();
+        for (int p = 0; p < 2; ++p) {
+            bh::MasterAiConfig config;
+            config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + static_cast<std::uint64_t>(p);
+            config.battle = bh::BattleAiConfig::deep();  // one battle: it can afford to think
+            config.battle.seed = config.seed;
+            ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
+        }
+        undo_.clear();
+        known_ = {};
+        started_ = true;
+        return true;
     }
 
     Dictionary state() const {
@@ -496,6 +548,7 @@ public:
 protected:
     static void _bind_methods() {
         ClassDB::bind_method(D_METHOD("new_game", "towers", "seed"), &Behemoth::new_game);
+        ClassDB::bind_method(D_METHOD("new_battle", "terrain", "side", "attacker", "defender", "seed"), &Behemoth::new_battle);
         ClassDB::bind_method(D_METHOD("state"), &Behemoth::state);
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);

@@ -14,12 +14,18 @@ through one class, `Behemoth`; the scripts themselves know no rules.
     godot --path gui
 
 Pick the number of players and whether to play one seat against the AI,
-watch the AI play itself, or play every seat (hot seat), then *New game*.
+watch the AI play itself, or play every seat yourself, then *New game*.
 
 - **Masterboard**: click one of your legions (outlined in white when it can
   act), then a land outlined in yellow (move) or red (attack). Clicking any
   land shows the legions in it. Choices that are not places - splitting,
   mustering, fleeing, taking an Angel - are buttons on the right.
+- **Battle simulator** (button, top right): any battle on its own. Pick a
+  preset or write one - `plains left A: lion lion ogre | D: troll troll
+  centaur` (terrain, the side the attacker enters by, the two legions) - and
+  choose to attack, defend, play both sides or watch. The AI here plays its
+  slower, stronger game. Titan power is fixed at 6 and there are no
+  summons or reinforcements yet.
 - **Splitting**: click a legion and its creatures appear in two rows, "Stays"
   and "New legion"; click a creature or drag it to move it across, then
   "Split off the new legion". Each legion is split on its own. "Finish
@@ -38,9 +44,9 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   it - each creature and how many of the one before it muster it. The
   "Musters" button shows the whole chart over the board's corner.
 - **The board** uses the terrain pictures of the printed board, without the names
-  (Colossus' artwork) on the terrain colours. Signs on the borders are
-  white on black: an arrow points the way, three arrows are three, a half
-  disc is an arch, a black square a block.
+  (Colossus' artwork) on the terrain colours. Signs are black with a white
+  edge, each land's just inside its own border: an arrow points the way
+  out, three arrows are three, a half ring is an arch, a bar a block.
 - **Looking at other legions**: right-click a land to pin its legions'
   contents on the board (right-click again to unpin). A creature a legion
   mustered in the last round sits on the corner of its marker, and the side

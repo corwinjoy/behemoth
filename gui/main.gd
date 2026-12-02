@@ -41,6 +41,24 @@ var open_box: CheckBox         # show every legion's contents, or only what has 
 var musters_box: RichTextLabel
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
+var lab := false               # a battle on its own, from the battle simulator
+var lab_dialog: AcceptDialog
+var lab_text: LineEdit
+var lab_side: OptionButton
+const LAB_PRESETS := [
+	"plains bottom A: lion lion ogre ogre centaur gargoyle | D: lion lion ogre ogre centaur gargoyle",
+	"plains left A: lion lion centaur centaur ogre angel | D: titan troll troll lion lion ogre ogre",
+	"brush right A: gargoyle gargoyle cyclops cyclops ogre | D: lion lion centaur centaur centaur troll",
+	"marsh bottom A: ogre ogre troll troll centaur | D: lion lion ranger centaur gargoyle",
+	"woods left A: centaur centaur warbear warbear lion | D: ogre ogre troll troll gargoyle gargoyle",
+	"hills bottom A: ogre ogre minotaur minotaur lion | D: centaur centaur lion lion ranger",
+	"desert right A: lion lion griffon griffon ranger ranger | D: troll troll troll cyclops cyclops gorgon",
+	"jungle bottom A: cyclops cyclops behemoth gorgon gorgon gargoyle | D: lion lion ranger ranger minotaur troll troll",
+	"swamp left A: troll troll wyvern wyvern ranger | D: cyclops cyclops gorgon gorgon lion lion",
+	"tundra bottom A: troll troll warbear warbear giant | D: lion lion minotaur minotaur ranger ranger",
+	"mountains right A: titan lion lion minotaur minotaur dragon | D: troll troll ranger ranger warbear warbear",
+	"tower bottom A: angel lion lion ranger ranger troll troll | D: titan warlock centaur gargoyle ogre ogre",
+]
 var hints_box: CheckBox        # show what the AI would do
 var hint := -1                 # the action the AI would take here, or -1
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
@@ -95,16 +113,25 @@ func _ready() -> void:
 	count_box.max_value = 6
 	count_box.value = 3
 	count_box.suffix = "players"
-	count_box.custom_minimum_size = Vector2(120, 0)
+	count_box.custom_minimum_size = Vector2(110, 0)
 	setup.add_child(count_box)
 	mode_box = OptionButton.new()
-	for item in ["You against the AI", "Watch the AI", "Hot seat"]:
+	for item in ["You against the AI", "Watch the AI play", "You play every seat"]:
 		mode_box.add_item(item)
+	mode_box.tooltip_text = "You against the AI: one seat is yours, drawn at random.\nWatch the AI play: every seat is the AI's.\nYou play every seat: all the moves are yours - for trying things out, or for several people at one screen."
 	setup.add_child(mode_box)
 	var start := Button.new()
 	start.text = "New game"
 	start.pressed.connect(_new_game)
 	setup.add_child(start)
+	var lab_button := Button.new()
+	lab_button.text = "Battle simulator"
+	lab_button.tooltip_text = "Set up any battle and play it or watch it"
+	lab_button.pressed.connect(func() -> void: lab_dialog.popup_centered())
+	var setup2 := HBoxContainer.new()  # a second row, so that the panel stays narrow and the board wide
+	panel.add_child(setup2)
+	setup2.add_child(lab_button)
+	_build_lab_dialog()
 	var chart_button := Button.new()
 	chart_button.text = "Musters"
 	chart_button.tooltip_text = "Show or hide the muster chart"
@@ -112,7 +139,7 @@ func _ready() -> void:
 		chart_wanted = not chart_wanted
 		if chart:
 			chart.visible = chart_wanted and not state.has("battle"))
-	setup.add_child(chart_button)
+	setup2.add_child(chart_button)
 	confirm = ConfirmationDialog.new()
 	confirm.title = "End movement?"
 	confirm.ok_button_text = "End movement"
@@ -173,7 +200,69 @@ func _ready() -> void:
 	_new_game()
 
 
+func _build_lab_dialog() -> void:
+	lab_dialog = AcceptDialog.new()
+	lab_dialog.title = "Battle simulator"
+	lab_dialog.ok_button_text = "Fight"
+	lab_dialog.min_size = Vector2(760, 0)
+	var box := VBoxContainer.new()
+	lab_dialog.add_child(box)
+	var help := Label.new()
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.custom_minimum_size = Vector2(740, 0)
+	help.text = "A battle on its own. Pick one below or write your own:\n   <terrain> <left | bottom | right>  A: creature creature ...  |  D: creature creature ...\nThe side is where the attacker enters. One to seven creatures a side; a Titan fights at power 6."
+	box.add_child(help)
+	var presets := OptionButton.new()
+	for line in LAB_PRESETS:
+		presets.add_item(line)
+	box.add_child(presets)
+	lab_text = LineEdit.new()
+	lab_text.text = LAB_PRESETS[0]
+	box.add_child(lab_text)
+	presets.item_selected.connect(func(i: int) -> void: lab_text.text = LAB_PRESETS[i])
+	lab_side = OptionButton.new()
+	for item in ["You attack, the AI defends", "You defend, the AI attacks", "You play both sides", "Watch the AI play both"]:
+		lab_side.add_item(item)
+	box.add_child(lab_side)
+	lab_dialog.confirmed.connect(func() -> void: _start_battle(lab_text.text, lab_side.selected))
+	add_child(lab_dialog)
+
+
+# "plains left A: lion lion | D: troll ogre" -> a battle. Scores and options
+# in the battle lab's notation ("A[300]:", "| summon=angel") are ignored.
+func _start_battle(scenario: String, who: int) -> void:
+	var parts := scenario.split("|")
+	var legions: Array = [PackedStringArray(), PackedStringArray()]
+	var head := PackedStringArray()
+	for side in min(2, parts.size()):
+		var halves := parts[side].split(":")
+		if halves.size() < 2:
+			break
+		if side == 0:
+			head = halves[0].strip_edges().split(" ", false)
+		legions[side] = halves[1].strip_edges().split(" ", false)
+	var entry: int = {"right": 1, "bottom": 3, "left": 5}.get(head[1].to_lower() if head.size() > 1 else "", 3)
+	var fresh: Object = ClassDB.instantiate("Behemoth")
+	if head.is_empty() or not fresh.new_battle(head[0], entry, legions[0], legions[1], randi()):
+		_log("[color=#ff6b5e]Battle simulator: could not read \"%s\" - check the terrain and creature names, one to seven a side.[/color]" % scenario)
+		return
+	game = fresh
+	game.set_hints(hints_box.button_pressed)
+	lab = true
+	humans = [who == 0 or who == 2, who == 1 or who == 2]
+	human_seat = -1
+	seen.clear()
+	log_box.clear()
+	battle.strikes = []
+	battle_terrain = ""
+	steps = 0
+	_deselect()
+	_refresh()
+	_log("Battle simulator: %s" % scenario)
+
+
 func _new_game() -> void:
+	lab = false
 	game = ClassDB.instantiate("Behemoth")
 	var n := int(count_box.value)
 	var towers := [100, 200, 300, 400, 500, 600]
@@ -275,7 +364,7 @@ func _human_to_act() -> bool:
 
 
 func _process(delta: float) -> void:
-	if game == null or state.is_empty() or state["stage"] == "Over" or _human_lost():
+	if game == null or state.is_empty() or state["stage"] == "Over" or _human_lost() or (lab and not state.has("battle")):
 		return
 	var actor := int(state["actor"])
 	# A player's only legal action is taken for them - except ending the
@@ -649,8 +738,8 @@ func _refresh() -> void:
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
 		hint = game.ai_choice()
 	var in_battle := state.has("battle")
-	board.visible = not in_battle
-	battle.visible = in_battle
+	board.visible = not in_battle and not lab
+	battle.visible = in_battle or lab  # the simulator leaves the field as it ended
 	if chart:  # no use in a battle, and the battle wants the room
 		chart.visible = chart_wanted and not in_battle
 	board.legions = state["legions"]
@@ -675,6 +764,17 @@ func _refresh() -> void:
 
 func _status_text() -> String:
 	var stage: String = state["stage"]
+	if lab and not state.has("battle"):
+		var alive := [false, false]
+		for l in state["legions"]:
+			if int(l["id"]) < 2:
+				alive[int(l["id"])] = true
+		var result: String = "both legions destroyed"
+		if alive[0] != alive[1]:
+			result = "the attacker wins, with %d points" % int(state["players"][0]["score"]) if alive[0] else "the defender wins, with %d points" % int(state["players"][1]["score"])
+			if alive[1] and int(state["players"][1]["score"]) == 0:
+				result = "the defender wins - the attacker ran out of time or took nothing with it"
+		return "Battle over: %s" % result
 	if _human_lost() and stage != "Over":
 		return "Game over: you have been eliminated"
 	if stage == "Over":

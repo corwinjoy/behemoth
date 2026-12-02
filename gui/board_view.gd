@@ -137,11 +137,12 @@ func _draw() -> void:
 			ring.append(_polys[i][0])
 			draw_polyline(ring, Color(0, 0, 0, 0.8), 9.0, true)
 			draw_polyline(ring, highlight[i], 5.5, true)
-	# Signs, on the border they lead across: big, white on black, so that a
-	# route can be read at a glance. A block is a square (must leave by it),
-	# an arch a half ring, arrows point the way; three arrows are three.
-	var ink := Color(0.04, 0.04, 0.04)
-	var paper := Color(1, 1, 1, 0.96)
+	# Signs. Each land's are drawn just inside its own border, so that the two
+	# lands that share a border never draw over one another; all in one style,
+	# black with a white edge. An arrow points the way out; three arrows are
+	# three; an arch is a half ring; a block is a bar.
+	var ink := Color(0.05, 0.05, 0.05)
+	var paper := Color(1, 1, 1, 0.95)
 	for i in lands.size():
 		var exits: PackedInt32Array = lands[i]["exits"]
 		var poly: PackedVector2Array = _polys[i]
@@ -153,26 +154,27 @@ func _draw() -> void:
 			var out: Vector2 = ((a + b) / 2.0 - _centers[i]).normalized()
 			var along := (b - a).normalized()
 			var count := 3 if exits[k] == 4 else 1
+			var w := _scale * 0.42
+			var spread: float = min(w * 2.3, a.distance_to(b) * 0.27)
 			for n in count:
-				var mid: Vector2 = a.lerp(b, 0.5 if count == 1 else 0.22 + 0.28 * n) - out * _scale * 0.12
-				var w := _scale * (0.62 if count == 1 else 0.5)
-				var shape: PackedVector2Array
-				if exits[k] == 1:      # block
-					shape = PackedVector2Array([mid - along * w * 0.8 - out * w * 0.55, mid + along * w * 0.8 - out * w * 0.55,
-						mid + along * w * 0.8 + out * w * 0.55, mid - along * w * 0.8 + out * w * 0.55])
-				elif exits[k] == 2:    # arch
-					shape = PackedVector2Array()
+				var mid: Vector2 = (a + b) / 2.0 + along * spread * (n - (count - 1) / 2.0) - out * w * 1.45
+				var shape := PackedVector2Array()
+				if exits[k] == 1:      # block: a bar along the border
+					shape = PackedVector2Array([mid - along * w * 1.3 - out * w * 0.45, mid + along * w * 1.3 - out * w * 0.45,
+						mid + along * w * 1.3 + out * w * 0.45, mid - along * w * 1.3 + out * w * 0.45])
+				elif exits[k] == 2:    # arch: a half ring, open towards the land
 					for step in 9:
 						var t := PI * step / 8.0
-						shape.append(mid - out * w * 0.5 + (along * cos(t) + out * sin(t)) * w * 0.95)
+						shape.append(mid - out * w * 0.5 + (along * cos(t) + out * sin(t)) * w * 1.15)
+					for step in 9:
+						var t := PI * (8 - step) / 8.0
+						shape.append(mid - out * w * 0.5 + (along * cos(t) + out * sin(t)) * w * 0.55)
 				else:                  # arrow(s)
-					shape = PackedVector2Array([mid - along * w * 0.85 - out * w * 0.55, mid + along * w * 0.85 - out * w * 0.55, mid + out * w * 0.95])
-				draw_colored_polygon(shape, paper)
+					shape = PackedVector2Array([mid - along * w - out * w * 0.7, mid + along * w - out * w * 0.7, mid + out * w * 0.9])
 				var edge := shape.duplicate()
 				edge.append(shape[0])
-				draw_polyline(edge, ink, max(2.0, _scale * 0.16), true)
-				if exits[k] == 1:
-					draw_colored_polygon(shape, ink)
+				draw_polyline(edge, paper, max(3.0, _scale * 0.2), true)
+				draw_colored_polygon(shape, ink)
 	# The land's number, on a disc at its top.
 	for i in lands.size():
 		var c: Vector2 = _centers[i]
