@@ -24,6 +24,8 @@ var defender_owner := 1
 var attacker_side := 3
 var highlight_hexes: Dictionary = {}
 var highlight_units: Dictionary = {}
+var hint_hex := -1    # where the AI would move the selected creature
+var hint_unit := -1   # whom it would strike with it
 var strikes: Array = []   # this phase's strikes, for _draw_strikes
 var selected_unit := -1
 var _centers: Array = []
@@ -130,6 +132,8 @@ func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	elif highlight_units.has(id):
 		border = highlight_units[id]
 	draw_rect(rect, border, false, 4.0 if (id == selected_unit or highlight_units.has(id)) else 1.5)
+	if id == hint_unit:
+		draw_rect(rect.grow(6.0), Color("2f8dff"), false, 5.0)
 	# Along the bottom: power-skill as printed on the counter (power is the
 	# dice it strikes with and the hits it takes), and once wounded, hits left.
 	var band := Rect2(rect.position + Vector2(0, rect.size.y * 0.72), Vector2(rect.size.x, rect.size.y * 0.28))
@@ -171,6 +175,11 @@ func _draw() -> void:
 		draw_polyline(outline, Color(0, 0, 0, 0.5), 1.5, true)
 		if highlight_hexes.has(i):
 			draw_polyline(outline, highlight_hexes[i], 6.0, true)
+		if i == hint_hex:
+			var inner := PackedVector2Array()
+			for p in outline:
+				inner.append(p.lerp(_centers[i], 0.12))
+			draw_polyline(inner, Color("2f8dff"), 7.0, true)
 		var fs := int(_radius * 0.2)
 		draw_string(font, _centers[i] + Vector2(-_radius * 0.45, -_radius * 0.62), str(h["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.6))
 		var note := "" if h["terrain"] == "Plains" else String(h["terrain"])

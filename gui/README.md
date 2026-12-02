@@ -80,7 +80,10 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   outlined in light blue; with a legion selected, a star marks where the
   AI would send that legion (by the same lookahead as its overall choice;
   no star means it would leave it), and each land it could attack shows the
-  estimated chance of winning.
+  estimated chance of winning. In a battle, select a creature and the hex the
+  AI would move it to is outlined in blue (its plan for the whole maneuver
+  is made once, so the hexes do not shift as you move); in a strike phase
+  the target it would strike with that creature is ringed in blue.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map. Each counter shows power-skill along the

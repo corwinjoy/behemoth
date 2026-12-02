@@ -584,6 +584,7 @@ Action BattleAi::choose(const BattleState& s) {
     if (s.phase != Phase::Maneuver) return choose_strike(s, config_.strike_depth);
     if (plan_.empty() || !same_point(expected_, s)) {
         plan_ = plan_maneuver(s);
+        maneuver_ = plan_;
         std::reverse(plan_.begin(), plan_.end());
     }
     const Action a = plan_.back();

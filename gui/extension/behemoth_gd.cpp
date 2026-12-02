@@ -411,6 +411,40 @@ public:
 
     void set_hints(bool on) { hints_ = on; }
 
+    // For hints in a battle's maneuver: the AI's whole plan for the side to
+    // move, made once per maneuver so that it does not shift as the player
+    // moves. "moves": unit -> hex for the units it would move and that have
+    // not moved; "next": the legal action that is its next step, or -1.
+    Dictionary battle_hint() {
+        Dictionary d;
+        Dictionary moves;
+        d["next"] = -1;
+        d["moves"] = moves;
+        const bh::GameState& s = state_;
+        if (!started_ || s.stage != bh::Stage::Battle || s.battle.phase != bh::Phase::Maneuver) return d;
+        const int actor = bh::to_act(s);
+        if (actor < 0) return d;
+        const std::uint64_t key = (static_cast<std::uint64_t>(s.turn) << 32) ^ (static_cast<std::uint64_t>(s.legions[s.attacker].land) << 16) ^
+                                  (static_cast<std::uint64_t>(s.battle.round) << 8) ^ static_cast<std::uint64_t>(s.battle.active);
+        if (key != battle_plan_key_) {
+            ais_[static_cast<std::size_t>(actor)]->choose(s);
+            battle_plan_ = ais_[static_cast<std::size_t>(actor)]->battle_ai().maneuver();
+            battle_plan_key_ = key;
+        }
+        bh::legal_actions(s, actions_);
+        for (const bh::Action& step : battle_plan_) {
+            int index = -1;
+            for (std::size_t i = 0; i < actions_.size(); ++i)
+                if (actions_[i].kind == bh::GameAction::Battle && actions_[i].battle == step) index = static_cast<int>(i);
+            if (step.kind == bh::Action::Move && !s.battle.units[step.unit].moved) moves[step.unit] = step.target;
+            if (index >= 0 && int(d["next"]) < 0 && step.kind != bh::Action::DoneManeuver) d["next"] = index;
+        }
+        if (int(d["next"]) < 0)  // nothing of the plan is left to do (or possible): it would stop
+            for (std::size_t i = 0; i < actions_.size(); ++i)
+                if (actions_[i].kind == bh::GameAction::Battle && actions_[i].battle.kind == bh::Action::DoneManeuver) d["next"] = static_cast<int>(i);
+        return d;
+    }
+
     // The action that moves `legion` where the AI would have it go, or -1 if
     // it would leave it. The same lookahead as ai_choice(), for one legion.
     int legion_hint(int legion) {
@@ -553,6 +587,7 @@ protected:
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
         ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);
+        ClassDB::bind_method(D_METHOD("battle_hint"), &Behemoth::battle_hint);
         ClassDB::bind_method(D_METHOD("legion_hint", "legion"), &Behemoth::legion_hint);
         ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
@@ -570,6 +605,8 @@ protected:
 private:
     bool started_ = false;
     bool hints_ = false;
+    std::vector<bh::Action> battle_plan_;  // the AI's maneuver for battle_hint, and the maneuver it is for
+    std::uint64_t battle_plan_key_ = ~0ull;
     bh::GameState state_{};
     std::vector<bh::GameState> undo_;
     using Known = std::array<bh::Counts, bh::kMaxLegions>;

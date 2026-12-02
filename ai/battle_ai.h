@@ -79,6 +79,9 @@ public:
     // config.scorer is not used.
     void set_stakes(const Stakes& stakes) { stakes_ = stakes; }
 
+    // The whole maneuver last planned by choose(), in order (for hints).
+    const std::vector<Action>& maneuver() const { return maneuver_; }
+
     // Heuristic value of an unfinished position for `me`, in the scorer's units.
     double evaluate(const BattleState& state, Side me, const Style& style = {}) const;
 
@@ -101,6 +104,7 @@ private:
     std::mt19937_64 rng_;
     // The rest of the maneuver planned at its start, and the state each step expects.
     std::vector<Action> plan_;
+    std::vector<Action> maneuver_;
     BattleState expected_{};
 };
 

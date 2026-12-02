@@ -61,6 +61,7 @@ const LAB_PRESETS := [
 	"tower bottom A: angel lion lion ranger ranger troll troll | D: titan warlock centaur gargoyle ogre ogre",
 ]
 var hints_box: CheckBox        # show what the AI would do
+var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var hint := -1                 # the action the AI would take here, or -1
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
@@ -749,8 +750,15 @@ func _refresh() -> void:
 	# What the AI would do in the player's place (the lookahead's choice: a moment's thought).
 	hint = -1
 	legion_hints.clear()
+	battle_moves = {}
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
-		hint = game.ai_choice()
+		if state.has("battle") and not state["battle"]["striking"]:
+			# A maneuver: the AI's whole plan, fixed for the phase, so that every creature has its place.
+			var plan: Dictionary = game.battle_hint()
+			hint = int(plan["next"])
+			battle_moves = plan["moves"]
+		else:
+			hint = game.ai_choice()
 	var in_battle := state.has("battle")
 	# The simulator leaves the field as it ended; so does a strike phase being read.
 	board.visible = not in_battle and not lab and not strikes_held
@@ -864,6 +872,11 @@ func _update_panel() -> void:
 	battle.highlight_hexes.clear()
 	battle.highlight_units.clear()
 	battle.selected_unit = selected_unit
+	# Hints for the creature selected: where the AI would move it, or whom it would strike with it, in blue.
+	battle.hint_hex = int(battle_moves.get(selected_unit, -1)) if selected_unit >= 0 else -1
+	battle.hint_unit = -1
+	if hint >= 0 and selected_unit >= 0 and actions[hint]["kind"] == "Strike" and int(actions[hint]["unit"]) == selected_unit:
+		battle.hint_unit = int(actions[hint]["target"])
 	var shown: Array = []
 	if mine and state["stage"] == "Setup":  # no legions yet: show where this player starts
 		var label := int(state["players"][int(state["actor"])]["tower"])

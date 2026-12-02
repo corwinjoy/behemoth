@@ -201,7 +201,7 @@ func _draw() -> void:
 		if not by_land.has(l["land"]):
 			by_land[l["land"]] = []
 		by_land[l["land"]].append(l)
-	var m := _scale * 1.9
+	var m := _scale * 2.2
 	for land_index in by_land:
 		var stack: Array = by_land[land_index]
 		for n in stack.size():
@@ -209,10 +209,10 @@ func _draw() -> void:
 			var pos: Vector2 = Vector2(_centers[land_index]) + Vector2((n - (stack.size() - 1) / 2.0) * m * 0.8, 0) - Vector2(m, m) / 2.0
 			var rect := Rect2(pos, Vector2(m, m))
 			var tex := _texture("res://assets/markers/%s%02d.png" % [MARKER_SET[int(l["owner"]) % 6], (int(l["id"]) % 12) + 1])
+			# A solid counter in the player's colour, its emblem in black on top.
+			draw_rect(rect, PLAYER_COLOR[int(l["owner"]) % 6].lightened(0.15))
 			if tex:
-				draw_texture_rect(tex, rect, false, PLAYER_COLOR[int(l["owner"]) % 6].lightened(0.25))
-			else:
-				draw_rect(rect, PLAYER_COLOR[int(l["owner"]) % 6])
+				draw_texture_rect(tex, rect.grow(-m * 0.06), false, Color(0, 0, 0, 0.9))
 			draw_rect(rect, Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.8), false, 3.0 if int(l["id"]) == selected_legion else 1.0)
 			if int(l["id"]) == hint_legion:
 				draw_rect(rect.grow(4.0), Color("7df9ff"), false, 3.0)

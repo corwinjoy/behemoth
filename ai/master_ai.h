@@ -74,6 +74,7 @@ public:
     // The planner's view of the moves on offer, best first, with what each
     // gains over the legion staying put (for hints; choose() may look further).
     void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
+    const BattleAi& battle_ai() const { return battle_; }
     // For hints, in the movement phase: the best move for one legion, by the
     // same lookahead as choose(). False if it is best left where it is.
     bool best_move_for(const GameState& s, int legion, GameAction& out);
