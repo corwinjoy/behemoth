@@ -88,7 +88,14 @@ const LAB_BATTLES := [
 		"line": "plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre",
 		"blurb": "Open ground and nothing to hide behind. An Angel flies over the line and three Rangers shoot past it; keep both off the Titan for seven rounds. The defender all but never wins by killing - only by lasting."},
 ]
-var lab_choice := 0
+const LAB_TERRAINS := ["Brush", "Desert", "Hills", "Jungle", "Marsh", "Mountains", "Plains", "Swamp", "Tower", "Tundra", "Woods"]
+var lab_grid: GridContainer
+var lab_title: LineEdit
+var lab_terrain: OptionButton
+var lab_entry: OptionButton
+var lab_rows: Array = []        # the editor's two rows of counters
+var lab_legions: Array = [[], []]
+var lab_saved: Array = []       # the player's own battles: {"title", "line", "who"}
 var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var hint := -1                 # the action the AI would take here, or -1
@@ -106,6 +113,7 @@ var steps := 0
 
 
 func _ready() -> void:
+	Marks.info = ClassDB.instantiate("Behemoth").creatures()
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(row)
@@ -218,7 +226,6 @@ func _ready() -> void:
 	log_box.custom_minimum_size = Vector2(0, 210)
 	panel.add_child(log_box)
 
-	Marks.info = ClassDB.instantiate("Behemoth").creatures()
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
 		if args[i] == "--shot" and i + 1 < args.size():
@@ -241,78 +248,193 @@ func _build_lab_dialog() -> void:
 	lab_dialog.add_child(box)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(1160, 420)
+	scroll.custom_minimum_size = Vector2(1160, 300)
 	box.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
-	var cards: Array = []
-	var pick := func(i: int) -> void:
-		lab_choice = i
-		lab_text.text = LAB_BATTLES[i]["line"]
-		lab_side.select(int(LAB_BATTLES[i]["who"]))
-		for k in cards.size():
-			cards[k].self_modulate = Color(1.6, 1.6, 1.2) if k == i else Color(1, 1, 1)
-	for i in LAB_BATTLES.size():
-		var b: Dictionary = LAB_BATTLES[i]
-		var terrain: String = String(b["line"]).split(" ")[0].capitalize()
-		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(376, 200)
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.gui_input.connect(func(event: InputEvent) -> void:
-			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-				pick.call(i)
-				if event.double_click:
-					lab_dialog.hide()
-					_start_battle(lab_text.text, lab_side.selected))
-		var column := VBoxContainer.new()
-		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(column)
-		var head := HBoxContainer.new()
-		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var swatch := ColorRect.new()  # the terrain: its colour and its picture
-		swatch.color = BoardView.TERRAIN_COLOR.get(terrain, Color.GRAY)
-		swatch.custom_minimum_size = Vector2(64, 46)
-		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if ResourceLoader.exists("res://assets/lands/%s_icon.png" % terrain):
-			var icon := TextureRect.new()
-			icon.texture = load("res://assets/lands/%s_icon.png" % terrain)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-			icon.modulate = Color(0, 0, 0, 0.65)
-			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			swatch.add_child(icon)
-		head.add_child(swatch)
-		var title := Label.new()
+	lab_grid = GridContainer.new()
+	lab_grid.columns = 3
+	lab_grid.add_theme_constant_override("h_separation", 8)
+	lab_grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(lab_grid)
+
+	# The editor: build a battle of your own, keep it, pass it on.
+	var editor := PanelContainer.new()
+	box.add_child(editor)
+	var form := VBoxContainer.new()
+	editor.add_child(form)
+	var top := HBoxContainer.new()
+	form.add_child(top)
+	var heading := Label.new()
+	heading.text = "Your own battle:"
+	top.add_child(heading)
+	lab_title = LineEdit.new()
+	lab_title.placeholder_text = "a name for it"
+	lab_title.custom_minimum_size = Vector2(240, 0)
+	top.add_child(lab_title)
+	lab_terrain = OptionButton.new()
+	for name in LAB_TERRAINS:
+		lab_terrain.add_item(name)
+	lab_terrain.item_selected.connect(func(_i: int) -> void: _lab_to_text())
+	top.add_child(lab_terrain)
+	lab_entry = OptionButton.new()
+	for name in ["attacker enters from the left", "attacker enters from below", "attacker enters from the right"]:
+		lab_entry.add_item(name)
+	lab_entry.item_selected.connect(func(_i: int) -> void: _lab_to_text())
+	top.add_child(lab_entry)
+	for item in [["Save", _lab_save, "Keep this battle: it joins the cards above (stored in %s)" % ProjectSettings.globalize_path("user://battles.json")],
+			["Copy to share", _lab_copy, "Copy this battle as one line of text to send to someone"],
+			["Paste", _lab_paste, "Take a battle from the clipboard: a line someone sent you"]]:
+		var button := Button.new()
+		button.text = item[0]
+		button.pressed.connect(item[1])
+		button.tooltip_text = item[2]
+		top.add_child(button)
+	for side in 2:
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(0, 40)
+		var tag := Label.new()
+		tag.text = "Attacker (click to remove):" if side == 0 else "Defender (click to remove):"
+		tag.custom_minimum_size = Vector2(190, 0)
+		row.add_child(tag)
+		var chits := HBoxContainer.new()
+		chits.add_theme_constant_override("separation", 2)
+		row.add_child(chits)
+		lab_rows.append(chits)
+		form.add_child(row)
+	var palette_row := HBoxContainer.new()
+	var palette_tag := Label.new()
+	palette_tag.text = "Add: left click to the attacker,\nright click to the defender"
+	palette_tag.add_theme_font_size_override("font_size", 12)
+	palette_tag.custom_minimum_size = Vector2(190, 0)
+	palette_row.add_child(palette_tag)
+	var palette := HFlowContainer.new()
+	palette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	palette.add_theme_constant_override("h_separation", 2)
+	var names: Array = Marks.info.keys()
+	names.sort_custom(func(a: String, b: String) -> bool:
+		return int(Marks.info[a]["power"]) * int(Marks.info[a]["skill"]) < int(Marks.info[b]["power"]) * int(Marks.info[b]["skill"]))
+	for name in names:
+		var chit := _chit(name, Color(0.3, 0.3, 0.3))
+		chit.custom_minimum_size = Vector2(38, 38)
+		chit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		chit.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+				var side := 0 if event.button_index == MOUSE_BUTTON_LEFT else 1
+				if lab_legions[side].size() < 7:
+					lab_legions[side].append(String(name).to_lower())
+					_lab_to_text())
+		palette.add_child(chit)
+	palette_row.add_child(palette)
+	form.add_child(palette_row)
+
+	var help := Label.new()
+	help.text = "Click a card (double-click to start it), build a battle above, or type one:  <terrain> <left | bottom | right>  A: creature ...  |  D: creature ...   One to seven creatures a side."
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.custom_minimum_size = Vector2(1150, 0)  # an autowrapped label with no width asks for endless height
+	help.add_theme_font_size_override("font_size", 12)
+	box.add_child(help)
+	lab_text = LineEdit.new()
+	lab_text.text_submitted.connect(func(_t: String) -> void: _lab_from_text())
+	lab_text.focus_exited.connect(_lab_from_text)
+	box.add_child(lab_text)
+	lab_side = OptionButton.new()
+	for item in ["You attack, the AI defends", "You defend, the AI attacks", "You play both sides", "Watch the AI play both"]:
+		lab_side.add_item(item)
+	box.add_child(lab_side)
+	if FileAccess.file_exists("user://battles.json"):
+		var stored: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://battles.json"))
+		if stored is Array:
+			lab_saved = stored
+	_lab_rebuild_cards()
+	_lab_pick(LAB_BATTLES[0])
+	lab_dialog.confirmed.connect(func() -> void: _start_battle(lab_text.text, lab_side.selected))
+	add_child(lab_dialog)
+
+
+# The cards: the battles that come with the game, then the player's own.
+func _lab_rebuild_cards() -> void:
+	for child in lab_grid.get_children():
+		child.queue_free()
+	for b in LAB_BATTLES:
+		lab_grid.add_child(_lab_card(b, -1))
+	for i in lab_saved.size():
+		lab_grid.add_child(_lab_card(lab_saved[i], i))
+
+
+func _lab_pick(b: Dictionary) -> void:
+	lab_text.text = b["line"]
+	lab_title.text = b["title"] if not b.has("odds") else ""
+	lab_side.select(int(b.get("who", 0)))
+	_lab_from_text()
+
+
+func _lab_card(b: Dictionary, saved_index: int) -> Control:
+	var parsed := _lab_parse(b["line"])
+	var terrain: String = String(parsed["terrain"]).capitalize()
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(376, 150)
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_lab_pick(b)
+			if event.double_click:
+				lab_dialog.hide()
+				_start_battle(lab_text.text, lab_side.selected))
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(column)
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	var swatch := ColorRect.new()  # the terrain: its colour and its picture
+	swatch.color = BoardView.TERRAIN_COLOR.get(terrain, Color.GRAY)
+	swatch.custom_minimum_size = Vector2(64, 46)
+	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists("res://assets/lands/%s_icon.png" % terrain):
+		var icon := TextureRect.new()
+		icon.texture = load("res://assets/lands/%s_icon.png" % terrain)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon.modulate = Color(0, 0, 0, 0.65)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		swatch.add_child(icon)
+	head.add_child(swatch)
+	var title := Label.new()
+	if b.has("odds"):
 		var odds := int(b["odds"])
-		var role: String = "attacking" if int(b["who"]) == 0 else "defending"
-		title.text = "%s  (%s)\nYou %s: %d%% - %s" % [b["title"], terrain, "attack" if role == "attacking" else "defend", odds, "close, either side works" if odds >= 40 else "uphill"]
-		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		title.custom_minimum_size = Vector2(296, 0)
-		title.add_theme_font_size_override("font_size", 14)
-		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		head.add_child(title)
-		column.add_child(head)
-		var halves := String(b["line"]).split("|")
-		for side in 2:
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 2)
-			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var tag := Label.new()
-			tag.text = "Attack" if side == 0 else "Defend"
-			tag.custom_minimum_size = Vector2(52, 0)
-			tag.add_theme_font_size_override("font_size", 12)
-			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(tag)
-			for name in halves[side].split(":")[1].strip_edges().split(" ", false):
-				var chit := _chit(String(name).capitalize(), PLAYER_COLOR[side])
-				chit.custom_minimum_size = Vector2(36, 36)
-				chit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				row.add_child(chit)
-			column.add_child(row)
+		title.text = "%s  (%s)\nYou %s: %d%% - %s" % [b["title"], terrain, "attack" if int(b["who"]) == 0 else "defend", odds, "close, either side works" if odds >= 40 else "uphill"]
+	else:
+		title.text = "%s  (%s)\nyour own" % [b["title"], terrain]
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size = Vector2(250 if saved_index >= 0 else 296, 0)
+	title.add_theme_font_size_override("font_size", 14)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(title)
+	if saved_index >= 0:
+		var remove := Button.new()
+		remove.text = "Delete"
+		remove.pressed.connect(func() -> void:
+			lab_saved.remove_at(saved_index)
+			_lab_store()
+			_lab_rebuild_cards())
+		head.add_child(remove)
+	column.add_child(head)
+	for side in 2:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 2)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tag := Label.new()
+		tag.text = "Attack" if side == 0 else "Defend"
+		tag.custom_minimum_size = Vector2(52, 0)
+		tag.add_theme_font_size_override("font_size", 12)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(tag)
+		for name in parsed["legions"][side]:
+			var chit := _chit(String(name).capitalize(), PLAYER_COLOR[side])
+			chit.custom_minimum_size = Vector2(36, 36)
+			chit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(chit)
+		column.add_child(row)
+	if b.has("blurb"):
 		var blurb := Label.new()
 		blurb.text = b["blurb"]
 		blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -321,30 +443,14 @@ func _build_lab_dialog() -> void:
 		blurb.modulate = Color(1, 1, 1, 0.8)
 		blurb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		column.add_child(blurb)
-		grid.add_child(card)
-		cards.append(card)
-	var help := Label.new()
-	help.text = "Click a battle (double-click to start it), or write your own:  <terrain> <left | bottom | right>  A: creature ...  |  D: creature ...   - the side is where the attacker enters; one to seven creatures each."
-	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.custom_minimum_size = Vector2(1150, 0)  # an autowrapped label with no width asks for endless height
-	help.add_theme_font_size_override("font_size", 12)
-	box.add_child(help)
-	lab_text = LineEdit.new()
-	box.add_child(lab_text)
-	lab_side = OptionButton.new()
-	for item in ["You attack, the AI defends", "You defend, the AI attacks", "You play both sides", "Watch the AI play both"]:
-		lab_side.add_item(item)
-	box.add_child(lab_side)
-	pick.call(0)
-	lab_dialog.confirmed.connect(func() -> void: _start_battle(lab_text.text, lab_side.selected))
-	add_child(lab_dialog)
+	return card
 
 
-# "plains left A: lion lion | D: troll ogre" -> a battle. Scores and options
-# in the battle lab's notation ("A[300]:", "| summon=angel") are ignored.
-func _start_battle(scenario: String, who: int) -> void:
-	var parts := scenario.split("|")
-	var legions: Array = [PackedStringArray(), PackedStringArray()]
+# "plains left A: lion lion | D: troll ogre" taken apart. Scores and options in
+# the battle lab's notation ("A[300]:", "| summon=angel") are ignored.
+func _lab_parse(line: String) -> Dictionary:
+	var parts := line.split("|")
+	var legions: Array = [[], []]
 	var head := PackedStringArray()
 	for side in min(2, parts.size()):
 		var halves := parts[side].split(":")
@@ -352,10 +458,78 @@ func _start_battle(scenario: String, who: int) -> void:
 			break
 		if side == 0:
 			head = halves[0].strip_edges().split(" ", false)
-		legions[side] = halves[1].strip_edges().split(" ", false)
-	var entry: int = {"right": 1, "bottom": 3, "left": 5}.get(head[1].to_lower() if head.size() > 1 else "", 3)
+		for name in halves[1].strip_edges().split(" ", false):
+			legions[side].append(String(name).to_lower())
+	return {"terrain": head[0].to_lower() if head.size() > 0 else "", "side": head[1].to_lower() if head.size() > 1 else "bottom", "legions": legions}
+
+
+# The line of text is the battle; the editor shows it and rewrites it.
+func _lab_from_text() -> void:
+	var parsed := _lab_parse(lab_text.text)
+	lab_legions = parsed["legions"]
+	var t := LAB_TERRAINS.find(String(parsed["terrain"]).capitalize())
+	if t >= 0:
+		lab_terrain.select(t)
+	lab_entry.select(max(0, ["left", "bottom", "right"].find(parsed["side"])))
+	for side in 2:
+		for child in lab_rows[side].get_children():
+			child.queue_free()
+		for k in lab_legions[side].size():
+			var name: String = String(lab_legions[side][k]).capitalize()
+			var chit := _chit(name, PLAYER_COLOR[side])
+			chit.custom_minimum_size = Vector2(38, 38)
+			chit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			chit.gui_input.connect(func(event: InputEvent) -> void:
+				if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+					lab_legions[side].remove_at(k)
+					_lab_to_text())
+			lab_rows[side].add_child(chit)
+
+
+func _lab_to_text() -> void:
+	lab_text.text = "%s %s A: %s | D: %s" % [LAB_TERRAINS[lab_terrain.selected].to_lower(), ["left", "bottom", "right"][lab_entry.selected],
+		" ".join(lab_legions[0]), " ".join(lab_legions[1])]
+	_lab_from_text()
+
+
+func _lab_store() -> void:
+	var file := FileAccess.open("user://battles.json", FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(lab_saved, "  "))
+
+
+func _lab_save() -> void:
+	var parsed := _lab_parse(lab_text.text)
+	if parsed["legions"][0].is_empty() or parsed["legions"][1].is_empty():
+		return
+	lab_saved.append({"title": lab_title.text if lab_title.text.strip_edges() != "" else "Battle %d" % (lab_saved.size() + 1), "line": lab_text.text, "who": lab_side.selected})
+	_lab_store()
+	_lab_rebuild_cards()
+
+
+# One line of text carries a battle: "<name> :: <battle>".
+func _lab_copy() -> void:
+	DisplayServer.clipboard_set("%s :: %s" % [lab_title.text if lab_title.text.strip_edges() != "" else "Battle", lab_text.text])
+
+
+func _lab_paste() -> void:
+	var text := DisplayServer.clipboard_get().strip_edges()
+	if text == "":
+		return
+	var pieces := text.split("::")
+	lab_text.text = pieces[pieces.size() - 1].strip_edges()
+	if pieces.size() > 1:
+		lab_title.text = pieces[0].strip_edges()
+	_lab_from_text()
+
+
+# "plains left A: lion lion | D: troll ogre" -> a battle. Scores and options
+# in the battle lab's notation ("A[300]:", "| summon=angel") are ignored.
+func _start_battle(scenario: String, who: int) -> void:
+	var parsed := _lab_parse(scenario)
+	var entry: int = {"right": 1, "bottom": 3, "left": 5}.get(parsed["side"], 3)
 	var fresh: Object = ClassDB.instantiate("Behemoth")
-	if head.is_empty() or not fresh.new_battle(head[0], entry, legions[0], legions[1], randi()):
+	if parsed["terrain"] == "" or not fresh.new_battle(parsed["terrain"], entry, PackedStringArray(parsed["legions"][0]), PackedStringArray(parsed["legions"][1]), randi()):
 		_log("[color=#ff6b5e]Battle simulator: could not read \"%s\" - check the terrain and creature names, one to seven a side.[/color]" % scenario)
 		return
 	game = fresh

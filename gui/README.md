@@ -32,6 +32,14 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   between two copies of that AI (30-55%: hard but winnable; where it is
   close, either side is worth taking). Titan power is
   fixed at 6 and there are no summons or reinforcements yet.
+- **Your own battles**: under the cards is an editor - name, terrain, the
+  side the attacker enters by, and the two legions, built by clicking the
+  creature palette (left click adds to the attacker, right click to the
+  defender; click a creature in a legion to take it out). "Save" keeps the
+  battle as a card of its own (in `battles.json` in Godot's user data
+  folder; "Delete" on the card removes it). "Copy to share" puts it on the
+  clipboard as one line - `Hydra in the reeds :: swamp right A: hydra troll
+  troll | D: ranger ranger ranger` - and "Paste" takes such a line in.
 - **Battlefield terrain** is drawn as on the printed battlelands (Colossus'
   artwork and the rulebook's signs): each hazard hex has its own pattern,
   and hexside hazards run along the edge of the higher hex - hatching for a
