@@ -28,6 +28,7 @@ var pinned_land := -1             # contents stay shown here (right click)
 var recent: Dictionary = {}       # legion id -> creature it mustered in the last round
 var hidden_owner := {}            # owners whose legions are shown only as far as known
 var known: Dictionary = {}        # legion id -> Array of creature names known to be in it
+var guess: Dictionary = {}        # legion id -> Array of creature names thought likeliest to be the rest
 var _polys: Array = []         # per land: PackedVector2Array
 var _centers: Array = []
 var _scale := 16.0
@@ -285,10 +286,12 @@ func _draw() -> void:
 # A legion's creatures in a row, on a plate of its owner's colour.
 func _draw_contents(l: Dictionary, row: int) -> void:
 	var creatures: Array = l["creatures"]
+	var guessed_from := 99  # from here on the creatures are guesses
 	if hidden_owner.has(int(l["owner"])):  # what has been seen, and blanks for the rest
 		var seen: Array = known.get(int(l["id"]), [])
-		creatures = seen.duplicate()
-		for k in int(l["height"]) - seen.size():
+		creatures = seen + guess.get(int(l["id"]), [])
+		guessed_from = seen.size()
+		for k in int(l["height"]) - creatures.size():
 			creatures.append("")
 	var cs: float = clamp(_scale * 2.4, 34.0, 56.0)
 	var plate := Vector2(cs * creatures.size() + 8.0, cs + 8.0)
@@ -306,6 +309,9 @@ func _draw_contents(l: Dictionary, row: int) -> void:
 			draw_rect(cell, Color.WHITE)
 			draw_texture_rect(tex, cell, false)
 			Marks.band_for(self, cell, creatures[k], get_theme_default_font())
+			if k >= guessed_from:  # a guess: dimmed, with a question mark
+				draw_rect(cell, Color(0.1, 0.1, 0.1, 0.45))
+				draw_string(get_theme_default_font(), cell.position + Vector2(cs * 0.62, cs * 0.36), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(cs * 0.4), Color(1, 0.9, 0.3))
 		else:
 			draw_rect(cell, Color(0.2, 0.2, 0.2))
 			draw_string(get_theme_default_font(), cell.position + Vector2(cs * 0.3, cs * 0.68), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(cs * 0.6), Color(1, 1, 1, 0.8))

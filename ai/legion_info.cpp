@@ -1,6 +1,7 @@
 #include "ai/legion_info.h"
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace bh {
@@ -34,6 +35,48 @@ std::pair<int, int> shown_to_muster(const Legion& l, Terrain terrain, int creatu
     return {-1, 0};
 }
 
+namespace {
+
+// The part of `parent` a sensible player splits off, `k` creatures (k up to
+// 3): the least valuable, a matched pair before a broken one, never a lord.
+// False if there is no such part.
+bool sensible_part(const Counts& parent, int k, Counts& part) {
+    if (k < 1 || k > 3) return false;
+    const auto value = [](int c) {
+        const CreatureInfo& x = kCreatures[at(c)];
+        return x.power * x.skill * (1 + (x.flies ? 0.25 : 0) + (x.rangestrikes ? 0.25 : 0));
+    };
+    double best = -1e300;
+    bool found = false;
+    Counts take{};
+    // Every multiset of k non-lords the parent holds, by recursion over creatures.
+    const auto search = [&](auto& self, int c, int left) -> void {
+        if (left == 0) {
+            double score = 0;
+            bool pair = false;
+            for (int d = 0; d < kCreatureCount; ++d) {
+                score -= take[at(d)] * value(d);
+                pair |= take[at(d)] >= 2;
+                if (take[at(d)] == 1 && parent[at(d)] == 2) score -= 10;  // breaks up a pair
+            }
+            if (pair) score += 20;
+            if (score > best) best = score, part = take, found = true;
+            return;
+        }
+        if (c >= kCreatureCount) return;
+        const int most = is_lord(c) ? 0 : std::min<int>(parent[at(c)], left);
+        for (int n = most; n >= 0; --n) {
+            take[at(c)] = static_cast<std::uint8_t>(n);
+            self(self, c + 1, left - n);
+        }
+        take[at(c)] = 0;
+    };
+    search(search, 0, k);
+    return found;
+}
+
+}  // namespace
+
 bool LegionTracker::exact(int legion) const { return least_[at(legion)] == most_[at(legion)]; }
 
 void LegionTracker::reveal(const GameState& s, int legion) {
@@ -44,6 +87,7 @@ void LegionTracker::reveal(const GameState& s, int legion) {
         pooled_[at(legion)] = false;
     }
     least_[at(legion)] = most_[at(legion)] = l.creatures;
+    guess_[at(legion)] = l.creatures, guessed_[at(legion)] = true;
 }
 
 void LegionTracker::change(int legion, int owner, int creature, int by) {
@@ -52,6 +96,11 @@ void LegionTracker::change(int legion, int owner, int creature, int by) {
     lo = static_cast<std::uint8_t>(std::max(0, lo + by));
     hi = static_cast<std::uint8_t>(std::max(0, hi + by));
     if (pooled_[at(legion)]) total_[at(owner)][at(creature)] += by;
+    if (guessed_[at(legion)]) {
+        const int g = guess_[at(legion)][at(creature)] + by;
+        if (g < 0) guessed_[at(legion)] = false;
+        else guess_[at(legion)][at(creature)] = static_cast<std::uint8_t>(g);
+    }
 }
 
 void LegionTracker::tighten(const GameState& s) {
@@ -116,6 +165,21 @@ void LegionTracker::observe(const GameState& before, const GameAction& a, const 
         const int parent = a.legion;
         const int hp = before.legions[parent].height();
         const Counts lo = least_[at(parent)], hi = most_[at(parent)];
+        // The guess: what was known or guessed of the parent, split sensibly.
+        const bool known = exact(parent) || guessed_[at(parent)];
+        const Counts whole = exact(parent) ? lo : guess_[at(parent)];
+        guessed_[at(parent)] = false;
+        for (int i = 0; i < kMaxLegions; ++i) {
+            if (!created(i) || !known) continue;
+            const int hj = after.legions[i].height();
+            Counts small{};
+            if (!sensible_part(whole, std::min(hj, hp - hj), small)) continue;
+            Counts big = whole;
+            for (int c = 0; c < kCreatureCount; ++c) big[at(c)] = static_cast<std::uint8_t>(big[at(c)] - small[at(c)]);
+            const bool child_small = hj <= hp - hj;
+            guess_[at(i)] = child_small ? small : big, guessed_[at(i)] = true;
+            guess_[at(parent)] = child_small ? big : small, guessed_[at(parent)] = true;
+        }
         if (!pooled_[at(parent)]) {  // it was known whole: now the two parts are pooled together
             for (int c = 0; c < kCreatureCount; ++c) total_[at(before.legions[parent].owner)][at(c)] += lo[at(c)];
             pooled_[at(parent)] = true;
@@ -149,8 +213,10 @@ void LegionTracker::observe(const GameState& before, const GameAction& a, const 
             for (int c = 0; c < kCreatureCount; ++c) {
                 least_[at(into)][at(c)] = static_cast<std::uint8_t>(least_[at(into)][at(c)] + least_[at(j)][at(c)]);
                 most_[at(into)][at(c)] = static_cast<std::uint8_t>(most_[at(into)][at(c)] + most_[at(j)][at(c)]);
+                guess_[at(into)][at(c)] = static_cast<std::uint8_t>(guess_[at(into)][at(c)] + guess_[at(j)][at(c)]);
             }
-            pooled_[at(j)] = false;
+            guessed_[at(into)] = guessed_[at(into)] && guessed_[at(j)];
+            pooled_[at(j)] = false, guessed_[at(j)] = false;
             least_[at(j)] = most_[at(j)] = {};
         }
         tighten(after);
@@ -197,7 +263,7 @@ void LegionTracker::observe(const GameState& before, const GameAction& a, const 
                 else
                     total_known_[at(p)] = false;
             }
-            pooled_[at(i)] = false;
+            pooled_[at(i)] = guessed_[at(i)] = false;
             least_[at(i)] = most_[at(i)] = {};
             continue;
         }
@@ -219,8 +285,34 @@ void LegionTracker::observe(const GameState& before, const GameAction& a, const 
     tighten(after);
 }
 
-GameState LegionTracker::sample(const GameState& actual, std::mt19937_64& rng) const {
+GameState LegionTracker::sample(const GameState& actual, std::mt19937_64& rng, double habit, double trust) const {
+    if (habit <= 0) return draw(actual, rng, trust);
+    std::vector<GameState> draws;
+    std::vector<double> weight;
+    double top = -1e300;
+    for (int k = 0; k < kHabitDraws; ++k) {
+        draws.push_back(draw(actual, rng, trust));
+        int together = 0;
+        for (int i = 0; i < kMaxLegions; ++i) {
+            const Legion& l = draws.back().legions[i];
+            if (l.owner < 0 || l.owner == observer_ || exact(i)) continue;
+            for (int c = 0; c < kCreatureCount; ++c)
+                if (!is_lord(c)) together += std::max(0, l.creatures[at(c)] - 1);
+        }
+        weight.push_back(habit * together);
+        top = std::max(top, weight.back());
+    }
+    double total = 0;
+    for (double& w : weight) total += w = std::exp(w - top);
+    double u = std::uniform_real_distribution<double>(0, total)(rng);
+    for (int k = 0; k < kHabitDraws; ++k)
+        if ((u -= weight[static_cast<std::size_t>(k)]) <= 0) return draws[static_cast<std::size_t>(k)];
+    return draws.back();
+}
+
+GameState LegionTracker::draw(const GameState& actual, std::mt19937_64& rng, double trust) const {
     GameState b = actual;
+    std::bernoulli_distribution believe(trust);
     for (int p = 0; p < actual.player_count; ++p) {
         if (p == observer_ || !actual.players[p].alive) continue;
         std::vector<int> hidden;
@@ -248,6 +340,29 @@ GameState LegionTracker::sample(const GameState& actual, std::mt19937_64& rng) c
             for (int i : hidden)
                 for (int c = 0; c < kCreatureCount; ++c)
                     for (int k = least_[at(i)][at(c)]; k < most_[at(i)][at(c)]; ++k) pool.push_back(c);
+        }
+        // Guesses believed, where they fit what is known and what is left.
+        if (trust > 0) {
+            std::vector<int> count(kCreatureCount, 0);
+            for (int c : pool) ++count[at(c)];
+            for (int i : hidden) {
+                if (!guessed_[at(i)] || !believe(rng)) continue;
+                const Counts& g = guess_[at(i)];
+                bool fits = true;
+                int height = 0;
+                for (int c = 0; c < kCreatureCount; ++c) {
+                    height += g[at(c)];
+                    fits &= g[at(c)] >= least_[at(i)][at(c)] && g[at(c)] <= most_[at(i)][at(c)] &&
+                            g[at(c)] - least_[at(i)][at(c)] <= count[at(c)];
+                }
+                if (!fits || height != actual.legions[i].height()) continue;
+                for (int c = 0; c < kCreatureCount; ++c) count[at(c)] -= g[at(c)] - least_[at(i)][at(c)];
+                fill[at(i)] = g;
+                room[at(i)] = 0;
+            }
+            pool.clear();
+            for (int c = 0; c < kCreatureCount; ++c)
+                for (int k = 0; k < count[at(c)]; ++k) pool.push_back(c);
         }
         std::shuffle(pool.begin(), pool.end(), rng);
         std::stable_partition(pool.begin(), pool.end(), is_lord);  // lords first, one to a legion where it can

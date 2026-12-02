@@ -16,6 +16,7 @@ func _init() -> void:
 	var last_stage := ""
 	var known_total := 0
 	var held_total := 0
+	var right_total := 0
 	while game.state()["stage"] != "Over" and steps < 200000:
 		var s: Dictionary = game.state()
 		if s["stage"] == "Battle" and last_stage != "Battle":
@@ -47,9 +48,19 @@ func _init() -> void:
 				print("FAIL: a mustered %s is not known" % mustered)
 				quit(1)
 				return
+			# The guess fills the legion at most, and counts as right where it names what is left.
+			if l["known"].size() + l["guess"].size() > l["creatures"].size():
+				print("FAIL: legion %d is guessed to hold more than its height" % int(l["id"]))
+				quit(1)
+				return
+			if s["stage"] != "Battle":
+				for name in l["guess"]:
+					if left.has(name):
+						right_total += 1
+						left.erase(name)
 			known_total += l["known"].size()
 			held_total += l["creatures"].size()
 	var end: Dictionary = game.state()
 	print("OK: game over after ", end["turn"], " turns, ", steps, " actions, ", battles, " battles; winner ", end["winner"],
-		"; %d%% of creatures known to all on average" % (100 * known_total / max(1, held_total)))
+		"; %d%% of creatures known to all on average, %d%% known or guessed right" % [100 * known_total / max(1, held_total), 100 * (known_total + right_total) / max(1, held_total)])
 	quit(0)

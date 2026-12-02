@@ -205,8 +205,8 @@ func _ready() -> void:
 	panel.add_child(players_box)
 	open_box = CheckBox.new()
 	open_box.text = "Show all legions' contents"
-	open_box.tooltip_text = "Off: opponents' legions show only what they have been seen to muster"
-	open_box.button_pressed = true
+	open_box.tooltip_text = "Off: opponents' legions show what they have been seen to hold, and a guess (marked ?) at the rest"
+	open_box.button_pressed = false
 	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
 	panel.add_child(open_box)
 	hints_box = CheckBox.new()
@@ -1178,6 +1178,7 @@ func _update_panel() -> void:
 	var round_start: int = int(state["turn"]) - count
 	board.recent.clear()
 	board.known.clear()
+	board.guess.clear()
 	board.hidden_owner.clear()
 	if not open_box.button_pressed:
 		for p in count:
@@ -1192,6 +1193,7 @@ func _update_panel() -> void:
 				facing = [int(state["attacker"]), int(state["defender"])]
 	for l in state["legions"]:
 		board.known[int(l["id"])] = l["creatures"] if facing.has(int(l["id"])) else l["known"]
+		board.guess[int(l["id"])] = [] if facing.has(int(l["id"])) else l["guess"]
 	var lines := ""
 	for l in state["legions"]:
 		var id := int(l["id"])
@@ -1428,13 +1430,19 @@ func _update_inspector() -> void:
 		var listed: Array = l["creatures"]
 		if board.hidden_owner.has(owner):
 			listed = board.known.get(int(l["id"]), []).duplicate()
-			var unknown := Label.new()
-			unknown.text = "  + %d unseen" % (int(l["height"]) - listed.size())
-			chits.add_child(unknown)
-			chits.move_child(unknown, 0)
 		for name in listed:
 			var back := _chit(name, PLAYER_COLOR[owner])
 			chits.add_child(back)
+		if board.hidden_owner.has(owner) and listed.size() < int(l["height"]):
+			var guessed: Array = board.guess.get(int(l["id"]), [])
+			var unknown := Label.new()
+			unknown.text = "  seen %d of %d; probably also:" % [listed.size(), int(l["height"])] if not guessed.is_empty() else "  + %d unseen" % (int(l["height"]) - listed.size())
+			chits.add_child(unknown)
+			for name in guessed:
+				var back := _chit(name, PLAYER_COLOR[owner])
+				back.modulate = Color(1, 1, 1, 0.5)
+				back.tooltip_text = "A guess: not seen, but likely from what this player has shown and how legions are split"
+				chits.add_child(back)
 		inspect_box.add_child(chits)
 
 

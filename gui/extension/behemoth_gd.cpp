@@ -25,6 +25,7 @@
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
+#include "ai/legion_info.h"
 #include "ai/master_ai.h"
 #include "engine/names.h"
 
@@ -104,33 +105,6 @@ std::string action_text(const bh::GameState& s, const bh::GameAction& a) {
 
 }  // namespace
 
-// What a legion must show to muster `creature` on `terrain`: the creature
-// shown and how many of it (0: nothing - any legion may take a Tower's
-// Centaur, Gargoyle or Ogre). Where there is a choice, the least telling:
-// one of the same kind, else one further up the tree, else the number of
-// the creature before; and in a Tower a Warlock or Guardian before a Titan
-// or three of a kind.
-std::pair<int, int> shown_to_muster(const bh::Legion& l, bh::Terrain terrain, int creature) {
-    using C = bh::Creature;
-    const auto has = [&](C c) { return l.count(c); };
-    if (terrain == bh::Terrain::Tower) {
-        if (creature == static_cast<int>(C::Warlock)) return {static_cast<int>(has(C::Warlock) ? C::Warlock : C::Titan), 1};
-        if (creature == static_cast<int>(C::Guardian)) {
-            if (has(C::Guardian)) return {creature, 1};
-            for (int c = 0; c < bh::kCreatureCount; ++c)
-                if (l.creatures[static_cast<std::size_t>(c)] >= 3 && !bh::kCreatures[static_cast<std::size_t>(c)].lord) return {c, 3};
-        }
-        return {-1, 0};
-    }
-    const bh::MusterTree& tree = bh::kMusterTrees[static_cast<std::size_t>(terrain)];
-    int at = 0;
-    while (at < tree.size && static_cast<int>(tree.step[at].creature) != creature) ++at;
-    for (int i = at; i < tree.size; ++i)
-        if (has(tree.step[i].creature)) return {static_cast<int>(tree.step[i].creature), 1};
-    if (at > 0 && at < tree.size) return {static_cast<int>(tree.step[at - 1].creature), tree.step[at].needed};
-    return {-1, 0};
-}
-
 class Behemoth : public RefCounted {
     GDCLASS(Behemoth, RefCounted)
 
@@ -149,7 +123,7 @@ public:
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
         undo_.clear();
-        known_ = {};
+        tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
     }
 
@@ -199,7 +173,7 @@ public:
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
         undo_.clear();
-        known_ = {};
+        tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
         return true;
     }
@@ -243,9 +217,13 @@ public:
             x["creatures"] = creatures;
             // What everyone has seen of it (Colossus' rules: shown to muster, mustered, acquired,
             // the lord that teleports, everything once it has fought; a split hides it again).
-            Array known;
-            for (int c = 0; c < bh::kCreatureCount; ++c)
-                for (int k = 0; k < known_[static_cast<std::size_t>(i)][static_cast<std::size_t>(c)]; ++k) known.push_back(creature_name(c));
+            Array known, guess;
+            for (int c = 0; c < bh::kCreatureCount; ++c) {
+                for (int k = 0; k < tracker_.least(i)[static_cast<std::size_t>(c)]; ++k) known.push_back(creature_name(c));
+                for (int k = tracker_.least(i)[static_cast<std::size_t>(c)]; k < guess_[static_cast<std::size_t>(i)][static_cast<std::size_t>(c)]; ++k)
+                    guess.push_back(creature_name(c));
+            }
+            x["guess"] = guess;  // the likeliest filling of the rest
             x["known"] = known;
             legions.push_back(x);
         }
@@ -327,7 +305,7 @@ public:
                 x["part"] = part;
             }
             if (a.kind == bh::GameAction::Muster) {
-                const auto [shown, count] = shown_to_muster(state_.legions[a.legion], bh::kLands[state_.legions[a.legion].land].terrain, a.value);
+                const auto [shown, count] = bh::shown_to_muster(state_.legions[a.legion], bh::kLands[state_.legions[a.legion].land].terrain, a.value);
                 x["shows"] = count == 0 ? String() : String((std::to_string(count) + " " + creature_name(shown)).c_str());
             }
             if (a.kind == bh::GameAction::Muster || a.kind == bh::GameAction::Acquire) {
@@ -369,46 +347,41 @@ public:
         learn(before, a);
     }
 
-    // Keeps known_ up to date: what an onlooker has seen of each legion.
+    // What an onlooker knows of each legion (ai/legion_info.h), and its best
+    // guess at the rest: the creatures most often there over many draws of
+    // what cannot be seen, weighted by how players split.
     void learn(const bh::GameState& before, const bh::GameAction& a) {
-        using A = bh::GameAction;
-        using C = bh::Creature;
+        tracker_.observe(before, a, state_);
+        estimate();
+    }
+    void estimate() {
+        guess_ = {};
+        if (state_.stage == bh::Stage::Battle || state_.stage == bh::Stage::Over) return;  // nothing changes; keep battles quick
         const auto at = [](int c) { return static_cast<std::size_t>(c); };
-        const auto show = [&](int legion, int creature, int count) {
-            std::uint8_t& k = known_[at(legion)][at(creature)];
-            k = std::max<std::uint8_t>(k, static_cast<std::uint8_t>(count));
-        };
-        if (a.kind == A::Muster) {
-            const bh::Legion& l = before.legions[a.legion];
-            const auto [shown, count] = shown_to_muster(l, bh::kLands[l.land].terrain, a.value);
-            if (count > 0) show(a.legion, shown, count);
-            ++known_[at(a.legion)][at(a.value)];
-        } else if (a.kind == A::Acquire && before.victor >= 0) {
-            ++known_[at(before.victor)][at(a.value)];
-        } else if (a.kind == A::Summon && before.victor >= 0) {
-            ++known_[at(before.victor)][at(a.value)];
-            if (known_[at(a.legion)][at(a.value)] > 0) --known_[at(a.legion)][at(a.value)];
-        } else if (a.kind == A::Move && a.teleport) {
-            const bh::Legion& l = before.legions[a.legion];
-            if (before.players[l.owner].score >= 400 && l.count(C::Titan) && bh::enemy_at(before, a.land, l.owner) >= 0)
-                show(a.legion, static_cast<int>(C::Titan), 1);  // only a Titan teleports to attack
-            else
-                show(a.legion, static_cast<int>(l.count(C::Angel) ? C::Angel : l.count(C::Archangel) ? C::Archangel : C::Titan), 1);
-        } else if (a.kind == A::Split || a.kind == A::InitialSplit) {
-            // Who took what is not shown. ponytail: forgets everything about both
-            // halves; Colossus keeps an estimate (its PredictSplits) - to come.
+        constexpr int kDraws = 48;
+        std::array<std::array<int, bh::kCreatureCount>, bh::kMaxLegions> seen{};
+        std::mt19937_64 rng(static_cast<std::uint64_t>(state_.turn) + 1);
+        for (int d = 0; d < kDraws; ++d) {
+            const bh::GameState drawn = tracker_.sample(state_, rng, 2.0, 0.8);
             for (int i = 0; i < bh::kMaxLegions; ++i)
-                if (i == a.legion || (before.legions[i].owner < 0 && state_.legions[i].owner >= 0)) known_[at(i)] = {};
+                if (state_.legions[i].owner >= 0)
+                    for (int c = 0; c < bh::kCreatureCount; ++c) seen[at(i)][at(c)] += drawn.legions[i].creatures[at(c)];
         }
-        // A battle shows both legions whole, and what is left of them after.
-        for (const bh::GameState* s : {&before, static_cast<const bh::GameState*>(&state_)})
-            if (s->stage == bh::Stage::Battle)
-                for (int i : {static_cast<int>(s->attacker), static_cast<int>(s->defender)})
-                    if (i >= 0 && state_.legions[i].owner == s->legions[i].owner) known_[at(i)] = state_.legions[i].creatures;
-        // Nothing is known of a legion that is gone, nor more than is there.
-        for (int i = 0; i < bh::kMaxLegions; ++i)
-            for (int c = 0; c < bh::kCreatureCount; ++c)
-                known_[at(i)][at(c)] = state_.legions[i].owner < 0 ? std::uint8_t{0} : std::min(known_[at(i)][at(c)], state_.legions[i].creatures[at(c)]);
+        for (int i = 0; i < bh::kMaxLegions; ++i) {
+            if (state_.legions[i].owner < 0) continue;
+            bh::Counts& g = guess_[at(i)];
+            g = tracker_.least(i);
+            int room = state_.legions[i].height();
+            for (int c = 0; c < bh::kCreatureCount; ++c) room -= g[at(c)];
+            for (; room > 0; --room) {  // the creature furthest short of its average, one at a time
+                int best = -1;
+                for (int c = 0; c < bh::kCreatureCount; ++c)
+                    if (g[at(c)] < tracker_.most(i)[at(c)] && (best < 0 || seen[at(i)][at(c)] - kDraws * g[at(c)] > seen[at(i)][at(best)] - kDraws * g[at(best)]))
+                        best = c;
+                if (best < 0) break;
+                ++g[at(best)];
+            }
+        }
     }
 
     void set_hints(bool on) { hints_ = on; }
@@ -485,15 +458,16 @@ public:
     // Taking moves back. The caller remembers the position before any action
     // it may want to undo, and forgets them all once the dice or another
     // player have been involved.
-    void push_undo() { undo_.push_back(state_), undo_known_.push_back(known_); }
+    void push_undo() { undo_.push_back(state_), undo_known_.push_back(tracker_); }
     void clear_undo() { undo_.clear(), undo_known_.clear(); }
     int undo_depth() const { return static_cast<int>(undo_.size()); }
     void undo() {
         ERR_FAIL_COND(undo_.empty());
         state_ = undo_.back();
-        known_ = undo_known_.back();
+        tracker_ = undo_known_.back();
         undo_.pop_back();
         undo_known_.pop_back();
+        estimate();
     }
 
     // Every creature's numbers: name -> power, skill, flies, rangestrikes.
@@ -627,9 +601,9 @@ private:
     std::uint64_t battle_plan_key_ = ~0ull;
     bh::GameState state_{};
     std::vector<bh::GameState> undo_;
-    using Known = std::array<bh::Counts, bh::kMaxLegions>;
-    Known known_{};  // per legion slot: creatures everyone has seen in it
-    std::vector<Known> undo_known_;
+    bh::LegionTracker tracker_;  // what everyone has seen of each legion
+    std::array<bh::Counts, bh::kMaxLegions> guess_{};  // seen plus the likeliest rest
+    std::vector<bh::LegionTracker> undo_known_;
     std::vector<bh::GameAction> actions_;
     std::mt19937_64 rng_;
     std::shared_ptr<bh::BattleEstimator> estimator_;

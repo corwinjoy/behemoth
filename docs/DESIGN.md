@@ -932,7 +932,12 @@ contents more sharply - it neither hunts a hidden Titan nor hides its own.
 The four points that seeing all is worth must lie elsewhere. Better split
 guesses become worth having once play values information.
 
-Not yet: any play that values keeping things hidden. The GUI still uses its own simpler tracker.
+The GUI is where the better guesses are used: it shows opponents' legions as
+this tracker has them - what has been seen, and for the rest the creatures
+most often there over 48 draws with trust 0.8 and habit 2, marked as guesses.
+The players themselves still draw with neither (`sample`'s defaults).
+
+Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
 
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
