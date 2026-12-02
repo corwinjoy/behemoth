@@ -210,29 +210,32 @@ double MasterAi::judge(const GameState& s, int player) const {
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
     if (candidates.size() == 1) return candidates.front();
+    std::vector<GameState> afters(candidates.size(), s);
+    for (std::size_t c = 0; c < candidates.size(); ++c) apply(afters[c], candidates[c]);
+    return candidates[best_position(afters, to_act(s))];
+}
+
+// Which of the positions `me` could bring about is best, by rollouts.
+std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me) {
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
     }
-    const int me = to_act(s);
     const std::uint64_t base = rng_();
-    // The first candidate is the planner's own choice. Another replaces it
-    // only if it did better by more than the luck of the draw would explain:
-    // rollout k of every candidate has the same dice, so the differences
-    // are paired.
+    // The first is the planner's own choice. Another replaces it only if it
+    // did better by more than the luck of the draw would explain: rollout k
+    // of every candidate has the same dice, so the differences are paired.
     const int n = config_.rollouts;
     std::vector<double> planner(static_cast<std::size_t>(n)), other(static_cast<std::size_t>(n));
-    const auto run = [&](const GameAction& a, std::vector<double>& out) {
-        GameState after = s;
-        apply(after, a);
+    const auto run = [&](const GameState& after, std::vector<double>& out) {
         for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k));
     };
-    run(candidates.front(), planner);
-    const GameAction* best = &candidates.front();
+    run(afters.front(), planner);
+    std::size_t best = 0;
     double best_gain = 0;
-    for (std::size_t c = 1; c < candidates.size(); ++c) {
-        run(candidates[c], other);
+    for (std::size_t c = 1; c < afters.size(); ++c) {
+        run(afters[c], other);
         double sum = 0, squares = 0;
         for (std::size_t k = 0; k < other.size(); ++k) {
             const double d = other[k] - planner[k];
@@ -240,9 +243,41 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
         }
         const double mean = sum / n;
         const double error = std::sqrt(std::max(0.0, squares / n - mean * mean) / n);
-        if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = &candidates[c];
+        if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = c;
     }
-    return *best;
+    return best;
+}
+
+// For hints: where one legion had best go, judged the way choose() judges
+// (the planner proposes, rollouts decide), against its staying where it is.
+bool MasterAi::best_move_for(const GameState& s, int legion, GameAction& out) {
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    std::vector<std::pair<double, GameAction>> ranked;
+    rank_moves(s, actions, ranked);
+    std::erase_if(ranked, [&](const auto& r) { return r.second.legion != legion; });
+    if (ranked.empty()) return false;
+    if (ranked.size() > static_cast<std::size_t>(config_.candidates)) ranked.resize(static_cast<std::size_t>(config_.candidates));
+    const bool planner_moves = ranked.front().first > 0;
+    if (config_.rollouts == 0) {
+        out = ranked.front().second;
+        return planner_moves;
+    }
+    // Staying, for the rollouts: the legion has had its turn. The planner's own preference goes first.
+    GameState stay = s;
+    stay.legions[legion].moved = stay.legions[legion].mustered = true;
+    std::vector<GameState> afters;
+    if (!planner_moves) afters.push_back(stay);
+    for (const auto& r : ranked) {
+        afters.push_back(s);
+        apply(afters.back(), r.second);
+    }
+    if (planner_moves) afters.push_back(stay);
+    const std::size_t best = best_position(afters, s.mover);
+    const std::size_t first_move = planner_moves ? 0 : 1;
+    if (best < first_move || best - first_move >= ranked.size()) return false;
+    out = ranked[best - first_move].second;
+    return true;
 }
 
 // What each unit in the battle that has just begun is worth to the player

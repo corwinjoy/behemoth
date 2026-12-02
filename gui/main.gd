@@ -42,6 +42,7 @@ var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: wha
 var human_seat := -1
 var hints_box: CheckBox        # show what the AI would do
 var hint := -1                 # the action the AI would take here, or -1
+var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
 var split_of := -1
 var split_stay: Array = []
@@ -555,6 +556,7 @@ func _refresh() -> void:
 	actions = game.actions()
 	# What the AI would do in the player's place (the lookahead's choice: a moment's thought).
 	hint = -1
+	legion_hints.clear()
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
 		hint = game.ai_choice()
 	var in_battle := state.has("battle")
@@ -697,14 +699,14 @@ func _update_panel() -> void:
 				shown.append(i)
 			else:
 				shown.append(i)
-	# Hints for the legion selected: the planner's best place for it, starred.
+	# Hints for the legion selected: the best place for it, starred. If the
+	# AI's overall choice is a move of this legion, that is the place;
+	# otherwise the same lookahead is asked about this legion alone.
 	if mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0:
-		var best := -1
-		for i in actions.size():
-			var a: Dictionary = actions[i]
-			if a["kind"] == "Move" and int(a["legion"]) == selected_legion and a.has("gain") and float(a["gain"]) > 0:
-				if best < 0 or float(a["gain"]) > float(actions[best]["gain"]):
-					best = i
+		if not legion_hints.has(selected_legion):
+			var overall: Dictionary = actions[hint]
+			legion_hints[selected_legion] = hint if overall["kind"] == "Move" and int(overall["legion"]) == selected_legion else game.legion_hint(selected_legion)
+		var best: int = legion_hints[selected_legion]
 		if best >= 0:
 			var land := int(actions[best]["land"])
 			board.notes[land] = "★ " + String(board.notes.get(land, ""))
@@ -727,7 +729,7 @@ func _update_panel() -> void:
 			if state["stage"] == "Move" and selected_legion < 0:
 				board.highlight[_land_of(int(a["legion"]))] = Color("7df9ff")
 		if state["stage"] == "Move" and selected_legion >= 0 and int(a.get("legion", -1)) != selected_legion:
-			advice.text += "\nFor this legion the star marks the best place; no star: best left where it is."
+			advice.text += "\nFor this legion the star marks where the AI would send it; no star: it would leave it."
 		buttons.add_child(advice)
 	# Musters: the strongest first - mustering up is the usual choice.
 	shown.sort_custom(func(x: int, y: int) -> bool:

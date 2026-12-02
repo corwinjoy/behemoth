@@ -60,9 +60,10 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
 - **"AI hints"** (off by default): the panel says what the AI would do in
   your place and stars the matching button (musters, flee or fight, splits
   and battle moves included). On the board, the legion it would move is
-  outlined in light blue; with a legion selected, a star marks the best
-  place for that legion, and each land it could attack shows the estimated
-  chance of winning.
+  outlined in light blue; with a legion selected, a star marks where the
+  AI would send that legion (by the same lookahead as its overall choice;
+  no star means it would leave it), and each land it could attack shows the
+  estimated chance of winning.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map. Each counter shows power-skill along the

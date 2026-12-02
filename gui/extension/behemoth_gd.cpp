@@ -233,16 +233,11 @@ public:
         Array out;
         if (!started_) return out;
         bh::legal_actions(state_, actions_);
-        // Hints: the planner's gain for every move, and the estimator's odds for every attack.
-        std::vector<std::pair<double, bh::GameAction>> ranked;
         const bool hinting = hints_ && state_.stage == bh::Stage::Move;
-        if (hinting) ais_[static_cast<std::size_t>(state_.mover)]->rank_moves(state_, actions_, ranked);
         for (std::size_t i = 0; i < actions_.size(); ++i) {
             const bh::GameAction& a = actions_[i];
             Dictionary x;
-            if (hinting && a.kind == bh::GameAction::Move) {
-                for (const auto& [gain, move] : ranked)
-                    if (move == a) x["gain"] = gain;
+            if (hinting && a.kind == bh::GameAction::Move) {  // hints: the estimator's odds for every attack
                 const int foe = bh::enemy_at(state_, a.land, state_.mover);
                 if (foe >= 0) x["win"] = (*estimator_)(bh::battle_setup(state_, a.legion, foe, static_cast<bh::EntrySide>(a.value))).attacker_wins;
             }
@@ -344,6 +339,18 @@ public:
     }
 
     void set_hints(bool on) { hints_ = on; }
+
+    // The action that moves `legion` where the AI would have it go, or -1 if
+    // it would leave it. The same lookahead as ai_choice(), for one legion.
+    int legion_hint(int legion) {
+        if (!started_ || state_.stage != bh::Stage::Move) return -1;
+        bh::GameAction best;
+        if (!ais_[static_cast<std::size_t>(state_.mover)]->best_move_for(state_, legion, best)) return -1;
+        bh::legal_actions(state_, actions_);
+        for (std::size_t i = 0; i < actions_.size(); ++i)
+            if (actions_[i] == best) return static_cast<int>(i);
+        return -1;
+    }
 
     // The engagement being resolved: who, where, what each side stands to
     // gain, and how the estimator thinks a battle would go.
@@ -474,6 +481,7 @@ protected:
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
         ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);
+        ClassDB::bind_method(D_METHOD("legion_hint", "legion"), &Behemoth::legion_hint);
         ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
