@@ -129,9 +129,9 @@ only, no mulligan). Planner 400,000 games (±0.2), lookahead 40,000 (±0.5 to
   the worst destinations on the board (20-26%): nothing to muster there
   and every enemy can reach them. The AI's own choice of land (37.4 / 35.8)
   is the planner's pick, and the lookahead player's is no better.
-- Neither player picks Towers well: given the choice they pick a home Tower
-  more often (lookahead 26% of the time against 19% at random) and lose a
-  point by it. The policy chooses among the empty Towers at random.
+- Left to choose the Tower, the planner picks an empty one 92% of the time,
+  but the lookahead player picks a home Tower more often than chance (26%
+  against 19%) and loses a point by it. The policy chooses among the empty Towers at random.
 - Caveat already noted by the user: this is with every legion's contents
   visible. With hidden contents the Warlock teleport announces where the
   Titan is.
