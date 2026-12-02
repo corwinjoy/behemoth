@@ -173,7 +173,8 @@ double standing(const GameState& s, int me) {
     return mine / all;
 }
 
-double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
+double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int k) {
+    const int first_turn = s.turn;
     // Each roll and each battle draws from a stream of its own, named by the
     // turn (and the land): whatever a candidate changes, the luck everywhere
     // else stays the same, so candidates differ by their merits and not by
@@ -190,6 +191,16 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
             double u = static_cast<double>(stream(0) >> 11) * 0x1.0p-53;
+            // Trial: the next three movement rolls are spread evenly over the
+            // rollouts instead of drawn - every roll of the next player's
+            // equally often, and the pairs with the roll after it all different.
+            const int ahead = s.turn - first_turn;  // 1: the next player's roll
+            if (config_.spread_rolls && k >= 0 && ahead >= 1 && ahead <= 3 && actions.size() == 6) {
+                const int r1 = k % 6, block = k / 6;
+                const int shift = static_cast<int>((seed - static_cast<std::uint64_t>(k)) % 6);  // the same for every rollout of a decision
+                const int roll = ahead == 1 ? r1 : ahead == 2 ? (r1 + block + shift) % 6 : (5 * r1 + 2 * block + shift) % 6;
+                u = (roll + 0.5) / 6;
+            }
             std::size_t k = 0;
             for (; k + 1 < actions.size(); ++k)
                 if ((u -= probability(s, actions[k])) < 0) break;
@@ -229,7 +240,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     const int n = config_.rollouts;
     std::vector<double> planner(static_cast<std::size_t>(n)), other(static_cast<std::size_t>(n));
     const auto run = [&](const GameState& after, std::vector<double>& out) {
-        for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k));
+        for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k), k);
     };
     run(afters.front(), planner);
     std::size_t best = 0;

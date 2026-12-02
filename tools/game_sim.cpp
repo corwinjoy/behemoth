@@ -118,6 +118,8 @@ int main(int argc, char** argv) {
                                 : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_stake" ? &trial.titan_stake : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }
+                if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
+                if (key == "spread") { trial.spread_rolls = v != 0; continue; }
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
@@ -168,7 +170,7 @@ int main(int argc, char** argv) {
                     // --x horizon= / rollouts= set these for the +x players alone.
                     config.rollouts = x && trial.rollouts > 0 ? trial.rollouts : rollouts;
                     config.horizon = x && trial.horizon != MasterAiConfig{}.horizon ? trial.horizon : horizon;
-                    config.candidates = candidates;
+                    config.candidates = x && trial.candidates != MasterAiConfig{}.candidates ? trial.candidates : candidates;
                 }
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;

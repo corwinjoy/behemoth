@@ -46,6 +46,7 @@ struct MasterAiConfig {
     int candidates = 6;        // moves examined by rollout, besides ending the move
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
+    bool spread_rolls = false; // trial: spread the next three movement rolls evenly over the rollouts
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     Opening opening;
@@ -86,7 +87,7 @@ private:
     double judge(const GameState& s, int player) const;
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     std::size_t best_position(const std::vector<GameState>& afters, int me);
-    double rollout(GameState s, int me, std::uint64_t seed);
+    double rollout(GameState s, int me, std::uint64_t seed, int k = -1);
     Stakes stakes(const GameState& s) const;
 
     MasterAiConfig config_;

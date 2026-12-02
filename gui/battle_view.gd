@@ -1,6 +1,8 @@
 # A battleland: 27 hexes with their hazards, and the creatures fighting on it.
 extends Control
 
+const STRIKES_WIDTH := 380.0
+
 signal hex_clicked(index: int)
 signal unit_clicked(id: int)
 
@@ -20,6 +22,7 @@ var defender_owner := 1
 var attacker_side := 3
 var highlight_hexes: Dictionary = {}
 var highlight_units: Dictionary = {}
+var strikes: Array = []   # this phase's strikes, for _draw_strikes
 var selected_unit := -1
 var _centers: Array = []
 var _radius := 40.0
@@ -56,8 +59,10 @@ func _layout() -> void:
 		hi = hi.max(p)
 	var span := hi - lo + Vector2(2, SQRT3)
 	# Room is left above and below for creatures that have yet to enter.
-	_radius = min(size.x / (span.x + 0.5), (size.y * 0.74) / span.y)
-	var origin := (size - (hi - lo) * _radius) / 2.0 - lo * _radius
+	# The right-hand strip is kept for the strike list when there is the width.
+	var room := Vector2(size.x - (STRIKES_WIDTH + 12.0 if size.x > 800.0 else 0.0), size.y)
+	_radius = min(room.x / (span.x + 0.5), (room.y * 0.74) / span.y)
+	var origin := (room - (hi - lo) * _radius) / 2.0 - lo * _radius
 	_centers.clear()
 	for p in raw:
 		_centers.append(origin + p * _radius)
@@ -67,6 +72,42 @@ func _layout() -> void:
 func _corner(center: Vector2, k: int) -> Vector2:
 	# Flat-topped hexagon; corner 0 is the left end of the top side.
 	return center + Vector2(cos(deg_to_rad(-120 + 60 * k)), sin(deg_to_rad(-120 + 60 * k))) * _radius
+
+
+# The strikes of this phase, newest last: who struck whom, what was needed
+# and why, and the dice, with the hits ringed in red.
+func _draw_strikes(font: Font) -> void:
+	if strikes.is_empty():
+		return
+	var die := 26.0
+	var line := 20.0
+	var width := STRIKES_WIDTH
+	var x := size.x - width - 8.0
+	var y := 8.0
+	for s in strikes:
+		var rows: int = 2 + (1 if s["why"] != "" else 0) + (1 if s.has("faces") else 0)
+		var h := rows * line + (die - line + 12.0 if s.has("faces") else 6.0)
+		draw_rect(Rect2(x, y, width, h), Color(0.08, 0.08, 0.1, 0.9))
+		draw_rect(Rect2(x, y, width, h), PLAYER_COLOR[int(s["owner"]) % 6], false, 2.0)
+		var ty := y + line - 3.0
+		draw_string(font, Vector2(x + 8, ty), s["title"], HORIZONTAL_ALIGNMENT_LEFT, width - 16, 15, Color.WHITE)
+		ty += line
+		draw_string(font, Vector2(x + 8, ty), s["need"], HORIZONTAL_ALIGNMENT_LEFT, width - 16, 15, Color("ffe08a"))
+		if s["why"] != "":
+			ty += line
+			draw_string(font, Vector2(x + 8, ty), s["why"], HORIZONTAL_ALIGNMENT_LEFT, width - 16, 13, Color(1, 1, 1, 0.7))
+		if s.has("faces"):
+			var faces: Array = s["faces"]
+			var step: float = min(die + 5.0, (width - 120.0) / max(1, faces.size()))
+			for k in faces.size():
+				var cell := Rect2(x + 8 + k * step, ty + 8.0, step - 4.0, die)
+				var hit: bool = int(faces[k]) >= int(s["number"])
+				draw_rect(cell, Color.WHITE if hit else Color(0.75, 0.75, 0.75))
+				if hit:
+					draw_rect(cell.grow(2.0), Color("ff2d20"), false, 3.0)
+				draw_string(font, cell.position + Vector2(cell.size.x / 2.0 - 5.0, die - 6.0), str(faces[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.BLACK)
+			draw_string(font, Vector2(x + width - 104, ty + 8.0 + die - 6.0), s["result"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ff6b5e") if int(s["hits"]) > 0 else Color(1, 1, 1, 0.7))
+		y += h + 6.0
 
 
 func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
@@ -90,9 +131,19 @@ func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	var base := band.position + Vector2(rect.size.x * 0.05, band.size.y * 0.82)
 	draw_string(font, base, "%d-%d" % [int(u["power"]), int(u["skill"])], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if int(u["hits"]) > 0:
-		var left := "%d left" % (int(u["power"]) - int(u["hits"]))
-		var w := font.get_string_size(left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(font, Vector2(band.end.x - w - rect.size.x * 0.05, base.y), left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("ff6b5e"))
+		# Hits left, in a red disc on the corner; a slain creature is crossed out
+		# (it stays, and may still strike back, until the phase ends).
+		var left := int(u["power"]) - int(u["hits"])
+		var r := rect.size.x * 0.21
+		var c := rect.position + Vector2(rect.size.x - r * 0.8, r * 0.8)
+		draw_circle(c, r, Color("c01818"))
+		draw_arc(c, r, 0, TAU, 24, Color.WHITE, 2.0, true)
+		var t := str(max(left, 0))
+		var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r * 1.5)).x
+		draw_string(font, c + Vector2(-tw / 2.0, r * 0.52), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(r * 1.5), Color.WHITE)
+		if left <= 0:
+			draw_line(rect.position, rect.end, Color("ff2d20"), 4.0, true)
+			draw_line(Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), Color("ff2d20"), 4.0, true)
 	_unit_rects[id] = rect
 
 
@@ -149,6 +200,7 @@ func _draw() -> void:
 			if side == 0:
 				text = "Attacker, entering from %s" % ["", "the right", "", "below", "", "the left"][attacker_side]
 			draw_string(font, Vector2(12, size.y - chit - 14.0 if side == 0 else 18.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))
+	_draw_strikes(font)
 
 
 func _gui_input(event: InputEvent) -> void:

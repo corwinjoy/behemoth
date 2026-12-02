@@ -280,6 +280,25 @@ public:
                 x["creature"] = creature_name(a.value);
                 x["worth"] = bh::kCreatures[a.value].power * bh::kCreatures[a.value].skill;
             }
+            if (battle && a.battle.kind == bh::Action::Strike) {
+                // What the strike is: the dice and number declared, and what they would be
+                // without the choice to roll fewer or aim higher for a carry.
+                const bh::BattleState& b = state_.battle;
+                const bh::Unit& striker = b.units[a.battle.unit];
+                const bh::Unit& target = b.units[a.battle.target];
+                x["dice"] = a.battle.dice;
+                x["number"] = a.battle.strike_number;
+                x["plain_dice"] = bh::strike_dice(b, a.battle.unit, a.battle.target);
+                x["plain_number"] = bh::strike_number(b, a.battle.unit, a.battle.target);
+                x["striker"] = creature_name(static_cast<int>(striker.type));
+                x["struck"] = creature_name(static_cast<int>(target.type));
+                x["striker_power"] = striker.power;
+                x["striker_skill"] = bh::info(striker.type).skill;
+                x["struck_skill"] = bh::info(target.type).skill;
+                x["ranged"] = !bh::can_melee(b, a.battle.unit, a.battle.target);
+                x["by_attacker"] = striker.side == bh::Side::Attacker;
+            }
+            if (battle && a.battle.kind == bh::Action::Hits) x["hits"] = a.battle.target;
             x["unit"] = battle ? a.battle.unit : -1;
             x["target"] = battle ? a.battle.target : -1;
             out.push_back(x);

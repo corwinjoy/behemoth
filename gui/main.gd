@@ -33,6 +33,7 @@ var log_box: RichTextLabel
 var count_box: SpinBox
 var mode_box: OptionButton
 var chart: PanelContainer
+var chart_wanted := true
 var confirm: ConfirmationDialog
 var confirm_moves := true      # ask before ending the movement phase (the click test turns this off)
 var table: Control
@@ -108,8 +109,9 @@ func _ready() -> void:
 	chart_button.text = "Musters"
 	chart_button.tooltip_text = "Show or hide the muster chart"
 	chart_button.pressed.connect(func() -> void:
+		chart_wanted = not chart_wanted
 		if chart:
-			chart.visible = not chart.visible)
+			chart.visible = chart_wanted and not state.has("battle"))
 	setup.add_child(chart_button)
 	confirm = ConfirmationDialog.new()
 	confirm.title = "End movement?"
@@ -318,6 +320,7 @@ func _apply(index: int) -> void:
 		game.push_undo()
 	else:
 		game.clear_undo()
+	_show_strike(a)
 	if a["kind"] == "Muster":
 		if not seen.has(int(a["legion"])):
 			seen[int(a["legion"])] = []
@@ -576,6 +579,44 @@ func _ask(title: String, yes: String, no: String, text: String, index: int) -> v
 	confirm.popup_centered()
 
 
+# Keeps the battle view's list of this phase's strikes: the strike as it is
+# declared, then its dice once they are rolled, then any carry.
+func _show_strike(a: Dictionary) -> void:
+	var kind: String = a["kind"]
+	if kind in ["BattleMove", "DoneManeuver", "BattleSummon", "Reinforce"] or not state.has("battle"):
+		battle.strikes = []
+		return
+	if kind == "Strike":
+		var b: Dictionary = state["battle"]
+		var owner := int(state["mover"]) if a["by_attacker"] else int(b["defender_owner"])
+		var why := "skill %d against skill %d" % [int(a["striker_skill"]), int(a["struck_skill"])]
+		if int(a["plain_number"]) != clampi(4 - int(a["striker_skill"]) + int(a["struck_skill"]), 1, 6):
+			why += ", changed by the terrain"
+		if int(a["plain_dice"]) != int(a["striker_power"]):
+			why += "; %d dice, not %d, for the terrain" % [int(a["plain_dice"]), int(a["striker_power"])]
+		if int(a["number"]) != int(a["plain_number"]) or int(a["dice"]) != int(a["plain_dice"]):
+			why += "; taken as %d dice at %d+ so that the excess can carry" % [int(a["dice"]), int(a["number"])]
+		battle.strikes.append({"owner": owner, "number": int(a["number"]), "why": why,
+			"title": "%s %s %s" % [PLAYER_NAME[owner], "shoots at" if a["ranged"] else "strikes", String(a["text"]).split(" strikes ")[1].split(":")[0]] if " strikes " in String(a["text"]) else String(a["text"]),
+			"need": "%s rolls %d dice, needing %d or more" % [a["striker"], int(a["dice"]), int(a["number"])]})
+		if battle.strikes.size() > 5:
+			battle.strikes.pop_front()
+	elif kind == "Hits" and not battle.strikes.is_empty() and not battle.strikes[-1].has("faces"):
+		# The engine deals in hits, not dice: show dice that give that many.
+		var s: Dictionary = battle.strikes[-1]
+		var hits := int(a["hits"])
+		var dice := int(String(s["need"]).split(" rolls ")[1].split(" ")[0])
+		var faces: Array = []
+		for k in dice:
+			faces.append(randi_range(int(s["number"]), 6) if k < hits else randi_range(1, int(s["number"]) - 1))
+		faces.shuffle()
+		s["faces"] = faces
+		s["hits"] = hits
+		s["result"] = "%d hit%s" % [hits, "" if hits == 1 else "s"]
+	elif kind == "Carry" and not battle.strikes.is_empty():
+		battle.strikes[-1]["why"] = String(battle.strikes[-1]["why"]) + ". " + String(a["text"])
+
+
 func _height_of(legion: int) -> int:
 	for l in state["legions"]:
 		if int(l["id"]) == legion:
@@ -605,6 +646,8 @@ func _refresh() -> void:
 	var in_battle := state.has("battle")
 	board.visible = not in_battle
 	battle.visible = in_battle
+	if chart:  # no use in a battle, and the battle wants the room
+		chart.visible = chart_wanted and not in_battle
 	board.legions = state["legions"]
 	# A legion that is gone takes what was known of it along (its slot may be used again).
 	var present: Dictionary = {}
