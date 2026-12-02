@@ -62,6 +62,7 @@ struct MasterAiConfig {
     Opening opening;           // forced first decisions; -1: the policy's
     bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
     int me = -1;               // the player it plays, when hidden
+    bool redraw = false;       // hidden: each rollout on a draw of its own of what cannot be seen (else one a turn)
     bool policy_opening = true;  // false: the opening before the study (Titan with two Centaurs and an Ogre,
                                  // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
@@ -118,6 +119,7 @@ private:
     std::mt19937_64 rng_;
     int staked_turn_ = -1, staked_land_ = -1;  // the battle that battle_ has its stakes for
     std::unique_ptr<MasterAi> policy_;
+    const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout
 };
 

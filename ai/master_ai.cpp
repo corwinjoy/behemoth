@@ -229,8 +229,27 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     // of every candidate has the same dice, so the differences are paired.
     const int n = config_.rollouts;
     std::vector<double> planner(static_cast<std::size_t>(n)), other(static_cast<std::size_t>(n));
+    // Hidden, with redraw: rollout k of every candidate imagines the unseen
+    // contents the same way, and each k differently. A candidate is the
+    // mover's own act, so it changes nothing of what the draw fills in.
+    std::vector<GameState> drawn;
+    if (config_.hidden && config_.redraw && actual_)
+        for (int k = 0; k < n; ++k) {
+            std::mt19937_64 draw(base ^ (0xd1b54a32d192ed03ull * static_cast<std::uint64_t>(k + 1)));
+            drawn.push_back(tracker_.sample(*actual_, draw));
+        }
     const auto run = [&](const GameState& after, std::vector<double>& out) {
-        for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k));
+        for (int k = 0; k < n; ++k) {
+            if (drawn.empty()) {
+                out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k));
+                continue;
+            }
+            GameState s = after;
+            const GameState& d = drawn[static_cast<std::size_t>(k)];
+            for (int i = 0; i < kMaxLegions; ++i)
+                if (s.legions[i].owner >= 0 && s.legions[i].owner != config_.me) s.legions[i].creatures = d.legions[i].creatures;
+            out[static_cast<std::size_t>(k)] = rollout(s, me, base + static_cast<std::uint64_t>(k));
+        }
     };
     run(afters.front(), planner);
     std::size_t best = 0;
@@ -485,6 +504,11 @@ GameAction MasterAi::choose(const GameState& actual) {
         believed = tracker_.sample(actual, draw);
     }
     const GameState& s = config_.hidden ? believed : actual;
+    actual_ = config_.hidden ? &actual : nullptr;
+    struct Forget {
+        const GameState*& p;
+        ~Forget() { p = nullptr; }
+    } forget{actual_};
     std::vector<GameAction> actions;
     legal_actions(s, actions);
     const auto find = [&](GameAction::Kind kind) -> const GameAction* {
