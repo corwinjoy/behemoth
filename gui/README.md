@@ -96,7 +96,8 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   an enemy outlined in red. Creatures yet to enter wait below (attacker) or
   above (defender) the map. Each counter shows power-skill along the
   bottom, as printed on the pieces - power is both the dice it strikes with
-  and the hits it can take - and, once wounded, the hits it has taken in a
+  and the hits it can take - with a star between the numbers for a flyer
+  and a lightning bolt for a rangestriker; and, once wounded, the hits it has taken in a
   red disc, as hit markers are laid on a counter. On the side whose turn it
   is, a creature that can still move or strike has a bright frame and one
   that has is greyed and marked "moved" or "struck".

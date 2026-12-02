@@ -271,6 +271,8 @@ public:
                 x["hits"] = u.hits;
                 x["power"] = u.power;
                 x["skill"] = bh::info(u.type).skill;
+                x["flies"] = bh::info(u.type).flies;
+                x["rangestrikes"] = bh::info(u.type).rangestrikes;
                 x["moved"] = u.moved;
                 x["struck"] = u.struck;
                 units.push_back(x);

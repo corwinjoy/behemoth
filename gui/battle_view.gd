@@ -190,7 +190,30 @@ func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	draw_rect(band, Color(0, 0, 0, 0.72))
 	var fs := int(rect.size.y * 0.24)
 	var base := band.position + Vector2(rect.size.x * 0.05, band.size.y * 0.82)
-	draw_string(font, base, "%d-%d" % [int(u["power"]), int(u["skill"])], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	# Between the two numbers, as on the counters: a star for a flyer, a
+	# lightning bolt for a rangestriker, both for both, else a dash.
+	var power := str(int(u["power"]))
+	var skill := str(int(u["skill"]))
+	draw_string(font, base, power, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	var x := base.x + font.get_string_size(power, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 2.0
+	var mid_y := base.y - fs * 0.34
+	if u.get("flies", false):
+		var r := fs * 0.3
+		var c := Vector2(x + r, mid_y)
+		for k in 3:  # a six-pointed star: three strokes through the centre
+			var d := Vector2(cos(PI * k / 3.0 + PI / 2.0), sin(PI * k / 3.0 + PI / 2.0)) * r
+			draw_line(c - d, c + d, Color("ffe45c"), 2.0, true)
+		x += r * 2.0 + 2.0
+	if u.get("rangestrikes", false):
+		var w := fs * 0.85
+		var h := fs * 0.22
+		draw_polyline(PackedVector2Array([Vector2(x, mid_y - h), Vector2(x + w * 0.42, mid_y + h * 0.6),
+			Vector2(x + w * 0.52, mid_y - h * 0.6), Vector2(x + w, mid_y + h)]), Color("7df9ff"), 2.2, true)
+		x += w + 2.0
+	if not u.get("flies", false) and not u.get("rangestrikes", false):
+		draw_string(font, Vector2(x, base.y), "-", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+		x += font.get_string_size("-", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 2.0
+	draw_string(font, Vector2(x, base.y), skill, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if int(u["hits"]) > 0:
 		# Hits taken, in a red disc on the corner, as hit markers are laid on
 		# the counter in the board game; a slain creature is crossed out (it
