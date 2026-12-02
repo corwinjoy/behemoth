@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 #include "engine/game.h"
 
@@ -41,9 +42,17 @@ struct NetPosition {
 };
 void read_position(const GameState&, NetPosition& out);
 
+// A set of the network's weights. nullptr everywhere below: the built-in
+// ones (ai/standing_net_generated.inc).
+struct NetWeights;
+// Weights from a file written by `train/standing_net.py --save FILE`, to
+// measure a network against the built-in one; throws if the file is not one.
+const NetWeights* load_net_weights(const std::string& path);
+
 // `player`'s chance of winning, 0 to 1.
-double net_standing(const GameState&, int player);
+double net_standing(const GameState&, int player, const NetWeights* = nullptr);
 // The network itself: every player's chance from a recorded position (winner unused).
-void net_standing(const PositionRow&, const LegionRow* legions, const std::uint8_t* reach, double out[kMaxPlayers]);
+void net_standing(const PositionRow&, const LegionRow* legions, const std::uint8_t* reach, double out[kMaxPlayers],
+                  const NetWeights* = nullptr);
 
 }  // namespace bh

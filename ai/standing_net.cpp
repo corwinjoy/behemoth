@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <stdexcept>
+#include <vector>
 
 namespace bh {
 namespace {
@@ -22,6 +25,46 @@ void affine(const float* w, const float* bias, int rows, int cols, const float* 
 }
 
 }  // namespace
+
+// The tables in the order train/standing_net.py --save writes them.
+struct NetWeights {
+    int layers = kNetLayers;
+    const float *w1 = kNetW1, *b1 = kNetB1, *w2 = kNetW2, *b2 = kNetB2, *wq = kNetWq, *wk = kNetWk, *wv = kNetWv,
+                *wo = kNetWo, *bo = kNetBo, *edge = kNetEdge, *wa = kNetWa, *ba = kNetBa, *wb = kNetWb, *bb = kNetBb,
+                *w3 = kNetW3, *b3 = kNetB3, *w4 = kNetW4;
+    float b4 = kNetB4;
+    std::vector<float> owned;
+};
+
+namespace {
+const NetWeights kBuiltIn;
+}
+
+const NetWeights* load_net_weights(const std::string& path) {
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) throw std::runtime_error("cannot open " + path);
+    std::int32_t head[8];
+    const bool ok = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455431 && head[2] == kNetLegionInputs &&
+                    head[3] == kNetHidden && head[4] == D && head[5] == kNetHeads && head[6] == kNetFeed && head[7] == kNetPlayerInputs;
+    auto* w = new NetWeights;  // kept for the life of the program
+    w->layers = head[1];
+    const std::size_t L = static_cast<std::size_t>(w->layers), sizes[] = {
+        std::size_t{kNetLegionInputs} * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
+        L * D * D, L * D * D, L * D * D, L * D * D, L * D, L * kNetHeads * 4, L * kNetFeed * D, L * kNetFeed,
+        L * D * kNetFeed, L * D, std::size_t{kNetHidden} * (2 * D + kNetPlayerInputs), kNetHidden, kNetHidden, 1};
+    std::size_t total = 0;
+    for (std::size_t n : sizes) total += n;
+    w->owned.resize(total);
+    const bool read = ok && std::fread(w->owned.data(), sizeof(float), total, f) == total && std::fgetc(f) == EOF;
+    std::fclose(f);
+    if (!read) throw std::runtime_error(path + " is not a set of weights for this network");
+    const float* at = w->owned.data();
+    const float** to[] = {&w->w1, &w->b1, &w->w2, &w->b2, &w->wq, &w->wk, &w->wv, &w->wo, &w->bo, &w->edge,
+                          &w->wa, &w->ba, &w->wb, &w->bb, &w->w3, &w->b3, &w->w4};
+    for (std::size_t i = 0; i < 17; ++i) *to[i] = at, at += sizes[i];
+    w->b4 = *at;
+    return w;
+}
 
 void read_position(const GameState& s, NetPosition& out) {
     PositionRow& p = out.row;
@@ -64,7 +107,9 @@ void read_position(const GameState& s, NetPosition& out) {
     }
 }
 
-void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint8_t* reach, double out[kMaxPlayers]) {
+void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint8_t* reach, double out[kMaxPlayers],
+                  const NetWeights* weights) {
+    const NetWeights& W = weights ? *weights : kBuiltIn;
     const int n = pos.legions;
     static thread_local float h[kMaxLegions][D], q[kMaxLegions][D], k[kMaxLegions][D], v[kMaxLegions][D];
 
@@ -73,11 +118,11 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
     for (int i = 0; i < n; ++i) {
         const LegionRow& r = rows[i];
         float a[kNetHidden];
-        std::copy(std::begin(kNetB1), std::end(kNetB1), a);
+        std::copy(W.b1, W.b1 + kNetHidden, a);
         int height = 0;
         const auto add = [&](int input, float x) {
             if (x == 0) return;
-            const float* w = kNetW1 + input * kNetHidden;
+            const float* w = W.w1 + input * kNetHidden;
             for (int j = 0; j < kNetHidden; ++j) a[j] += w[j] * x;
         };
         for (int c = 0; c < kCreatureCount; ++c) {
@@ -89,23 +134,23 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         add(2 * kCreatureCount + kTerrainCount, r.titan_power);
         add(2 * kCreatureCount + kTerrainCount + 1, static_cast<float>(height));
         for (float& x : a) x = std::max(x, 0.0f);
-        affine(kNetW2, kNetB2, D, kNetHidden, a, h[i]);
+        affine(W.w2, W.b2, D, kNetHidden, a, h[i]);
         for (float& x : h[i]) x = std::max(x, 0.0f);
     }
 
     // The legions look at one another.
     const int dh = D / kNetHeads;
     const float scale = 1 / std::sqrt(static_cast<float>(dh));
-    for (int layer = 0; layer < kNetLayers; ++layer) {
+    for (int layer = 0; layer < W.layers; ++layer) {
         for (int i = 0; i < n; ++i) {
-            affine(kNetWq + layer * D * D, nullptr, D, D, h[i], q[i]);
-            affine(kNetWk + layer * D * D, nullptr, D, D, h[i], k[i]);
-            affine(kNetWv + layer * D * D, nullptr, D, D, h[i], v[i]);
+            affine(W.wq + layer * D * D, nullptr, D, D, h[i], q[i]);
+            affine(W.wk + layer * D * D, nullptr, D, D, h[i], k[i]);
+            affine(W.wv + layer * D * D, nullptr, D, D, h[i], v[i]);
         }
         for (int i = 0; i < n; ++i) {
             float mixed[D] = {};
             for (int head = 0; head < kNetHeads; ++head) {
-                const float* u = kNetEdge + (layer * kNetHeads + head) * 4;
+                const float* u = W.edge + (layer * kNetHeads + head) * 4;
                 float weight[kMaxLegions], top = -1e30f, total = 0;
                 for (int j = 0; j < n; ++j) {
                     float z = 0;
@@ -122,11 +167,11 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
                 }
             }
             float o[D], wide[kNetFeed], back[D];
-            affine(kNetWo + layer * D * D, kNetBo + layer * D, D, D, mixed, o);
+            affine(W.wo + layer * D * D, W.bo + layer * D, D, D, mixed, o);
             for (int c = 0; c < D; ++c) q[i][c] = h[i][c] + o[c];  // q is free again: the new h, until all are done
-            affine(kNetWa + layer * kNetFeed * D, kNetBa + layer * kNetFeed, kNetFeed, D, q[i], wide);
+            affine(W.wa + layer * kNetFeed * D, W.ba + layer * kNetFeed, kNetFeed, D, q[i], wide);
             for (float& x : wide) x = std::max(x, 0.0f);
-            affine(kNetWb + layer * D * kNetFeed, kNetBb + layer * D, D, kNetFeed, wide, back);
+            affine(W.wb + layer * D * kNetFeed, W.bb + layer * D, D, kNetFeed, wide, back);
             for (int c = 0; c < D; ++c) q[i][c] += back[c];
         }
         for (int i = 0; i < n; ++i) std::copy(q[i], q[i] + D, h[i]);
@@ -149,9 +194,9 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         g[0] = static_cast<float>(pos.score[p]) / 100;
         g[1] = static_cast<float>(legions[p]);
         g[2] = static_cast<float>((p - pos.mover + pos.players) % pos.players);  // turns until it moves
-        affine(kNetW3, kNetB3, kNetHidden, width, in, a);
-        double z = kNetB4;
-        for (int j = 0; j < kNetHidden; ++j) z += kNetW4[j] * std::max(a[j], 0.0f);
+        affine(W.w3, W.b3, kNetHidden, width, in, a);
+        double z = W.b4;
+        for (int j = 0; j < kNetHidden; ++j) z += W.w4[j] * std::max(a[j], 0.0f);
         out[p] = z;
         top = std::max(top, z);
     }
@@ -160,13 +205,13 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
     for (int p = 0; p < kMaxPlayers; ++p) out[p] /= total;
 }
 
-double net_standing(const GameState& s, int me) {
+double net_standing(const GameState& s, int me, const NetWeights* weights) {
     if (s.stage == Stage::Over) return s.winner == me ? 1 : 0;
     if (!s.players[me].alive) return 0;
     static thread_local NetPosition pos;
     read_position(s, pos);
     double out[kMaxPlayers];
-    net_standing(pos.row, pos.legions, pos.reach, out);
+    net_standing(pos.row, pos.legions, pos.reach, out, weights);
     return out[me];
 }
 

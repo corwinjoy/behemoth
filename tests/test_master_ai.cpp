@@ -2,6 +2,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -96,6 +97,36 @@ TEST_CASE("standing network: the C++ forward pass reproduces the trained network
         legions += positions[i].legions;
         reach += positions[i].legions * positions[i].legions;
     }
+}
+
+TEST_CASE("standing network: weights loaded from a file give the built-in network's answers") {
+    // The built-in tables written in the order train/standing_net.py --save uses.
+    const std::string path = "standing_net_weights_test.bin";
+    std::FILE* f = std::fopen(path.c_str(), "wb");
+    REQUIRE(f);
+    const std::int32_t head[8] = {0x4e455431, kNetLayers, kNetLegionInputs, kNetHidden, kNetWidth, kNetHeads, kNetFeed, kNetPlayerInputs};
+    std::fwrite(head, sizeof head, 1, f);
+    const auto put = [&](const auto& table) { std::fwrite(table, sizeof table, 1, f); };
+    put(kNetW1), put(kNetB1), put(kNetW2), put(kNetB2), put(kNetWq), put(kNetWk), put(kNetWv), put(kNetWo), put(kNetBo);
+    put(kNetEdge), put(kNetWa), put(kNetBa), put(kNetWb), put(kNetBb), put(kNetW3), put(kNetB3), put(kNetW4);
+    std::fwrite(&kNetB4, sizeof kNetB4, 1, f);
+    std::fclose(f);
+    const NetWeights* loaded = load_net_weights(path);
+    std::remove(path.c_str());
+
+    PositionRow positions[8];
+    std::memcpy(positions, kNetCheckPositions, sizeof positions);
+    const LegionRow* legions = reinterpret_cast<const LegionRow*>(kNetCheckLegions);
+    const unsigned char* reach = kNetCheckReach;
+    for (int i = 0; i < 8; ++i) {
+        double a[kMaxPlayers], b[kMaxPlayers];
+        net_standing(positions[i], legions, reach, a);
+        net_standing(positions[i], legions, reach, b, loaded);
+        for (int k = 0; k < kMaxPlayers; ++k) CHECK(a[k] == b[k]);
+        legions += positions[i].legions;
+        reach += positions[i].legions * positions[i].legions;
+    }
+    CHECK_THROWS(load_net_weights("no such file"));
 }
 
 TEST_CASE("battle model: the C++ inputs reproduce the fitted model's own predictions") {

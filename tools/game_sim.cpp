@@ -14,7 +14,8 @@
 // `model+r`, `model+r+l`, `ai+r+x`. `+o` draws the opening at random
 // (--o-splits, --o-mulligans, --o-six, --opening-log; DESIGN.md 6.6) and
 // `+0` plays the opening the AI had before that study; `+h` sees only what
-// the rules show of other players' legions (DESIGN.md 6.7). Seats rotate from
+// the rules show of other players' legions (DESIGN.md 6.7); `+n` judges by
+// the network in --net FILE (train/standing_net.py --save). Seats rotate from
 // game to game, so results are per player type and not per Tower.
 #include <algorithm>
 #include <array>
@@ -77,6 +78,7 @@ int main(int argc, char** argv) {
     bool first_six = false;
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
+    const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     MasterAiConfig trial;  // what the +x players use
     int rollouts = 16, horizon = 3, candidates = 12;
     for (int i = 1; i < argc; ++i) {
@@ -100,6 +102,7 @@ int main(int argc, char** argv) {
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
+        else if (arg == "--net") other_net = load_net_weights(next());
         else if (arg == "--opening-log") opening_log = next();
         else if (arg == "--o-first-six") first_six = true;  // seat g % n's first roll is a 6 (and its plan for one is measured)
         else if (arg == "--o-splits" || arg == "--o-six" || arg == "--o-mulligans") {  // what +o players draw from
@@ -133,7 +136,8 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
-                                 "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n");
+                                 "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
+                                 "                [--net FILE]  (the network +n players judge by)\n");
             return 2;
         }
     }
@@ -177,6 +181,7 @@ int main(int argc, char** argv) {
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;
                 config.net = seat.type.find("+l") == std::string::npos;
+                if (seat.type.find("+n") != std::string::npos) config.net_weights = other_net;  // +n: the --net network
                 config.policy_opening = seat.type.find("+0") == std::string::npos;  // +0: the opening before the study
                 config.hidden = seat.type.find("+h") != std::string::npos;          // +h: sees only what the rules show
                 config.me = k;

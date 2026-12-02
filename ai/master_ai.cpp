@@ -205,7 +205,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
 }
 
 double MasterAi::judge(const GameState& s, int player) const {
-    return config_.net ? net_standing(s, player) : standing(s, player);
+    return config_.net ? net_standing(s, player, config_.net_weights) : standing(s, player);
 }
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {

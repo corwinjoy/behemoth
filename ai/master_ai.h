@@ -24,6 +24,8 @@
 
 namespace bh {
 
+struct NetWeights;  // ai/standing_net.h
+
 // The first decisions of a game. -1 leaves a decision to the opening policy
 // (opening_policy(), DESIGN.md 6.6); game_sim players marked +o force them,
 // drawn at random, to measure them.
@@ -55,6 +57,7 @@ struct MasterAiConfig {
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
+    const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     Opening opening;           // forced first decisions; -1: the policy's
     bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
