@@ -897,9 +897,34 @@ all hidden: 33.8% at 8 rollouts (6,000 games, ±0.6), 34.8% at 16 (18,000
 games, ±0.35) - one and a half points where there are rollouts enough to
 average. It is the default (`MasterAiConfig::redraw`).
 
-Not yet: split habits (Colossus weighs each split by how likely the player
-was to make it; here every split consistent with what was seen is equally
-likely), and any play that values keeping things hidden. The GUI still uses its own simpler tracker.
+*Split habits: better guesses, no better play.* Two ways of weighing the
+draws by how players split were tried (commit 90b5bc4, then removed):
+favouring fillings that keep like creatures together (a factor e^habit for
+each creature beyond the first of its kind in a legion, one of eight draws
+taken by those weights), and believing, in a share `trust` of draws, that
+a legion seen splitting from a known parent is what a sensible split would
+leave - the smaller part the least valuable creatures, a matched pair
+before a broken one, no lord. Against AI players, who split exactly that
+way, the draws became much better:
+
+| Draws | Hidden legions drawn exactly right | Creatures misplaced per legion |
+|---|---|---|
+| As before | 16.6% | 1.19 |
+| habit 2 | 22.6% | 1.17 |
+| trust 0.5 | 44.7% | 0.80 |
+| trust 0.8 | 57.2% | 0.63 |
+| trust 0.8, habit 2 | 61.5% | 0.59 |
+
+But the player did not win more: with trust 0.8 and habit 2, one hidden
+player against two plain hidden ones won 33.3% over 18,000 games (16
+rollouts; level 33.3), and with trust 0.8 alone 33.8% over 6,000. With a
+fresh draw for every rollout the player already averages over what it
+does not know, and nothing it does depends on telling one hidden legion's
+contents more sharply - it neither hunts a hidden Titan nor hides its own.
+The four points that seeing all is worth must lie elsewhere. Better split
+guesses become worth having once play values information.
+
+Not yet: any play that values keeping things hidden. The GUI still uses its own simpler tracker.
 
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan

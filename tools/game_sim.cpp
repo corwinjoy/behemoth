@@ -126,8 +126,6 @@ int main(int argc, char** argv) {
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }
                 if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
-                if (key == "habit") { trial.habit = v; continue; }
-                if (key == "trust") { trial.trust = v; continue; }
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;

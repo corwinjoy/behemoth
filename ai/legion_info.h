@@ -49,33 +49,19 @@ public:
     bool exact(int legion) const;
 
     // `actual` as the observer might believe it: every legion it cannot see
-    // filled in at random, consistently with all it knows. With `habit` > 0,
-    // fillings in which the legions keep like creatures together - pairs and
-    // threes that muster - are the likelier, by a factor of e^habit for each
-    // creature beyond the first of its kind in a legion (one of kHabitDraws
-    // draws is taken, by those weights).
-    // With `trust` > 0, a legion whose split was seen from a parent known (or
-    // guessed) whole is, with that probability, taken to be what a sensible
-    // player would have split off: the smaller part the least valuable
-    // creatures, a matched pair before a broken one, never a lord.
-    GameState sample(const GameState& actual, std::mt19937_64& rng, double habit = 0, double trust = 0) const;
-    static constexpr int kHabitDraws = 8;
-    // The guess for a legion, if there is one (see sample()).
-    const Counts* guess(int legion) const { return guessed_[static_cast<std::size_t>(legion)] ? &guess_[static_cast<std::size_t>(legion)] : nullptr; }
+    // filled in at random, consistently with all it knows.
+    GameState sample(const GameState& actual, std::mt19937_64& rng) const;
 
 private:
     void reveal(const GameState& s, int legion);          // seen whole
     void change(int legion, int owner, int creature, int by);  // a public gain or loss
     void tighten(const GameState& s);                    // bounds from heights and the players' totals
-    GameState draw(const GameState& actual, std::mt19937_64& rng, double trust) const;  // one filling
 
     int observer_;
     std::array<Counts, kMaxLegions> least_{}, most_{};
     std::array<bool, kMaxLegions> pooled_{};  // counted in its owner's total (not seen whole since its split)
     std::array<std::array<int, kCreatureCount>, kMaxPlayers> total_{};  // what the pooled legions hold
     std::array<bool, kMaxPlayers> total_known_{};
-    std::array<Counts, kMaxLegions> guess_{};  // what a sensible split would have left it, kept up with public changes
-    std::array<bool, kMaxLegions> guessed_{};
 };
 
 }  // namespace bh
