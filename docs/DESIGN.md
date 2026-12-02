@@ -756,7 +756,9 @@ All three gain two to four points, and each as much in the kind of game it
 was not trained on: what helps is fresh games of the current players, not
 anything about hidden contents (the network judges a drawn position, which
 is a whole one either way). The one trained on open games is the built-in
-network now (held-out log-loss 0.771). `game_sim --net FILE` with players
+network now (held-out log-loss 0.771). Against it head to head in hidden games (6,000
+each), the one trained on both won 32.5% and the one trained on hidden
+games 31.9%: no better. `game_sim --net FILE` with players
 marked `+n` sets a network saved by `standing_net.py --save` against the
 built-in one.
 
