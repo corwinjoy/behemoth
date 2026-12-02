@@ -37,9 +37,14 @@ watch the AI play itself, or play every seat (hot seat), then *New game*.
   panel lists the round's musters.
 - **"Show all legions' contents"** (on by default, since the AI also plays
   with open information): turn it off and opponents' legions show only what
-  they have been seen to muster, with blanks for the rest; the log stops
-  naming their creatures too. This is the start of hidden-information
-  play: battles do not yet reveal anything, and there are no estimates.
+  everyone has seen of them, with blanks for the rest, and the log stops
+  naming their creatures. What counts as seen follows Colossus: the
+  creatures a legion shows in order to muster and the one it musters (the
+  round's musters list says "showing 2 Gargoyle"); an Angel it acquires or
+  is sent; the lord that teleports; and the whole legion once it fights - a
+  legion about to fight one of yours is shown to you at once. A split hides
+  both halves again: Colossus keeps an estimate of who took what, which is
+  still to come here.
 - Muster choices are listed strongest first. Against the AI, the game ends
   for you when you are eliminated.
 - **Battle**: click one of your creatures, then a hex outlined in yellow or

@@ -14,6 +14,8 @@ func _init() -> void:
 	var steps := 0
 	var battles := 0
 	var last_stage := ""
+	var known_total := 0
+	var held_total := 0
 	while game.state()["stage"] != "Over" and steps < 200000:
 		var s: Dictionary = game.state()
 		if s["stage"] == "Battle" and last_stage != "Battle":
@@ -24,8 +26,30 @@ func _init() -> void:
 			print("FAIL: no actions in stage ", s["stage"])
 			quit(1)
 			return
-		game.apply(game.chance_choice() if s["actor"] == -1 else game.ai_choice())
+		var pick: int = game.chance_choice() if s["actor"] == -1 else game.ai_choice()
+		var mustered := ""
+		var by := -1
+		if actions[pick]["kind"] == "Muster":
+			mustered = actions[pick]["creature"]
+			by = int(actions[pick]["legion"])
+		game.apply(pick)
 		steps += 1
+		# What is known of a legion is never more than is in it, and includes what it just mustered.
+		for l in game.state()["legions"]:
+			var left: Array = l["creatures"].duplicate()
+			for name in l["known"]:
+				if not left.has(name):
+					print("FAIL: legion %d is known to hold a %s it does not have" % [int(l["id"]), name])
+					quit(1)
+					return
+				left.erase(name)
+			if int(l["id"]) == by and not l["known"].has(mustered):
+				print("FAIL: a mustered %s is not known" % mustered)
+				quit(1)
+				return
+			known_total += l["known"].size()
+			held_total += l["creatures"].size()
 	var end: Dictionary = game.state()
-	print("OK: game over after ", end["turn"], " turns, ", steps, " actions, ", battles, " battles; winner ", end["winner"])
+	print("OK: game over after ", end["turn"], " turns, ", steps, " actions, ", battles, " battles; winner ", end["winner"],
+		"; %d%% of creatures known to all on average" % (100 * known_total / max(1, held_total)))
 	quit(0)

@@ -304,7 +304,7 @@ func _apply(index: int) -> void:
 	if a["kind"] == "Muster":
 		if not seen.has(int(a["legion"])):
 			seen[int(a["legion"])] = []
-		seen[int(a["legion"])].append({"creature": a["creature"], "turn": int(state["turn"])})
+		seen[int(a["legion"])].append({"creature": a["creature"], "turn": int(state["turn"]), "shows": a["shows"]})
 	game.apply(index)
 	steps += 1
 	_deselect()
@@ -444,22 +444,25 @@ func _update_panel() -> void:
 		for p in count:
 			if not humans[p]:
 				board.hidden_owner[p] = true
+	# What is known of each legion comes from the engine side. A legion
+	# about to fight one of yours has been shown to you whole.
+	var facing: Array = []
+	for id in [int(state["attacker"]), int(state["defender"])]:
+		for l in state["legions"]:
+			if int(l["id"]) == id and humans[int(l["owner"])]:
+				facing = [int(state["attacker"]), int(state["defender"])]
+	for l in state["legions"]:
+		board.known[int(l["id"])] = l["creatures"] if facing.has(int(l["id"])) else l["known"]
 	var lines := ""
 	for l in state["legions"]:
 		var id := int(l["id"])
 		if not seen.has(id):
 			continue
-		var left: Array = l["creatures"].duplicate()  # a creature mustered and since lost is no longer known
-		var names: Array = []
 		for entry in seen[id]:
-			if left.has(entry["creature"]):
-				left.erase(entry["creature"])
-				names.append(entry["creature"])
 			if int(entry["turn"]) > round_start:
 				board.recent[id] = entry["creature"]
-				lines += "[color=#%s]%s[/color] in %s: +%s\n" % [PLAYER_COLOR[int(l["owner"])].to_html(false), PLAYER_NAME[int(l["owner"])],
-					str(board.lands[int(l["land"])]["label"]), entry["creature"]]
-		board.known[id] = names
+				lines += "[color=#%s]%s[/color] in %s: +%s%s\n" % [PLAYER_COLOR[int(l["owner"])].to_html(false), PLAYER_NAME[int(l["owner"])],
+					str(board.lands[int(l["land"])]["label"]), entry["creature"], "" if entry["shows"] == "" else ", showing " + entry["shows"]]
 	musters_box.text = ("Mustered this round:\n" + lines) if lines != "" else ""
 
 	# Highlights and the buttons on offer.
