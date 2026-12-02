@@ -878,6 +878,48 @@ Not yet: split habits (Colossus weighs each split by how likely the player
 was to make it; here every split consistent with what was seen is equally
 likely), and any play that values keeping things hidden. The GUI still uses its own simpler tracker.
 
+### 6.8 Collaboration
+With four or more players, once one runs away with the lead - a Titan
+killed, a run of good musters - the others' best chance is to gang up on
+it, and to stop fighting each other, which only helps the leader.
+
+*Tried: damage weighed by threat.* The planner weighed every loss it could
+inflict on an enemy by that enemy's share of the chance that someone else
+wins, to a power `gang` (and, in a second form, only once one enemy's share
+reached `gang_lead` times the average). Since the rollouts play the planner
+for everyone, the lookahead player then also expects the others to gang up.
+Four-player games, one such player against plain ones (level 25):
+
+| Player | Setting | Games | Its share |
+|---|---|---|---|
+| Planner | gang 0.5 / 1 / 2 | 40,000 each | 25.3 / 25.5 / 23.9 (±0.2) |
+| Planner, one plain among three gang 1 | - | 40,000 | the plain one 24.0, the others 24.7 |
+| Planner | gang 1 / 2 / 2, from a lead of 1.5 / 1.5 / 2 | 40,000 each | 25.1 / 24.0 / 24.5 |
+| Lookahead (8 rollouts) | gang 1 | 6,000 | 24.3 (±0.55) |
+| Lookahead, one plain among three gang 1 | - | 6,000 | the plain one 24.0, the others 24.6 |
+| Lookahead | gang 1 from a lead of 1.5 | 6,000 | 24.4 |
+| Lookahead, five players (level 20) | gang 1 | 6,000 | 19.8 (±0.5) |
+
+A point at most for the planner, nothing for the lookahead player; the
+code was removed.
+
+*Why: the lookahead already does it.* The judge at the end of the rollouts
+is each player's chance of winning, a softmax over all of them: cutting
+down the leader raises one's own chance more than cutting down a
+straggler. Counting attacks in four-player games, an attack goes to the
+enemy with the best standing:
+
+| Player | All attacks | With a runaway leader (1.5 times the average) |
+|---|---|---|
+| Planner | 46.5% | 48.9% |
+| Planner, gang 1 | 51.3% | 56.2% |
+| Lookahead, 4 rollouts | 49.4% | 54.2% |
+| Chance (one enemy in the number alive) | 41.5% | 41% |
+
+The lookahead player picks on a runaway leader almost as much as the
+planner told to. What it does not do is anything that needs agreement:
+truces, or leaving another player alone in exchange for the same.
+
 ## 7. GUI
 
 The GUI is a thin client of §5.3: draw the `view`, offer `legal_actions` as

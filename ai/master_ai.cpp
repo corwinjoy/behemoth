@@ -423,28 +423,8 @@ GameAction MasterAi::choose_first_move(const GameState& s, std::vector<GameActio
     return choose_move(s, actions);
 }
 
-// How much damage to each player is worth to `me`, against an enemy of
-// average threat: an enemy's share of the chance that someone other than
-// `me` wins, times the number of enemies, to the power `gang`. Hurting the
-// leader counts for more; fighting a straggler, which only helps the leader,
-// for less. Clamped so that no enemy is ever free to attack or not worth it.
-static void threat_weights(const GameState& s, int me, double gang, double lead, double out[kMaxPlayers]) {
-    std::fill(out, out + kMaxPlayers, 1.0);
-    if (gang == 0) return;
-    double chance[kMaxPlayers] = {}, others = 0;
-    int enemies = 0;
-    for (int q = 0; q < s.player_count; ++q)
-        if (q != me && s.players[q].alive) chance[q] = standing(s, q), others += chance[q], ++enemies;
-    if (enemies < 2 || others <= 0) return;
-    if (lead > 0 && *std::max_element(chance, chance + kMaxPlayers) * enemies / others < lead) return;  // no runaway leader
-    for (int q = 0; q < s.player_count; ++q)
-        if (q != me && s.players[q].alive) out[q] = std::clamp(std::pow(chance[q] * enemies / others, gang), 0.25, 4.0);
-}
-
 void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out) {
     const int me = s.mover;
-    double threat[kMaxPlayers];
-    threat_weights(s, me, config_.gang, config_.gang_lead, threat);
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
@@ -472,12 +452,11 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             const double theirs = legion_value(s, foe);
             const bool flees = !f.count(C::Titan) && !f.count(C::Angel) && !f.count(C::Archangel) && e.defender_wins < 0.1;
             if (flees) {
-                value = config_.points * theirs / 2 + threat[f.owner] * config_.enemy_loss * theirs + recruit_worth - at_risk(l, mine, mine, a.land);
+                value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - at_risk(l, mine, mine, a.land);
             } else {
                 const double left = e.attacker_left;
                 value = (left - legion_value(s, a.legion)) + config_.points * (e.attacker_points - e.defender_points) +
-                        threat[f.owner] * (config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies) -
-                        config_.titan * e.attacker_titan_dies +
+                        config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies +
                         e.attacker_wins * (recruit_worth - at_risk(l, left, left, a.land));
             }
         }
