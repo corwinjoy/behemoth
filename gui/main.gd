@@ -320,14 +320,20 @@ func _make_theme() -> Theme:
 
 # The button for the step that moves the game on: gold, and Space presses it.
 func _primary(button: Button, action: Callable) -> void:
+	_gold(button)
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.text += "   (Space)"
+	primary = action
+
+
+func _gold(button: Button) -> void:
 	button.add_theme_stylebox_override("normal", _box(GOLD, 4))
 	button.add_theme_stylebox_override("hover", _box(GOLD.lightened(0.18), 4))
 	button.add_theme_stylebox_override("pressed", _box(GOLD.darkened(0.2), 4))
 	for look in ["font_color", "font_hover_color", "font_pressed_color"]:
 		button.add_theme_color_override(look, Color("1d1710"))
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.text += "   (Space)"
-	primary = action
+	button.add_theme_color_override("font_focus_color", Color("1d1710"))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
 # Space or Enter: the step that moves the game on. Escape: drop the selection.
@@ -1083,13 +1089,16 @@ func _press(index: int) -> void:
 
 func _ask(title: String, yes: String, no: String, text: String, index: int) -> void:
 	confirm.title = title
-	confirm.ok_button_text = yes
-	confirm.cancel_button_text = no
+	# As in the panel: the gold button goes on and Space presses it; Escape goes back.
+	confirm.ok_button_text = yes + "   (Space)"
+	confirm.cancel_button_text = no + "   (Esc)"
+	_gold(confirm.get_ok_button())
 	confirm.dialog_text = text
 	for c in confirm.confirmed.get_connections():
 		confirm.confirmed.disconnect(c["callable"])
 	confirm.confirmed.connect(_apply.bind(index), CONNECT_ONE_SHOT)
 	confirm.popup_centered()
+	confirm.get_ok_button().grab_focus()
 
 
 # Keeps the battle view's list of this phase's strikes: the strike as it is
