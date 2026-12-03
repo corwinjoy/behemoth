@@ -46,7 +46,8 @@ int best_recruit(const GameState& s, const Legion& l, Terrain terrain) {
 // through the estimator.
 double chance_to_beat(double attacker, double defender, Terrain terrain) {
     if (terrain == Terrain::Tower) defender *= 1.4;
-    return 1 / (1 + std::pow(defender / std::max(attacker, 1.0), 3.0));
+    const double r = defender / std::max(attacker, 1.0);
+    return 1 / (1 + r * r * r);
 }
 
 LandMask occupied(const GameState& s, int not_owner) {
