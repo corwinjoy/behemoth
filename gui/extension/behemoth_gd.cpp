@@ -8,6 +8,7 @@
 //   game.apply(i)     -> do the i-th of those
 //   game.ai_choice()  -> the index the AI would pick
 //   game.chance_choice() -> a dice outcome, sampled
+#include <optional>
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -127,6 +128,7 @@ public:
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
         clear_undo();
+        mark_.reset();
         tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
     }
@@ -177,6 +179,7 @@ public:
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
         clear_undo();
+        mark_.reset();
         tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
         return true;
@@ -482,6 +485,24 @@ public:
         estimate();
     }
 
+    // Fighting a battle over. The caller marks the position as a battle
+    // begins; restart_battle goes back to it, whatever has happened since.
+    // The dice are not rewound: the battle goes differently.
+    void mark_battle() {
+        mark_ = Mark{state_, tracker_, {}};
+        for (const auto& ai : ais_) mark_->ai_known.push_back(ai->known());
+    }
+    bool has_battle_mark() const { return mark_.has_value(); }
+    void restart_battle() {
+        ERR_FAIL_COND(!mark_);
+        state_ = mark_->state;
+        tracker_ = mark_->known;
+        for (std::size_t p = 0; p < ais_.size(); ++p) ais_[p]->set_known(mark_->ai_known[p]);
+        clear_undo();
+        battle_plan_key_ = ~0ull;
+        estimate();
+    }
+
     // Every creature's numbers: name -> power, skill, flies, rangestrikes.
     Dictionary creatures() const {
         Dictionary out;
@@ -608,6 +629,9 @@ protected:
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
         ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);
         ClassDB::bind_method(D_METHOD("undo"), &Behemoth::undo);
+        ClassDB::bind_method(D_METHOD("mark_battle"), &Behemoth::mark_battle);
+        ClassDB::bind_method(D_METHOD("has_battle_mark"), &Behemoth::has_battle_mark);
+        ClassDB::bind_method(D_METHOD("restart_battle"), &Behemoth::restart_battle);
         ClassDB::bind_method(D_METHOD("muster_chart"), &Behemoth::muster_chart);
         ClassDB::bind_method(D_METHOD("creatures"), &Behemoth::creatures);
         ClassDB::bind_method(D_METHOD("ai_choice"), &Behemoth::ai_choice);
@@ -628,6 +652,12 @@ private:
     std::array<bh::Counts, bh::kMaxLegions> guess_{};  // seen plus the likeliest rest
     std::vector<bh::LegionTracker> undo_known_;
     std::vector<bh::LegionTracker> undo_ai_known_;  // each AI's, ais_.size() per undo step
+    struct Mark {
+        bh::GameState state;
+        bh::LegionTracker known;
+        std::vector<bh::LegionTracker> ai_known;
+    };
+    std::optional<Mark> mark_;  // the start of the last battle marked
     std::vector<bh::GameAction> actions_;
     std::mt19937_64 rng_;
     std::shared_ptr<bh::BattleEstimator> estimator_;

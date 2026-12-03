@@ -42,6 +42,8 @@ var confirm_moves := true      # ask before ending the movement phase (the click
 var table: Control
 var open_box: CheckBox         # show every legion's contents, or only what has been seen
 var musters_box: RichTextLabel
+var mark_seen: Dictionary = {}  # `seen` as the battle that can be fought over began
+var mark_turn := 0
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
 var last_struck := -1          # the creature the latest strike was aimed at
@@ -687,6 +689,8 @@ func _start_battle(scenario: String, who: int) -> void:
 	steps = 0
 	_deselect()
 	_refresh()
+	if humans.has(true):
+		_mark_battle()
 	_log("Battle simulator: %s" % scenario)
 
 
@@ -871,7 +875,39 @@ func _apply(index: int) -> void:
 				shown.append(fallen)
 			battle.units = shown
 	_deselect()
+	var fighting: bool = state.has("battle")
 	_refresh()
+	if not fighting and state.has("battle") and _human_fights():
+		_mark_battle()
+
+
+# Is one of the two sides of the battle a person's?
+func _human_fights() -> bool:
+	if humans[int(state["battle"]["defender_owner"])]:
+		return true
+	for l in state["legions"]:
+		if int(l["id"]) == int(state["attacker"]):
+			return humans[int(l["owner"])]
+	return false
+
+
+# The start of a battle is remembered, so that it can be fought over.
+func _mark_battle() -> void:
+	game.mark_battle()
+	mark_seen = seen.duplicate(true)
+	mark_turn = int(state["turn"])
+
+
+func _restart_battle() -> void:
+	game.restart_battle()
+	seen = mark_seen.duplicate(true)
+	strikes_held = false
+	battle.strikes = []
+	result.visible = false
+	result_shown = false
+	_deselect()
+	_refresh()
+	_log("(the battle is begun again)")
 
 
 # Musters for every legion at once. With AI hints on, the musters the AI
@@ -1303,6 +1339,7 @@ func _refresh() -> void:
 				battle.can_act[int(a["unit"])] = true
 		battle.defender_owner = int(b["defender_owner"])
 		battle.attacker_side = int(b["attacker_side"])
+		battle.battle_round = int(b["round"])
 	_update_panel()
 	if lab and not in_battle and not strikes_held and not result_shown:
 		_show_result()
@@ -1586,6 +1623,15 @@ func _update_panel() -> void:
 			_deselect()
 			_update_panel())
 		buttons.add_child(cancel)
+	if game.has_battle_mark() and not (lab and not state.has("battle")):
+		# Offered through the battle and after it, won or lost, until the next one begins.
+		var over := Button.new()
+		over.text = "Restart the battle" if state.has("battle") else "Fight the last battle again"
+		over.tooltip_text = "Go back to the start of the battle and fight it over, with new dice"
+		var lost: String = " - the turns played after it too" if int(state["turn"]) != mark_turn else ""
+		over.pressed.connect(func() -> void:
+			_ask("Restart the battle?", "Restart the battle", "Carry on", "Everything since the battle began is undone%s. The dice will fall differently." % lost, _restart_battle))
+		buttons.add_child(over)
 	_update_inspector()
 	board.queue_redraw()
 	battle.queue_redraw()
@@ -1605,7 +1651,13 @@ func _hint() -> String:
 		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
 		"Muster": return "Click a legion that moved to muster for it, or press M to muster for all of them; then end mustering."
 		"Battle":
-			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else "Click one of your creatures, then a hex outlined in yellow."
+			var extra := ""
+			for x in actions:  # easily missed among the buttons
+				if x["kind"] == "BattleSummon":
+					extra = "You have slain a creature: you may summon an Angel this maneuver, once in the battle - the button is below. "
+				elif x["kind"] == "Reinforce":
+					extra = "Round 4: you may muster a reinforcement this maneuver - the buttons are below. "
+			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else extra + "Click one of your creatures, then a hex outlined in yellow."
 	return ""
 
 

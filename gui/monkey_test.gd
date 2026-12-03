@@ -12,6 +12,8 @@ var by_kind: Dictionary = {}
 var undone := 0
 var snapped := false
 var muster_alls := 0
+var restarts := 0
+var restarts_after := 0
 
 
 func _initialize() -> void:
@@ -32,11 +34,23 @@ func _process(_delta: float) -> bool:
 	for burst in 200:
 		var s: Dictionary = main.state
 		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
-			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls), by kind: %s" % [done, undone, muster_alls, by_kind])
+			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls, %d battles restarted), by kind: %s" % [done, undone, muster_alls, restarts + restarts_after, by_kind])
 			return true
 		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
 			snapped = true
 			main._snapshot()
+		# The battle fought over: from the middle of it (three times), and after it has ended (twice).
+		var mid: bool = int(s["turn"]) >= 30 and s.has("battle") and int(s["battle"]["round"]) >= 3 and restarts < 3
+		var later: bool = int(s["turn"]) >= 30 and not s.has("battle") and main.game.has_battle_mark() and s["stage"] == "Muster" and restarts_after < 2
+		if mid or later:
+			assert(main.game.has_battle_mark())
+			main._restart_battle()
+			assert(main.state.has("battle") and int(main.state["battle"]["round"]) == 1 and not main.strikes_held)
+			if mid:
+				restarts += 1
+			else:
+				restarts_after += 1
+			continue
 		if s["stage"] == "Muster" and randf() < 0.3:  # the M key: everything musters, and it can all be taken back
 			var could: int = main.actions.filter(func(a: Dictionary) -> bool: return a["kind"] == "Muster").map(func(a: Dictionary) -> int: return int(a["legion"])).reduce(func(acc: Dictionary, l: int) -> Dictionary:
 				acc[l] = true

@@ -43,6 +43,7 @@ var highlight_units: Dictionary = {}
 var hover_hex := -1
 var acting_attacker := true   # whose creatures are being moved or are striking now
 var striking := false
+var battle_round := 0            # the battle's round, 1 to 7; 0: not shown
 var can_act: Dictionary = {}  # unit id -> true: it still has a move or a strike to make
 var hint_hex := -1    # where the AI would move the selected creature
 var hint_unit := -1   # whom it would strike with it
@@ -135,6 +136,34 @@ func _draw_side(a: Vector2, b: Vector2, centre: Vector2, kind: int, r: float) ->
 
 
 # What the signs on this battlefield mean: only those that are on it.
+# The clock: seven rounds, the one being played in gold, those gone dimmed.
+# The defender's muster comes in round 4; after round 7 the attacker is lost.
+func _draw_rounds(font: Font) -> void:
+	if battle_round <= 0:
+		return
+	var box := 30.0
+	var gold := Color("d6a53a")
+	for n in range(1, 8):
+		var r := Rect2(8.0 + (n - 1) * (box + 4.0), 30.0, box, box)
+		draw_rect(r, gold if n == battle_round else Color(0.08, 0.08, 0.1, 0.85))
+		if n == 4 and battle_round <= 4:  # the round the defender musters in
+			draw_rect(r, Color("7df9ff"), false, 2.0)
+		var ink := Color("1d1710") if n == battle_round else Color(1, 1, 1, 0.3 if n < battle_round else 0.9)
+		draw_string(font, r.position + Vector2(0, 22), str(n), HORIZONTAL_ALIGNMENT_CENTER, box, 18, ink)
+	var note := "Round %d of 7. " % battle_round
+	if battle_round < 4:
+		note += "The defender may muster in round 4."
+	elif battle_round == 4:
+		note += "The defender may muster now."
+	elif battle_round == 7:
+		note += "The attacker's last."
+	else:
+		note += "The attacker has until the end of round 7."
+	var at := Vector2(8.0, 80.0)
+	draw_string_outline(font, at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.8))
+	draw_string(font, at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ece3cf"))
+
+
 func _draw_legend(font: Font) -> void:
 	var hazards: Array = []
 	var edges: Array = []
@@ -152,7 +181,7 @@ func _draw_legend(font: Font) -> void:
 	if rows == 0:
 		return
 	var line := 30.0
-	var box := Rect2(8.0, 46.0, 168.0, rows * line + 26.0)
+	var box := Rect2(8.0, 96.0, 168.0, rows * line + 26.0)
 	draw_rect(box, Color(0.08, 0.08, 0.1, 0.85))
 	draw_string(font, box.position + Vector2(8, 17), "Legend (hover a hex)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.7))
 	var y := box.position.y + 26.0
@@ -331,6 +360,7 @@ func _draw() -> void:
 		for k in 6:
 			if sides[k] != 0:
 				_draw_side(_corner(_centers[i], k), _corner(_centers[i], (k + 1) % 6), _centers[i], sides[k], _radius)
+	_draw_rounds(font)
 	_draw_legend(font)
 	var chit := _radius * 1.05
 	var waiting := [[], []]
