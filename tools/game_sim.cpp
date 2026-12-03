@@ -64,6 +64,65 @@ void print_turn(const GameState& s) {
     }
 }
 
+// What the lookahead player makes of a position saved by the GUI: in the
+// movement phase every candidate move with the planner's score and how its
+// rollouts came out against the planner's own choice; otherwise its choice.
+int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon) {
+    GameState s;
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    const bool ok = f && std::fread(&s, sizeof s, 1, f) == 1 && std::fgetc(f) == EOF;
+    if (f) std::fclose(f);
+    if (!ok || s.player_count < 2 || s.player_count > kMaxPlayers) {
+        std::fprintf(stderr, "game_sim: %s is not a snapshot from this build\n", path.c_str());
+        return 2;
+    }
+    print_turn(s);
+    const int actor = to_act(s);
+    std::printf("stage %d, roll %d, player %d to act; standings by the network:", static_cast<int>(s.stage), s.roll, actor);
+    for (int p = 0; p < s.player_count; ++p) std::printf(" %.3f", net_standing(s, p));
+    std::printf("\n");
+    if (actor < 0) return 0;
+    const auto text = [&](const GameAction& a) {
+        if (a.kind == GameAction::DoneMoving) return std::string("end the movement");
+        if (a.kind == GameAction::Move)
+            return describe(s, a.legion) + "  ->  " + std::to_string(kLands[a.land].label) + " " + kTerrainName[static_cast<std::size_t>(kLands[a.land].terrain)] +
+                   (enemy_at(s, a.land, s.mover) >= 0 ? "  (attacks " + describe(s, enemy_at(s, a.land, s.mover)) + ")" : "") + (a.teleport ? "  (teleport)" : "");
+        return "action kind " + std::to_string(a.kind) + " legion " + std::to_string(a.legion) + " value " + std::to_string(a.value);
+    };
+    MasterAiConfig config;
+    config.rollouts = rollouts;
+    if (horizon > 0) config.horizon = horizon;
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    if (s.stage == Stage::Move && actions.size() > 1) {
+        MasterAi planner(config, estimator);
+        std::vector<std::pair<double, GameAction>> ranked;
+        planner.rank_moves(s, actions, ranked);
+        const bool stops = ranked.empty() || ranked.front().first <= 0;
+        std::vector<std::pair<double, GameAction>> shown;
+        if (stops) shown.push_back({0, {GameAction::DoneMoving}});
+        for (std::size_t i = 0; i < ranked.size() && i < static_cast<std::size_t>(config.candidates); ++i) shown.push_back(ranked[i]);
+        if (!stops) shown.push_back({0, {GameAction::DoneMoving}});
+        std::vector<MoveRecord> log;
+        planner.move_log = &log;
+        const GameAction chosen = planner.choose(s);
+        std::printf("planner's score, rollout gain over the first in thousandths of standing (+- error), move:\n");
+        for (std::size_t i = 0; i < shown.size(); ++i)
+            std::printf("  %7.1f  %s  %s\n", shown[i].first,
+                        i < log.size() ? (std::to_string(static_cast<int>(1000 * log[i].gain)) + " +-" + std::to_string(static_cast<int>(1000 * log[i].error))).c_str() : "-",
+                        text(shown[i].second).c_str());
+        std::printf("chosen: %s\n", text(chosen).c_str());
+        for (std::size_t i = config.candidates; i < ranked.size(); ++i) std::printf("  %7.1f  (not examined)  %s\n", ranked[i].first, text(ranked[i].second).c_str());
+        return 0;
+    }
+    for (std::uint64_t seed = 1; seed <= 5; ++seed) {
+        config.seed = seed;
+        MasterAi ai(config, estimator);
+        std::printf("seed %d chooses: %s\n", static_cast<int>(seed), text(ai.choose(s)).c_str());
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -73,6 +132,7 @@ int main(int argc, char** argv) {
     unsigned threads = std::thread::hardware_concurrency();
     unsigned long long seed = 1;
     bool verbose = false;
+    std::string explain;  // a position saved by the GUI's Snapshot button
     std::string record;  // file for the standing model's training rows
     std::vector<int> o_splits = {0, 1, 2, 3, 4, 5, 6}, o_six = {0, 1, 2, 3, 4}, o_mulligans;
     for (int m = 0; m < 64; ++m) o_mulligans.push_back(m);
@@ -102,6 +162,7 @@ int main(int argc, char** argv) {
         else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(next().c_str()));
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
+        else if (arg == "--explain") explain = next();
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
         else if (arg == "--record-moves") record_moves = next();
@@ -143,6 +204,7 @@ int main(int argc, char** argv) {
         else {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
+                                 "                [--explain FILE.state]  (what the lookahead makes of a position saved by the GUI's Snapshot)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
                                  "                [--record-moves FILE]  (every lookahead move decision: each candidate's features and rollout gain)\n"
@@ -158,6 +220,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts);
+    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon);
     const auto model = std::make_shared<BattleEstimator>(0);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};

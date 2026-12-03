@@ -663,7 +663,10 @@ GameAction MasterAi::choose(const GameState& actual) {
     case Stage::Split: return choose_split(s, actions);
     case Stage::Move: return s.players[s.mover].turns == 0 ? choose_first_move(s, actions) : choose_move(s, actions);
     case Stage::Flee:
-        if (config_.rollouts > 0) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
+        // A battle the planner would flee is fled: its estimate comes from playing the battle,
+        // while the rollouts draw from the outcome model, whose coarse classes overstate what a
+        // hopeless defence costs the attacker - and so never give up the half points.
+        if (config_.rollouts > 0 && !should_flee(s)) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
         return *find(should_flee(s) ? GameAction::Flee : GameAction::Fight);
     case Stage::AttackerConcede:
     case Stage::DefenderConcede: return *find(GameAction::Fight);

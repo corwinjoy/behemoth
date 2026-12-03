@@ -10,6 +10,7 @@ var done := 0
 var frames := 0
 var by_kind: Dictionary = {}
 var undone := 0
+var snapped := false
 
 
 func _initialize() -> void:
@@ -32,6 +33,9 @@ func _process(_delta: float) -> bool:
 		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
 			print("OK: %d actions through the click handlers (%d moves undone and redone), by kind: %s" % [done, undone, by_kind])
 			return true
+		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
+			snapped = true
+			main._snapshot()
 		if int(s["actor"]) < 0:
 			main._apply(main.game.chance_choice())
 			continue

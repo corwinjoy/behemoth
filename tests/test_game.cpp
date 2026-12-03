@@ -6,6 +6,7 @@
 #include <random>
 
 #include "engine/game.h"
+#include "ai/master_ai.h"
 
 using namespace bh;
 
@@ -324,4 +325,33 @@ TEST_CASE("random games keep their books straight") {
         }
     }
     MESSAGE("random games finished within 400 turns: " << finished << " of " << games);
+}
+
+TEST_CASE("the lookahead player flees a hopeless defence, and stands in an even one") {
+    for (const bool hopeless : {true, false}) {
+        GameState s = started(3);
+        clear_board(s);
+        const int a = place(s, 0, 1, {C::Cyclops, C::Gargoyle, C::Gargoyle, C::Lion, C::Lion, C::Centaur});
+        place(s, 0, 100, {C::Titan});
+        if (hopeless) place(s, 1, 2, {C::Ogre, C::Ogre});
+        else place(s, 1, 2, {C::Troll, C::Troll, C::Troll, C::Ogre, C::Ogre, C::Ogre, C::Ranger});
+        place(s, 1, 120, {C::Titan, C::Centaur, C::Centaur});
+        place(s, 2, 400, {C::Titan, C::Centaur, C::Centaur});
+        s.stage = Stage::Move;
+        s.roll = 1;
+        std::vector<GameAction> actions;
+        legal_actions(s, actions);
+        const auto it = std::find_if(actions.begin(), actions.end(), [&](const GameAction& m) { return m.kind == GameAction::Move && m.legion == a && m.land == find_land(2); });
+        REQUIRE(it != actions.end());
+        apply(s, *it);
+        apply(s, {GameAction::DoneMoving});
+        if (s.stage == Stage::PickEngagement) apply(s, first(s, GameAction::Engage));
+        REQUIRE(s.stage == Stage::Flee);
+        for (int seed = 1; seed <= 3; ++seed) {
+            MasterAiConfig c;
+            c.rollouts = 8, c.seed = static_cast<std::uint64_t>(seed);
+            MasterAi ai(c, std::make_shared<BattleEstimator>(12));
+            CHECK((ai.choose(s).kind == GameAction::Flee) == hopeless);
+        }
+    }
 }

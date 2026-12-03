@@ -10,6 +10,7 @@
 //   game.chance_choice() -> a dice outcome, sampled
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <utility>
 #include <memory>
 #include <random>
@@ -21,6 +22,7 @@
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/packed_byte_array.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -568,6 +570,16 @@ public:
         return out;
     }
 
+    // The whole position as bytes, for a report of a questionable move:
+    // tools/game_sim --explain reads it back. ponytail: the engine's state as
+    // it lies in memory, good for this build on this kind of machine only.
+    PackedByteArray snapshot() const {
+        PackedByteArray out;
+        out.resize(static_cast<int64_t>(sizeof state_));
+        std::memcpy(out.ptrw(), &state_, sizeof state_);
+        return out;
+    }
+
     String legion_summary(int legion) const { return String(legion_text(state_, legion).c_str()); }
 
 protected:
@@ -575,6 +587,7 @@ protected:
         ClassDB::bind_method(D_METHOD("new_game", "towers", "seed"), &Behemoth::new_game);
         ClassDB::bind_method(D_METHOD("new_battle", "terrain", "side", "attacker", "defender", "seed"), &Behemoth::new_battle);
         ClassDB::bind_method(D_METHOD("state"), &Behemoth::state);
+        ClassDB::bind_method(D_METHOD("snapshot"), &Behemoth::snapshot);
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
         ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);

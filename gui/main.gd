@@ -209,6 +209,11 @@ func _ready() -> void:
 	open_box.button_pressed = false
 	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
 	panel.add_child(open_box)
+	var snap := Button.new()
+	snap.text = "Snapshot"
+	snap.tooltip_text = "Save this position - a picture, the state and the log - to report a questionable move"
+	snap.pressed.connect(_snapshot)
+	panel.add_child(snap)
 	hints_box = CheckBox.new()
 	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
@@ -1070,6 +1075,29 @@ func _land_label_of(legion: int) -> String:
 		if int(l["id"]) == legion:
 			return str(board.lands[int(l["land"])]["label"])
 	return "?"
+
+
+# Saves the position for a report: the window as a picture, the engine's state
+# (for tools/game_sim --explain) and, to read, the state, the choices and the log.
+func _snapshot() -> void:
+	if game == null or state.is_empty():
+		return
+	var dir := "user://snapshots" if OS.has_feature("template") else ProjectSettings.globalize_path("res://").path_join("../snapshots").simplify_path()
+	DirAccess.make_dir_recursive_absolute(dir)
+	var base := dir.path_join(Time.get_datetime_string_from_system().replace(":", "-"))
+	if DisplayServer.get_name() != "headless":  # no picture without a window
+		get_viewport().get_texture().get_image().save_png(base + ".png")
+	var raw := FileAccess.open(base + ".state", FileAccess.WRITE)
+	raw.store_buffer(game.snapshot())
+	raw.close()
+	var choices: Array = []
+	for a in actions:
+		choices.append(a["text"])
+	var text := FileAccess.open(base + ".json", FileAccess.WRITE)
+	text.store_string(JSON.stringify({"hint": actions[hint]["text"] if hint >= 0 and hint < actions.size() else "", "status": status.text,
+		"humans": humans, "choices": choices, "log": log_box.get_parsed_text().split("\n"), "state": state}, "  "))
+	text.close()
+	_log("[color=#9cf]Snapshot saved: %s.png, .state, .json[/color]" % ProjectSettings.globalize_path(base))
 
 
 func _log(text: String) -> void:
