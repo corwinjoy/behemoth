@@ -1191,6 +1191,18 @@ it, and after the battle evaluation's `healthy = 0` change the quick estimate
 no longer loses anything to the Centaurs (98 of 98), so the case is right
 without it.
 
+Under trial (`flee_battle`, off; `tools/flee_trial.sh`): the planner's formula
+flees or stands on win chance and value left, and only a stand is put to the
+lookahead, whose battles are drawn from the outcome model - so nothing weighs
+what the battle leaves behind. From a game: Ogre, Troll, Troll in a Swamp
+against Ogre, Ogre, Troll with an Angel to summon. The quick estimate has the
+attacker winning every time and the formula flees; but a win leaves the
+attacker a remnant with its Angel in it, and the battle AI defending wins 22
+to 40%. With `flee_battle` the lookahead decides either way, and each rollout
+fights the battle at hand (1: quick players, 2: the player's own battle AI)
+and plays on from that position. On the snapshot, mode 2 stands on all five
+seeds and mode 1 flees on all five. That code replaces `flee_playouts`.
+
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
 killed, a run of good musters - the others' best chance is to gang up on

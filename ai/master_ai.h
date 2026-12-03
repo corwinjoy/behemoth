@@ -62,7 +62,8 @@ struct MasterAiConfig {
     int bold_rounds = 0;       // with three or more players: for this many rounds from the start, exposure
     double bold = 0.25;        // counts only this share - an early attack cripples the attacker too (under trial)
     double bold_worth = 0;     // or (either, if > 0) while no enemy legion is worth this much: the measure of
-    int flee_playouts = 0;     // a hopeless defence played out this often by the real battle player before it is stood; off: lost in self-play (DESIGN 6.7)
+    int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
+                               // (1: by the estimate's quick players, 2: by this player's own battle AI) and going on from what is left
     double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
     int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
@@ -155,6 +156,7 @@ private:
     std::shared_ptr<BattleEstimator> estimator_;
     std::mt19937_64 rng_;
     int staked_turn_ = -1, staked_land_ = -1;  // the battle that battle_ has its stakes for
+    int played_turn_ = -1, played_land_ = -1;  // the battle that rollouts play out instead of drawing its outcome
     std::unique_ptr<MasterAi> policy_;
     const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout

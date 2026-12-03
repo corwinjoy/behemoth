@@ -131,11 +131,14 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
             std::printf("careful  (seed %d): attacker wins %.2f; value left %.1f / %.1f\n", static_cast<int>(seed), b.attacker_wins, b.attacker_left, b.defender_left);
         }
     }
-    for (std::uint64_t seed = 1; seed <= 5; ++seed) {
-        config.seed = seed;
-        MasterAi ai(config, estimator);
-        std::printf("seed %d chooses: %s\n", static_cast<int>(seed), text(ai.choose(s)).c_str());
-    }
+    // At a flee choice also with the battle played out in the lookahead: by quick players, by the battle AI.
+    for (int played = 0; played <= (s.stage == Stage::Flee ? 2 : 0); ++played)
+        for (std::uint64_t seed = 1; seed <= 5; ++seed) {
+            config.seed = seed;
+            config.flee_battle = played;
+            MasterAi ai(config, estimator);
+            std::printf("seed %d%s chooses: %s\n", static_cast<int>(seed), played == 0 ? "" : played == 1 ? ", battle played quickly" : ", battle played by the battle AI", text(ai.choose(s)).c_str());
+        }
     return 0;
 }
 
@@ -210,7 +213,7 @@ int main(int argc, char** argv) {
                 if (key == "bold") { trial.bold = v; continue; }
                 if (key == "bold_worth") { trial.bold_worth = v; continue; }
                 if (key == "peace_worth") { trial.peace_worth = v; continue; }
-                if (key == "flee_playouts") { trial.flee_playouts = static_cast<int>(v); continue; }
+                if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
                 if (key == "peace") { trial.peace = v; continue; }
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }

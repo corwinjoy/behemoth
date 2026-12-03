@@ -132,6 +132,28 @@ void sample_battle(GameState& s, std::mt19937_64& rng) {
     end_battle(s, time_loss);
 }
 
+// Fights the battle that has just begun, both sides by `config`: what is
+// left is what a battle leaves - these creatures and not those, the Angel
+// that was summoned now in the remnant, the points.
+void play_battle(GameState& s, std::mt19937_64& rng, BattleAiConfig config) {
+    config.seed = rng();
+    BattleAi attacker(config), defender(config);
+    std::vector<GameAction> actions;
+    while (s.stage == Stage::Battle) {
+        legal_actions(s, actions);
+        std::size_t k = 0;
+        if (to_act(s) == kChance) {
+            double u = uniform01(rng);
+            for (; k + 1 < actions.size(); ++k)
+                if ((u -= probability(s, actions[k])) < 0) break;
+        } else {
+            const Action b = (to_act(s.battle) == Actor::Attacker ? attacker : defender).choose(s.battle);
+            while (k + 1 < actions.size() && !(actions[k].battle == b)) ++k;
+        }
+        apply(s, actions[k]);
+    }
+}
+
 }  // namespace
 
 // How far up the muster trees a legion is: for every step of every tree,
@@ -220,7 +242,14 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             apply(s, actions[k]);
         } else if (s.stage == Stage::Battle) {
             std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
-            sample_battle(s, rng);
+            if (s.turn == played_turn_ && s.legions[s.attacker].land == played_land_) {
+                BattleAiConfig quick;  // as the estimate's (ai/estimator.cpp)
+                quick.strike_depth = 0;
+                quick.maneuver_orderings = 2;
+                play_battle(s, rng, config_.flee_battle == 2 ? config_.battle : quick);
+            } else {
+                sample_battle(s, rng);
+            }
         } else {
             apply(s, policy_->choose(s));
         }
@@ -245,7 +274,6 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         plain.hidden = false;  // in its rollouts, the position imagined is the position
-        plain.flee_playouts = 0;  // and its battles are drawn from the model, not played
         policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
     }
     const std::uint64_t base = rng_();
@@ -390,11 +418,7 @@ Stakes MasterAi::stakes(const GameState& s) const {
 
 bool MasterAi::should_flee(const GameState& s) {
     const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
-    BattleEstimate e = (*estimator_)(setup);
-    // A defence that cannot win is worth only the damage it does, and the quick players of the
-    // estimate overstate that several times over: their attacker walks into it. So the battle is
-    // played again by the players that would fight it.
-    if (config_.flee_playouts > 0 && e.defender_wins < 0.1) e = estimate_battle(setup, config_.flee_playouts, config_.seed, config_.battle);
+    const BattleEstimate e = (*estimator_)(setup);
     const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) +
                          config_.enemy_loss * (legion_value(s, s.attacker) - e.attacker_left);
     const double flee = -config_.points * legion_value(s, s.defender) / 2.0;
@@ -623,6 +647,15 @@ GameAction MasterAi::choose(const GameState& actual) {
         // A battle the planner would flee is fled: its estimate comes from playing the battle,
         // while the rollouts draw from the outcome model, whose coarse classes overstate what a
         // hopeless defence costs the attacker - and so never give up the half points.
+        if (config_.rollouts > 0 && config_.flee_battle > 0) {
+            // The lookahead decides, from what the battle would leave: every rollout fights it out and
+            // plays on. The planner's own choice goes first and so wins ties.
+            const bool flee = should_flee(s);
+            played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land;
+            const GameAction best = best_by_rollout(s, {*find(flee ? GameAction::Flee : GameAction::Fight), *find(flee ? GameAction::Fight : GameAction::Flee)});
+            played_turn_ = played_land_ = -1;
+            return best;
+        }
         if (should_flee(s)) return *find(GameAction::Flee);
         if (config_.rollouts > 0) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
         return *find(GameAction::Fight);
