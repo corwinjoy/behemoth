@@ -144,7 +144,7 @@ func _draw() -> void:
 	# Where both lands have a sign on the same border the two sit side by
 	# side, as on the printed board: each land's on its own left as it looks
 	# out. An arrow points the way; three arrows are three; an arch is a half
-	# ring; a block a small square.
+	# ring; a block a square open on the side the legion comes from.
 	var ink := Color(0, 0, 0, 0.7)
 	var paper := Color(1, 1, 1, 0.92)
 	for i in lands.size():
@@ -173,8 +173,11 @@ func _draw() -> void:
 				var mid: Vector2 = centre + along * w * 2.4 * (n - (count - 1) / 2.0)
 				var shape := PackedVector2Array()
 				if exits[k] == 1:      # block
-					shape = PackedVector2Array([mid - along * w * 0.8 - out * w * 0.8, mid + along * w * 0.8 - out * w * 0.8,
-						mid + along * w * 0.8 + out * w * 0.8, mid - along * w * 0.8 + out * w * 0.8])
+					# Three sides of a square: open towards the land the legion leaves, closed on the far side.
+					var h := w * 0.9
+					var t := w * 0.45
+					for q in [[-h, -h], [-h, h], [h, h], [h, -h], [h - t, -h], [h - t, h - t], [t - h, h - t], [t - h, -h]]:
+						shape.append(mid + along * q[0] + out * q[1])
 				elif exits[k] == 2:    # arch: a half ring, its feet on this land's side
 					for step in 9:
 						var t := PI * step / 8.0

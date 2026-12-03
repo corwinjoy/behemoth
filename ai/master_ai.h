@@ -62,6 +62,7 @@ struct MasterAiConfig {
     int bold_rounds = 0;       // with three or more players: for this many rounds from the start, exposure
     double bold = 0.25;        // counts only this share - an early attack cripples the attacker too (under trial)
     double bold_worth = 0;     // or (either, if > 0) while no enemy legion is worth this much: the measure of
+    int flee_playouts = 6;     // a hopeless defence is played out this often by the real battle player before it is stood (0: never)
     double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
     int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)

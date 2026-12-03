@@ -23,7 +23,7 @@ int sum(const Counts& c) {
 
 TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
     const auto model = std::make_shared<BattleEstimator>(0);
-    long legions_seen = 0, legions_exact = 0;
+    long legions_seen = 0, legions_exact = 0, engagements = 0;
     for (std::uint64_t g = 1; g <= 6; ++g) {
         std::vector<std::unique_ptr<MasterAi>> ais;
         for (int p = 0; p < 3; ++p) {
@@ -43,6 +43,13 @@ TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
             apply(s, a);
             onlooker.observe(before, a, s);
             player0.observe(before, a, s);
+            // The two players of an engagement examine each other's legions before the
+            // defender decides whether to flee (rule 9.1).
+            if (s.stage == Stage::Flee && (s.legions[s.attacker].owner == 0 || s.legions[s.defender].owner == 0)) {
+                ++engagements;
+                REQUIRE(player0.exact(s.attacker));
+                REQUIRE(player0.exact(s.defender));
+            }
             for (int i = 0; i < kMaxLegions; ++i) {
                 const Legion& l = s.legions[i];
                 if (l.owner < 0) continue;
@@ -70,6 +77,7 @@ TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
     // Battles, musters and the players' totals pin down a fair share.
     MESSAGE("legions known exactly at the start of a turn: ", legions_exact, " of ", legions_seen);
     CHECK(legions_exact > 0);
+    CHECK(engagements > 0);
 }
 
 TEST_CASE("legion tracker: one starting legion seen whole gives the other") {

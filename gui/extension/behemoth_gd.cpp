@@ -338,6 +338,8 @@ public:
                 x["by_attacker"] = striker.side == bh::Side::Attacker;
             }
             if (battle && a.battle.kind == bh::Action::Hits) x["hits"] = a.battle.target;
+            if (battle && (a.battle.kind == bh::Action::Reinforce || a.battle.kind == bh::Action::Summon))  // the strongest is listed first
+                x["worth"] = bh::kCreatures[static_cast<std::size_t>(a.battle.target)].power * bh::kCreatures[static_cast<std::size_t>(a.battle.target)].skill;
             x["unit"] = battle ? a.battle.unit : -1;
             x["target"] = battle ? a.battle.target : -1;
             out.push_back(x);
@@ -456,6 +458,27 @@ public:
         d["side"] = kSideName[static_cast<int>(side)];
         d["attacker_value"] = bh::legion_value(s, s.attacker);
         d["defender_value"] = bh::legion_value(s, s.defender);
+        d["attacker_wins"] = e.attacker_wins;
+        d["defender_wins"] = e.defender_wins;
+        d["attacker_left"] = e.attacker_left;
+        d["defender_left"] = e.defender_left;
+        return d;
+    }
+
+    // What if this legion attacked that one? For weighing a split or a move
+    // before it is made. With `believed`, the defender holds what it has been
+    // seen to hold and the likeliest rest, not what it really holds. The
+    // attacker is taken to enter from below.
+    Dictionary matchup(int attacker, int defender, bool believed) {
+        Dictionary d;
+        if (!started_ || attacker < 0 || defender < 0 || attacker >= bh::kMaxLegions || defender >= bh::kMaxLegions) return d;
+        bh::GameState s = state_;
+        if (s.legions[attacker].owner < 0 || s.legions[defender].owner < 0 || s.legions[attacker].owner == s.legions[defender].owner) return d;
+        if (believed) s.legions[defender].creatures = guess_[static_cast<std::size_t>(defender)];
+        const bh::BattleEstimate e = (*estimator_)(bh::battle_setup(s, attacker, defender, bh::EntrySide::Bottom));
+        d["terrain"] = bh::kTerrainName[static_cast<std::size_t>(bh::kLands[s.legions[defender].land].terrain)];
+        d["attacker_value"] = bh::legion_value(s, attacker);
+        d["defender_value"] = bh::legion_value(s, defender);
         d["attacker_wins"] = e.attacker_wins;
         d["defender_wins"] = e.defender_wins;
         d["attacker_left"] = e.attacker_left;
@@ -625,6 +648,7 @@ protected:
         ClassDB::bind_method(D_METHOD("battle_hint"), &Behemoth::battle_hint);
         ClassDB::bind_method(D_METHOD("legion_hint", "legion"), &Behemoth::legion_hint);
         ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
+        ClassDB::bind_method(D_METHOD("matchup", "attacker", "defender", "believed"), &Behemoth::matchup);
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
         ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);

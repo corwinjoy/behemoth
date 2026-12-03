@@ -94,6 +94,33 @@ func _layout() -> void:
 	queue_redraw()
 
 
+# The hexes a side comes on by (the engine's kEntryHexes), per entry side.
+const ENTRY_HEXES := [[12, 18, 23], [23, 24, 25, 26], [26, 22, 17], [17, 11, 6, 2], [2, 1, 0], [0, 3, 7, 12]]
+
+# Where creatures still waiting come on: their side's entry hexes ringed in
+# its colour, each with an arrow pointing in from outside the field.
+func _draw_entry(side: int, color: Color) -> void:
+	if _centers.size() < 27:
+		return
+	var middle := Vector2.ZERO
+	for c in _centers:
+		middle += Vector2(c) / _centers.size()
+	var bright := color.lightened(0.25)
+	for h in ENTRY_HEXES[side]:
+		var centre: Vector2 = _centers[h]
+		var ring := PackedVector2Array()
+		for k in 7:
+			ring.append(centre + (_corner(centre, k % 6) - centre) * 0.9)
+		draw_polyline(ring, Color(0, 0, 0, 0.7), 8.0, true)
+		draw_polyline(ring, bright, 5.0, true)
+		var out := (centre - middle).normalized()
+		var across := Vector2(-out.y, out.x)
+		var tip := centre + out * _radius * 0.95
+		var tail := centre + out * _radius * 1.7
+		draw_line(tail, tip + out * _radius * 0.2, bright, _radius * 0.16, true)
+		draw_colored_polygon(PackedVector2Array([tip, tip + out * _radius * 0.38 + across * _radius * 0.26, tip + out * _radius * 0.38 - across * _radius * 0.26]), bright)
+
+
 func _corner(center: Vector2, k: int) -> Vector2:
 	# Flat-topped hexagon; corner 0 is the left end of the top side.
 	return center + Vector2(cos(deg_to_rad(-120 + 60 * k)), sin(deg_to_rad(-120 + 60 * k))) * _radius
@@ -369,18 +396,24 @@ func _draw() -> void:
 			_draw_unit(u, Rect2(_centers[int(u["hex"])] - Vector2(chit, chit) / 2.0, Vector2(chit, chit)), font)
 		else:
 			waiting[0 if u["attacker"] else 1].append(u)
-	# Creatures still to come on wait in a row: attackers below, defenders above.
+	# Creatures still to come on wait in a row, above or below the field:
+	# each side on the side of the field it comes on by.
+	var entry_y := [0.0, 0.0]
+	for side in 2:
+		var hexes_in: Array = ENTRY_HEXES[attacker_side if side == 0 else (attacker_side + 3) % 6]
+		for h in hexes_in:
+			entry_y[side] += _centers[h].y / hexes_in.size() if _centers.size() > h else 0.0
 	for side in 2:
 		var row: Array = waiting[side]
+		var above: bool = entry_y[side] < entry_y[1 - side]
 		for n in row.size():
 			var x := size.x / 2.0 + (n - (row.size() - 1) / 2.0) * chit * 1.1 - chit / 2.0
-			var y := size.y - chit - 6.0 if side == 0 else 26.0
+			var y := 26.0 if above else size.y - chit - 6.0
 			_draw_unit(row[n], Rect2(Vector2(x, y), Vector2(chit, chit)), font)
 		if not row.is_empty():
-			var text: String = "Defender, to enter"
-			if side == 0:
-				text = "Attacker, entering from %s" % ["", "the right", "", "below", "", "the left"][attacker_side]
-			draw_string(font, Vector2(12, size.y - chit - 14.0 if side == 0 else 18.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))
+			_draw_entry(attacker_side if side == 0 else (attacker_side + 3) % 6, PLAYER_COLOR[(attacker_owner if side == 0 else defender_owner) % 6])
+			var text: String = "%s, to come on by the ringed hexes" % ("Attacker" if side == 0 else "Defender")
+			draw_string(font, Vector2(12, 18.0 if above else size.y - chit - 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))
 	_draw_strikes(font)
 	_draw_hover(font)
 

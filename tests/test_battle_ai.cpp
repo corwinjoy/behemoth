@@ -137,7 +137,7 @@ TEST_CASE("puzzle: a crowded entry side is filled from the back") {
     setup.attacker = {C::Ogre};
     setup.defender = {C::Troll, C::Troll, C::Troll, C::Lion, C::Lion, C::Lion, C::Lion};
     // Whatever move orders the planner happens to try, nobody is left behind.
-    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
         BattleState s = start_battle(setup);
         BattleAiConfig config;
         config.seed = seed;
@@ -216,4 +216,64 @@ TEST_CASE("AI against itself always finishes, on every terrain") {
         const BattleState s = play(setup, true, true, static_cast<std::uint64_t>(t));
         CHECK(s.phase == Phase::Over);
     }
+}
+
+namespace {
+
+// A defender that waits: it comes on as far from the attacker as it can and
+// stays there, strikes when struck at, and musters its reinforcement.
+// Returns whether the reinforcement came on.
+bool wait_for_muster(BattleAiConfig config, std::uint64_t seed, BattleState* end = nullptr) {
+    BattleSetup setup;
+    setup.terrain = Terrain::Jungle;
+    setup.attacker_side = EntrySide::Left;
+    setup.attacker = {C::Cyclops, C::Gargoyle, C::Gargoyle};
+    setup.defender = {C::Gargoyle, C::Gargoyle};
+    setup.reinforcements = 1u << static_cast<int>(C::Cyclops);
+    config.seed = seed;
+    std::mt19937_64 rng(seed);
+    BattleAi attacker(config), striker;
+    BattleState s = start_battle(setup);
+    std::vector<Action> actions;
+    bool mustered = false;
+    while (s.phase != Phase::Over) {
+        legal_actions(s, actions);
+        const Actor actor = to_act(s);
+        if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(rng)));
+        else if (actor == Actor::Attacker) apply(s, attacker.choose(s));
+        else if (s.phase != Phase::Maneuver) apply(s, striker.choose(s));
+        else {
+            Action pick{Action::DoneManeuver};
+            for (const Action& a : actions) {
+                if (a.kind == Action::Reinforce) pick = a, mustered = true;
+                // Only creatures off the field move: on to the far corner, hexes F1 and F2 first.
+                if (a.kind == Action::Move && s.units[a.unit].hex < 0 && pick.kind != Action::Reinforce &&
+                    (pick.kind != Action::Move || a.target > pick.target))
+                    pick = a;
+            }
+            apply(s, pick);
+        }
+    }
+    if (end) *end = s;
+    return mustered;
+}
+
+}  // namespace
+
+// From a game: two Gargoyles in the Jungle stayed in the far corner, and the
+// attacker (a Cyclops and two Gargoyles) kept its distance for three rounds and
+// let them muster a Cyclops. The deep planner used to allow that in half its
+// battles (13 of 20 light, 10 of 20 deep): its playouts always charge on the
+// next turn, so waiting never looked worse.
+TEST_CASE("the attacker presses a defender that waits for its reinforcement") {
+    int mustered = 0, won = 0;
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        BattleState s;
+        mustered += wait_for_muster(BattleAiConfig::light(), seed, &s);
+        const BattleResult r = result(s);
+        won += r.defender_eliminated && !r.attacker_eliminated;
+    }
+    MESSAGE("reinforcement mustered in " << mustered << " of 20, attacker won " << won);
+    CHECK(mustered <= 6);
+    CHECK(won >= 15);
 }

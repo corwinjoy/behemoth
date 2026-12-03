@@ -114,6 +114,21 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         for (std::size_t i = config.candidates; i < ranked.size(); ++i) std::printf("  %7.1f  (not examined)  %s\n", ranked[i].first, text(ranked[i].second).c_str());
         return 0;
     }
+    if (s.stage == Stage::Flee) {
+        // What the flee decision weighs: the estimate of the battle, from playouts and from the model.
+        const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
+        BattleEstimator fitted(0);
+        for (BattleEstimator* e : {estimator.get(), &fitted}) {
+            const BattleEstimate b = (*e)(setup);
+            std::printf("%s: attacker wins %.2f, defender wins %.2f; points %.1f / %.1f; value left %.1f of %d / %.1f of %d\n",
+                        e == &fitted ? "model   " : "playouts", b.attacker_wins, b.defender_wins, b.attacker_points, b.defender_points,
+                        b.attacker_left, legion_value(s, s.attacker), b.defender_left, legion_value(s, s.defender));
+        }
+        for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+            const BattleEstimate b = estimate_battle(setup, config.flee_playouts, seed, config.battle);
+            std::printf("careful  (seed %d): attacker wins %.2f; value left %.1f / %.1f\n", static_cast<int>(seed), b.attacker_wins, b.attacker_left, b.defender_left);
+        }
+    }
     for (std::uint64_t seed = 1; seed <= 5; ++seed) {
         config.seed = seed;
         MasterAi ai(config, estimator);
@@ -193,6 +208,7 @@ int main(int argc, char** argv) {
                 if (key == "bold") { trial.bold = v; continue; }
                 if (key == "bold_worth") { trial.bold_worth = v; continue; }
                 if (key == "peace_worth") { trial.peace_worth = v; continue; }
+                if (key == "flee_playouts") { trial.flee_playouts = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
                 if (key == "peace") { trial.peace = v; continue; }
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }

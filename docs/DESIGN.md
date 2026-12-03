@@ -548,6 +548,20 @@ a creature kept for what it will muster rarely pays in time. Expect this
 to change as the masterboard play gets longer-sighted; the plumbing is in
 place for it.
 
+**A defender that waits for its reinforcement.** From a game: two Gargoyles
+in the Jungle stayed in the far corner; the attacker (a Cyclops and two
+Gargoyles) kept its distance for three rounds and let them muster a Cyclops in
+round 4. The deep planner allowed that in half its battles (13 of 20 light, 10
+of 20 deep; the one-ply player 3 of 20): in its playouts the attacker always
+charges on the next turn, so waiting never looks worse - and the next turn it
+plans again and waits again. While the defender may still muster (rounds 1 to
+3) and none of its creatures has come further than one hex from its own edge,
+the attacker's candidates are now also scored by the one-ply ranking, which
+closes (twice the difference in one-ply value, per playout). The muster then
+happens in 2 of 20 and the attacker wins 18 (from 13); against defenders that
+come out nothing changes (-1.5 +- 1.6 of outcome score over 208 sampled battles
+with a reinforcement, 24 each way). It is a test (`test_battle_ai.cpp`).
+
 ### 6.3a Battle lab
 
 A mode for setting up arbitrary battles, needed to develop and judge the
@@ -1162,6 +1176,18 @@ most often there over 48 draws with trust 0.8 and habit 2, marked as guesses.
 The players themselves still draw with neither (`sample`'s defaults).
 
 Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
+
+**Fleeing.** Two things made the AI stand with a pair of Centaurs against six
+creatures (a snapshot from a game; `game_sim --explain` prints the numbers).
+The two players of an engagement examine each other's legions before the
+defender decides (rule 9.1), but the hidden player's tracker only showed them
+once the battle began, so it weighed the fight against a guess at the
+attacker. And a defence that cannot win is worth only the damage it does,
+which the estimate's quick players overstate several times over: their
+attacker lost 12 of 98 to the Centaurs, the players that would really fight
+lose 2 to 7. So when the estimate gives the defender under one chance in ten,
+the battle is played again (`flee_playouts`, 6) by the battle player itself
+before it is stood. Not inside rollouts: there battles come from the model.
 
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan

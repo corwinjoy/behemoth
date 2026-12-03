@@ -41,9 +41,12 @@ func _process(_delta: float) -> bool:
 			main._snapshot()
 		# The battle fought over: from the middle of it (three times), and after it has ended (twice).
 		var mid: bool = int(s["turn"]) >= 30 and s.has("battle") and int(s["battle"]["round"]) >= 3 and restarts < 3
-		var later: bool = int(s["turn"]) >= 30 and not s.has("battle") and main.game.has_battle_mark() and s["stage"] == "Muster" and restarts_after < 2
+		# After the last blow the field is still shown, and the battle can still be fought over.
+		var later: bool = int(s["turn"]) >= 30 and not s.has("battle") and main.strikes_held and main.restart_button.visible and restarts_after < 2
+		if not s.has("battle") and not main.strikes_held:
+			assert(not main.restart_button.visible)  # never from the masterboard
 		if mid or later:
-			assert(main.game.has_battle_mark())
+			assert(main.game.has_battle_mark() and main.restart_button.visible)
 			main._restart_battle()
 			assert(main.state.has("battle") and int(main.state["battle"]["round"]) == 1 and not main.strikes_held)
 			if mid:

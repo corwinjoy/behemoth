@@ -43,7 +43,9 @@ var table: Control
 var open_box: CheckBox         # show every legion's contents, or only what has been seen
 var musters_box: RichTextLabel
 var mark_seen: Dictionary = {}  # `seen` as the battle that can be fought over began
-var mark_turn := 0
+var mark_live := false         # the battle on the field is one that can be fought over
+var restart_button: Button     # on the battlefield: fight this battle over
+var versus := -1               # an enemy legion clicked with one of mine selected: the battle between them is estimated
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
 var last_struck := -1          # the creature the latest strike was aimed at
@@ -151,6 +153,14 @@ func _ready() -> void:
 	battle.unit_clicked.connect(_on_unit_clicked)
 	battle.visible = false
 	table.add_child(battle)
+	restart_button = Button.new()
+	restart_button.text = "Restart the battle"
+	restart_button.tooltip_text = "Go back to the start of this battle and fight it over, with new dice"
+	restart_button.focus_mode = Control.FOCUS_NONE
+	restart_button.visible = false
+	restart_button.pressed.connect(func() -> void:
+		_ask("Restart the battle?", "Restart the battle", "Carry on", "The battle goes back to its first round. The dice will fall differently.", _restart_battle))
+	battle.add_child(restart_button)
 	result = ResultView.new()
 	result.set_anchors_preset(Control.PRESET_FULL_RECT)
 	result.visible = false
@@ -778,6 +788,7 @@ func _deselect() -> void:
 	split_of = -1  # the split editor starts afresh
 	selected_legion = -1
 	selected_unit = -1
+	versus = -1
 	narrowed.clear()
 
 
@@ -894,8 +905,9 @@ func _human_fights() -> bool:
 # The start of a battle is remembered, so that it can be fought over.
 func _mark_battle() -> void:
 	game.mark_battle()
+	mark_live = true
+	restart_button.visible = true
 	mark_seen = seen.duplicate(true)
-	mark_turn = int(state["turn"])
 
 
 func _restart_battle() -> void:
@@ -1053,6 +1065,29 @@ func _build_split_editor() -> void:
 
 
 # What is about to be fought: both legions, the ground, the stakes and the odds.
+# What if the legion selected attacked the enemy legion clicked?
+func _build_matchup() -> void:
+	var believed: bool = not open_box.button_pressed
+	var e: Dictionary = game.matchup(selected_legion, versus, believed)
+	if e.is_empty():
+		return
+	var a_wins := float(e["attacker_wins"])
+	var d_wins := float(e["defender_wins"])
+	var note := Label.new()
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.modulate = Color("7df9ff")
+	note.text = "If this legion (%s, worth %d) attacked the legion in %s (%s, worth %d): it wins %d%%, the defender %d%%%s." % [
+		game.legion_summary(selected_legion), int(e["attacker_value"]), _land_label_of(versus), e["terrain"], int(e["defender_value"]),
+		int(round(100.0 * a_wins)), int(round(100.0 * d_wins)), "" if a_wins + d_wins >= 0.99 else ", neither %d%%" % int(round(100.0 * (1.0 - a_wins - d_wins)))]
+	# What the winner has left, in the battles it wins.
+	if a_wins > 0.0:
+		note.text += "\nWinning, this legion keeps about %d of its %d." % [int(round(float(e["attacker_left"]) / a_wins)), int(e["attacker_value"])]
+	if d_wins > 0.0:
+		note.text += "\nWhen the defender wins it keeps about %d of its %d." % [int(round(float(e["defender_left"]) / d_wins)), int(e["defender_value"])]
+	note.text += "\nThe AI's estimate from played-out battles%s. Click another enemy legion to compare." % (", against what the legion is believed to hold" if believed else "")
+	buttons.add_child(note)
+
+
 func _build_engagement() -> void:
 	var e: Dictionary = game.engagement()
 	if e.is_empty():
@@ -1136,6 +1171,22 @@ func _press(index: int) -> void:
 		text += "\n\nSplits cannot be taken back after this."
 		_ask("End splitting?", "End splitting", "Keep splitting", text, _apply.bind(index))
 		return
+	if actions[index]["kind"] == "DoneManeuver" and confirm_moves:
+		# Ending a maneuver can throw creatures away: say so first.
+		var me_attacks: bool = battle.acting_attacker
+		var waiting: Array = []
+		for u in state["battle"]["units"]:
+			if int(u["hex"]) < 0 and bool(u["attacker"]) == me_attacks:
+				waiting.append(u["creature"])
+		var offered: Array = actions.filter(func(a: Dictionary) -> bool: return a["kind"] in ["Reinforce", "BattleSummon"])
+		var text := ""
+		if not waiting.is_empty():
+			text = "Not yet on the field: %s. A creature that is not brought on in this maneuver is lost - a reinforcement or a summoned Angel is then never had at all.\nClick it beside the field, then a hex outlined in yellow." % ", ".join(waiting)
+		elif not offered.is_empty():
+			text = "You may %s in this maneuver and have not. The chance does not come again in this battle." % ("muster a reinforcement" if offered[0]["kind"] == "Reinforce" else "summon an Angel")
+		if text != "":
+			_ask("End the maneuver?", "End maneuver", "Go back", text, _apply.bind(index))
+			return
 	if actions[index]["kind"] != "DoneMoving" or not confirm_moves:
 		_apply(index)
 		return
@@ -1312,6 +1363,11 @@ func _refresh() -> void:
 	# The simulator leaves the field as it ended; so does a strike phase being read.
 	board.visible = not in_battle and not lab and not strikes_held
 	battle.visible = in_battle or lab or strikes_held
+	# On the battlefield for as long as it is shown, whoever is to act - and after the last blow, won or lost.
+	if not in_battle and not strikes_held:
+		mark_live = false  # that battle is behind us
+	restart_button.visible = mark_live
+	restart_button.position = Vector2(10, battle.size.y - 150)
 	if chart:  # no use in a battle, and the battle wants the room
 		chart.visible = chart_wanted and not in_battle
 	board.legions = state["legions"]
@@ -1592,20 +1648,31 @@ func _update_panel() -> void:
 		_build_split_editor()
 	else:
 		split_of = -1
+	# With hints on, the AI's suggestion is always there to take, first and in gold,
+	# even when it is about a legion or a creature that is not selected.
+	if mine and hint >= 0 and not shown.has(hint):
+		shown.insert(0, hint)
+	var offer := -1  # the first reinforcement or Angel on offer
+	for i in shown:
+		if offer < 0 and actions[i]["kind"] in ["Reinforce", "BattleSummon"]:
+			offer = i
 	for i in shown:
 		var button := Button.new()
 		button.text = _label(i)
 		if i == hint:
 			button.text = "★ " + button.text
 		button.pressed.connect(_press.bind(i))
-		# Space takes the AI's suggestion when hints are on and it is one of
-		# these; otherwise the step that ends the phase, or the only choice.
-		if not split_ready and (i == hint or ((END_LABEL.has(actions[i]["kind"]) or shown.size() == 1) and not shown.has(hint))):
+		# Space takes the AI's suggestion when hints are on; otherwise the
+		# step that ends the phase, or the only choice.
+		var take: bool = actions[i]["kind"] in ["Reinforce", "BattleSummon"] and i == offer  # nearly always wanted: it comes before ending
+		if not split_ready and (i == hint or (hint < 0 and (take or (offer < 0 and (END_LABEL.has(actions[i]["kind"]) or shown.size() == 1))))):
 			_primary(button, _press.bind(i))
 		buttons.add_child(button)
 	# After the buttons, so that the decision itself is never scrolled out of sight.
 	if state["stage"] in ["Flee", "AttackerConcede", "DefenderConcede"]:
 		_build_engagement()
+	if mine and versus >= 0 and selected_legion >= 0:
+		_build_matchup()
 	if mine and game.undo_depth() > 0:
 		var back := Button.new()
 		back.text = "Undo last   (Ctrl+Z)"
@@ -1623,15 +1690,6 @@ func _update_panel() -> void:
 			_deselect()
 			_update_panel())
 		buttons.add_child(cancel)
-	if game.has_battle_mark() and not (lab and not state.has("battle")):
-		# Offered through the battle and after it, won or lost, until the next one begins.
-		var over := Button.new()
-		over.text = "Restart the battle" if state.has("battle") else "Fight the last battle again"
-		over.tooltip_text = "Go back to the start of the battle and fight it over, with new dice"
-		var lost: String = " - the turns played after it too" if int(state["turn"]) != mark_turn else ""
-		over.pressed.connect(func() -> void:
-			_ask("Restart the battle?", "Restart the battle", "Carry on", "Everything since the battle began is undone%s. The dice will fall differently." % lost, _restart_battle))
-		buttons.add_child(over)
 	_update_inspector()
 	board.queue_redraw()
 	battle.queue_redraw()
@@ -1658,6 +1716,9 @@ func _hint() -> String:
 					extra = "You have slain a creature: you may summon an Angel this maneuver, once in the battle - the button is below. "
 				elif x["kind"] == "Reinforce":
 					extra = "Round 4: you may muster a reinforcement this maneuver - the buttons are below. "
+			for u in state["battle"]["units"]:
+				if int(u["hex"]) < 0 and bool(u["attacker"]) == battle.acting_attacker and not state["battle"]["striking"] and int(state["battle"]["round"]) > 1:
+					extra = "Your %s waits beside the field, by the ringed hexes: click it, then a hex outlined in yellow. Left there when the maneuver ends, it is lost. " % u["creature"]
 			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else extra + "Click one of your creatures, then a hex outlined in yellow."
 	return ""
 
@@ -1739,6 +1800,13 @@ func _on_land_clicked(index: int) -> void:
 	if not engage.is_empty():
 		_choose(engage)
 		return
+	# A legion of mine selected, then an enemy legion clicked: how would that battle go?
+	if selected_legion >= 0:
+		for l in state["legions"]:
+			if int(l["land"]) == index and int(l["owner"]) != int(state["actor"]):
+				versus = int(l["id"])
+				_update_panel()
+				return
 	# Select a legion of mine here that can do something; click again for the next.
 	var here: Array = []
 	for l in state["legions"]:

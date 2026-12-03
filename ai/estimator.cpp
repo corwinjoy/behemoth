@@ -8,14 +8,18 @@
 namespace bh {
 
 BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed) {
+    BattleAiConfig quick;
+    quick.strike_depth = 0;
+    quick.maneuver_orderings = 2;
+    return estimate_battle(setup, playouts, seed, quick);
+}
+
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig config) {
     BattleEstimate e;
     const bool titan[2] = {std::find(setup.attacker.begin(), setup.attacker.end(), Creature::Titan) != setup.attacker.end(),
                            std::find(setup.defender.begin(), setup.defender.end(), Creature::Titan) != setup.defender.end()};
     for (int k = 0; k < playouts; ++k) {
-        BattleAiConfig config;
         config.seed = seed + static_cast<std::uint64_t>(k);
-        config.strike_depth = 0;
-        config.maneuver_orderings = 2;
         BattleAi attacker(config), defender(config);
         std::mt19937_64 dice(config.seed ^ 0x9e3779b97f4a7c15ull);
         BattleState s = start_battle(setup);

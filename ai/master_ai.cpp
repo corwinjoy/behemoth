@@ -245,6 +245,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         plain.hidden = false;  // in its rollouts, the position imagined is the position
+        plain.flee_playouts = 0;  // and its battles are drawn from the model, not played
         policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
     }
     const std::uint64_t base = rng_();
@@ -388,7 +389,12 @@ Stakes MasterAi::stakes(const GameState& s) const {
 }
 
 bool MasterAi::should_flee(const GameState& s) {
-    const BattleEstimate e = (*estimator_)(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)));
+    const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
+    BattleEstimate e = (*estimator_)(setup);
+    // A defence that cannot win is worth only the damage it does, and the quick players of the
+    // estimate overstate that several times over: their attacker walks into it. So the battle is
+    // played again by the players that would fight it.
+    if (config_.flee_playouts > 0 && e.defender_wins < 0.1) e = estimate_battle(setup, config_.flee_playouts, config_.seed, config_.battle);
     const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) +
                          config_.enemy_loss * (legion_value(s, s.attacker) - e.attacker_left);
     const double flee = -config_.points * legion_value(s, s.defender) / 2.0;
@@ -617,8 +623,9 @@ GameAction MasterAi::choose(const GameState& actual) {
         // A battle the planner would flee is fled: its estimate comes from playing the battle,
         // while the rollouts draw from the outcome model, whose coarse classes overstate what a
         // hopeless defence costs the attacker - and so never give up the half points.
-        if (config_.rollouts > 0 && !should_flee(s)) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
-        return *find(should_flee(s) ? GameAction::Flee : GameAction::Fight);
+        if (should_flee(s)) return *find(GameAction::Flee);
+        if (config_.rollouts > 0) return best_by_rollout(s, {*find(GameAction::Fight), *find(GameAction::Flee)});
+        return *find(GameAction::Fight);
     case Stage::AttackerConcede:
     case Stage::DefenderConcede: return *find(GameAction::Fight);
     case Stage::Battle: {

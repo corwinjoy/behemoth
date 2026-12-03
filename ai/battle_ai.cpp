@@ -553,12 +553,27 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
 
     // Every candidate faces the same dice, so the comparison is between
     // placements and not between rolls.
+    // A defender that hangs back by its own edge is waiting for its reinforcement in
+    // round 4. The playouts do not see that waiting pays - in them the attacker always
+    // charges next turn - so there the one-ply ranking, which closes, is leant on. Against the
+    // waiting defender of the test it lets the muster happen in one battle in eight, from one
+    // in two; against defenders that come out nothing changes (-1.5 +- 1.6 of outcome, 208 battles).
+    bool hurry = me == Side::Attacker && start.round < 4 && start.reinforcements != 0 && !start.reinforced;
+    for (int i = 0; i < start.unit_count && hurry; ++i) {
+        const Unit& u = start.units[i];
+        if (!u.alive || u.side != Side::Defender || u.hex < 0) continue;
+        int depth = 99;
+        for (int h : kEntryHexes[static_cast<std::size_t>(start.entry_side(Side::Defender))])
+            if (h >= 0) depth = std::min(depth, hex_range(u.hex, h) - 1);
+        if (depth > 1) hurry = false;
+    }
     const std::uint64_t base = rng_();
     const Plan* best = &plans.front();
     double best_value = -std::numeric_limits<double>::infinity();
     for (const Plan& p : plans) {
         double total = 0;
         for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k));
+        if (hurry) total += config_.playouts * 2.0 * (p.value - plans.front().value);
         if (total > best_value) best_value = total, best = &p;
     }
     return best->actions;
