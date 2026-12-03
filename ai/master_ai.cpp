@@ -82,12 +82,14 @@ struct Reach {
 
 // How much `mine` (worth `value`, standing in `land`) should expect to lose
 // to attacks before its owner moves again.
-double exposure(const GameState& s, Reach& reach, int owner, double strength, double value, int land, const double enemy_worth[kMaxLegions]) {
+// `enemies` lists the legions not the owner's, `count` of them.
+double exposure(const GameState& s, Reach& reach, const int* enemies, int count, double strength, double value, int land,
+                const double enemy_worth[kMaxLegions]) {
     double survives = 1;
     const Terrain terrain = kLands[idx(land)].terrain;
-    for (int i = 0; i < kMaxLegions; ++i) {
-        const Legion& e = s.legions[i];
-        if (e.owner < 0 || e.owner == owner || e.land == land) continue;
+    for (int n = 0; n < count; ++n) {
+        const int i = enemies[n];
+        if (s.legions[i].land == land) continue;
         const double win = chance_to_beat(enemy_worth[i], strength, terrain);
         if (win < 0.35) continue;
         survives *= 1 - reach(i, land) / 6.0 * win * win;
@@ -260,40 +262,54 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             std::mt19937_64 draw(base ^ (0xd1b54a32d192ed03ull * static_cast<std::uint64_t>(k + 1)));
             drawn.push_back(tracker_.sample(*actual_, draw));
         }
-    const auto run = [&](const GameState& after, std::vector<double>& out) {
+    // Rollouts of `after` into `out`, in order; `enough(k)` is asked after
+    // half and three quarters of them whether to stop. How many were run.
+    const auto run = [&](const GameState& after, std::vector<double>& out, const auto& enough) {
         const int last = after.turn + config_.horizon;
-        if (drawn.empty()) {
-            // Until the first roll or battle every rollout plays the same:
-            // play that once.
-            GameState start = after;
+        // Until the first roll or battle every rollout plays the same, unless
+        // each imagines the unseen differently: play that once.
+        GameState start = after;
+        if (drawn.empty())
             while (start.stage != Stage::Over && start.turn <= last && to_act(start) != kChance && start.stage != Stage::Battle)
                 apply(start, policy_->choose(start));
-            for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(start, me, base + static_cast<std::uint64_t>(k), last);
-            return;
-        }
         for (int k = 0; k < n; ++k) {
+            if (k > 0 && (k == n / 2 || k == 3 * n / 4) && enough(k)) return k;
+            if (drawn.empty()) {
+                out[static_cast<std::size_t>(k)] = rollout(start, me, base + static_cast<std::uint64_t>(k), last);
+                continue;
+            }
             GameState s = after;
             const GameState& d = drawn[static_cast<std::size_t>(k)];
             for (int i = 0; i < kMaxLegions; ++i)
                 if (s.legions[i].owner >= 0 && s.legions[i].owner != config_.me) s.legions[i].creatures = d.legions[i].creatures;
             out[static_cast<std::size_t>(k)] = rollout(s, me, base + static_cast<std::uint64_t>(k), last);
         }
+        return n;
     };
-    run(afters.front(), planner);
+    run(afters.front(), planner, [](int) { return false; });
     if (gains) gains->push_back({0, 0});
     std::size_t best = 0;
     double best_gain = 0;
-    for (std::size_t c = 1; c < afters.size(); ++c) {
-        run(afters[c], other);
+    // Mean gain over the planner's choice in the first k rollouts, and its standard error.
+    const auto gain = [&](int k) {
         double sum = 0, squares = 0;
-        for (std::size_t k = 0; k < other.size(); ++k) {
-            const double d = other[k] - planner[k];
+        for (std::size_t i = 0; i < static_cast<std::size_t>(k); ++i) {
+            const double d = other[i] - planner[i];
             sum += d, squares += d * d;
         }
-        const double mean = sum / n;
-        const double error = std::sqrt(std::max(0.0, squares / n - mean * mean) / n);
+        const double mean = sum / k;
+        return std::pair{mean, std::sqrt(std::max(0.0, squares / k - mean * mean) / k)};
+    };
+    for (std::size_t c = 1; c < afters.size(); ++c) {
+        // With race > 0 a candidate stops early once even race standard
+        // errors above its mean would not beat the best so far.
+        const int ran = run(afters[c], other, [&](int k) {
+            const auto [mean, error] = gain(k);
+            return config_.race > 0 && mean + config_.race * error < best_gain;
+        });
+        const auto [mean, error] = gain(ran);
         if (gains) gains->push_back({static_cast<float>(mean), static_cast<float>(error)});
-        if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = c;
+        if (ran == n && mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = c;
     }
     return best;
 }
@@ -459,10 +475,11 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     bool stay_known[kMaxLegions] = {};
     Reach reach(s);
     double enemy_worth[kMaxLegions] = {};
+    int enemies[kMaxLegions], enemy_count = 0;
     for (int i = 0; i < kMaxLegions; ++i)
-        if (s.legions[i].owner >= 0 && s.legions[i].owner != me) enemy_worth[i] = worth(s, s.legions[i]);
+        if (s.legions[i].owner >= 0 && s.legions[i].owner != me) enemy_worth[i] = worth(s, s.legions[i]), enemies[enemy_count++] = i;
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
-        return config_.caution * exposure(s, reach, me, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
+        return config_.caution * exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
     };
 
     for (const GameAction& a : actions) {

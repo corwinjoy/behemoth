@@ -65,6 +65,8 @@ struct MasterAiConfig {
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one
+    double race = 0;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
+                               // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     Opening opening;           // forced first decisions; -1: the policy's
     bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
