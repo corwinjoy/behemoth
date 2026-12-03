@@ -1650,6 +1650,7 @@ func _hint() -> String:
 		"Split": return "Click a legion to split it. Each legion is split on its own; \"End splitting\" ends the phase for all of them, and splits can be undone until then."
 		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
 		"Muster": return "Click a legion that moved to muster for it, or press M to muster for all of them; then end mustering."
+		"PickEngagement": return "Several battles are to be fought: choose which comes next. Click a land outlined in red, or a button below."
 		"Battle":
 			var extra := ""
 			for x in actions:  # easily missed among the buttons
