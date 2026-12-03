@@ -100,6 +100,7 @@ void add_moves(const GameState& s, int i, std::vector<GameAction>& out) {
     for (int d = 0; d < kLandCount; ++d) {
         const auto di = static_cast<std::int8_t>(d);
         if (m.ends[idx(d)]) out.push_back({GameAction::Move, li, di});
+        if (!m.sides[idx(d)]) continue;
         for (std::uint8_t side = 0; side < 6; ++side)
             if (m.sides[idx(d)] & (1u << side)) out.push_back({GameAction::Move, li, di, side});
     }
