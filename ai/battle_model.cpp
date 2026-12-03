@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <vector>
 
 namespace bh {
 namespace {
@@ -67,7 +68,31 @@ static_assert(kOutcomeClasses == 2 * kBins + 2);
 static_assert(kBnetInputs == 2 * kSideInputs + kTerrainCount + 3 + 2 + 2 * kCreatureCount, "retrain: train/battle_net.py");
 static_assert(kBnetLayers == 2, "network_distribution runs two hidden layers");
 
-void network_distribution(const BattleSetup& setup, double probability[kOutcomeClasses]) {
+struct Net {
+    int hidden;
+    const float *w1, *b1, *w2, *b2, *out, *out_bias;
+    const double* share;
+};
+constexpr Net kNet{kBnetHidden, kBnetW1, kBnetB1, kBnetW2, kBnetB2, kBnetOut, kBnetOutBias, kBnetShare};
+
+struct TransposedNet {
+    std::vector<float> w1, w2, out;
+};
+
+TransposedNet transpose(const Net& net) {
+    const int h = net.hidden;
+    TransposedNet t{std::vector<float>(static_cast<std::size_t>(kBnetInputs * h)), std::vector<float>(static_cast<std::size_t>(h * h)),
+                    std::vector<float>(static_cast<std::size_t>(h * kOutcomeClasses))};
+    for (int j = 0; j < h; ++j) {
+        for (int i = 0; i < kBnetInputs; ++i) t.w1[static_cast<std::size_t>(i * h + j)] = net.w1[j * kBnetInputs + i];
+        for (int i = 0; i < h; ++i) t.w2[static_cast<std::size_t>(i * h + j)] = net.w2[j * h + i];
+    }
+    for (int c = 0; c < kOutcomeClasses; ++c)
+        for (int i = 0; i < h; ++i) t.out[static_cast<std::size_t>(i * kOutcomeClasses + c)] = net.out[c * h + i];
+    return t;
+}
+
+void network_distribution(const BattleSetup& setup, double probability[kOutcomeClasses], const Net& net) {
     float x[kBnetInputs] = {};
     double za[kSideInputs], zd[kSideInputs];
     project(setup.attacker, setup.attacker_score, setup.terrain, za);
@@ -84,24 +109,37 @@ void network_distribution(const BattleSetup& setup, double probability[kOutcomeC
     for (Creature c : setup.attacker) x[at + static_cast<int>(c)] += 1;
     at += kCreatureCount;
     for (Creature c : setup.defender) x[at + static_cast<int>(c)] += 1;
-    float h1[kBnetHidden], h2[kBnetHidden];
-    for (int j = 0; j < kBnetHidden; ++j) {
-        float z = kBnetB1[j];
-        for (int i = 0; i < kBnetInputs; ++i) z += kBnetW1[j * kBnetInputs + i] * x[i];
-        h1[j] = std::max(z, 0.0f);
+    // Weights transposed once, input-major, so each layer is a run of
+    // vector additions - and the inputs that are zero (most of the land,
+    // side and creature-count ones) are skipped.
+    static const TransposedNet t = transpose(net);
+    const int hidden = net.hidden;
+    static_assert(kBnetHidden <= 256);
+    alignas(32) float h1[256], h2[256];
+    std::copy(net.b1, net.b1 + hidden, h1);
+    for (int i = 0; i < kBnetInputs; ++i) {
+        if (x[i] == 0) continue;
+        const float xi = x[i];
+        const float* w = t.w1.data() + i * hidden;
+        for (int j = 0; j < hidden; ++j) h1[j] += w[j] * xi;
     }
-    for (int j = 0; j < kBnetHidden; ++j) {
-        float z = kBnetB2[j];
-        for (int i = 0; i < kBnetHidden; ++i) z += kBnetW2[j * kBnetHidden + i] * h1[i];
-        h2[j] = std::max(z, 0.0f);
+    std::copy(net.b2, net.b2 + hidden, h2);
+    for (int i = 0; i < hidden; ++i) {
+        const float xi = std::max(h1[i], 0.0f);
+        if (xi == 0) continue;
+        const float* w = t.w2.data() + i * hidden;
+        for (int j = 0; j < hidden; ++j) h2[j] += w[j] * xi;
+    }
+    float logit[kOutcomeClasses];
+    std::copy(net.out_bias, net.out_bias + kOutcomeClasses, logit);
+    for (int i = 0; i < hidden; ++i) {
+        const float xi = std::max(h2[i], 0.0f);
+        if (xi == 0) continue;
+        const float* w = t.out.data() + i * kOutcomeClasses;
+        for (int c = 0; c < kOutcomeClasses; ++c) logit[c] += w[c] * xi;
     }
     double top = -1e300;
-    for (int c = 0; c < kOutcomeClasses; ++c) {
-        float z = kBnetOutBias[c];
-        for (int i = 0; i < kBnetHidden; ++i) z += kBnetOut[c * kBnetHidden + i] * h2[i];
-        probability[c] = z;
-        top = std::max(top, probability[c]);
-    }
+    for (int c = 0; c < kOutcomeClasses; ++c) top = std::max(top, probability[c] = logit[c]);
     double sum = 0;
     for (int c = 0; c < kOutcomeClasses; ++c) sum += probability[c] = std::exp(probability[c] - top);
     for (int c = 0; c < kOutcomeClasses; ++c) probability[c] /= sum;
@@ -110,10 +148,10 @@ void network_distribution(const BattleSetup& setup, double probability[kOutcomeC
 }  // namespace
 
 void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses]) {
-    network_distribution(setup, probability);
+    network_distribution(setup, probability, kNet);
 }
 
-double outcome_share(int outcome_class) { return kBnetShare[outcome_class]; }
+double outcome_share(int outcome_class) { return kNet.share[outcome_class]; }
 
 BattleEstimate model_estimate(const BattleSetup& setup) {
     double p[kOutcomeClasses];

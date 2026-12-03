@@ -436,6 +436,18 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   against one with the regression and a planner, 9,000 games each, won
   46.9% to 41.6% with contents open and 46.5% to 39.8% hidden (+5.3 and
   +6.7, standard error about 1.0). The regression is gone.
+
+  Then refitted with the battles of 12,000 lookahead games (129,000
+  setups) added. Those are closer fights - the class shares alone get 51%
+  of results right, against 67% for planner battles - and the planner-fitted
+  network already did nearly as well on them as one fitted to them: on
+  held-out lookahead battles, log-loss 1.119 fitted to planner battles,
+  1.124 to lookahead ones alone, 1.110 to both. A wider network (2 x 256)
+  fitted to both got 1.084 and 78.8% against 77.8%, but in play, against the
+  shipped one, 9,000 games: 44.1% to 44.9% open, 43.3% to 43.0% hidden - no
+  gain, for 1.3 times the time per game. Not adopted. The forward pass was
+  rewritten input-major, skipping zero inputs (same answers; whole games
+  17% faster).
 - **Model against playouts in the master AI** (`game_sim --players
   model,ai,ai`): with the model as its only estimator the AI wins 28% of
   3-player games against two copies using sixteen playouts per line-up
