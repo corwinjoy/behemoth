@@ -476,8 +476,17 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     Reach reach(s);
     double enemy_worth[kMaxLegions] = {};
     int enemies[kMaxLegions], enemy_count = 0;
+    int enemy_on[kLandCount];  // enemy_at(), for every land at once
+    std::fill(enemy_on, enemy_on + kLandCount, -1);
     for (int i = 0; i < kMaxLegions; ++i)
-        if (s.legions[i].owner >= 0 && s.legions[i].owner != me) enemy_worth[i] = worth(s, s.legions[i]), enemies[enemy_count++] = i;
+        if (s.legions[i].owner >= 0 && s.legions[i].owner != me) {
+            enemy_worth[i] = worth(s, s.legions[i]), enemies[enemy_count++] = i;
+            if (enemy_on[s.legions[i].land] < 0) enemy_on[s.legions[i].land] = i;
+        }
+    // What each of my legions is worth, and the best it could muster on each terrain, when first asked.
+    double my_worth[kMaxLegions];
+    std::int8_t recruits[kMaxLegions][kTerrainCount];
+    bool known[kMaxLegions] = {};
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
         return config_.caution * exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
     };
@@ -485,15 +494,21 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
-        const double mine = worth(s, l);
+        if (!known[a.legion]) {
+            known[a.legion] = true;
+            my_worth[a.legion] = worth(s, l);
+            std::fill(recruits[a.legion], recruits[a.legion] + kTerrainCount, std::int8_t{-2});
+        }
+        const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay[a.legion] = -at_risk(l, mine, mine, l.land);
             stay_known[a.legion] = true;
         }
         const Terrain terrain = kLands[idx(a.land)].terrain;
-        const int recruit = best_recruit(s, l, terrain);
+        std::int8_t& recruit = recruits[a.legion][static_cast<int>(terrain)];
+        if (recruit == -2) recruit = static_cast<std::int8_t>(best_recruit(s, l, terrain));
         const double recruit_worth = recruit >= 0 ? worth(recruit, 0) : 0;
-        const int foe = enemy_at(s, a.land, me);
+        const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
             value = recruit_worth - at_risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
