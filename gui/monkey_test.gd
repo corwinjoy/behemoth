@@ -18,7 +18,7 @@ var restarts_after := 0
 
 
 func _initialize() -> void:
-	seed(4)
+	seed(5)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 
@@ -35,6 +35,11 @@ func _process(_delta: float) -> bool:
 	for burst in 200:
 		var s: Dictionary = main.state
 		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
+			# A game that ends early skips these (the dice and the AI decide): then another seed is wanted.
+			if restarts + restarts_after == 0 or not saved:
+				print("FAIL: the game ended at turn %d with %d battles restarted and %s; pick another seed" % [int(s["turn"]), restarts + restarts_after, "a save and load" if saved else "no save and load"])
+				quit(1)
+				return true
 			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls, %d battles restarted, %s), by kind: %s" % [done, undone, muster_alls, restarts + restarts_after, "saved and loaded" if saved else "NOT saved and loaded", by_kind])
 			return true
 		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
