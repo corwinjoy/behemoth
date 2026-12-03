@@ -85,11 +85,14 @@ struct MasterAiConfig {
     // For play against people, where time is plentiful: four player-turns
     // ahead, 64 rollouts (+8.9 points against the default lookahead of 3
     // and 16 in three-player games, DESIGN.md 6.4; about 0.4 s of one core
-    // per turn). The defaults stay cheap for self-play.
+    // per turn). Its battles are fought by the deep battle player: one seat
+    // with it beat one with the one-ply player 64.6% to 28.6% (9,000 games),
+    // for 2.25 times the time per game. The defaults stay cheap for self-play.
     static MasterAiConfig strong() {
         MasterAiConfig c;
         c.rollouts = 64;
         c.horizon = 4;
+        c.battle = BattleAiConfig::deep();
         return c;
     }
 };

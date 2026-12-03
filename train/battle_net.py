@@ -59,13 +59,34 @@ def outcome_classes(d):
     return y, share
 
 
+SOURCES = []  # the held-out rows' source file, set by main
+
+
 def report(name, p, y, result):
+    if len(set(SOURCES)) > 1:
+        for f in sorted(set(SOURCES)):
+            m = SOURCES == f
+            report1(f"{name}[{f}]", p[m], y[m], result[m])
+        return
+    return report1(name, p, y, result)
+
+
+def report1(name, p, y, result):
     p = np.clip(p, 1e-7, 1)
     p = p / p.sum(1, keepdims=True)
     loss = -np.log(p[np.arange(len(y)), y]).mean()
     four = np.stack([p[:, 0:3].sum(1), p[:, 3:6].sum(1), p[:, 6], p[:, 7]], 1)
     print(f"  {name:8s} 8-class log-loss {loss:.4f}   result accuracy {(four.argmax(1) == result).mean():.1%}")
     return loss
+
+
+def opts_train_on(args):
+    if "--train-on" not in args:
+        return []
+    i = args.index("--train-on")
+    value = args[i + 1]
+    del args[i:i + 2]
+    return value.split(",")
 
 
 def main():
@@ -76,20 +97,29 @@ def main():
             opts[key] = int(args[args.index(key) + 1])
             del args[args.index(key):args.index(key) + 2]
     epochs, width, layers = opts["--epochs"], opts["--width"], opts["--layers"]
-    cache = Path(args[0] + ".npz")
-    if cache.exists():
+    # Several files may be given (--train-on picks which of them to fit to;
+    # by default all): each is held out one setup in ten and reported apart.
+    train_on = [int(k) for k in opts_train_on(args)]
+    parts_d = []
+    for f, path in enumerate(args):
+        cache = Path(path + ".npz")
+        if not cache.exists():
+            d = load(path)
+            d["summon"] = np.minimum(d["summon"], 1)  # 2 marks an Archangel
+            y, share = outcome_classes(d)
+            x = projection_features(d, FEATURES).astype(np.float32)
+            np.savez(cache, x=x, y=y, share=share, a=d["a"], d=d["d"], result=d["result"], matchup=d["matchup"])
         c = np.load(cache)
-        d = {k: c[k] for k in ("a", "d", "result", "matchup")}
-        x, y, share = c["x"], c["y"], c["share"]
-    else:
-        d = load(args[0])
-        d["summon"] = np.minimum(d["summon"], 1)  # 2 marks an Archangel
-        y, share = outcome_classes(d)
-        x = projection_features(d, FEATURES).astype(np.float32)
-        np.savez(cache, x=x, y=y, share=share, a=d["a"], d=d["d"], result=d["result"], matchup=d["matchup"])
-    test = d["matchup"] % 10 == 0
-    train = ~test
-    print(f"{len(y)} battles, {test.sum()} held out; class shares {np.round(np.bincount(y, minlength=CLASSES) / len(y), 3)}")
+        parts_d.append({k: c[k] for k in ("a", "d", "result", "matchup", "x", "y", "share")} | {"source": np.full(len(c["y"]), f)})
+    d = {k: np.concatenate([p[k] for p in parts_d]) for k in parts_d[0]}
+    x, y, share = d["x"], d["y"], d["share"]
+    held = d["matchup"] % 10 == 0
+    fit = np.isin(d["source"], train_on) if train_on else np.ones(len(y), bool)
+    train = ~held & fit
+    test = held
+    global SOURCES
+    SOURCES = d["source"][test]
+    print(f"{len(y)} battles, fitting to {train.sum()}; class shares {np.round(np.bincount(y, minlength=CLASSES) / len(y), 3)}")
 
     # Agreement between repeat plays of a setup: what the dice leave to predict.
     prior = np.bincount(y[train], minlength=CLASSES) / train.sum()

@@ -659,6 +659,18 @@ self-play, where a million turns are played, the default stays three and 16;
 for play against people, where half a second a turn is nothing,
 `MasterAiConfig::strong()` is four and 64, and the GUI uses it.
 
+*Who fights the battles matters more than any of that.* One seat whose real
+battles are fought by the deep battle player (§6.2) instead of the one-ply
+player, everything else the default lookahead, against a default lookahead
+and a planner, 9,000 games: 64.6% to 28.6% with contents open, 63.8% to
+27.1% hidden - about +36 points, four times the best depth setting. Every
+seat fighting deep costs 2.25 times the processor time per game (a real
+battle is a few hundred decisions, each now planned by playouts).
+`strong()` fights its battles deep. The self-play default stays one-ply for
+now: whether a cheaper deep player (fewer playouts or candidates) keeps most
+of the gain is the next question, and the battle model is fitted to one-ply
+battles.
+
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better
 than the fixed rule (41.5% against 43.0%), probably because a split pays
