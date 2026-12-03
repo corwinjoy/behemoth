@@ -212,11 +212,11 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
     if (candidates.size() == 1) return candidates.front();
     std::vector<GameState> afters(candidates.size(), s);
     for (std::size_t c = 0; c < candidates.size(); ++c) apply(afters[c], candidates[c]);
-    return candidates[best_position(afters, to_act(s))];
+    return candidates[best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr)];
 }
 
 // Which of the positions `me` could bring about is best, by rollouts.
-std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me) {
+std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains) {
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
@@ -252,6 +252,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         }
     };
     run(afters.front(), planner);
+    if (gains) gains->push_back({0, 0});
     std::size_t best = 0;
     double best_gain = 0;
     for (std::size_t c = 1; c < afters.size(); ++c) {
@@ -263,6 +264,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         }
         const double mean = sum / n;
         const double error = std::sqrt(std::max(0.0, squares / n - mean * mean) / n);
+        if (gains) gains->push_back({static_cast<float>(mean), static_cast<float>(error)});
         if (mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = c;
     }
     return best;

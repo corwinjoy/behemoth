@@ -26,6 +26,13 @@ namespace bh {
 
 struct NetWeights;  // ai/standing_net.h
 
+// One candidate of a lookahead move decision, in the order examined: how
+// much better than the first (the planner's own choice) its rollouts came
+// out, in standing, and the standard error of that (game_sim --explain).
+struct MoveRecord {
+    float gain, error;
+};
+
 // The first decisions of a game. -1 leaves a decision to the opening policy
 // (opening_policy(), DESIGN.md 6.6); game_sim players marked +o force them,
 // drawn at random, to measure them.
@@ -99,6 +106,8 @@ public:
     // For hints, in the movement phase: the best move for one legion, by the
     // same lookahead as choose(). False if it is best left where it is.
     bool best_move_for(const GameState& s, int legion, GameAction& out);
+    // If set, every move decision made by rollout appends its candidates here.
+    std::vector<MoveRecord>* move_log = nullptr;
 
 private:
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
@@ -109,7 +118,8 @@ private:
     bool should_flee(const GameState& s);
     double judge(const GameState& s, int player) const;
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
-    std::size_t best_position(const std::vector<GameState>& afters, int me);
+    // `gains`, if given, gets each position's mean gain over the first and its standard error.
+    std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr);
     double rollout(GameState s, int me, std::uint64_t seed);
     Stakes stakes(const GameState& s) const;
 
