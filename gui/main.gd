@@ -102,6 +102,12 @@ var lab_entry: OptionButton
 var lab_rows: Array = []        # the editor's two rows of counters
 var lab_legions: Array = [[], []]
 var lab_saved: Array = []       # the player's own battles: {"title", "line", "who"}
+const TABLE := Color("15131a")   # the table the board lies on
+const PANEL := Color("211c18")   # the player's side of it
+const IVORY := Color("ece3cf")
+const GOLD := Color("d6a53a")
+var serif: SystemFont
+var primary := Callable()      # what Space does now: the button that moves the game on
 var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var hint := -1                 # the action the AI would take here, or -1
@@ -122,6 +128,7 @@ func _ready() -> void:
 	Marks.info = ClassDB.instantiate("Behemoth").creatures()
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 0)
 	add_child(row)
 
 	table = Control.new()
@@ -146,11 +153,16 @@ func _ready() -> void:
 	result.visible = false
 	table.add_child(result)
 
+	theme = _make_theme()
+	var side_panel := PanelContainer.new()
+	side_panel.custom_minimum_size = Vector2(390, 0)
+	side_panel.add_theme_stylebox_override("panel", _box(PANEL, 0, 0))
+	RenderingServer.set_default_clear_color(TABLE)
+	row.add_child(side_panel)
 	var margin := MarginContainer.new()
-	margin.custom_minimum_size = Vector2(350, 0)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
-	row.add_child(margin)
+		margin.add_theme_constant_override("margin_" + side, 14)
+	side_panel.add_child(margin)
 	var panel := VBoxContainer.new()
 	panel.add_theme_constant_override("separation", 6)
 	margin.add_child(panel)
@@ -195,25 +207,32 @@ func _ready() -> void:
 	confirm.cancel_button_text = "Keep moving"
 	add_child(confirm)
 
+	panel.add_child(HSeparator.new())
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.add_theme_font_size_override("font_size", 19)
+	status.add_theme_font_size_override("font_size", 23)
+	status.add_theme_font_override("font", serif)
+	status.add_theme_color_override("font_color", GOLD)
 	panel.add_child(status)
 	players_box = RichTextLabel.new()
 	players_box.bbcode_enabled = true
 	players_box.fit_content = true
+	players_box.autowrap_mode = TextServer.AUTOWRAP_OFF  # a table: its rows are never broken
 	panel.add_child(players_box)
 	open_box = CheckBox.new()
 	open_box.text = "Show all legions' contents"
 	open_box.tooltip_text = "Off: opponents' legions show what they have been seen to hold, and a guess (marked ?) at the rest"
 	open_box.button_pressed = false
 	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
-	panel.add_child(open_box)
+	open_box.text = "Reveal every legion"
+	var options := HBoxContainer.new()
+	panel.add_child(options)
+	options.add_child(open_box)
 	var snap := Button.new()
 	snap.text = "Snapshot"
 	snap.tooltip_text = "Save this position - a picture, the state and the log - to report a questionable move"
 	snap.pressed.connect(_snapshot)
-	panel.add_child(snap)
+	setup2.add_child(snap)
 	hints_box = CheckBox.new()
 	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
@@ -221,24 +240,37 @@ func _ready() -> void:
 		if game:
 			game.set_hints(on)
 			_refresh())
-	panel.add_child(hints_box)
+	hints_box.text = "AI hints (H)"
+	options.add_child(hints_box)
+	panel.add_child(HSeparator.new())
+	# Everything that changes with the position scrolls as one, so that the
+	# panel never grows past the window (and pushes the board out of it):
+	# what to do and the buttons first, then the legions looked at, then news.
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var middle := VBoxContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 8)
+	scroll.add_child(middle)
+	buttons = VBoxContainer.new()
+	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_child(buttons)
+	inspect_box = VBoxContainer.new()
+	middle.add_child(inspect_box)
 	musters_box = RichTextLabel.new()
 	musters_box.bbcode_enabled = true
 	musters_box.fit_content = true
-	panel.add_child(musters_box)
-	inspect_box = VBoxContainer.new()
-	panel.add_child(inspect_box)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 250)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.add_child(scroll)
-	buttons = VBoxContainer.new()
-	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(buttons)
+	musters_box.add_theme_font_size_override("normal_font_size", 14)
+	middle.add_child(musters_box)
+	panel.add_child(HSeparator.new())
 	log_box = RichTextLabel.new()
 	log_box.bbcode_enabled = true
 	log_box.scroll_following = true
-	log_box.custom_minimum_size = Vector2(0, 210)
+	log_box.custom_minimum_size = Vector2(0, 190)
+	log_box.add_theme_font_size_override("normal_font_size", 13)
+	log_box.add_theme_color_override("default_color", Color(0.78, 0.8, 0.84))
 	panel.add_child(log_box)
 
 	var args := OS.get_cmdline_user_args()
@@ -252,6 +284,77 @@ func _ready() -> void:
 	if shot_path != "":
 		mode_box.select(1)
 	_new_game()
+
+
+func _box(color: Color, radius := 6, pad := 8) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = pad
+	box.content_margin_right = pad
+	box.content_margin_top = pad * 0.6
+	box.content_margin_bottom = pad * 0.6
+	return box
+
+
+# One look for the whole window, taken from the game's own box: a dark table
+# so that the board's colours carry, ivory print, and gold for the one thing
+# to do next. A schoolbook serif, as in the rulebook, for the turn and titles.
+func _make_theme() -> Theme:
+	serif = SystemFont.new()
+	serif.font_names = PackedStringArray(["C059", "Century Schoolbook", "Palatino Linotype", "Palatino", "Book Antiqua", "Georgia", "Noto Serif", "DejaVu Serif"])
+	var t := Theme.new()
+	t.default_font_size = 15
+	for look in [["normal", "342c25"], ["hover", "463b31"], ["pressed", "26201b"], ["disabled", "29241f"], ["focus", "342c25"]]:
+		t.set_stylebox(look[0], "Button", _box(Color(look[1]), 4))
+		t.set_stylebox(look[0], "OptionButton", _box(Color(look[1]), 4))
+	for kind in ["Button", "OptionButton", "CheckBox", "Label"]:
+		t.set_color("font_color", kind, IVORY)
+	t.set_color("default_color", "RichTextLabel", IVORY)
+	t.set_constant("separation", "VBoxContainer", 6)
+	var rule := StyleBoxLine.new()
+	rule.color = Color("4a4036")
+	t.set_stylebox("separator", "HSeparator", rule)
+	return t
+
+
+# The button for the step that moves the game on: gold, and Space presses it.
+func _primary(button: Button, action: Callable) -> void:
+	button.add_theme_stylebox_override("normal", _box(GOLD, 4))
+	button.add_theme_stylebox_override("hover", _box(GOLD.lightened(0.18), 4))
+	button.add_theme_stylebox_override("pressed", _box(GOLD.darkened(0.2), 4))
+	for look in ["font_color", "font_hover_color", "font_pressed_color"]:
+		button.add_theme_color_override(look, Color("1d1710"))
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.text += "   (Space)"
+	primary = action
+
+
+# Space or Enter: the step that moves the game on. Escape: drop the selection.
+# Ctrl+Z: take the last move back. H: AI hints on and off.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo or game == null or state.is_empty():
+		return
+	if get_viewport().gui_get_focus_owner() is LineEdit or lab_dialog.visible:
+		return
+	var key: int = event.keycode
+	if key == KEY_SPACE or key == KEY_ENTER or key == KEY_KP_ENTER:
+		if primary.is_valid():
+			primary.call()
+	elif key == KEY_ESCAPE:
+		if strikes_held:
+			_dismiss_strikes()
+		else:
+			_deselect()
+			_update_panel()
+	elif key == KEY_Z and event.ctrl_pressed:
+		if _human_to_act() and game.undo_depth() > 0:
+			_undo()
+	elif key == KEY_H:
+		hints_box.button_pressed = not hints_box.button_pressed
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _build_lab_dialog() -> void:
@@ -1189,15 +1292,23 @@ func _status_text() -> String:
 
 func _update_panel() -> void:
 	status.text = _status_text()
-	var text := ""
+	var text := "[table=5]"
+	for head in ["", "Points", "Titan", "Legions", "Creatures"]:
+		text += "[cell][color=#a89f8c]%s   [/color][/cell]" % head
 	for p in state["players"].size():
 		var pl: Dictionary = state["players"][p]
-		var line := "[color=#%s]%s[/color]  Tower %d  score %d  Titan %d" % [PLAYER_COLOR[p].to_html(false), PLAYER_NAME[p], int(pl["tower"]), int(pl["score"]), int(pl["titan_power"])]
+		var legions := 0
+		var creatures := 0
+		for l in state["legions"]:
+			if int(l["owner"]) == p:
+				legions += 1
+				creatures += int(l["height"])
+		var name := "%s[color=#%s]■ %s[/color]%s   " % ["▸ " if int(state["mover"]) == p else "   ", PLAYER_COLOR[p].to_html(false), PLAYER_NAME[p], " (you)" if humans[p] else ""]
 		if not pl["alive"]:
-			line = "[color=#777777]%s  eliminated[/color]" % PLAYER_NAME[p]
-		elif humans[p]:
-			line += "  (you)"
-		text += line + "\n"
+			text += "[cell][color=#777777]   ■ %s[/color][/cell][cell][color=#777777]out[/color][/cell][cell][/cell][cell][/cell][cell][/cell]" % PLAYER_NAME[p]
+			continue
+		text += "[cell]%s[/cell][cell]%d[/cell][cell]%d[/cell][cell]%d[/cell][cell]%d[/cell]" % [name, int(pl["score"]), int(pl["titan_power"]), legions, creatures]
+	text += "[/table]"
 	players_box.text = text
 
 	# What each legion has been seen to muster: the last round's on the board
@@ -1310,6 +1421,7 @@ func _update_panel() -> void:
 			board.notes[land] = "★ " + String(board.notes.get(land, ""))
 	for child in buttons.get_children():
 		child.queue_free()
+	primary = Callable()
 	if lab and not state.has("battle") and not strikes_held:
 		var again := Button.new()
 		again.text = "Fight it again"
@@ -1323,6 +1435,7 @@ func _update_panel() -> void:
 		var ok := Button.new()
 		ok.text = "Continue - clear the strikes"
 		ok.pressed.connect(_dismiss_strikes)
+		_primary(ok, _dismiss_strikes)
 		buttons.add_child(ok)
 		var note := Label.new()
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1393,13 +1506,15 @@ func _update_panel() -> void:
 			button.text = "★ " + button.text
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_press.bind(i))
+		if String(actions[i]["kind"]).begins_with("Done") or shown.size() == 1:
+			_primary(button, _press.bind(i))
 		buttons.add_child(button)
 	# After the buttons, so that the decision itself is never scrolled out of sight.
 	if state["stage"] in ["Flee", "AttackerConcede", "DefenderConcede"]:
 		_build_engagement()
 	if mine and game.undo_depth() > 0:
 		var back := Button.new()
-		back.text = "Undo last"
+		back.text = "Undo last   (Ctrl+Z)"
 		back.pressed.connect(_undo)
 		buttons.add_child(back)
 		if game.undo_depth() > 1:
@@ -1409,7 +1524,7 @@ func _update_panel() -> void:
 			buttons.add_child(back_all)
 	if mine and (selected_legion >= 0 or selected_unit >= 0 or not narrowed.is_empty()):
 		var cancel := Button.new()
-		cancel.text = "Cancel selection"
+		cancel.text = "Cancel selection   (Esc)"
 		cancel.pressed.connect(func() -> void:
 			_deselect()
 			_update_panel())
