@@ -16,6 +16,7 @@
 #include <memory>
 #include <random>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include <godot_cpp/classes/ref_counted.hpp>
@@ -116,15 +117,20 @@ public:
         std::vector<int> t;
         for (int i = 0; i < towers.size(); ++i) t.push_back(towers[i]);
         state_ = bh::new_game(t);
+        seat(static_cast<int>(t.size()), seed);
+    }
+
+    // The dice, the estimator and an AI for every seat; nothing known or marked.
+    void seat(int players, int seed) {
         rng_.seed(static_cast<std::uint64_t>(seed));
         estimator_ = std::make_shared<bh::BattleEstimator>(12);
         ais_.clear();
-        for (std::size_t p = 0; p < t.size(); ++p) {
+        for (int p = 0; p < players; ++p) {
             bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
-            config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + p;
+            config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + static_cast<std::uint64_t>(p);
             // Sees what a player sees: its own legions, and of the others what the rules have shown.
             config.hidden = true;
-            config.me = static_cast<int>(p);
+            config.me = p;
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
         clear_undo();
@@ -450,7 +456,11 @@ public:
         if (!started_ || s.attacker < 0 || s.defender < 0 || s.legions[s.attacker].owner < 0 || s.legions[s.defender].owner < 0) return d;
         const bh::Legion& a = s.legions[s.attacker];
         const auto side = static_cast<bh::EntrySide>(a.entry_side);
-        const bh::BattleEstimate e = (*estimator_)(bh::battle_setup(s, s.attacker, s.defender, side));
+        const bh::BattleSetup setup = bh::battle_setup(s, s.attacker, s.defender, side);
+        const bh::BattleEstimate e = (*estimator_)(setup);
+        // What can join the battle, and is counted in the estimate.
+        d["summon"] = setup.summon_archangel ? "Archangel" : setup.summon_angel ? "Angel" : "";
+        d["reinforce"] = setup.reinforcements != 0;
         d["attacker"] = s.attacker;
         d["defender"] = s.defender;
         d["land"] = bh::kLands[a.land].label;
@@ -634,6 +644,37 @@ public:
         return out;
     }
 
+    // A game to take up again: the position, and what has been seen of every
+    // legion by the onlooker and by each seat's AI. ponytail: as snapshot(),
+    // the structures as they lie in memory, so a save is for this build only
+    // (load_game refuses any other size); the dice are not kept.
+    PackedByteArray save_game() const {
+        std::vector<bh::LegionTracker> known{tracker_};
+        for (const auto& ai : ais_) known.push_back(ai->known());
+        PackedByteArray out;
+        out.resize(static_cast<int64_t>(sizeof state_ + known.size() * sizeof(bh::LegionTracker)));
+        std::memcpy(out.ptrw(), &state_, sizeof state_);
+        std::memcpy(out.ptrw() + sizeof state_, known.data(), known.size() * sizeof(bh::LegionTracker));
+        return out;
+    }
+    bool load_game(const PackedByteArray& bytes, int seed) {
+        static_assert(std::is_trivially_copyable_v<bh::GameState> && std::is_trivially_copyable_v<bh::LegionTracker>);
+        bh::GameState s;
+        if (static_cast<std::size_t>(bytes.size()) < sizeof s) return false;
+        std::memcpy(&s, bytes.ptr(), sizeof s);
+        if (s.player_count < 2 || s.player_count > bh::kMaxPlayers) return false;
+        const std::size_t n = static_cast<std::size_t>(s.player_count);
+        if (static_cast<std::size_t>(bytes.size()) != sizeof s + (n + 1) * sizeof(bh::LegionTracker)) return false;
+        std::vector<bh::LegionTracker> known(n + 1);
+        std::memcpy(static_cast<void*>(known.data()), bytes.ptr() + sizeof s, known.size() * sizeof(bh::LegionTracker));
+        state_ = s;
+        seat(s.player_count, seed);
+        tracker_ = known[0];
+        for (std::size_t p = 0; p < n; ++p) ais_[p]->set_known(known[p + 1]);
+        estimate();
+        return true;
+    }
+
     String legion_summary(int legion) const { return String(legion_text(state_, legion).c_str()); }
 
 protected:
@@ -642,6 +683,8 @@ protected:
         ClassDB::bind_method(D_METHOD("new_battle", "terrain", "side", "attacker", "defender", "seed"), &Behemoth::new_battle);
         ClassDB::bind_method(D_METHOD("state"), &Behemoth::state);
         ClassDB::bind_method(D_METHOD("snapshot"), &Behemoth::snapshot);
+        ClassDB::bind_method(D_METHOD("save_game"), &Behemoth::save_game);
+        ClassDB::bind_method(D_METHOD("load_game", "bytes", "seed"), &Behemoth::load_game);
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
         ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);

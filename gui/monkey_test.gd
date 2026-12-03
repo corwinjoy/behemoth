@@ -11,6 +11,7 @@ var frames := 0
 var by_kind: Dictionary = {}
 var undone := 0
 var snapped := false
+var saved := false
 var muster_alls := 0
 var restarts := 0
 var restarts_after := 0
@@ -34,13 +35,26 @@ func _process(_delta: float) -> bool:
 	for burst in 200:
 		var s: Dictionary = main.state
 		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
-			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls, %d battles restarted), by kind: %s" % [done, undone, muster_alls, restarts + restarts_after, by_kind])
+			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls, %d battles restarted, %s), by kind: %s" % [done, undone, muster_alls, restarts + restarts_after, "saved and loaded" if saved else "NOT saved and loaded", by_kind])
 			return true
 		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
 			snapped = true
 			main._snapshot()
+		# Save and load, once in the middle of a battle (after the restarts: a loaded battle has no beginning
+		# to go back to): the game comes back as it was, with what has been seen of each legion.
+		if not saved and int(s["turn"]) >= 45 and s.has("battle") and int(s["actor"]) >= 0 and not main.strikes_held:
+			saved = true
+			var path := OS.get_temp_dir().path_join("behemoth_monkey.behemoth")
+			var was := _position() + str(main.seen) + str(main.humans)
+			main._save_game(path)
+			main._new_game()
+			main._load_game(path)
+			assert(_position() + str(main.seen) + str(main.humans) == was)
+			assert(main.battle.visible and not main.restart_button.visible)
+			DirAccess.remove_absolute(path)
+			continue
 		# The battle fought over: from the middle of it (three times), and after it has ended (twice).
-		var mid: bool = int(s["turn"]) >= 30 and s.has("battle") and int(s["battle"]["round"]) >= 3 and restarts < 3
+		var mid: bool = int(s["turn"]) >= 30 and s.has("battle") and int(s["battle"]["round"]) >= 3 and restarts < 3 and main.mark_live
 		# After the last blow the field is still shown, and the battle can still be fought over.
 		var later: bool = int(s["turn"]) >= 30 and not s.has("battle") and main.strikes_held and main.restart_button.visible and restarts_after < 2
 		if not s.has("battle") and not main.strikes_held:

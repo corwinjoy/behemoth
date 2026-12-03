@@ -75,6 +75,8 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         std::fprintf(stderr, "game_sim: %s is not a snapshot from this build\n", path.c_str());
         return 2;
     }
+    // A battle not yet joined is taken back to the defender's choice to flee, which is what gets asked about.
+    if (s.stage == Stage::Battle) s.stage = Stage::Flee;
     print_turn(s);
     const int actor = to_act(s);
     std::printf("stage %d, roll %d, player %d to act; standings by the network:", static_cast<int>(s.stage), s.roll, actor);
@@ -125,7 +127,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
                         b.attacker_left, legion_value(s, s.attacker), b.defender_left, legion_value(s, s.defender));
         }
         for (std::uint64_t seed = 1; seed <= 3; ++seed) {
-            const BattleEstimate b = estimate_battle(setup, config.flee_playouts, seed, config.battle);
+            const BattleEstimate b = estimate_battle(setup, 6, seed, config.battle);
             std::printf("careful  (seed %d): attacker wins %.2f; value left %.1f / %.1f\n", static_cast<int>(seed), b.attacker_wins, b.attacker_left, b.defender_left);
         }
     }

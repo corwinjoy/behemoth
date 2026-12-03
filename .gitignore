@@ -7,3 +7,4 @@ gui/.tools/
 gui/bin/
 gui/.godot/
 snapshots/
+saves/

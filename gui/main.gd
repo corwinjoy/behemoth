@@ -48,6 +48,8 @@ var restart_button: Button     # on the battlefield: fight this battle over
 var versus := -1               # an enemy legion clicked with one of mine selected: the battle between them is estimated
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
+var log_text := ""             # the log as written (with its colours), for a saved game
+var file_dialog: FileDialog
 var last_struck := -1          # the creature the latest strike was aimed at
 var strikes_held := false      # a strike phase has ended: its strikes stay up, and play waits, until dismissed
 var result: Control            # the end of a simulated battle, over the field
@@ -256,6 +258,26 @@ func _ready() -> void:
 	snap.pressed.connect(_snapshot)
 	setup2.add_child(snap)
 	snap.focus_mode = Control.FOCUS_NONE
+	var setup3 := HBoxContainer.new()
+	panel.add_child(setup3)
+	panel.move_child(setup3, setup2.get_index() + 1)
+	file_dialog = FileDialog.new()
+	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	file_dialog.use_native_dialog = true
+	file_dialog.filters = PackedStringArray(["*.behemoth ; Behemoth games"])
+	file_dialog.file_selected.connect(func(path: String) -> void:
+		if file_dialog.file_mode == FileDialog.FILE_MODE_SAVE_FILE:
+			_save_game(path if path.ends_with(".behemoth") else path + ".behemoth")
+		else:
+			_load_game(path))
+	add_child(file_dialog)
+	for saving in [true, false]:
+		var b := Button.new()
+		b.text = "Save game" if saving else "Load game"
+		b.tooltip_text = "Save this game to a file, to take it up again later" if saving else "Take up a saved game"
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_pick_file.bind(saving))
+		setup3.add_child(b)
 	hints_box = CheckBox.new()
 	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
@@ -694,6 +716,7 @@ func _start_battle(scenario: String, who: int) -> void:
 	human_seat = -1
 	seen.clear()
 	log_box.clear()
+	log_text = ""
 	battle.strikes = []
 	battle_terrain = ""
 	steps = 0
@@ -726,6 +749,7 @@ func _new_game() -> void:
 	for p in n:
 		humans.append(mode_box.selected == 2 or (mode_box.selected == 0 and p == human_seat))
 	log_box.clear()
+	log_text = ""
 	steps = 0
 	_deselect()
 	_refresh()
@@ -1118,6 +1142,10 @@ func _build_engagement() -> void:
 	var d_wins := int(round(100.0 * float(e["defender_wins"])))
 	odds.text = "If fought (the AI's estimate from played-out battles): attacker wins %d%%, defender wins %d%%%s." % [a_wins, d_wins,
 		"" if a_wins + d_wins >= 99 else ", neither %d%%" % (100 - a_wins - d_wins)]
+	if e["summon"] != "":
+		odds.text += "\nThe attacker can summon an %s after its first kill%s; the estimate counts on it." % [e["summon"], ", and the defender can muster in round 4" if e["reinforce"] else ""]
+	elif e["reinforce"]:
+		odds.text += "\nThe defender can muster in round 4; the estimate counts on it."
 	if state["stage"] == "Flee":
 		odds.text += "\nFleeing: the defender's legion is lost and the attacker scores %d points (half). Losing a battle gives the full %d." % [int(e["defender_value"]) / 2, int(e["defender_value"])]
 	else:
@@ -1340,7 +1368,63 @@ func _snapshot() -> void:
 	_log("[color=#9cf]Snapshot saved: %s.png, .state, .json[/color]" % ProjectSettings.globalize_path(base))
 
 
+func _pick_file(saving: bool) -> void:
+	if saving and (game == null or state.is_empty() or lab):
+		return
+	var dir := "user://saves" if OS.has_feature("template") else ProjectSettings.globalize_path("res://").path_join("../saves").simplify_path()
+	DirAccess.make_dir_recursive_absolute(dir)
+	file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE if saving else FileDialog.FILE_MODE_OPEN_FILE
+	file_dialog.current_dir = ProjectSettings.globalize_path(dir)
+	if saving:
+		file_dialog.current_file = "turn %d %s.behemoth" % [int(state["turn"]), Time.get_datetime_string_from_system().replace(":", "-")]
+	file_dialog.popup_centered_ratio(0.6)
+
+
+# The game as a file: the engine's position with what each player has seen, and what this window keeps of it.
+func _save_game(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		_log("[color=#f88]Could not write %s[/color]" % path)
+		return
+	f.store_var({"behemoth": 1, "engine": game.save_game(), "humans": humans, "human_seat": human_seat, "mode": mode_box.selected,
+		"seen": seen, "log": log_text, "steps": steps})
+	f.close()
+	_log("[color=#9cf]Game saved: %s[/color]" % path)
+
+
+func _load_game(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.READ)
+	var d: Variant = f.get_var() if f != null else null
+	var fresh: Object = ClassDB.instantiate("Behemoth")
+	if not (d is Dictionary) or not d.has("behemoth") or not fresh.load_game(d["engine"], randi()):
+		_log("[color=#f88]%s is not a game saved by this version[/color]" % path)
+		return
+	game = fresh
+	game.set_hints(hints_box.button_pressed)
+	board.set_lands(game.lands())
+	lab = false
+	result.visible = false
+	result_shown = false
+	strikes_held = false
+	mark_live = false
+	battle.strikes = []
+	battle_terrain = ""
+	humans = d["humans"]
+	human_seat = int(d["human_seat"])
+	mode_box.select(int(d["mode"]))
+	count_box.value = humans.size()
+	seen = d["seen"]
+	steps = int(d["steps"])
+	log_box.clear()
+	log_text = d["log"]
+	log_box.append_text(log_text)
+	_deselect()
+	_refresh()
+	_log("[color=#9cf]Game loaded: %s[/color]" % path)
+
+
 func _log(text: String) -> void:
+	log_text += text + "\n"
 	log_box.append_text(text + "\n")
 
 
