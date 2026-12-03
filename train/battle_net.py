@@ -1,0 +1,167 @@
+"""Compare battle-outcome models on battles from real games (DESIGN.md 6.3).
+
+    build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups.tsv
+    build/release/battle_gen --setups train/data/battles/setups.tsv --plays 8 --player fast --out train/data/battles/fast8.tsv
+    train/.venv/bin/python train/battle_net.py train/data/battles/fast8.tsv [--epochs N]
+
+Every model predicts the eight outcome classes the engine uses (who wins,
+keeping little / some / most of its value; mutual; time loss). Reported on
+held-out setups (one in ten, every play of it): log-loss over the eight
+classes and accuracy on the four-way result, for
+  shipped   the regression in ai/battle_model_generated.inc, as it is
+  refit     the same regression fitted to these battles
+  net       a network on the same projected legions plus each side's
+            creature counts, fitted on the GPU
+"""
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from sklearn.linear_model import LogisticRegression
+from torch import nn
+
+sys.path.insert(0, str(Path(__file__).parent))
+from battle_families import projection_features  # noqa: E402
+from battle_model import FEATURES, load  # noqa: E402
+from export_battle_model import CLASSES, outcome_classes  # noqa: E402
+
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def shipped_model():
+    text = (Path(__file__).parent.parent / "ai" / "battle_model_generated.inc").read_text()
+    table = lambda name: np.array([float(v) for v in re.search(name + r"\[\] = \{(.*?)\};", text, re.S).group(1).replace("\n", " ").split(",") if v.strip()])
+    inputs = int(re.search(r"kModelInputs = (\d+)", text).group(1))
+    return table("kModelWeights").reshape(CLASSES, inputs), table("kModelBias")
+
+
+def report(name, p, y, result):
+    p = np.clip(p, 1e-7, 1)
+    p = p / p.sum(1, keepdims=True)
+    loss = -np.log(p[np.arange(len(y)), y]).mean()
+    four = np.stack([p[:, 0:3].sum(1), p[:, 3:6].sum(1), p[:, 6], p[:, 7]], 1)
+    print(f"  {name:8s} 8-class log-loss {loss:.4f}   result accuracy {(four.argmax(1) == result).mean():.1%}")
+    return loss
+
+
+def main():
+    args = sys.argv[1:]
+    opts = {"--epochs": 30, "--width": 256, "--layers": 2, "--counts": 1, "--skip-lr": 0, "--products": 1, "--export": 0}
+    for key in list(opts):
+        if key in args:
+            opts[key] = int(args[args.index(key) + 1])
+            del args[args.index(key):args.index(key) + 2]
+    epochs, width, layers = opts["--epochs"], opts["--width"], opts["--layers"]
+    cache = Path(args[0] + ".npz")
+    if cache.exists():
+        c = np.load(cache)
+        d = {k: c[k] for k in ("a", "d", "result", "matchup")}
+        x, y, share = c["x"], c["y"], c["share"]
+    else:
+        d = load(args[0])
+        d["summon"] = np.minimum(d["summon"], 1)  # 2 marks an Archangel
+        y, share = outcome_classes(d)
+        x = projection_features(d, FEATURES).astype(np.float32)
+        np.savez(cache, x=x, y=y, share=share, a=d["a"], d=d["d"], result=d["result"], matchup=d["matchup"])
+    test = d["matchup"] % 10 == 0
+    train = ~test
+    print(f"{len(y)} battles, {test.sum()} held out; class shares {np.round(np.bincount(y, minlength=CLASSES) / len(y), 3)}")
+
+    # Agreement between repeat plays of a setup: what the dice leave to predict.
+    prior = np.bincount(y[train], minlength=CLASSES) / train.sum()
+    report("prior", np.tile(prior, (test.sum(), 1)), y[test], d["result"][test])
+
+    w, b = shipped_model()
+    logits = x[test].astype(np.float64) @ w.T + b
+    e = np.exp(logits - logits.max(1, keepdims=True))
+    report("shipped", e / e.sum(1, keepdims=True), y[test], d["result"][test])
+
+    mean, std = x[train].mean(0), x[train].std(0) + 1e-6
+    if not opts["--skip-lr"]:
+        rng = np.random.default_rng(0)
+        idx = rng.choice(np.flatnonzero(train), min(400_000, train.sum()), replace=False)
+        lr = LogisticRegression(max_iter=500, C=0.3).fit((x[idx] - mean) / std, y[idx])
+        report("refit", lr.predict_proba((x[test] - mean) / std), y[test], d["result"][test])
+
+    # Without --products the network gets the two projected legions and the
+    # context only, not the attacker x defender products the regression needs.
+    plain = 2 * 17 + (x.shape[1] - 2 * 17 - 17 * 17 - 2 * 17)
+    parts = [((x - mean) / std)[:, :plain] if not opts["--products"] else (x - mean) / std]
+    if opts["--counts"]:
+        parts.append(np.concatenate([d["a"], d["d"]], 1).astype(np.float32))
+    z = np.concatenate(parts, 1).astype(np.float32)
+    print(f"network: {z.shape[1]} inputs, {layers} x {width}")
+    Z, Y = torch.tensor(z, device=dev), torch.tensor(y, device=dev)
+    tr, te = torch.tensor(np.flatnonzero(train), device=dev), torch.tensor(np.flatnonzero(test), device=dev)
+    torch.manual_seed(0)
+    stack, n_in = [], z.shape[1]
+    for _ in range(layers):
+        stack += [nn.Linear(n_in, width), nn.ReLU()]
+        n_in = width
+    net = nn.Sequential(*stack, nn.Linear(n_in, CLASSES)).to(dev)
+    opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
+    for epoch in range(epochs):
+        net.train()
+        perm = tr[torch.randperm(len(tr), device=dev)]
+        for k in range(0, len(perm), 4096):
+            i = perm[k:k + 4096]
+            loss = nn.functional.cross_entropy(net(Z[i]), Y[i])
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        sched.step()
+        if epoch % 10 == 9 or epoch == epochs - 1:
+            net.eval()
+            with torch.no_grad():
+                p = torch.softmax(net(Z[te]), 1).cpu().numpy()
+            print(f" epoch {epoch + 1}:", end="")
+            report("net", p, y[test], d["result"][test])
+    if opts["--export"]:
+        assert not opts["--products"] and opts["--counts"], "the engine builds the plain inputs and the counts"
+        export(net, mean[:plain], std[:plain], plain, z, share, y)
+
+
+def export(net, mean, std, plain, z, share, y):
+    """ai/battle_net_generated.inc: the network, its input scaling folded into
+    the first layer, each class's mean share of value kept, and a few rows
+    with their predictions for the test."""
+    lin = [m for m in net if isinstance(m, nn.Linear)]
+    w1 = lin[0].weight.detach().cpu().numpy().astype(np.float64)
+    b1 = lin[0].bias.detach().cpu().numpy().astype(np.float64)
+    scale = np.ones(w1.shape[1])
+    shift = np.zeros(w1.shape[1])
+    scale[:plain], shift[:plain] = 1 / std, -mean / std
+    b1 = b1 + w1 @ shift
+    w1 = w1 * scale
+    centre = np.array([share[y == c].mean() if c < 6 else 0 for c in range(CLASSES)])
+
+    def table(name, a):
+        flat = np.asarray(a, dtype=np.float32).ravel()
+        body = ",\n    ".join(", ".join(f"{v:.8e}f" for v in flat[i:i + 6]) for i in range(0, len(flat), 6))
+        return f"inline constexpr float {name}[] = {{\n    {body},\n}};\n"
+
+    out = ["// Generated by train/battle_net.py --export - do not edit.\n",
+           f"inline constexpr int kBnetInputs = {w1.shape[1]};\n", f"inline constexpr int kBnetHidden = {w1.shape[0]};\n",
+           f"inline constexpr int kBnetLayers = {len(lin) - 1};\n",
+           table("kBnetW1", w1), table("kBnetB1", b1)]
+    for k, layer in enumerate(lin[1:-1], 2):
+        out += [table(f"kBnetW{k}", layer.weight.detach().cpu().numpy()), table(f"kBnetB{k}", layer.bias.detach().cpu().numpy())]
+    out += [table("kBnetOut", lin[-1].weight.detach().cpu().numpy()), table("kBnetOutBias", lin[-1].bias.detach().cpu().numpy()),
+            "inline constexpr double kBnetShare[] = {" + ", ".join(f"{v:.6f}" for v in centre) + "};\n"]
+    # Checks: raw inputs (unscaled) and the network's probabilities.
+    rows = np.random.default_rng(1).choice(len(z), 8, replace=False)
+    raw = z[rows].astype(np.float64).copy()
+    raw[:, :plain] = raw[:, :plain] * std + mean
+    with torch.no_grad():
+        p = torch.softmax(net(torch.tensor(z[rows], device=dev)), 1).cpu().numpy()
+    out += [table("kBnetCheckInputs", raw), table("kBnetCheckP", p)]
+    path = Path(__file__).parent.parent / "ai" / "battle_net_generated.inc"
+    path.write_text("".join(out))
+    print(f"wrote {path}; share of value kept per class: {np.round(centre, 2)}")
+
+
+if __name__ == "__main__":
+    main()

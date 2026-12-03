@@ -139,6 +139,7 @@ int main(int argc, char** argv) {
     for (int m = 0; m < 64; ++m) o_mulligans.push_back(m);
     bool first_six = false;
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
+    std::string record_battles;  // file: the setup of every battle fought, for battle_gen --setups
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     MasterAiConfig trial;  // what the +x players use
@@ -166,6 +167,7 @@ int main(int argc, char** argv) {
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
+        else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--net") other_net = load_net_weights(next());
         else if (arg == "--opening-log") opening_log = next();
         else if (arg == "--o-first-six") first_six = true;  // seat g % n's first roll is a 6 (and its plan for one is measured)
@@ -197,6 +199,7 @@ int main(int argc, char** argv) {
                 if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
+                if (key == "battle_net") { trial.battle_model = v != 0 ? BattleModel::Network : BattleModel::Regression; continue; }
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
@@ -224,12 +227,14 @@ int main(int argc, char** argv) {
     const auto estimator = std::make_shared<BattleEstimator>(playouts);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon);
     const auto model = std::make_shared<BattleEstimator>(0);
+    const auto model_net = std::make_shared<BattleEstimator>(0, BattleModel::Network);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     std::FILE* rows = record.empty() ? nullptr : std::fopen(record.c_str(), "w");
     std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
+    std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* opening_file = opening_log.empty() ? nullptr : std::fopen(opening_log.c_str(), "w");
     if (opening_file)
         std::fputs("game\tplayer\ttower\ttowers\tforced\tplan\tsplit\troll1\tmulligan\troll\ttele\ttele_land\ttele_terrain\t"
@@ -265,7 +270,8 @@ int main(int argc, char** argv) {
                     config.opening.mulligan = o_mulligans[draw() % o_mulligans.size()];
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
-                seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
+                seat.ai = std::make_unique<MasterAi>(config, !seat.type.starts_with("model") ? estimator
+                                                             : config.battle_model == BattleModel::Network ? model_net : model);
                 seat.rng.seed(config.seed);
             }
             bool any_hidden = false;
@@ -293,6 +299,7 @@ int main(int argc, char** argv) {
             std::vector<LegionRow> legion_rows;
             int net_recorded = 0;
             std::vector<std::uint8_t> reaches;
+            std::string battle_rows;  // --record-battles
             NetPosition np;
             while (s.stage != Stage::Over && s.turn <= turn_limit) {
                 // One turn in three: positions a turn apart are nearly the same.
@@ -386,12 +393,28 @@ int main(int argc, char** argv) {
                     }
                     if (a.kind == GameAction::Muster) f.muster[s.legions[a.legion].count(Creature::Titan) ? 0 : 1] = a.value;
                 }
+                const Stage was = s.stage;
                 if (any_hidden) {
                     const GameState before = s;
                     apply(s, a);
                     for (Seat& other : seats) other.ai->observe(before, a, s);
                 } else {
                     apply(s, a);
+                }
+                if (battles_file && was != Stage::Battle && s.stage == Stage::Battle) {
+                    const BattleSetup b = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
+                    const auto list = [](const std::vector<Creature>& l) {
+                        std::string text;
+                        for (Creature c : l) text += (text.empty() ? "" : " ") + std::string(info(c).name);
+                        return text.empty() ? std::string("-") : text;
+                    };
+                    std::vector<Creature> reinforce;
+                    for (int c = 0; c < kCreatureCount; ++c)
+                        if (b.reinforcements & (1u << c)) reinforce.push_back(static_cast<Creature>(c));
+                    battle_rows += std::string(kTerrainName[static_cast<std::size_t>(b.terrain)]) + '\t' + std::to_string(static_cast<int>(b.attacker_side)) + '\t' +
+                                   std::to_string(b.attacker_score) + '\t' + std::to_string(b.defender_score) + '\t' +
+                                   (b.summon_archangel ? "2" : b.summon_angel ? "1" : "0") + '\t' + list(reinforce) + '\t' + list(b.attacker) + '\t' +
+                                   list(b.defender) + '\n';
                 }
                 if (opening_file)
                     for (int p = 0; p < n; ++p)
@@ -422,6 +445,10 @@ int main(int argc, char** argv) {
                 std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
             }
+            if (battles_file && !battle_rows.empty()) {
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                std::fputs(battle_rows.c_str(), battles_file);
+            }
             if (rows && s.stage == Stage::Over && s.winner >= 0) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 for (const auto& row : seen) {
@@ -443,6 +470,7 @@ int main(int argc, char** argv) {
                             100.0 * static_cast<double>(differ_other[r]) / static_cast<double>(differ_seen[r]));
     }
     if (rows) std::fclose(rows);
+    if (battles_file) std::fclose(battles_file);
     if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();

@@ -82,6 +82,7 @@ TEST_CASE("standing: shares sum to one, and more creatures stand better") {
 
 namespace {
 #include "ai/battle_model_generated.inc"
+#include "ai/battle_net_generated.inc"
 #include "ai/standing_net_generated.inc"
 }
 
@@ -156,19 +157,46 @@ TEST_CASE("battle model: the C++ inputs reproduce the fitted model's own predict
     }
 }
 
+TEST_CASE("battle network: the C++ forward pass reproduces the trained network's answers") {
+    // The check rows hold the network's raw inputs; rebuild a setup that gives the same ones.
+    constexpr int sides = 17, context = kTerrainCount + 3 + 2;
+    for (int r = 0; r < 8; ++r) {
+        const float* x = kBnetCheckInputs + r * kBnetInputs;
+        BattleSetup setup;
+        for (int t = 0; t < kTerrainCount; ++t)
+            if (x[2 * sides + t] > 0.5f) setup.terrain = static_cast<Terrain>(t);
+        for (int k = 0; k < 3; ++k)
+            if (x[2 * sides + kTerrainCount + k] > 0.5f) setup.attacker_side = static_cast<EntrySide>(2 * k + 1);
+        setup.summon_angel = x[2 * sides + kTerrainCount + 3] > 0.5f;
+        for (int k = 0; k < static_cast<int>(x[2 * sides + kTerrainCount + 4] + 0.5f); ++k) setup.reinforcements |= 1u << k;
+        for (int c = 0; c < kCreatureCount; ++c) {
+            for (int k = 0; k < static_cast<int>(x[2 * sides + context + c] + 0.5f); ++k) setup.attacker.push_back(static_cast<Creature>(c));
+            for (int k = 0; k < static_cast<int>(x[2 * sides + context + kCreatureCount + c] + 0.5f); ++k) setup.defender.push_back(static_cast<Creature>(c));
+        }
+        // The Titan's extra power is input 15 of each side: score / 100 * 0.4.
+        setup.attacker_score = static_cast<int>(x[15] / 0.4f * 100 + 0.5f);
+        setup.defender_score = static_cast<int>(x[sides + 15] / 0.4f * 100 + 0.5f);
+        double p[kOutcomeClasses];
+        battle_outcome_distribution(setup, p, BattleModel::Network);
+        for (int c = 0; c < kOutcomeClasses; ++c) CHECK(p[c] == doctest::Approx(kBnetCheckP[r * kOutcomeClasses + c]).epsilon(0.002));
+    }
+}
+
 TEST_CASE("battle model: natives at home and the Tower's walls show in the estimate") {
-    BattleSetup setup;
-    setup.attacker = {Creature::Lion, Creature::Lion, Creature::Lion, Creature::Centaur};
-    setup.defender = {Creature::Cyclops, Creature::Cyclops, Creature::Gargoyle, Creature::Gargoyle};
-    setup.terrain = Terrain::Plains;
-    const double plains = model_estimate(setup).attacker_wins;
-    setup.terrain = Terrain::Brush;  // Cyclops and Gargoyles are at home in brambles
-    CHECK(model_estimate(setup).attacker_wins < plains - 0.1);
-    setup.defender = setup.attacker;
-    setup.terrain = Terrain::Plains;
-    const double open_ground = model_estimate(setup).attacker_wins;
-    setup.terrain = Terrain::Tower;
-    CHECK(model_estimate(setup).attacker_wins < open_ground);
+    for (const BattleModel model : {BattleModel::Regression, BattleModel::Network}) {
+        BattleSetup setup;
+        setup.attacker = {Creature::Lion, Creature::Lion, Creature::Lion, Creature::Centaur};
+        setup.defender = {Creature::Cyclops, Creature::Cyclops, Creature::Gargoyle, Creature::Gargoyle};
+        setup.terrain = Terrain::Plains;
+        const double plains = model_estimate(setup, model).attacker_wins;
+        setup.terrain = Terrain::Brush;  // Cyclops and Gargoyles are at home in brambles
+        CHECK(model_estimate(setup, model).attacker_wins < plains - 0.1);
+        setup.defender = setup.attacker;
+        setup.terrain = Terrain::Plains;
+        const double open_ground = model_estimate(setup, model).attacker_wins;
+        setup.terrain = Terrain::Tower;
+        CHECK(model_estimate(setup, model).attacker_wins < open_ground);
+    }
 }
 
 // Plays one AI for every seat until player 0 has had its first turn; player

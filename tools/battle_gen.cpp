@@ -4,6 +4,9 @@
 //   legion_sim --games 20000 --turns 12 --out legions.tsv
 //   battle_gen --legions legions.tsv --matchups 100000 --plays 2 --out battles.tsv
 //   battle_gen --creatures creatures.tsv     (the creature table, for the model's inputs)
+//   game_sim ... --record-battles setups.tsv
+//   battle_gen --setups setups.tsv --plays 8 --player fast --out battles.tsv
+//       (the battles of real games instead of sampled match-ups)
 //
 // Match-ups: a defender is drawn from the legion record (weighted by how
 // often it occurs) and fights on the terrain it was standing on. The
@@ -137,6 +140,45 @@ BattleSetup sample(const std::vector<Stack>& stacks, Rng& rng) {
     return setup;
 }
 
+std::vector<C> legion_of(const std::string& text) {
+    std::vector<C> out;
+    std::stringstream names(text);
+    for (std::string name; names >> name;)
+        if (name != "-") out.push_back(static_cast<C>(find_creature(name)));
+    return out;
+}
+
+// Setups written by game_sim --record-battles: terrain, entry side, the two
+// scores, summon (0, 1 an Angel, 2 an Archangel), reinforcements, attacker,
+// defender - tab separated, creature names space separated, "-" for none.
+std::vector<BattleSetup> load_setups(const std::string& path) {
+    std::ifstream in(path);
+    if (!in) {
+        std::fprintf(stderr, "battle_gen: cannot read %s\n", path.c_str());
+        std::exit(2);
+    }
+    std::vector<BattleSetup> out;
+    for (std::string line; std::getline(in, line);) {
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<std::string> f;
+        std::stringstream row(line);
+        for (std::string field; std::getline(row, field, '\t');) f.push_back(field);
+        if (f.size() != 8) continue;
+        BattleSetup setup;
+        setup.terrain = static_cast<Terrain>(find_terrain(f[0]));
+        setup.attacker_side = static_cast<EntrySide>(std::atoi(f[1].c_str()));
+        setup.attacker_score = std::atoi(f[2].c_str());
+        setup.defender_score = std::atoi(f[3].c_str());
+        setup.summon_angel = f[4] == "1";
+        setup.summon_archangel = f[4] == "2";
+        for (C c : legion_of(f[5])) setup.reinforcements |= creature_bit(c);
+        setup.attacker = legion_of(f[6]);
+        setup.defender = legion_of(f[7]);
+        out.push_back(setup);
+    }
+    return out;
+}
+
 std::string names(const std::vector<C>& legion) {
     std::string text;
     for (C c : legion) text += (text.empty() ? "" : " ") + std::string(info(c).name);
@@ -173,7 +215,7 @@ std::string play(const BattleSetup& setup, const BattleAiConfig& base, std::uint
 }  // namespace
 
 int main(int argc, char** argv) {
-    std::string legions_path, out_path = "battles.tsv", player = "deep";
+    std::string legions_path, setups_path, out_path = "battles.tsv", player = "deep";
     long matchups = 1000;
     int plays = 2;
     unsigned threads = std::thread::hardware_concurrency();
@@ -189,6 +231,7 @@ int main(int argc, char** argv) {
             return argv[++i];
         };
         if (arg == "--legions") legions_path = next();
+        else if (arg == "--setups") setups_path = next();
         else if (arg == "--out") out_path = next();
         else if (arg == "--matchups") matchups = std::atol(next());
         else if (arg == "--plays") plays = std::atoi(next());
@@ -209,17 +252,19 @@ int main(int argc, char** argv) {
             return 0;
         }
         else {
-            std::fprintf(stderr, "usage: battle_gen --legions FILE [--matchups N] [--plays K] [--player fast|deep]\n"
+            std::fprintf(stderr, "usage: battle_gen --legions FILE | --setups FILE [--matchups N] [--plays K] [--player fast|deep]\n"
                                  "                  [--threads T] [--seed S] [--out FILE]\n");
             return 2;
         }
     }
-    if (legions_path.empty()) {
-        std::fprintf(stderr, "battle_gen: --legions FILE is required (see legion_sim --out)\n");
+    if (legions_path.empty() == setups_path.empty()) {
+        std::fprintf(stderr, "battle_gen: one of --legions FILE (see legion_sim --out) or --setups FILE (game_sim --record-battles)\n");
         return 2;
     }
     if (player == "fast") config = BattleAiConfig::fast();
-    const std::vector<Stack> stacks = load(legions_path);
+    const std::vector<Stack> stacks = legions_path.empty() ? std::vector<Stack>{} : load(legions_path);
+    const std::vector<BattleSetup> given = setups_path.empty() ? std::vector<BattleSetup>{} : load_setups(setups_path);
+    if (!given.empty()) matchups = static_cast<long>(given.size());
 
     // Each match-up has its own generator, so the output does not depend on
     // how many threads ran it.
@@ -228,14 +273,14 @@ int main(int argc, char** argv) {
     const auto work = [&] {
         for (long m; (m = next_index.fetch_add(1)) < matchups;) {
             Rng rng(seed * 1000003ull + static_cast<std::uint64_t>(m));
-            const BattleSetup setup = sample(stacks, rng);
+            const BattleSetup setup = given.empty() ? sample(stacks, rng) : given[static_cast<std::size_t>(m)];
             std::string reinforce;
             for (int c = 0; c < kCreatureCount; ++c)
                 if (setup.reinforcements & (1u << c)) reinforce += (reinforce.empty() ? "" : " ") + std::string(info(static_cast<C>(c)).name);
             std::ostringstream head;
             head << m << '\t' << kTerrainName[static_cast<std::size_t>(setup.terrain)] << '\t'
                  << static_cast<int>(start_battle(setup).attacker_side) << '\t' << setup.attacker_score << '\t'
-                 << setup.defender_score << '\t' << setup.summon_angel << '\t' << (reinforce.empty() ? "-" : reinforce) << '\t'
+                 << setup.defender_score << '\t' << (setup.summon_archangel ? 2 : setup.summon_angel ? 1 : 0) << '\t' << (reinforce.empty() ? "-" : reinforce) << '\t'
                  << names(setup.attacker) << '\t' << names(setup.defender) << '\t';
             std::string& out = rows[static_cast<std::size_t>(m)];
             for (int k = 0; k < plays; ++k) out += head.str() + play(setup, config, rng()) + '\n';

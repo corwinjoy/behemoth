@@ -8,6 +8,7 @@ namespace bh {
 namespace {
 
 #include "ai/battle_model_generated.inc"
+#include "ai/battle_net_generated.inc"
 
 static_assert(kModelClasses == kOutcomeClasses);
 
@@ -61,9 +62,55 @@ double legion_points(const std::vector<Creature>& legion, int score) {
     return total;
 }
 
+// The network's inputs: both legions projected, the land, the entry side,
+// summon and reinforcements, then each side's creature counts.
+static_assert(kBnetInputs == 2 * kSideInputs + kTerrainCount + 3 + 2 + 2 * kCreatureCount, "retrain: train/battle_net.py");
+static_assert(kBnetLayers == 2, "network_distribution runs two hidden layers");
+
+void network_distribution(const BattleSetup& setup, double probability[kOutcomeClasses]) {
+    float x[kBnetInputs] = {};
+    double za[kSideInputs], zd[kSideInputs];
+    project(setup.attacker, setup.attacker_score, setup.terrain, za);
+    project(setup.defender, setup.defender_score, setup.terrain, zd);
+    int at = 0;
+    for (int i = 0; i < kSideInputs; ++i) x[at++] = static_cast<float>(za[i]);
+    for (int i = 0; i < kSideInputs; ++i) x[at++] = static_cast<float>(zd[i]);
+    x[at + static_cast<int>(setup.terrain)] = 1;
+    at += kTerrainCount;
+    x[at + static_cast<int>(setup.attacker_side) / 2] = 1;
+    at += 3;
+    x[at++] = setup.summon_angel || setup.summon_archangel;
+    x[at++] = static_cast<float>(std::popcount(setup.reinforcements));
+    for (Creature c : setup.attacker) x[at + static_cast<int>(c)] += 1;
+    at += kCreatureCount;
+    for (Creature c : setup.defender) x[at + static_cast<int>(c)] += 1;
+    float h1[kBnetHidden], h2[kBnetHidden];
+    for (int j = 0; j < kBnetHidden; ++j) {
+        float z = kBnetB1[j];
+        for (int i = 0; i < kBnetInputs; ++i) z += kBnetW1[j * kBnetInputs + i] * x[i];
+        h1[j] = std::max(z, 0.0f);
+    }
+    for (int j = 0; j < kBnetHidden; ++j) {
+        float z = kBnetB2[j];
+        for (int i = 0; i < kBnetHidden; ++i) z += kBnetW2[j * kBnetHidden + i] * h1[i];
+        h2[j] = std::max(z, 0.0f);
+    }
+    double top = -1e300;
+    for (int c = 0; c < kOutcomeClasses; ++c) {
+        float z = kBnetOutBias[c];
+        for (int i = 0; i < kBnetHidden; ++i) z += kBnetOut[c * kBnetHidden + i] * h2[i];
+        probability[c] = z;
+        top = std::max(top, probability[c]);
+    }
+    double sum = 0;
+    for (int c = 0; c < kOutcomeClasses; ++c) sum += probability[c] = std::exp(probability[c] - top);
+    for (int c = 0; c < kOutcomeClasses; ++c) probability[c] /= sum;
+}
+
 }  // namespace
 
-void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses]) {
+void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses], BattleModel model) {
+    if (model == BattleModel::Network) return network_distribution(setup, probability);
     double x[kModelInputs] = {};
     double* za = x;
     double* zd = x + kSideInputs;
@@ -94,11 +141,13 @@ void battle_outcome_distribution(const BattleSetup& setup, double probability[kO
     for (int c = 0; c < kModelClasses; ++c) probability[c] /= sum;
 }
 
-double outcome_share(int outcome_class) { return kModelShare[outcome_class]; }
+double outcome_share(int outcome_class, BattleModel model) {
+    return model == BattleModel::Network ? kBnetShare[outcome_class] : kModelShare[outcome_class];
+}
 
-BattleEstimate model_estimate(const BattleSetup& setup) {
+BattleEstimate model_estimate(const BattleSetup& setup, BattleModel model) {
     double p[kOutcomeClasses];
-    battle_outcome_distribution(setup, p);
+    battle_outcome_distribution(setup, p, model);
     const double a_value = legion_points(setup.attacker, setup.attacker_score);
     const double d_value = legion_points(setup.defender, setup.defender_score);
     const auto has_titan = [](const std::vector<Creature>& l) { return std::find(l.begin(), l.end(), Creature::Titan) != l.end(); };
@@ -106,8 +155,8 @@ BattleEstimate model_estimate(const BattleSetup& setup) {
     for (int k = 0; k < kModelBins; ++k) {
         e.attacker_wins += p[k];
         e.defender_wins += p[kModelBins + k];
-        e.attacker_left += p[k] * kModelShare[k] * a_value;
-        e.defender_left += p[kModelBins + k] * kModelShare[kModelBins + k] * d_value;
+        e.attacker_left += p[k] * outcome_share(k, model) * a_value;
+        e.defender_left += p[kModelBins + k] * outcome_share(kModelBins + k, model) * d_value;
     }
     e.attacker_points = e.attacker_wins * d_value;
     e.defender_points = e.defender_wins * a_value;

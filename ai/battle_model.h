@@ -14,12 +14,13 @@ namespace bh {
 // its legion's value; the same three for the defender; mutual elimination;
 // time loss.
 inline constexpr int kOutcomeClasses = 8;
-void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses]);
+
+void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses], BattleModel model = BattleModel::Regression);
 
 // The share of its legion's value the winner keeps in classes 0..5, on average.
-double outcome_share(int outcome_class);
+double outcome_share(int outcome_class, BattleModel model = BattleModel::Regression);
 
 // The same folded into the numbers the masterboard AI uses.
-BattleEstimate model_estimate(const BattleSetup& setup);
+BattleEstimate model_estimate(const BattleSetup& setup, BattleModel model = BattleModel::Regression);
 
 }  // namespace bh
