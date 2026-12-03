@@ -461,6 +461,15 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   measured: a model that thinks attacks go somewhat worse than they do keeps
   the rollout policy from throwing legions away, as with the learned move
   scorer (simulation balancing, above).
+
+  Measured, and wrong. The shipped network's attacker-win logits lowered by
+  b (everywhere the AI consults it: rollout battles and the planner), one
+  seat against a default lookahead and a planner, 9,000 games a value:
+  b = -0.5: -3.8; +0.25: -1.7; +0.5: -3.1; +1.0: -8.2. The unbiased model is
+  best, either way. So the shipped network sits where play wants it, and
+  the refit's loss is not a matter of overall optimism about attacking -
+  more likely of which battles it gets right or wrong. Not pursued further;
+  the knob was removed.
 - **Model against playouts in the master AI** (`game_sim --players
   model,ai,ai`): with the model as its only estimator the AI wins 28% of
   3-player games against two copies using sixteen playouts per line-up
