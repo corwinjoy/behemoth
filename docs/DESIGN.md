@@ -1177,17 +1177,19 @@ The players themselves still draw with neither (`sample`'s defaults).
 
 Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
 
-**Fleeing.** Two things made the AI stand with a pair of Centaurs against six
-creatures (a snapshot from a game; `game_sim --explain` prints the numbers).
-The two players of an engagement examine each other's legions before the
-defender decides (rule 9.1), but the hidden player's tracker only showed them
-once the battle began, so it weighed the fight against a guess at the
-attacker. And a defence that cannot win is worth only the damage it does,
-which the estimate's quick players overstate several times over: their
-attacker lost 12 of 98 to the Centaurs, the players that would really fight
-lose 2 to 7. So when the estimate gives the defender under one chance in ten,
-the battle is played again (`flee_playouts`, 6) by the battle player itself
-before it is stood. Not inside rollouts: there battles come from the model.
+**Fleeing.** The AI stood with a pair of Centaurs against six creatures (a
+snapshot from a game; `game_sim --explain` prints the numbers behind a flee
+decision). The two players of an engagement examine each other's legions
+before the defender decides (rule 9.1), but the hidden player's tracker only
+showed them once the battle began, so it weighed the fight against a guess at
+the attacker; it now sees them at the engagement. The estimate was also on a
+knife-edge there: its quick attacker lost 12 of 98 to the Centaurs, where the
+real battle player loses 2 to 7. Replaying a hopeless defence with the real
+battle player before standing (`flee_playouts`) was tried and is off: the seat
+without it won 37.3% of 900 three-player games against 31.4% and 28.9% with
+it, and after the battle evaluation's `healthy = 0` change the quick estimate
+no longer loses anything to the Centaurs (98 of 98), so the case is right
+without it.
 
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
