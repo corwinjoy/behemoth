@@ -15,19 +15,25 @@ namespace {
 static_assert(2 * kCreatureCount + kTerrainCount + 2 == kNetLegionInputs, "retrain: train/standing_net.py and LegionRow disagree");
 constexpr int D = kNetWidth;
 
-// out[r] = bias[r] + sum over c of w[r * cols + c] * in[c]
-void affine(const float* w, const float* bias, int rows, int cols, const float* in, float* out) {
-    for (int r = 0; r < rows; ++r) {
-        float total = bias ? bias[r] : 0;
-        const float* row = w + r * cols;
-        for (int c = 0; c < cols; ++c) total += row[c] * in[c];
-        out[r] = total;
+// out[r] = bias[r] + sum over c of w[r * cols + c] * in[c], with w given
+// transposed (wt[c * rows + r]): each input adds its column to all the
+// outputs at once, which the compiler turns into vector instructions;
+// inputs that are zero (after a ReLU, often) are skipped.
+void affine_t(const float* wt, const float* bias, int rows, int cols, const float* in, float* out) {
+    if (bias) std::copy(bias, bias + rows, out);
+    else std::fill(out, out + rows, 0.0f);
+    for (int c = 0; c < cols; ++c) {
+        const float x = in[c];
+        if (x == 0) continue;
+        const float* col = wt + c * rows;
+        for (int r = 0; r < rows; ++r) out[r] += col[r] * x;
     }
 }
 
 }  // namespace
 
-// The tables in the order train/standing_net.py --save writes them.
+// The tables in the order train/standing_net.py --save writes them, and the
+// matrices that are run transposed.
 struct NetWeights {
     int layers = kNetLayers;
     const float *w1 = kNetW1, *b1 = kNetB1, *w2 = kNetW2, *b2 = kNetB2, *wq = kNetWq, *wk = kNetWk, *wv = kNetWv,
@@ -35,10 +41,29 @@ struct NetWeights {
                 *w3 = kNetW3, *b3 = kNetB3, *w4 = kNetW4;
     float b4 = kNetB4;
     std::vector<float> owned;
+    std::vector<float> t2, tq, tk, tv, to, ta, tb, t3;  // transposed, per layer one after another
+
+    void transpose() {
+        const auto t = [](const float* w, int rows, int cols, int count, std::vector<float>& out) {
+            out.resize(static_cast<std::size_t>(rows * cols * count));
+            for (int m = 0; m < count; ++m)
+                for (int r = 0; r < rows; ++r)
+                    for (int c = 0; c < cols; ++c)
+                        out[static_cast<std::size_t>(m * rows * cols + c * rows + r)] = w[m * rows * cols + r * cols + c];
+        };
+        t(w2, D, kNetHidden, 1, t2);
+        t(wq, D, D, layers, tq), t(wk, D, D, layers, tk), t(wv, D, D, layers, tv), t(wo, D, D, layers, to);
+        t(wa, kNetFeed, D, layers, ta), t(wb, D, kNetFeed, layers, tb);
+        t(w3, kNetHidden, 2 * D + kNetPlayerInputs, 1, t3);
+    }
 };
 
 namespace {
-const NetWeights kBuiltIn;
+const NetWeights kBuiltIn = [] {
+    NetWeights w;
+    w.transpose();
+    return w;
+}();
 }
 
 const NetWeights* load_net_weights(const std::string& path) {
@@ -65,6 +90,7 @@ const NetWeights* load_net_weights(const std::string& path) {
                           &w->wa, &w->ba, &w->wb, &w->bb, &w->w3, &w->b3, &w->w4};
     for (std::size_t i = 0; i < 17; ++i) *to[i] = at, at += sizes[i];
     w->b4 = *at;
+    w->transpose();
     return w;
 }
 
@@ -136,7 +162,7 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         add(2 * kCreatureCount + kTerrainCount, r.titan_power);
         add(2 * kCreatureCount + kTerrainCount + 1, static_cast<float>(height));
         for (float& x : a) x = std::max(x, 0.0f);
-        affine(W.w2, W.b2, D, kNetHidden, a, h[i]);
+        affine_t(W.t2.data(), W.b2, D, kNetHidden, a, h[i]);
         for (float& x : h[i]) x = std::max(x, 0.0f);
     }
 
@@ -145,9 +171,9 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
     const float scale = 1 / std::sqrt(static_cast<float>(dh));
     for (int layer = 0; layer < W.layers; ++layer) {
         for (int i = 0; i < n; ++i) {
-            affine(W.wq + layer * D * D, nullptr, D, D, h[i], q[i]);
-            affine(W.wk + layer * D * D, nullptr, D, D, h[i], k[i]);
-            affine(W.wv + layer * D * D, nullptr, D, D, h[i], v[i]);
+            affine_t(W.tq.data() + layer * D * D, nullptr, D, D, h[i], q[i]);
+            affine_t(W.tk.data() + layer * D * D, nullptr, D, D, h[i], k[i]);
+            affine_t(W.tv.data() + layer * D * D, nullptr, D, D, h[i], v[i]);
         }
         for (int i = 0; i < n; ++i) {
             float mixed[D] = {};
@@ -169,11 +195,11 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
                 }
             }
             float o[D], wide[kNetFeed], back[D];
-            affine(W.wo + layer * D * D, W.bo + layer * D, D, D, mixed, o);
+            affine_t(W.to.data() + layer * D * D, W.bo + layer * D, D, D, mixed, o);
             for (int c = 0; c < D; ++c) q[i][c] = h[i][c] + o[c];  // q is free again: the new h, until all are done
-            affine(W.wa + layer * kNetFeed * D, W.ba + layer * kNetFeed, kNetFeed, D, q[i], wide);
+            affine_t(W.ta.data() + layer * kNetFeed * D, W.ba + layer * kNetFeed, kNetFeed, D, q[i], wide);
             for (float& x : wide) x = std::max(x, 0.0f);
-            affine(W.wb + layer * D * kNetFeed, W.bb + layer * D, D, kNetFeed, wide, back);
+            affine_t(W.tb.data() + layer * D * kNetFeed, W.bb + layer * D, D, kNetFeed, wide, back);
             for (int c = 0; c < D; ++c) q[i][c] += back[c];
         }
         for (int i = 0; i < n; ++i) std::copy(q[i], q[i] + D, h[i]);
@@ -196,7 +222,7 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         g[0] = static_cast<float>(pos.score[p]) / 100;
         g[1] = static_cast<float>(legions[p]);
         g[2] = static_cast<float>((p - pos.mover + pos.players) % pos.players);  // turns until it moves
-        affine(W.w3, W.b3, kNetHidden, width, in, a);
+        affine_t(W.t3.data(), W.b3, kNetHidden, width, in, a);
         double z = W.b4;
         for (int j = 0; j < kNetHidden; ++j) z += W.w4[j] * std::max(a[j], 0.0f);
         out[p] = z;

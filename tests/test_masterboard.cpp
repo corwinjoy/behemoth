@@ -1,4 +1,5 @@
 // Masterboard movement and mustering (RULES.md sections 5 and 6).
+#include <random>
 #include <doctest/doctest.h>
 
 #include <set>
@@ -116,4 +117,21 @@ TEST_CASE("an empty stack cannot be mustered from") {
     Counts stock = full_stock();
     stock[static_cast<std::size_t>(C::Troll)] = 0;
     CHECK(musters({C::Ogre, C::Ogre}, Terrain::Marsh, stock) == std::set<C>{C::Ogre});
+}
+
+TEST_CASE("lands entered: a land is entered exactly when, held by an enemy, it would be engaged") {
+    std::mt19937_64 rng(11);
+    for (int trial = 0; trial < 2000; ++trial) {
+        const int from = static_cast<int>(rng() % kLandCount), roll = 1 + static_cast<int>(rng() % 6);
+        LandMask enemy;
+        for (int k = 0; k < 8; ++k) enemy.set(rng() % kLandCount);
+        enemy.reset(static_cast<std::size_t>(from));
+        const LandMask entered = lands_entered(from, roll, enemy);
+        for (int land = 0; land < kLandCount; ++land) {
+            if (land == from) continue;
+            LandMask with = enemy;
+            with.set(static_cast<std::size_t>(land));
+            CHECK(entered[static_cast<std::size_t>(land)] == legion_moves(from, roll, with, {}).engagements[static_cast<std::size_t>(land)]);
+        }
+    }
 }
