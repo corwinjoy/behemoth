@@ -182,6 +182,8 @@ func _ready() -> void:
 	panel.add_theme_constant_override("separation", 6)
 	margin.add_child(panel)
 
+	var games := HBoxContainer.new()  # the top row: New game, Save game, Load game
+	panel.add_child(games)
 	var setup := HBoxContainer.new()
 	panel.add_child(setup)
 	count_box = SpinBox.new()
@@ -204,7 +206,7 @@ func _ready() -> void:
 			_new_game()
 		else:
 			_ask("Start a new game?", "Start a new game", "Keep playing", "The game in progress (turn %d) will be lost." % int(state["turn"]), _new_game))
-	setup.add_child(start)
+	games.add_child(start)
 	start.focus_mode = Control.FOCUS_NONE
 	var lab_button := Button.new()
 	lab_button.text = "Battle simulator"
@@ -258,9 +260,6 @@ func _ready() -> void:
 	snap.pressed.connect(_snapshot)
 	setup2.add_child(snap)
 	snap.focus_mode = Control.FOCUS_NONE
-	var setup3 := HBoxContainer.new()
-	panel.add_child(setup3)
-	panel.move_child(setup3, setup2.get_index() + 1)
 	file_dialog = FileDialog.new()
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
 	file_dialog.use_native_dialog = true
@@ -277,7 +276,7 @@ func _ready() -> void:
 		b.tooltip_text = "Save this game to a file, to take it up again later" if saving else "Take up a saved game"
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_pick_file.bind(saving))
-		setup3.add_child(b)
+		games.add_child(b)
 	hints_box = CheckBox.new()
 	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
