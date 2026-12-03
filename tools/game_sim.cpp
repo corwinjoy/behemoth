@@ -199,6 +199,7 @@ int main(int argc, char** argv) {
                 if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
+                if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
                 if (key == "battle_net") { trial.battle_model = v != 0 ? BattleModel::Network : BattleModel::Regression; continue; }
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
