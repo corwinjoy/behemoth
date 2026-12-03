@@ -52,6 +52,15 @@ struct BattleAiConfig {
     bool experiment = false;  // a change under trial: battle_lab --compare deep+x against deep
 
     static BattleAiConfig fast() { return {}; }
+    // Deep planning on a budget: four playouts per candidate. Kept most of the
+    // deep player's gain in whole games (+27 points against the one-ply
+    // player's +36 for full deep; DESIGN.md 6.4) for 1.4 times the time per
+    // game against 2.3. What the masterboard AI fights with by default.
+    static BattleAiConfig light() {
+        BattleAiConfig c;
+        c.playouts = 4;
+        return c;
+    }
     static BattleAiConfig deep() {
         BattleAiConfig c;
         c.playouts = 16;

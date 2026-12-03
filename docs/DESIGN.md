@@ -678,10 +678,24 @@ and a planner, 9,000 games: 64.6% to 28.6% with contents open, 63.8% to
 27.1% hidden - about +36 points, four times the best depth setting. Every
 seat fighting deep costs 2.25 times the processor time per game (a real
 battle is a few hundred decisions, each now planned by playouts).
-`strong()` fights its battles deep. The self-play default stays one-ply for
-now: whether a cheaper deep player (fewer playouts or candidates) keeps most
-of the gain is the next question, and the battle model is fitted to one-ply
-battles.
+`strong()` fights its battles deep.
+
+Cheaper deep players, the same test at 4,500 games a setting (standard
+error about 1.5); cost is processor time per game with every seat using it,
+against the one-ply player's:
+
+| Playouts x candidates | Edge in games | Cost |
+|---|---|---|
+| 4 x 4 | +22.2 | 1.25 |
+| 4 x 12 | +27.0 | 1.41 |
+| 8 x 6 | +29.0 | 1.52 |
+| 16 x 4 | +28.9 | 1.54 |
+| 8 x 12 | +33.5 | 1.74 |
+| 16 x 12 (deep) | +36.0 | about 2.3 |
+
+Playouts and candidates trade about evenly, and every step buys less.
+`BattleAiConfig::light()` (4 x 12) is now the masterboard AI's default:
+three quarters of the gain for well under half the extra time.
 
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better

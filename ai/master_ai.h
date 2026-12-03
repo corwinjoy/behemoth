@@ -52,7 +52,7 @@ Opening opening_policy(int players, std::mt19937_64& rng);
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
 
 struct MasterAiConfig {
-    BattleAiConfig battle = BattleAiConfig::fast();
+    BattleAiConfig battle = BattleAiConfig::light();
     std::uint64_t seed = 1;
     double points = 0.5;       // worth of a point scored, in creature value
     double titan = 1500;       // cost of losing one's own Titan: the game

@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         else {
-            std::fprintf(stderr, "usage: battle_gen --legions FILE | --setups FILE [--matchups N] [--plays K] [--player fast|deep]\n"
+            std::fprintf(stderr, "usage: battle_gen --legions FILE | --setups FILE [--matchups N] [--plays K] [--player fast|light|deep]\n"
                                  "                  [--threads T] [--seed S] [--out FILE]\n");
             return 2;
         }
@@ -262,6 +262,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     if (player == "fast") config = BattleAiConfig::fast();
+    else if (player == "light") config = BattleAiConfig::light();
     const std::vector<Stack> stacks = legions_path.empty() ? std::vector<Stack>{} : load(legions_path);
     const std::vector<BattleSetup> given = setups_path.empty() ? std::vector<BattleSetup>{} : load_setups(setups_path);
     if (!given.empty()) matchups = static_cast<long>(given.size());
