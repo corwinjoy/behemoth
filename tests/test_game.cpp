@@ -214,6 +214,34 @@ TEST_CASE("fleeing gives half points; a legion with a lord cannot flee") {
     check_invariants(s);
 }
 
+TEST_CASE("no legion with a lord may flee: Titan, Angel or Archangel, alone or in company") {
+    for (const std::vector<C>& defender : {std::vector<C>{C::Titan}, {C::Angel}, {C::Archangel, C::Ogre}, {C::Angel, C::Ogre, C::Ogre}, {C::Ogre, C::Ogre}}) {
+        GameState s = started(3);
+        clear_board(s);
+        const int a = place(s, 0, 1, {C::Titan, C::Troll, C::Troll});
+        const int d = place(s, 1, 2, {});
+        for (C c : defender) ++s.legions[d].creatures[static_cast<std::size_t>(c)];
+        place(s, 1, 121, {C::Titan, C::Lion});
+        place(s, 2, 125, {C::Titan});
+        s.legions[a].land = s.legions[d].land;
+        s.legions[a].moved = true;
+        s.legions[a].entry_side = 3;
+        s.stage = Stage::PickEngagement;
+        apply(s, first(s, GameAction::Engage));
+        const bool lord = defender.front() != C::Ogre;
+        CHECK((s.stage == Stage::Flee) == !lord);
+        // Nor is fleeing on offer at any later step of the engagement.
+        while (s.stage == Stage::Flee || s.stage == Stage::AttackerConcede || s.stage == Stage::DefenderConcede) {
+            std::vector<GameAction> actions;
+            legal_actions(s, actions);
+            const bool offered = std::any_of(actions.begin(), actions.end(), [](const GameAction& x) { return x.kind == GameAction::Flee; });
+            CHECK(offered == (s.stage == Stage::Flee && !lord));
+            apply(s, {GameAction::Fight});
+        }
+        CHECK(s.stage == Stage::Battle);
+    }
+}
+
 TEST_CASE("conceding: full points, an angel per hundred, and the Titan's concession ends the player") {
     GameState s = started(3);
     clear_board(s);

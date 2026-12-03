@@ -76,7 +76,10 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         return 2;
     }
     // A battle not yet joined is taken back to the defender's choice to flee, which is what gets asked about.
-    if (s.stage == Stage::Battle) s.stage = Stage::Flee;
+    if (s.stage == Stage::Battle) {
+        const Legion& d = s.legions[s.defender];
+        if (!d.count(Creature::Titan) && !d.count(Creature::Angel) && !d.count(Creature::Archangel)) s.stage = Stage::Flee;  // a lord cannot flee
+    }
     print_turn(s);
     const int actor = to_act(s);
     std::printf("stage %d, roll %d, player %d to act; standings by the network:", static_cast<int>(s.stage), s.roll, actor);

@@ -1149,6 +1149,8 @@ func _build_engagement() -> void:
 	if state["stage"] == "Flee":
 		odds.text += "\nFleeing: the defender's legion is lost and the attacker scores %d points (half). Losing a battle gives the full %d." % [int(e["defender_value"]) / 2, int(e["defender_value"])]
 	else:
+		if e["lord"]:
+			odds.text += "\nThe defender holds a lord (Titan, Angel or Archangel), so it cannot flee."
 		odds.text += "\nConceding gives the other side the legion's full points without a fight."
 	buttons.add_child(odds)
 

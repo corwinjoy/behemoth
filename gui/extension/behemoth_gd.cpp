@@ -461,6 +461,8 @@ public:
         // What can join the battle, and is counted in the estimate.
         d["summon"] = setup.summon_archangel ? "Archangel" : setup.summon_angel ? "Angel" : "";
         d["reinforce"] = setup.reinforcements != 0;
+        const bh::Legion& dl = s.legions[s.defender];
+        d["lord"] = dl.count(bh::Creature::Titan) || dl.count(bh::Creature::Angel) || dl.count(bh::Creature::Archangel);
         d["attacker"] = s.attacker;
         d["defender"] = s.defender;
         d["land"] = bh::kLands[a.land].label;
