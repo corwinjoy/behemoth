@@ -448,6 +448,19 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   gain, for 1.3 times the time per game. Not adopted. The forward pass was
   rewritten input-major, skipping zero inputs (same answers; whole games
   17% faster).
+
+  When the default battle player became the light deep player (§6.4), the
+  network was refitted to battles it fought: 30,000 planner games' setups
+  (338,000), each played four times by it. On held-out battles of that
+  kind, log-loss 1.087 and 79.7% against the shipped network's 1.145 and
+  78.5%. In play, against the shipped one, 9,000 games: 42.4% to 44.5% open,
+  41.4% to 43.5% hidden - worse, by 2.1 points (pooled standard error about
+  0.7). Not adopted. Twice now a better fit to the battles has not made a
+  better player, once at a real cost: what the rollouts need from the model
+  is not simply the outcome of the battle as it will be fought. A guess, not
+  measured: a model that thinks attacks go somewhat worse than they do keeps
+  the rollout policy from throwing legions away, as with the learned move
+  scorer (simulation balancing, above).
 - **Model against playouts in the master AI** (`game_sim --players
   model,ai,ai`): with the model as its only estimator the AI wins 28% of
   3-player games against two copies using sixteen playouts per line-up
