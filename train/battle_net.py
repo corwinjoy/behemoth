@@ -1,19 +1,21 @@
-"""Compare battle-outcome models on battles from real games (DESIGN.md 6.3).
+"""Fit the battle-outcome model the engine uses, on battles from real games
+(DESIGN.md 6.3), and compare it with a regression on the same inputs.
 
     build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups.tsv
     build/release/battle_gen --setups train/data/battles/setups.tsv --plays 8 --player fast --out train/data/battles/fast8.tsv
-    train/.venv/bin/python train/battle_net.py train/data/battles/fast8.tsv [--epochs N]
+    train/.venv/bin/python train/battle_net.py train/data/battles/fast8.tsv \
+        --epochs 20 --layers 2 --width 64 --products 0 --export 1     (what ai/battle_net_generated.inc holds)
 
 Every model predicts the eight outcome classes the engine uses (who wins,
 keeping little / some / most of its value; mutual; time loss). Reported on
 held-out setups (one in ten, every play of it): log-loss over the eight
 classes and accuracy on the four-way result, for
-  shipped   the regression in ai/battle_model_generated.inc, as it is
-  refit     the same regression fitted to these battles
-  net       a network on the same projected legions plus each side's
-            creature counts, fitted on the GPU
+  refit     a logistic regression on the projected legions and their
+            attacker x defender products (what the engine used until
+            December 2026, then fitted to sampled match-ups)
+  net       a network on the projected legions plus each side's creature
+            counts, fitted on the GPU
 """
-import re
 import sys
 from pathlib import Path
 
@@ -24,17 +26,37 @@ from torch import nn
 
 sys.path.insert(0, str(Path(__file__).parent))
 from battle_families import projection_features  # noqa: E402
-from battle_model import FEATURES, load  # noqa: E402
-from export_battle_model import CLASSES, outcome_classes  # noqa: E402
+from battle_model import FEATURES, TITAN, load  # noqa: E402
 
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 
+# Outcome classes: attacker wins keeping little / some / most of its legion's
+# value, the same three for the defender, mutual elimination, time loss.
+BINS = 3
+CLASSES = 2 * BINS + 2
 
-def shipped_model():
-    text = (Path(__file__).parent.parent / "ai" / "battle_model_generated.inc").read_text()
-    table = lambda name: np.array([float(v) for v in re.search(name + r"\[\] = \{(.*?)\};", text, re.S).group(1).replace("\n", " ").split(",") if v.strip()])
-    inputs = int(re.search(r"kModelInputs = (\d+)", text).group(1))
-    return table("kModelWeights").reshape(CLASSES, inputs), table("kModelBias")
+
+def values(d, side):
+    """Value (power x skill) of the legion at the start and of what is left."""
+    worth = FEATURES[:, 2] * 40
+    titan = d[side + "_titan"] * 4
+    start = d[side] @ worth + d[side][:, TITAN] * titan
+    left = d[side + "_left"] @ worth + d[side + "_left"][:, TITAN] * titan
+    return start, left
+
+
+def outcome_classes(d):
+    y = np.zeros(len(d["result"]), dtype=np.int64)
+    share = np.zeros(len(y))
+    for r, side in ((0, "a"), (1, "d")):
+        start, left = values(d, side)
+        s = np.clip(left / start, 0, 1)
+        rows = d["result"] == r
+        y[rows] = r * BINS + np.minimum((s[rows] * BINS).astype(int), BINS - 1)
+        share[rows] = s[rows]
+    y[d["result"] == 2] = 2 * BINS
+    y[d["result"] == 3] = 2 * BINS + 1
+    return y, share
 
 
 def report(name, p, y, result):
@@ -72,11 +94,6 @@ def main():
     # Agreement between repeat plays of a setup: what the dice leave to predict.
     prior = np.bincount(y[train], minlength=CLASSES) / train.sum()
     report("prior", np.tile(prior, (test.sum(), 1)), y[test], d["result"][test])
-
-    w, b = shipped_model()
-    logits = x[test].astype(np.float64) @ w.T + b
-    e = np.exp(logits - logits.max(1, keepdims=True))
-    report("shipped", e / e.sum(1, keepdims=True), y[test], d["result"][test])
 
     mean, std = x[train].mean(0), x[train].std(0) + 1e-6
     if not opts["--skip-lr"]:

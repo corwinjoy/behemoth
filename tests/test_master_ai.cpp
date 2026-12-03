@@ -81,7 +81,6 @@ TEST_CASE("standing: shares sum to one, and more creatures stand better") {
 }
 
 namespace {
-#include "ai/battle_model_generated.inc"
 #include "ai/battle_net_generated.inc"
 #include "ai/standing_net_generated.inc"
 }
@@ -130,33 +129,6 @@ TEST_CASE("standing network: weights loaded from a file give the built-in networ
     CHECK_THROWS(load_net_weights("no such file"));
 }
 
-TEST_CASE("battle model: the C++ inputs reproduce the fitted model's own predictions") {
-    for (const ModelCheck& check : kModelChecks) {
-        BattleSetup setup;
-        setup.terrain = static_cast<Terrain>(find_terrain(check.terrain));
-        setup.attacker_side = static_cast<EntrySide>(check.side);
-        const auto legion = [](const char* text) {
-            std::vector<Creature> out;
-            std::string names = text;
-            for (std::size_t at = 0; at < names.size();) {
-                const std::size_t end = std::min(names.find(' ', at), names.size());
-                out.push_back(static_cast<Creature>(find_creature(names.substr(at, end - at))));
-                at = end + 1;
-            }
-            return out;
-        };
-        setup.attacker = legion(check.attacker);
-        setup.defender = legion(check.defender);
-        setup.attacker_score = check.attacker_score;
-        setup.defender_score = check.defender_score;
-        setup.summon_angel = check.summon != 0;
-        setup.reinforcements = (1u << check.reinforcements) - 1;  // only the number of choices matters
-        double p[kOutcomeClasses];
-        battle_outcome_distribution(setup, p);
-        for (int c = 0; c < kOutcomeClasses; ++c) CHECK(p[c] == doctest::Approx(check.p[c]).epsilon(0.01));
-    }
-}
-
 TEST_CASE("battle network: the C++ forward pass reproduces the trained network's answers") {
     // The check rows hold the network's raw inputs; rebuild a setup that gives the same ones.
     constexpr int sides = 17, context = kTerrainCount + 3 + 2;
@@ -177,25 +149,25 @@ TEST_CASE("battle network: the C++ forward pass reproduces the trained network's
         setup.attacker_score = static_cast<int>(x[15] / 0.4f * 100 + 0.5f);
         setup.defender_score = static_cast<int>(x[sides + 15] / 0.4f * 100 + 0.5f);
         double p[kOutcomeClasses];
-        battle_outcome_distribution(setup, p, BattleModel::Network);
+        battle_outcome_distribution(setup, p);
         for (int c = 0; c < kOutcomeClasses; ++c) CHECK(p[c] == doctest::Approx(kBnetCheckP[r * kOutcomeClasses + c]).epsilon(0.002));
     }
 }
 
 TEST_CASE("battle model: natives at home and the Tower's walls show in the estimate") {
-    for (const BattleModel model : {BattleModel::Regression, BattleModel::Network}) {
+    {
         BattleSetup setup;
         setup.attacker = {Creature::Lion, Creature::Lion, Creature::Lion, Creature::Centaur};
         setup.defender = {Creature::Cyclops, Creature::Cyclops, Creature::Gargoyle, Creature::Gargoyle};
         setup.terrain = Terrain::Plains;
-        const double plains = model_estimate(setup, model).attacker_wins;
+        const double plains = model_estimate(setup).attacker_wins;
         setup.terrain = Terrain::Brush;  // Cyclops and Gargoyles are at home in brambles
-        CHECK(model_estimate(setup, model).attacker_wins < plains - 0.1);
+        CHECK(model_estimate(setup).attacker_wins < plains - 0.1);
         setup.defender = setup.attacker;
         setup.terrain = Terrain::Plains;
-        const double open_ground = model_estimate(setup, model).attacker_wins;
+        const double open_ground = model_estimate(setup).attacker_wins;
         setup.terrain = Terrain::Tower;
-        CHECK(model_estimate(setup, model).attacker_wins < open_ground);
+        CHECK(model_estimate(setup).attacker_wins < open_ground);
     }
 }
 

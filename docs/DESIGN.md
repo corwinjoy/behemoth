@@ -405,13 +405,37 @@ std::vector<Weighted> estimate_battle(const BattleSetup&, OutcomeScorer,
   given 36% on Plains and 18% in Brush, 64% in the Desert; the attacker's
   overall rate is 39% against a Tower and 51-58% elsewhere, predicted within
   three points on every terrain.
-- **In the engine** (`ai/battle_model`): the projected regression, fitted to
-  eight outcome classes - attacker or defender wins keeping little, some or
-  most of its legion's value; mutual; time loss - and exported as a table of
-  3,000 coefficients by `train/export_battle_model.py`. No ML runtime. A test
-  holds the C++ inputs to the Python model's own predictions. Mean error on
-  the share of value the winner keeps: 0.17 for the attacker and 0.14 for
-  the defender, half that of predicting the average.
+- **In the engine** (`ai/battle_model`), until December 2026: the projected
+  regression, fitted to eight outcome classes - attacker or defender wins
+  keeping little, some or most of its legion's value; mutual; time loss -
+  and exported as a table of 3,000 coefficients. Mean error on the share of
+  value the winner keeps: 0.17 for the attacker and 0.14 for the defender,
+  half that of predicting the average.
+- **Fitted to the battles of real games** (December 2026, `train/battle_net.py`).
+  The sampled match-ups are not the battles the game brings about: who
+  attacks whom is chosen, and lopsided fights are common. `game_sim
+  --record-battles` wrote the setup of every battle in 30,000 planner games
+  (360,000 battles); `battle_gen --setups` played each eight times with the
+  one-ply battle AI, the one games use. On one setup in ten, held out:
+
+  | Model | 8-class log-loss | Result accuracy |
+  |---|---|---|
+  | Class shares only | 1.716 | 66.8% |
+  | The shipped regression (fitted to sampled match-ups) | 1.529 | 73.6% |
+  | The same regression refitted to these battles | 1.106 | 81.0% |
+  | Network, projected legions + creature counts, 2 x 64 | **0.975** | **83.1%** |
+  | Network with the regression's products too, 2 x 256 | 0.961 | 83.4% |
+
+  Most of the gain is the data, the rest the network: the counts let it
+  know a creature by name as well as by its properties, which the earlier
+  hold-out-a-creature test argued against but which costs nothing when
+  every creature is in the data. The small network is what the engine uses
+  (`ai/battle_net_generated.inc`, 7,000 floats, a forward pass in C++; a
+  test holds it to the Python network's answers). In play it settles the
+  rollouts' battles and answers the planner: a lookahead seat with it
+  against one with the regression and a planner, 9,000 games each, won
+  46.9% to 41.6% with contents open and 46.5% to 39.8% hidden (+5.3 and
+  +6.7, standard error about 1.0). The regression is gone.
 - **Model against playouts in the master AI** (`game_sim --players
   model,ai,ai`): with the model as its only estimator the AI wins 28% of
   3-player games against two copies using sixteen playouts per line-up

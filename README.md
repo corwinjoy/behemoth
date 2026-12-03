@@ -67,7 +67,12 @@ played by the AI (DESIGN.md 6.3). The pipeline:
     # 3. Compare model families (regressions, boosted trees), and the neural network
     train/.venv/bin/python train/battle_families.py train/data/battles_fast.tsv
     train/.venv/bin/python train/battle_model.py train/data/battles_fast.tsv
-    # 4. Fit the one the engine uses and write its tables to ai/battle_model_generated.inc
-    train/.venv/bin/python train/export_battle_model.py train/data/battles_fast.tsv
+    # 4. The model the engine uses is fitted to the battles of real games instead:
+    #    record them, play each 8 times, fit, and write ai/battle_net_generated.inc
+    build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups.tsv
+    build/release/battle_gen --setups train/data/battles/setups.tsv --plays 8 --player fast \
+        --out train/data/battles/fast8.tsv
+    train/.venv/bin/python train/battle_net.py train/data/battles/fast8.tsv \
+        --epochs 20 --layers 2 --width 64 --products 0 --export 1
 
 Python needs `numpy`, `scikit-learn` and (for the network only) `torch`.

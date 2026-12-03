@@ -200,7 +200,6 @@ int main(int argc, char** argv) {
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
                 if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
-                if (key == "battle_net") { trial.battle_model = v != 0 ? BattleModel::Network : BattleModel::Regression; continue; }
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
@@ -228,7 +227,6 @@ int main(int argc, char** argv) {
     const auto estimator = std::make_shared<BattleEstimator>(playouts);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon);
     const auto model = std::make_shared<BattleEstimator>(0);
-    const auto model_net = std::make_shared<BattleEstimator>(0, BattleModel::Network);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     std::FILE* rows = record.empty() ? nullptr : std::fopen(record.c_str(), "w");
@@ -271,8 +269,7 @@ int main(int argc, char** argv) {
                     config.opening.mulligan = o_mulligans[draw() % o_mulligans.size()];
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
-                seat.ai = std::make_unique<MasterAi>(config, !seat.type.starts_with("model") ? estimator
-                                                             : config.battle_model == BattleModel::Network ? model_net : model);
+                seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
                 seat.rng.seed(config.seed);
             }
             bool any_hidden = false;

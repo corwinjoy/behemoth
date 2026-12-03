@@ -101,9 +101,9 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
 // Settles the battle that has just begun by a draw from the outcome model:
 // the loser is destroyed and the winner loses creatures at random until it
 // keeps about the share of its value that the drawn class stands for.
-void sample_battle(GameState& s, std::mt19937_64& rng, BattleModel model) {
+void sample_battle(GameState& s, std::mt19937_64& rng) {
     double p[kOutcomeClasses];
-    battle_outcome_distribution(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)), p, model);
+    battle_outcome_distribution(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)), p);
     double u = uniform01(rng);
     int c = 0;
     while (c + 1 < kOutcomeClasses && (u -= p[c]) >= 0) ++c;
@@ -117,7 +117,7 @@ void sample_battle(GameState& s, std::mt19937_64& rng, BattleModel model) {
         else total += unit.value();
     }
     if (c < 6) {
-        const double keep = outcome_share(c, model) * total;
+        const double keep = outcome_share(c) * total;
         double left = total;
         int order[kMaxUnits];
         for (int i = 0; i < b.unit_count; ++i) order[i] = i;
@@ -220,7 +220,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             apply(s, actions[k]);
         } else if (s.stage == Stage::Battle) {
             std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
-            sample_battle(s, rng, config_.battle_model);
+            sample_battle(s, rng);
         } else {
             apply(s, policy_->choose(s));
         }
@@ -245,7 +245,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         plain.hidden = false;  // in its rollouts, the position imagined is the position
-        policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0, config_.battle_model));
+        policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
     }
     const std::uint64_t base = rng_();
     // The first is the planner's own choice. Another replaces it only if it
