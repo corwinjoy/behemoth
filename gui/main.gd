@@ -191,6 +191,7 @@ func _ready() -> void:
 		else:
 			_ask("Start a new game?", "Start a new game", "Keep playing", "The game in progress (turn %d) will be lost." % int(state["turn"]), _new_game))
 	setup.add_child(start)
+	start.focus_mode = Control.FOCUS_NONE
 	var lab_button := Button.new()
 	lab_button.text = "Battle simulator"
 	lab_button.tooltip_text = "Set up any battle and play it or watch it"
@@ -198,6 +199,7 @@ func _ready() -> void:
 	var setup2 := HBoxContainer.new()  # a second row, so that the panel stays narrow and the board wide
 	panel.add_child(setup2)
 	setup2.add_child(lab_button)
+	lab_button.focus_mode = Control.FOCUS_NONE
 	_build_lab_dialog()
 	var chart_button := Button.new()
 	chart_button.text = "Muster chart"
@@ -207,6 +209,7 @@ func _ready() -> void:
 		if chart:
 			chart.visible = chart_wanted and not state.has("battle"))
 	setup2.add_child(chart_button)
+	chart_button.focus_mode = Control.FOCUS_NONE
 	confirm = ConfirmationDialog.new()
 	confirm.title = "End movement?"
 	confirm.ok_button_text = "End movement"
@@ -234,11 +237,13 @@ func _ready() -> void:
 	var options := HBoxContainer.new()
 	panel.add_child(options)
 	options.add_child(open_box)
+	open_box.focus_mode = Control.FOCUS_NONE  # a clicked box would keep the focus, and Space would then untick it
 	var snap := Button.new()
 	snap.text = "Save snapshot"
 	snap.tooltip_text = "Save this position - a picture, the state and the log - to report a questionable move"
 	snap.pressed.connect(_snapshot)
 	setup2.add_child(snap)
+	snap.focus_mode = Control.FOCUS_NONE
 	hints_box = CheckBox.new()
 	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
@@ -248,6 +253,7 @@ func _ready() -> void:
 			_refresh())
 	hints_box.text = "AI hints (H)"
 	options.add_child(hints_box)
+	hints_box.focus_mode = Control.FOCUS_NONE
 	panel.add_child(HSeparator.new())
 	# Everything that changes with the position scrolls as one, so that the
 	# panel never grows past the window (and pushes the board out of it):
