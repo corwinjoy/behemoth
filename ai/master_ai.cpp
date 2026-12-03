@@ -242,11 +242,11 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             apply(s, actions[k]);
         } else if (s.stage == Stage::Battle) {
             std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
-            if (s.turn == played_turn_ && s.legions[s.attacker].land == played_land_) {
+            if (s.turn == played_turn_ && (played_land_ < 0 || s.legions[s.attacker].land == played_land_)) {
                 BattleAiConfig quick;  // as the estimate's (ai/estimator.cpp)
                 quick.strike_depth = 0;
                 quick.maneuver_orderings = 2;
-                play_battle(s, rng, config_.flee_battle == 2 ? config_.flee_player : quick);
+                play_battle(s, rng, played_by_ == 2 ? config_.flee_player : quick);
             } else {
                 sample_battle(s, rng);
             }
@@ -265,7 +265,11 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
     if (candidates.size() == 1) return candidates.front();
     std::vector<GameState> afters(candidates.size(), s);
     for (std::size_t c = 0; c < candidates.size(); ++c) apply(afters[c], candidates[c]);
-    return candidates[best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr)];
+    const bool attacks = s.stage == Stage::Move && config_.attack_battle > 0;
+    if (attacks) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
+    const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr);
+    if (attacks) played_turn_ = -1;
+    return candidates[best];
 }
 
 // Which of the positions `me` could bring about is best, by rollouts.
@@ -669,7 +673,7 @@ GameAction MasterAi::choose(const GameState& actual) {
             // The lookahead decides, from what the battle would leave: every rollout fights it out and
             // plays on. The planner's own choice goes first and so wins ties.
             const bool flee = should_flee(s);
-            played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land;
+            played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
             const int rollouts = config_.rollouts;
             if (config_.flee_rollouts > 0) config_.rollouts = config_.flee_rollouts;
             const GameAction best = best_by_rollout(s, {*find(flee ? GameAction::Flee : GameAction::Fight), *find(flee ? GameAction::Fight : GameAction::Flee)});

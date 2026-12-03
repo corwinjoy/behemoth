@@ -1191,7 +1191,7 @@ it, and after the battle evaluation's `healthy = 0` change the quick estimate
 no longer loses anything to the Centaurs (98 of 98), so the case is right
 without it.
 
-Under trial (`flee_battle`, off; `tools/flee_trial.sh`): the planner's formula
+Under trial (`flee_battle`, off; `tools/played_battle_trial.sh`): the planner's formula
 flees or stands on win chance and value left, and only a stand is put to the
 lookahead, whose battles are drawn from the outcome model - so nothing weighs
 what the battle leaves behind. From a game: Ogre, Troll, Troll in a Swamp
@@ -1203,7 +1203,7 @@ fights the battle at hand (1: quick players, 2: the player's own battle AI)
 and plays on from that position. On the snapshot, mode 2 stands on all five
 seeds and mode 1 flees on all five. That code replaces `flee_playouts`.
 
-Measured (`tools/flee_trial.sh 3000`, three hidden lookahead players, 16
+Measured (`tools/played_battle_trial.sh 3000`, three hidden lookahead players, 16
 rollouts; one seat's share has a standard error of 0.9 points):
 
 | mode | one +x against two plain | two +x against one plain |
@@ -1246,6 +1246,20 @@ until that is decided. `MasterAiConfig::strong()` (the GUI's players and its
 hint) has mode 2, with 16 rollouts and the light battle player at a flee
 choice: with its own 64 rollouts and the deep player a choice took 13 s on
 average and up to 58 s; so, about 1 s and at most 4.
+
+**Attacks with an Angel to summon.** From a game: Ogre, Ogre, Troll was sent
+against Ogre, Ogre, Troll, Troll in a Swamp, the planner scoring the attack
+49 against 23 for a safe move to a muster. Two things were wrong. The
+playout estimate counted the summoned Angel in what the attacker "has left":
+alive, a gain of 24 that was only moved from another legion; dead, no loss at
+all. `estimate_battle` now takes a summoned Angel's value off the attacker's
+remainder (the attack scores 33). And the lookahead could not tell the two
+moves apart (-1 +- 6 thousandths), because its battles are drawn from the
+outcome model, which knows nothing of where the Angel ends up. Under trial
+(`attack_battle`, off, same script): the battles its rollouts come to in the
+turn in hand are fought, as for `flee_battle`. On the snapshot the safe move
+is then ahead by 30 +- 7 (quick players) and 27 +- 7 (the battle AI), and is
+chosen.
 
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan

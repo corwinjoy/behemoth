@@ -16,7 +16,8 @@ namespace bh {
 struct BattleEstimate {
     double attacker_wins = 0, defender_wins = 0;      // probabilities; the rest is mutual or time loss
     double attacker_points = 0, defender_points = 0;  // mean points scored
-    double attacker_left = 0, defender_left = 0;      // mean value (power x skill) of the legion afterwards
+    double attacker_left = 0, defender_left = 0;      // mean value (power x skill) of the legion afterwards; the
+                                                      // attacker's less the Angel it summoned from another legion
     double attacker_titan_dies = 0, defender_titan_dies = 0;
 };
 

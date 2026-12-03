@@ -99,7 +99,10 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
     if (horizon > 0) config.horizon = horizon;
     std::vector<GameAction> actions;
     legal_actions(s, actions);
-    if (s.stage == Stage::Move && actions.size() > 1) {
+    // A move also with the battles of the turn played out in the lookahead: by quick players, by the battle AI.
+    for (int played = 0; played <= 2 && s.stage == Stage::Move && actions.size() > 1; ++played) {
+        config.attack_battle = played;
+        if (played) std::printf("\nwith the turn's battles played %s:\n", played == 1 ? "quickly" : "by the battle AI");
         MasterAi planner(config, estimator);
         std::vector<std::pair<double, GameAction>> ranked;
         planner.rank_moves(s, actions, ranked);
@@ -118,7 +121,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
                         text(shown[i].second).c_str());
         std::printf("chosen: %s\n", text(chosen).c_str());
         for (std::size_t i = config.candidates; i < ranked.size(); ++i) std::printf("  %7.1f  (not examined)  %s\n", ranked[i].first, text(ranked[i].second).c_str());
-        return 0;
+        if (played == 2) return 0;
     }
     if (s.stage == Stage::Flee) {
         // What the flee decision weighs: the estimate of the battle, from playouts and from the model.
@@ -304,6 +307,7 @@ int main(int argc, char** argv) {
                 if (key == "bold_worth") { trial.bold_worth = v; continue; }
                 if (key == "peace_worth") { trial.peace_worth = v; continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
+                if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
                 if (key == "peace") { trial.peace = v; continue; }
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }

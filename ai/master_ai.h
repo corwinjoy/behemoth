@@ -69,6 +69,7 @@ struct MasterAiConfig {
                                // now only strong() (the GUI) has it
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
+    int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
     int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
@@ -173,7 +174,9 @@ private:
     std::shared_ptr<BattleEstimator> estimator_;
     std::mt19937_64 rng_;
     int staked_turn_ = -1, staked_land_ = -1;  // the battle that battle_ has its stakes for
-    int played_turn_ = -1, played_land_ = -1;  // the battle that rollouts play out instead of drawing its outcome
+    // The battles that rollouts play out instead of drawing their outcome: those of this turn, in
+    // this land (-1: any), by these players (flee_battle's 1 or 2).
+    int played_turn_ = -1, played_land_ = -1, played_by_ = 0;
     std::unique_ptr<MasterAi> policy_;
     const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout

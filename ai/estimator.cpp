@@ -35,8 +35,12 @@ BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint
         e.defender_points += r.defender_points;
         e.attacker_titan_dies += titan[0] && r.attacker_eliminated;
         e.defender_titan_dies += titan[1] && r.defender_eliminated;
+        const int began = static_cast<int>(setup.attacker.size() + setup.defender.size());
         for (int i = 0; i < s.unit_count; ++i) {
             const Unit& u = s.units[i];
+            // A summoned Angel came out of another of the attacker's legions: alive it is no gain,
+            // and dead it is a loss, to be set against what the attacking legion has left.
+            if (i >= began && u.side == Side::Attacker) e.attacker_left -= u.value();
             if (!u.alive) continue;
             if (u.side == Side::Attacker && !r.attacker_eliminated) e.attacker_left += u.value();
             if (u.side == Side::Defender && !r.defender_eliminated) e.defender_left += u.value();
