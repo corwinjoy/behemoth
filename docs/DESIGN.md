@@ -1073,6 +1073,38 @@ The lookahead player picks on a runaway leader almost as much as the
 planner told to. What it does not do is anything that needs agreement:
 truces, or leaving another player alone in exchange for the same.
 
+### 6.9 Early risk
+The idea: with three players an early attack cripples the attacker too and
+the third player gains, so early on a legion can risk exposure for a key
+muster, and should itself avoid real fights (small stacks that flee apart).
+Two planner settings, off by default: for the first `bold_rounds` rounds (or
+while no enemy legion is worth `bold_worth`) exposure counts only the share
+`bold`; for the first `peace_rounds` the attacker's own expected losses in a
+fought battle count `peace` times over. Measured, none helps. One trial
+player (lookahead, 8 rollouts) against two current ones, three players;
+level is about 32.7%:
+
+| Trial player | Games | Wins |
+|---|---|---|
+| Titan-loss cost 750 all game (from 1500) | 1200 | 33.3% |
+| Titan-loss cost 400 all game | 1200 | 31.6% |
+| Caution 0.35 all game (from 0.7) | 1200 | 32.5% |
+| Bold 5 rounds, 25% of exposure | 1200 | 32.2% |
+| Bold 5 rounds, exposure ignored | 2000 | 32.8% |
+| Bold 10 rounds, exposure ignored | 2000 | 31.4% |
+| Bold 10 rounds, 25% | 2000 | 31.7% |
+| Bold while no enemy legion is worth 140, exposure ignored | 2000 | 31.1% |
+| Own losses x4 for 10 rounds | 2000 | 31.4% |
+| Bold (ignored) and own losses x4, 5 rounds | 2000 | 32.6% |
+
+How much the settings change play (`game_sim --differ --x ...`: movement
+decisions where the planner's first choice differs): 25% of exposure, 2-6%
+of decisions in rounds 1-5; exposure ignored, 10-22%; own losses x2, under
+1% - the planner seldom picks a real fight that early anyway. The
+opponents here are the cautious player itself, which seldom punishes
+exposure, so boldness had its best case. Not tried: opponents that attack
+early, and four or more players.
+
 ## 7. GUI
 
 The GUI is a thin client of §5.3: draw the `view`, offer `legal_actions` as

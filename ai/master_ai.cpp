@@ -487,8 +487,15 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     double my_worth[kMaxLegions];
     std::int8_t recruits[kMaxLegions][kTerrainCount];
     bool known[kMaxLegions] = {};
+    // Early in a game of three or more, a fight cripples both sides and the others gain:
+    // "early" by the round, or by no enemy legion having grown strong yet (under trial).
+    const double strongest = *std::max_element(enemy_worth, enemy_worth + kMaxLegions);
+    const auto is_early = [&](int rounds, double limit) {
+        return s.player_count >= 3 && (s.turn <= rounds * s.player_count || strongest < limit);
+    };
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
-        return config_.caution * exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
+        return config_.caution * (is_early(config_.bold_rounds, config_.bold_worth) ? config_.bold : 1.0) *
+               exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
     };
 
     for (const GameAction& a : actions) {
@@ -521,7 +528,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - at_risk(l, mine, mine, a.land);
             } else {
                 const double left = e.attacker_left;
-                value = (left - legion_value(s, a.legion)) + config_.points * (e.attacker_points - e.defender_points) +
+                value = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion)) + config_.points * (e.attacker_points - e.defender_points) +
                         config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies +
                         e.attacker_wins * (recruit_worth - at_risk(l, left, left, a.land));
             }

@@ -131,6 +131,8 @@ int main(int argc, char** argv) {
     unsigned threads = std::thread::hardware_concurrency();
     unsigned long long seed = 1;
     bool verbose = false;
+    bool differ = false;  // count, by round, the movement decisions the planner with the --x weights makes otherwise
+    std::atomic<long> differ_seen[12] = {}, differ_other[12] = {};
     std::string explain;  // a position saved by the GUI's Snapshot button
     std::string record;  // file for the standing model's training rows
     std::vector<int> o_splits = {0, 1, 2, 3, 4, 5, 6}, o_six = {0, 1, 2, 3, 4}, o_mulligans;
@@ -161,6 +163,7 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
+        else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
         else if (arg == "--net") other_net = load_net_weights(next());
@@ -184,6 +187,12 @@ int main(int argc, char** argv) {
                 double* field = key == "points" ? &trial.points : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
                                 : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_stake" ? &trial.titan_stake : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
+                if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
+                if (key == "bold") { trial.bold = v; continue; }
+                if (key == "bold_worth") { trial.bold_worth = v; continue; }
+                if (key == "peace_worth") { trial.peace_worth = v; continue; }
+                if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
+                if (key == "peace") { trial.peace = v; continue; }
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }
                 if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
@@ -342,6 +351,16 @@ int main(int argc, char** argv) {
                     continue;
                 }
                 Seat& seat = seats[static_cast<std::size_t>(actor)];
+                if (differ && s.stage == Stage::Move) {  // would the planner with the --x weights move otherwise?
+                    thread_local MasterAi plain(MasterAiConfig{}, std::make_shared<BattleEstimator>(0)), tried(trial, std::make_shared<BattleEstimator>(0));
+                    legal_actions(s, actions);
+                    std::vector<std::pair<double, GameAction>> a0, a1;
+                    plain.rank_moves(s, actions, a0), tried.rank_moves(s, actions, a1);
+                    const auto top = [](const auto& r) { return r.empty() || r.front().first <= 0 ? -1 : r.front().second.legion * 1000 + r.front().second.land; };
+                    const std::size_t round = std::min<std::size_t>((s.turn - 1u) / static_cast<unsigned>(n), 11);
+                    ++differ_seen[round];
+                    if (top(a0) != top(a1)) ++differ_other[round];
+                }
                 GameAction a = seat.ai->choose(s);
                 const bool masterboard = s.stage != Stage::Battle && s.stage != Stage::Setup;
                 if (seat.type == "random" && masterboard) {
@@ -416,6 +435,13 @@ int main(int argc, char** argv) {
     std::vector<std::thread> pool;
     for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
     for (std::thread& t : pool) t.join();
+    if (differ) {
+        std::printf("movement decisions the planner with the --x weights makes otherwise, by round:\n");
+        for (int r = 0; r < 12; ++r)
+            if (differ_seen[r] > 0)
+                std::printf("  round %s%d: %ld of %ld (%.1f%%)\n", r == 11 ? ">" : "", r + (r < 11), differ_other[r].load(), differ_seen[r].load(),
+                            100.0 * static_cast<double>(differ_other[r]) / static_cast<double>(differ_seen[r]));
+    }
     if (rows) std::fclose(rows);
     if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);

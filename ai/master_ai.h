@@ -59,6 +59,12 @@ struct MasterAiConfig {
     double titan_kill = 400;   // worth of killing another player's
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
+    int bold_rounds = 0;       // with three or more players: for this many rounds from the start, exposure
+    double bold = 0.25;        // counts only this share - an early attack cripples the attacker too (under trial)
+    double bold_worth = 0;     // or (either, if > 0) while no enemy legion is worth this much: the measure of
+    double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
+    int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
+    double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
     int horizon = 3;           // player-turns simulated beyond the current one
