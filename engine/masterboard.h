@@ -31,6 +31,11 @@ struct Moves {
 };
 Moves legion_moves(int from, int roll, const LandMask& enemy, const LandMask& closed);
 
+// Every land a normal move of exactly `roll` from `from` passes through or
+// stops on, `enemy` lands included (a path stops there). A land L is in it
+// exactly when, with L added to `enemy`, L would be among the engagements.
+LandMask lands_entered(int from, int roll, const LandMask& enemy);
+
 // Lands a tower teleport from `tower` can reach: any other Tower, and any
 // land within six lands by adjacency, ignoring signs. Occupancy is for the
 // caller to check.

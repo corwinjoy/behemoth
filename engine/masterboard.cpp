@@ -37,7 +37,33 @@ void walk(int at, int came_from, int steps, const LandMask& enemy, const LandMas
     }
 }
 
+// walk() keeping every land entered.
+void enter(int at, int came_from, int steps, const LandMask& enemy, LandMask& out) {
+    const Land& l = land(at);
+    bool has_block = false;
+    for (Gate g : l.exit) has_block |= g == Gate::Block;
+    for (std::size_t k = 0; k < 6; ++k) {
+        const Gate g = l.exit[k];
+        if (g == Gate::None) continue;
+        if (came_from < 0) {
+            if (has_block && g != Gate::Block) continue;
+        } else {
+            if (g != Gate::Arrow && g != Gate::Arrows) continue;
+            if (l.neighbor[k] == came_from) continue;
+        }
+        const int next = l.neighbor[k];
+        out.set(static_cast<std::size_t>(next));
+        if (!enemy[static_cast<std::size_t>(next)] && steps > 1) enter(next, at, steps - 1, enemy, out);
+    }
+}
+
 }  // namespace
+
+LandMask lands_entered(int from, int roll, const LandMask& enemy) {
+    LandMask out;
+    enter(from, -1, roll, enemy, out);
+    return out;
+}
 
 int find_land(int label) {
     for (int i = 0; i < kLandCount; ++i)

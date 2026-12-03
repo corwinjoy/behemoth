@@ -24,8 +24,10 @@ double worth(int creature, int titan_power) {
 }
 
 double worth(const GameState& s, const Legion& l) {
+    const int titan_power = l.count(C::Titan) ? titan_power_of(s, l.owner) : 0;
     double total = 0;
-    for (int c = 0; c < kCreatureCount; ++c) total += l.creatures[idx(c)] * worth(c, titan_power_of(s, l.owner));
+    for (int c = 0; c < kCreatureCount; ++c)
+        if (l.creatures[idx(c)]) total += l.creatures[idx(c)] * worth(c, titan_power);
     return total;
 }
 
@@ -54,20 +56,40 @@ LandMask occupied(const GameState& s, int not_owner) {
     return m;
 }
 
+// For each enemy legion, how many of its six rolls would carry it into each
+// land, were that land an enemy's: worked out once per enemy and decision,
+// for every land at once.
+struct Reach {
+    const GameState& s;
+    std::uint8_t rolls[kMaxLegions][kLandCount];
+    bool known[kMaxLegions] = {};
+    explicit Reach(const GameState& state) : s(state) {}
+    int operator()(int e, int land) {
+        if (!known[e]) {
+            known[e] = true;
+            std::fill(rolls[e], rolls[e] + kLandCount, std::uint8_t{0});
+            const Legion& l = s.legions[e];
+            const LandMask foes = occupied(s, l.owner);
+            for (int roll = 1; roll <= 6; ++roll) {
+                const LandMask in = lands_entered(l.land, roll, foes);
+                for (int i = 0; i < kLandCount; ++i) rolls[e][i] = static_cast<std::uint8_t>(rolls[e][i] + in[idx(i)]);
+            }
+        }
+        return rolls[e][land];
+    }
+};
+
 // How much `mine` (worth `value`, standing in `land`) should expect to lose
 // to attacks before its owner moves again.
-double exposure(const GameState& s, int owner, double strength, double value, int land) {
+double exposure(const GameState& s, Reach& reach, int owner, double strength, double value, int land, const double enemy_worth[kMaxLegions]) {
     double survives = 1;
     const Terrain terrain = kLands[idx(land)].terrain;
-    for (const Legion& e : s.legions) {
+    for (int i = 0; i < kMaxLegions; ++i) {
+        const Legion& e = s.legions[i];
         if (e.owner < 0 || e.owner == owner || e.land == land) continue;
-        const double win = chance_to_beat(worth(s, e), strength, terrain);
+        const double win = chance_to_beat(enemy_worth[i], strength, terrain);
         if (win < 0.35) continue;
-        LandMask foes = occupied(s, e.owner);
-        foes.set(idx(land));
-        int rolls = 0;
-        for (int roll = 1; roll <= 6; ++roll) rolls += legion_moves(e.land, roll, foes, {}).engagements[idx(land)];
-        survives *= 1 - rolls / 6.0 * win * win;
+        survives *= 1 - reach(i, land) / 6.0 * win * win;
     }
     // It can only be lost once, however many enemies are in reach.
     return (1 - survives) * value;
@@ -429,8 +451,12 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const int me = s.mover;
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
+    Reach reach(s);
+    double enemy_worth[kMaxLegions] = {};
+    for (int i = 0; i < kMaxLegions; ++i)
+        if (s.legions[i].owner >= 0 && s.legions[i].owner != me) enemy_worth[i] = worth(s, s.legions[i]);
     const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
-        return config_.caution * exposure(s, me, strength, value + (l.count(C::Titan) ? config_.titan : 0), land);
+        return config_.caution * exposure(s, reach, me, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
     };
 
     for (const GameAction& a : actions) {
