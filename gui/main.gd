@@ -337,7 +337,7 @@ func _gold(button: Button) -> void:
 
 
 # Space or Enter: the step that moves the game on. Escape: drop the selection.
-# Ctrl+Z: take the last move back. H: AI hints on and off.
+# Ctrl+Z: take the last move back. H: AI hints on and off. M: every legion musters its strongest.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or game == null or state.is_empty():
 		return
@@ -356,6 +356,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key == KEY_Z and event.ctrl_pressed:
 		if _human_to_act() and game.undo_depth() > 0:
 			_undo()
+	elif key == KEY_M:
+		_muster_all()
 	elif key == KEY_H:
 		hints_box.button_pressed = not hints_box.button_pressed
 	else:
@@ -857,6 +859,25 @@ func _apply(index: int) -> void:
 			battle.units = shown
 	_deselect()
 	_refresh()
+
+
+# Every legion that can muster takes the strongest creature on offer - the
+# usual choice. The phase is not ended: each muster can still be taken back.
+func _muster_all() -> void:
+	for guard in 24:
+		if state.is_empty() or state["stage"] != "Muster" or not _human_to_act():
+			return
+		var best := -1
+		for i in actions.size():
+			var a: Dictionary = actions[i]
+			if a["kind"] != "Muster":
+				continue
+			if best < 0 or (int(a["legion"]) == int(actions[best]["legion"]) and int(a.get("worth", -1)) > int(actions[best].get("worth", -1))):
+				best = i
+		if best < 0:
+			return
+		_deselect()
+		_apply(best)
 
 
 func _undo(all := false) -> void:
@@ -1497,6 +1518,12 @@ func _update_panel() -> void:
 		if state["stage"] == "Move" and selected_legion >= 0 and int(a.get("legion", -1)) != selected_legion:
 			advice.text += "\nFor this legion the star marks where the AI would send it; no star: it would leave it."
 		buttons.add_child(advice)
+	if mine and state["stage"] == "Muster" and actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"):
+		var all_button := Button.new()
+		all_button.text = "Muster the strongest for every legion   (M)"
+		all_button.tooltip_text = "Each legion that can muster takes the strongest creature on offer. Each can be undone until you finish."
+		all_button.pressed.connect(_muster_all)
+		buttons.add_child(all_button)
 	# Musters: the strongest first - mustering up is the usual choice.
 	shown.sort_custom(func(x: int, y: int) -> bool:
 		var wx := int(actions[x].get("worth", -1))
@@ -1547,7 +1574,7 @@ func _hint() -> String:
 	match String(state["stage"]):
 		"Split": return "Click a legion to split it. Each legion is split on its own; \"Finish splitting\" ends the phase for all of them, and splits can be undone until then."
 		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
-		"Muster": return "Click a legion that moved to muster for it, or finish."
+		"Muster": return "Click a legion that moved to muster for it, or press M to muster the strongest for all of them; then finish."
 		"Battle":
 			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else "Click one of your creatures, then a hex outlined in yellow."
 	return ""

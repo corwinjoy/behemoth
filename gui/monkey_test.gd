@@ -11,6 +11,7 @@ var frames := 0
 var by_kind: Dictionary = {}
 var undone := 0
 var snapped := false
+var muster_alls := 0
 
 
 func _initialize() -> void:
@@ -31,11 +32,21 @@ func _process(_delta: float) -> bool:
 	for burst in 200:
 		var s: Dictionary = main.state
 		if s["stage"] == "Over" or int(s["turn"]) > turns_wanted:
-			print("OK: %d actions through the click handlers (%d moves undone and redone), by kind: %s" % [done, undone, by_kind])
+			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls), by kind: %s" % [done, undone, muster_alls, by_kind])
 			return true
 		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
 			snapped = true
 			main._snapshot()
+		if s["stage"] == "Muster" and randf() < 0.3:  # the M key: everything musters, and it can all be taken back
+			var could: int = main.actions.filter(func(a: Dictionary) -> bool: return a["kind"] == "Muster").map(func(a: Dictionary) -> int: return int(a["legion"])).reduce(func(acc: Dictionary, l: int) -> Dictionary:
+				acc[l] = true
+				return acc, {}).size() if main.actions.size() > 1 else 0
+			var depth: int = main.game.undo_depth()
+			main._muster_all()
+			assert(main.game.undo_depth() == depth + could)
+			assert(not main.actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"))
+			muster_alls += 1
+			continue
 		if int(s["actor"]) < 0:
 			main._apply(main.game.chance_choice())
 			continue

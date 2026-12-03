@@ -65,7 +65,8 @@ watch the AI play itself, or play every seat yourself, then *New game*.
 - **Keys**: Space or Enter presses the gold button - the step that moves
   the game on (end movement, finish a maneuver, clear the strikes); Escape
   drops the selection; Ctrl+Z takes the last move back; H turns AI hints on
-  and off.
+  and off; M, when mustering, has every legion take the strongest creature
+  on offer (each can still be undone).
 - **Taking moves back**: splits, moves and musters can be undone ("Undo
   last", "Undo all") until the phase is ended. Ending movement asks for
   confirmation and says which legions moved and where the attacks are;
