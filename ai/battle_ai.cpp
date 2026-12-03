@@ -13,14 +13,20 @@ namespace {
 // ponytail: hand-set constants. Tune by ladder (DESIGN.md 6.3b) once the
 // scenario suite exists; replace with a learned evaluation in M8.
 
-constexpr double kHealthy = 0.6;      // share of a unit's worth that does not depend on its wounds
-constexpr double kKillPoints = 0.5;   // how much of a dead enemy's value counts as points in the bank
-constexpr double kThreat = 0.35;      // weight of damage the enemy could do after its next move
-constexpr double kElevation = 1.0;    // standing high
-constexpr double kNativeGround = 2.0; // standing in one's own hazard
-constexpr double kTitanDanger = 600; // being about to lose the Titan, as a share of its worth
-constexpr double kTitanExposure = 3000; // a defending Titan with open hexes beside it (see titan_exposure)
-constexpr double kDepth = 0.25;       // moving in from the entry edge, to leave room behind
+// healthy         share of a unit's worth that does not depend on its wounds
+// kill_points     how much of a dead enemy's value counts as points in the bank
+// threat          weight of damage the enemy could do after its next move
+// elevation       standing high
+// native_ground   standing in one's own hazard
+// titan_danger    being about to lose the Titan, as a share of its worth
+// titan_exposure  a defending Titan with open hexes beside it (see titan_exposure)
+// depth           moving in from the entry edge, to leave room behind
+//
+// The weights of the player now deciding: set on entry to choose() and
+// evaluate(), read by the free functions below. A copy, per thread, so that
+// the playouts' own players (copies of the same config) leave it as it was.
+thread_local BattleWeights g_weights;
+const BattleWeights& W() { return g_weights; }
 
 double worth(const BattleState& s, const Unit& u, const Stakes& k) {
     const auto i = &u - s.units;
@@ -29,7 +35,7 @@ double worth(const BattleState& s, const Unit& u, const Stakes& k) {
 
 bool fighting(const Unit& u) { return u.alive && !u.slain(); }
 
-double health(const Unit& u) { return kHealthy + (1 - kHealthy) * (u.power - u.hits) / u.power; }
+double health(const Unit& u) { return W().healthy + (1 - W().healthy) * (u.power - u.hits) / u.power; }
 
 // How likely the attacker is to run out of rounds, from 0 to 1: the strike
 // phases it would need to grind through the defender's remaining hits,
@@ -58,7 +64,7 @@ double material(const BattleState& s, Side me, const Stakes& k) {
         const Unit& u = s.units[i];
         const double sign = u.side == me ? 1 : -1;
         if (fighting(u)) total += sign * worth(s, u, k) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
-        else total -= sign * kKillPoints * u.value();
+        else total -= sign * W().kill_points * u.value();
     }
     return total;
 }
@@ -85,9 +91,9 @@ double strike_gain(const BattleState& s, int ui, int ti, double absorbed, double
     const double p = (7 - strike_number(s, ui, ti)) / 6.0;
     const double left = std::max(0.5, t.power - t.hits - absorbed);
     const double kill = at_least(dice, p, static_cast<int>(left + 0.999));
-    const double wound = std::min(dice * p, left) / t.power * (1 - kHealthy) * worth(s, t, k);
+    const double wound = std::min(dice * p, left) / t.power * (1 - W().healthy) * worth(s, t, k);
     const double keeps = t.side == Side::Attacker ? 1 - clock : 1;
-    return kill * (worth(s, t, k) * health(t) * keeps + kKillPoints * t.value()) + (1 - kill) * wound * keeps;
+    return kill * (worth(s, t, k) * health(t) * keeps + W().kill_points * t.value()) + (1 - kill) * wound * keeps;
 }
 
 // What the coming strike phase is expected to be worth to `me`: every unit
@@ -240,9 +246,9 @@ double position(const BattleState& s, Side me, double eagerness) {
         (u.side == me ? mine : theirs) += u.value() * health(u);
         if (u.hex < 0) continue;
         const double sign = u.side == me ? 1 : -1;
-        total += sign * kElevation * m.elevation[u.hex];
+        total += sign * W().elevation * m.elevation[u.hex];
         if (m.terrain[u.hex] != HexTerrain::Plains && (info(u.type).native & native_bit(m.terrain[u.hex])))
-            total += sign * kNativeGround;
+            total += sign * W().native_ground;
         if (u.side != me) continue;
         int nearest = 99, depth = 99;
         for (int j = 0; j < s.unit_count; ++j)
@@ -251,7 +257,7 @@ double position(const BattleState& s, Side me, double eagerness) {
         if (nearest < 99) my_gap += nearest;
         for (int h : kEntryHexes[static_cast<std::size_t>(s.entry_side(me))])
             if (h >= 0) depth = std::min(depth, hex_range(u.hex, h) - 1);
-        total += kDepth * depth;
+        total += W().depth * depth;
     }
     // The attacker is on the clock and must close. A defender closes only
     // when it is the stronger side; otherwise it lets the attacker come.
@@ -361,11 +367,12 @@ double BattleAi::value(const BattleState& s, Side me) const {
 }
 
 double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) const {
+    g_weights = config_.weights;
     if (s.phase == Phase::Over) return finished(s, me);
     double v = material(s, me, stakes_) + exchange(s, me, s.active, stakes_) + position(s, me, style.close) -
-               kThreat * style.threat * threat(s, me, stakes_) + kThreat * threat(s, other(me), stakes_);
-    v += kTitanDanger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
-    v += kTitanExposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
+               W().threat * style.threat * threat(s, me, stakes_) + W().threat * threat(s, other(me), stakes_);
+    v += W().titan_danger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
+    v += W().titan_exposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
     return v;
 }
 
@@ -581,6 +588,7 @@ Action BattleAi::choose_strike(const BattleState& s, int depth) const {
 }
 
 Action BattleAi::choose(const BattleState& s) {
+    g_weights = config_.weights;
     if (s.phase != Phase::Maneuver) return choose_strike(s, config_.strike_depth);
     if (plan_.empty() || !same_point(expected_, s)) {
         plan_ = plan_maneuver(s);

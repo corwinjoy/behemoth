@@ -38,7 +38,20 @@ struct Stakes {
     double of[kMaxUnits] = {};
 };
 
+// The evaluation's hand-set weights (ai/battle_ai.cpp says what each is).
+struct BattleWeights {
+    double healthy = 0.6;
+    double kill_points = 0.5;
+    double threat = 0.35;
+    double elevation = 1.0;
+    double native_ground = 2.0;
+    double titan_danger = 600;
+    double titan_exposure = 3000;
+    double depth = 0.25;
+};
+
 struct BattleAiConfig {
+    BattleWeights weights;
     OutcomeScorer scorer = material_scorer;
     int maneuver_orderings = 4;  // unit orders tried per style when planning a maneuver
     int strike_depth = 2;        // strikes with a real choice searched exactly, per decision

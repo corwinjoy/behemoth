@@ -24,6 +24,7 @@
 #include "ai/battle_ai.h"
 #include "engine/battle.h"
 #include "engine/names.h"
+#include "tools/setups.h"
 
 using namespace bh;
 
@@ -50,6 +51,11 @@ const char* const kUsage =
     "                      better the --attacker player does than the --defender one\n"
     "  --threads T         with --compare (default: all cores)\n"
     "                      PLAYER fast+x or deep+x turns on BattleAiConfig::experiment\n"
+    "  --setups FILE       with --batch: battles of real games (game_sim --record-battles)\n"
+    "  --take FROM,COUNT   which of them (default 0,1000)\n"
+    "  --xw W=V,...        the +x player's evaluation weights (BattleWeights: healthy,\n"
+    "                      kill_points, threat, elevation, native_ground, titan_danger,\n"
+    "                      titan_exposure, depth)\n"
     "                      (one per line, # for comments) and print the totals\n"
     "scenario:\n"
     "  <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]\n"
@@ -391,6 +397,9 @@ void compare(const std::vector<BattleSetup>& setups, long per_setup, const Battl
 int main(int argc, char** argv) {
     Spec attacker{Player::Deep, false}, defender{Player::Deep, false};
     bool comparing = false;
+    BattleWeights x_weights;
+    std::string setups_path;
+    long take_from = 0, take_count = 1000;
     unsigned threads = std::thread::hardware_concurrency();
     std::string suite;
     BattleAiConfig deep = BattleAiConfig::deep();
@@ -418,7 +427,28 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10);
         else if (arg == "--batch") batch_count = std::atol(value().c_str());
         else if (arg == "--suite") suite = value();
+        else if (arg == "--setups") setups_path = value();
+        else if (arg == "--take") {  // FROM,COUNT of the --setups file
+            const std::string v = value();
+            take_from = std::atol(v.c_str());
+            take_count = std::atol(v.substr(v.find(',') + 1).c_str());
+        }
         else if (arg == "--compare") comparing = true;
+        else if (arg == "--xw") {  // the +x player's evaluation weights: threat=0.5,depth=0
+            std::stringstream list(value());
+            for (std::string item; std::getline(list, item, ',');) {
+                const std::size_t eq = item.find('=');
+                const std::string key = item.substr(0, eq);
+                const double v = std::atof(item.substr(eq + 1).c_str());
+                BattleWeights& w = x_weights;
+                double* field = key == "healthy" ? &w.healthy : key == "kill_points" ? &w.kill_points : key == "threat" ? &w.threat
+                              : key == "elevation" ? &w.elevation : key == "native_ground" ? &w.native_ground
+                              : key == "titan_danger" ? &w.titan_danger : key == "titan_exposure" ? &w.titan_exposure
+                              : key == "depth" ? &w.depth : nullptr;
+                if (!field || eq == std::string::npos) die("unknown weight '" + item + "'");
+                *field = v;
+            }
+        }
         else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(value().c_str()));
         else if (arg == "--samples") deep.playouts = std::atoi(value().c_str());
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
@@ -427,7 +457,13 @@ int main(int argc, char** argv) {
         else scenario = arg;
     }
     std::vector<BattleSetup> setups;
-    if (!suite.empty()) {
+    if (!setups_path.empty()) {
+        // Battles of real games (game_sim --record-battles): setups [from, from + count).
+        const std::vector<BattleSetup> all = load_setups(setups_path);
+        for (long k = take_from; k < std::min<long>(take_from + take_count, static_cast<long>(all.size())); ++k)
+            setups.push_back(all[static_cast<std::size_t>(k)]);
+        if (setups.empty() || batch_count <= 0) die("--setups needs setups and --batch N");
+    } else if (!suite.empty()) {
         std::ifstream in(suite);
         if (!in) die("cannot read " + suite);
         for (std::string line; std::getline(in, line);) {
@@ -447,6 +483,7 @@ int main(int argc, char** argv) {
         BattleAiConfig c = p.player == Player::Deep ? deep : BattleAiConfig::fast();
         c.seed = seed;
         c.experiment = p.experiment;
+        if (p.experiment) c.weights = x_weights;
         return c;
     };
     if (comparing) {

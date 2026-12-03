@@ -200,6 +200,8 @@ int main(int argc, char** argv) {
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
                 if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
+                if (key == "battle_healthy") { trial.battle.weights.healthy = v; continue; }
+                if (key == "battle_threat") { trial.battle.weights.threat = v; continue; }
                 if (key == "battle_playouts") { trial.battle.playouts = static_cast<int>(v); continue; }
                 if (key == "battle_candidates") { trial.battle.candidates = static_cast<int>(v); continue; }
                 if (!field) {
