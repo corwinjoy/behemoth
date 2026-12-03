@@ -196,7 +196,7 @@ double standing(const GameState& s, int me) {
     return mine / all;
 }
 
-double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
+double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
     // Each roll and each battle draws from a stream of its own, named by the
     // turn (and the land): whatever a candidate changes, the luck everywhere
     // else stays the same, so candidates differ by their merits and not by
@@ -208,7 +208,6 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed) {
         return z ^ (z >> 31);
     };
     std::vector<GameAction> actions;
-    const int last = s.turn + config_.horizon;
     while (s.stage != Stage::Over && s.turn <= last) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
@@ -262,16 +261,22 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             drawn.push_back(tracker_.sample(*actual_, draw));
         }
     const auto run = [&](const GameState& after, std::vector<double>& out) {
+        const int last = after.turn + config_.horizon;
+        if (drawn.empty()) {
+            // Until the first roll or battle every rollout plays the same:
+            // play that once.
+            GameState start = after;
+            while (start.stage != Stage::Over && start.turn <= last && to_act(start) != kChance && start.stage != Stage::Battle)
+                apply(start, policy_->choose(start));
+            for (int k = 0; k < n; ++k) out[static_cast<std::size_t>(k)] = rollout(start, me, base + static_cast<std::uint64_t>(k), last);
+            return;
+        }
         for (int k = 0; k < n; ++k) {
-            if (drawn.empty()) {
-                out[static_cast<std::size_t>(k)] = rollout(after, me, base + static_cast<std::uint64_t>(k));
-                continue;
-            }
             GameState s = after;
             const GameState& d = drawn[static_cast<std::size_t>(k)];
             for (int i = 0; i < kMaxLegions; ++i)
                 if (s.legions[i].owner >= 0 && s.legions[i].owner != config_.me) s.legions[i].creatures = d.legions[i].creatures;
-            out[static_cast<std::size_t>(k)] = rollout(s, me, base + static_cast<std::uint64_t>(k));
+            out[static_cast<std::size_t>(k)] = rollout(s, me, base + static_cast<std::uint64_t>(k), last);
         }
     };
     run(afters.front(), planner);

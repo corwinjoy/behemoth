@@ -120,7 +120,8 @@ private:
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     // `gains`, if given, gets each position's mean gain over the first and its standard error.
     std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr);
-    double rollout(GameState s, int me, std::uint64_t seed);
+    // Plays on until after player-turn `last`; the mover's standing then.
+    double rollout(GameState s, int me, std::uint64_t seed, int last);
     Stakes stakes(const GameState& s) const;
 
     MasterAiConfig config_;
