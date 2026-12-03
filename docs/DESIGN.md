@@ -290,6 +290,17 @@ attacker with an Angel to summon now commits against a strong Titan legion
 instead of waiting out the clock (99% time losses before), and wins about
 one in ten; the defender's guard is unchanged.
 
+Correction: those game trials gave the +x seat its weights only in part. The
+playouts' players were built with the default weights, and on choosing they
+reset the thread's weights to the default, so the rest of that move was
+judged by the default too: the +x seat ranked its candidates with the trial
+weights and did everything else with the default. (The battle-lab sweeps
+were clean: the fast player has no playouts.) Fixed; rerun cleanly, three
+equal seats (`model+r`), 9,000 games each, one seat's share +- 0.5:
+`healthy` 0.6 alone against two at 0 won 30.8% against 32.7% and 33.7%; two
+at 0.6 won 31.9% and 31.6% against 34.3% for the one at 0. `healthy` = 0
+stands. The `threat` results above were hybrids too and are unconfirmed.
+
 Still open: the playout policy is the one-ply player, so the deep planner
 inherits its blind spots; a concede action; tuning the weights in games
 directly rather than through the battle test.

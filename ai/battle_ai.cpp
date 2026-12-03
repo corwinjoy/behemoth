@@ -519,6 +519,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     quick.scorer = config_.scorer;
     quick.seed = dice_seed;
     quick.experiment = config_.experiment;  // so that a trial reaches the playouts too
+    quick.weights = config_.weights;        // and its weights: the playouts' players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleAi attacker(quick), defender(quick);
