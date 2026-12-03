@@ -45,40 +45,37 @@ void destroy_legion(GameState& s, int i) {
     free_legion(s, i);
 }
 
-// --- movement -----------------------------------------------------------------
-
-LandMask lands_of(const GameState& s, int player, bool enemies, int except = -1) {
-    LandMask m;
-    for (int i = 0; i < kMaxLegions; ++i) {
-        const Legion& l = s.legions[i];
-        if (l.owner >= 0 && i != except && (l.owner == player) != enemies) m.set(l.land);
+// Where a player's legions and its enemies' stand, for moves_for.
+struct Occupancy {
+    LandMask enemy, own;
+    std::uint8_t own_count[kLandCount] = {};
+    Occupancy(const GameState& s, int player) {
+        for (const Legion& l : s.legions) {
+            if (l.owner < 0) continue;
+            if (l.owner == player) own.set(idx(l.land)), ++own_count[idx(l.land)];
+            else enemy.set(idx(l.land));
+        }
     }
-    return m;
-}
+};
 
-Moves moves_for(const GameState& s, int i) {
+Moves moves_for(const GameState& s, int i, const Occupancy& o) {
     const Legion& l = s.legions[i];
-    const LandMask enemy = lands_of(s, l.owner, true);
-    const LandMask own = lands_of(s, l.owner, false, i);
+    LandMask own = o.own;  // the other legions of the owner
+    if (o.own_count[idx(l.land)] == 1) own.reset(idx(l.land));
     // No second legion into a land where one is already engaged.
-    Moves m = legion_moves(l.land, s.roll, enemy & ~own, enemy & own);
+    Moves m = legion_moves(l.land, s.roll, o.enemy & ~own, o.enemy & own);
     m.ends &= ~own;
     return m;
 }
 
-bool has_normal_move(const GameState& s, int i) {
-    if (s.legions[i].moved) return false;
-    const Moves m = moves_for(s, i);
-    return m.ends.any() || m.engagements.any();
-}
-
-bool may_stop_moving(const GameState& s) {
+// `can[i]`: whether unmoved legion i has a normal move.
+bool may_stop_moving(const GameState& s, const bool* can) {
     bool any_moved = false, any_can = false;
     for (int i = 0; i < kMaxLegions; ++i) {
         const Legion& l = s.legions[i];
         if (l.owner != s.mover) continue;
         any_moved |= l.moved;
-        any_can = any_can || has_normal_move(s, i);
+        any_can = any_can || (!l.moved && can[i]);
     }
     if (!any_moved && any_can) return false;
     // Legions split this turn and still stacked: one of them must have left
@@ -88,15 +85,16 @@ bool may_stop_moving(const GameState& s) {
         if (l.owner != s.mover || l.moved || legion_at(s, l.land, s.mover, i) < 0) continue;
         bool one_left = false;
         for (const Legion& o : s.legions) one_left |= o.owner == s.mover && o.moved && o.start_land == l.land;
-        if (!one_left && has_normal_move(s, i)) return false;
+        if (!one_left && can[i]) return false;
     }
     return true;
 }
 
-void add_moves(const GameState& s, int i, std::vector<GameAction>& out) {
+// Adds legion i's moves; whether it has a normal one.
+bool add_moves(const GameState& s, int i, const Occupancy& occupancy, std::vector<GameAction>& out) {
     const Legion& l = s.legions[i];
     const auto li = static_cast<std::int8_t>(i);
-    const Moves m = moves_for(s, i);
+    const Moves m = moves_for(s, i, occupancy);
     for (int d = 0; d < kLandCount; ++d) {
         const auto di = static_cast<std::int8_t>(d);
         if (m.ends[idx(d)]) out.push_back({GameAction::Move, li, di});
@@ -104,8 +102,9 @@ void add_moves(const GameState& s, int i, std::vector<GameAction>& out) {
         for (std::uint8_t side = 0; side < 6; ++side)
             if (m.sides[idx(d)] & (1u << side)) out.push_back({GameAction::Move, li, di, side});
     }
-    if (s.roll != 6 || s.teleport_used) return;
-    const LandMask enemy = lands_of(s, l.owner, true), own = lands_of(s, l.owner, false);
+    const bool normal = m.ends.any() || m.engagements.any();
+    if (s.roll != 6 || s.teleport_used) return normal;
+    const LandMask enemy = occupancy.enemy, own = occupancy.own;
     if (land_of(l).terrain == Terrain::Tower && has_lord(l)) {
         const LandMask reach = tower_teleport_reach(l.land) & ~enemy & ~own;
         for (int d = 0; d < kLandCount; ++d)
@@ -119,6 +118,7 @@ void add_moves(const GameState& s, int i, std::vector<GameAction>& out) {
                 if (!tower || side == 3) out.push_back({GameAction::Move, li, static_cast<std::int8_t>(d), side, true});
         }
     }
+    return normal;
 }
 
 // --- splitting ----------------------------------------------------------------
@@ -468,16 +468,17 @@ void legal_actions(const GameState& s, std::vector<GameAction>& out) {
         for (std::uint8_t r = 1; r <= 6; ++r) out.push_back({GameAction::Roll, -1, -1, r});
         break;
     case Stage::Move: {
-        bool any_moved = false;
+        bool any_moved = false, can[kMaxLegions] = {};
+        const Occupancy occupancy(s, s.mover);
         for (int i = 0; i < kMaxLegions; ++i) {
             const Legion& l = s.legions[i];
             if (l.owner != s.mover) continue;
             any_moved |= l.moved;
-            if (!l.moved) add_moves(s, i, out);
+            if (!l.moved) can[i] = add_moves(s, i, occupancy, out);
         }
         const PlayerState& p = s.players[s.mover];
         if (p.turns == 0 && !p.mulligan_used && !any_moved) out.push_back({GameAction::Mulligan});
-        if (may_stop_moving(s)) out.push_back({GameAction::DoneMoving});
+        if (may_stop_moving(s, can)) out.push_back({GameAction::DoneMoving});
         break;
     }
     case Stage::PickEngagement:
