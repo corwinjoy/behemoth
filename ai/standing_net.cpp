@@ -14,20 +14,31 @@ namespace {
 
 static_assert(2 * kCreatureCount + kTerrainCount + 2 == kNetLegionInputs, "retrain: train/standing_net.py and LegionRow disagree");
 constexpr int D = kNetWidth;
+static_assert(kNetWidth % 16 == 0 && kNetHidden % 16 == 0 && kNetFeed % 16 == 0, "affine_t works in blocks of 16 answers");
 
 // out[r] = bias[r] + sum over c of w[r * cols + c] * in[c], with w given
 // transposed (wt[c * rows + r]): each input adds its column to all the
 // outputs at once, which the compiler turns into vector instructions;
 // inputs that are zero (after a ReLU, often) are skipped.
-void affine_t(const float* wt, const float* bias, int rows, int cols, const float* in, float* out) {
-    if (bias) std::copy(bias, bias + rows, out);
-    else std::fill(out, out + rows, 0.0f);
+// Answers r0 .. r0 + R, kept in registers while every input adds its share.
+template <int R>
+void affine_block(const float* wt, const float* bias, int rows, int cols, const float* in, float* out, int r0) {
+    float acc[R];
+    for (int r = 0; r < R; ++r) acc[r] = bias ? bias[r0 + r] : 0.0f;
     for (int c = 0; c < cols; ++c) {
         const float x = in[c];
         if (x == 0) continue;
-        const float* col = wt + c * rows;
-        for (int r = 0; r < rows; ++r) out[r] += col[r] * x;
+        const float* col = wt + c * rows + r0;
+        for (int r = 0; r < R; ++r) acc[r] += col[r] * x;
     }
+    std::copy(acc, acc + R, out + r0);
+}
+
+// rows: a multiple of 16.
+void affine_t(const float* wt, const float* bias, int rows, int cols, const float* in, float* out) {
+    int r0 = 0;
+    for (; r0 + 48 <= rows; r0 += 48) affine_block<48>(wt, bias, rows, cols, in, out, r0);
+    for (; r0 < rows; r0 += 16) affine_block<16>(wt, bias, rows, cols, in, out, r0);
 }
 
 }  // namespace
