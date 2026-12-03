@@ -63,7 +63,12 @@ struct MasterAiConfig {
     double bold = 0.25;        // counts only this share - an early attack cripples the attacker too (under trial)
     double bold_worth = 0;     // or (either, if > 0) while no enemy legion is worth this much: the measure of
     int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
-                               // (1: by the estimate's quick players, 2: by this player's own battle AI) and going on from what is left
+                               // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
+                               // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a
+                               // sixth of the formula's expected loss (DESIGN 6.7), but stands in the test's hopeless defence, so for
+                               // now only strong() (the GUI) has it
+    int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
+    BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
     double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
     int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
@@ -95,6 +100,11 @@ struct MasterAiConfig {
         c.rollouts = 64;
         c.horizon = 4;
         c.battle = BattleAiConfig::deep();
+        // A flee choice is decided by the lookahead, every rollout fighting the battle out
+        // (DESIGN 6.7). With 64 rollouts and the deep player that took 13 s (worst 58 s); as
+        // self-play measured it, 16 rollouts with the light player: about 1 s.
+        c.flee_battle = 2;
+        c.flee_rollouts = 16;
         return c;
     }
 };
@@ -135,6 +145,14 @@ public:
     bool best_move_for(const GameState& s, int legion, GameAction& out);
     // If set, every move decision made by rollout appends its candidates here.
     std::vector<MoveRecord>* move_log = nullptr;
+    // At a flee choice (seen whole, not hidden): what standing fighting gains over
+    // fleeing by the lookahead, each rollout playing the battle out (by the battle
+    // AI, or by the quick players if flee_battle == 1) and going on from what it
+    // leaves; with the standard error of the paired mean. For measuring flee rules.
+    MoveRecord fight_gain(const GameState& s);
+    // The planner's formula: flee if half the legion's points given up costs less
+    // than the estimated fight.
+    bool should_flee(const GameState& s);
 
 private:
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
@@ -142,7 +160,6 @@ private:
     Opening opening_for(const GameState& s, int player) const;
     GameAction choose_split(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool may_pass);
-    bool should_flee(const GameState& s);
     double judge(const GameState& s, int player) const;
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     // `gains`, if given, gets each position's mean gain over the first and its standard error.

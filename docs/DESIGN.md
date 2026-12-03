@@ -1203,6 +1203,50 @@ fights the battle at hand (1: quick players, 2: the player's own battle AI)
 and plays on from that position. On the snapshot, mode 2 stands on all five
 seeds and mode 1 flees on all five. That code replaces `flee_playouts`.
 
+Measured (`tools/flee_trial.sh 3000`, three hidden lookahead players, 16
+rollouts; one seat's share has a standard error of 0.9 points):
+
+| mode | one +x against two plain | two +x against one plain |
+|---|---|---|
+| 1 (quick players) | +x 35.4%, plain 31.8% and 30.6% | +x 33.1% and 35.6%, plain 28.2% |
+| 2 (battle AI) | +x 35.1%, plain 31.0% and 31.5% | +x 32.7% and 36.4%, plain 28.5% |
+
+Both pass (the +x seat 2 standard errors or more ahead alone, the plain seat
+behind when alone). Self-play shows only that a rule wins, so each choice
+was also judged on its own: `game_sim --record-flee` keeps every flee choice
+met in play, and `--flee-eval` puts each to 128 paired rollouts that fight
+the battle out and play on (`MasterAi::fight_gain`, the expected standing of
+fighting less that of fleeing), then scores each rule by what it gives up.
+759 choices from 60 hidden three-player games; loss per choice in
+thousandths of standing (the defender's chance of winning), under three
+references - the battle AI to 3 player-turns, the quick players to 3, the
+battle AI to 6:
+
+| rule | fights | loss (AI, 3) | loss (quick, 3) | loss (AI, 6) |
+|---|---|---|---|---|
+| formula alone | 35% | 11.3 +- 1.1 | 11.5 +- 1.2 | 12.2 +- 1.2 |
+| flee_battle=0 (formula, then the lookahead on a stand) | 33% | 11.4 | 11.6 | 12.5 |
+| flee_battle=1 | 59% | 3.0 +- 0.4 | 2.3 +- 0.4 | 3.9 +- 0.5 |
+| flee_battle=2 | 59% | 1.8 +- 0.3 | 2.2 +- 0.3 | 2.8 +- 0.4 |
+
+Fighting was clearly (2 standard errors) better in about 430 of the 759 and
+fleeing in about 125; where the quick estimate gives the attacker more than
+95% (491 choices) fighting was still better in about 280. A hopeless defence
+gives the attacker the full points instead of half, but what it costs the
+attacker counts for more: by the standing network, 12 more points to the
+attacker cost the defender 1.5 thousandths, and one Gargoyle lost by the
+attacker gains it 23. The formula gives up too easily.
+
+Mode 2 is not the default yet: the test "the lookahead player flees a
+hopeless defence, and stands in an even one" (`tests/test_game.cpp`) has two
+Ogres against Cyclops, two Gargoyles, two Lions and a Centaur, and mode 2
+stands there on every seed. By the reference it is right to (fighting +24 to
++26 thousandths, +- 2, under every reference), but the test is left as it is
+until that is decided. `MasterAiConfig::strong()` (the GUI's players and its
+hint) has mode 2, with 16 rollouts and the light battle player at a flee
+choice: with its own 64 rollouts and the deep player a choice took 13 s on
+average and up to 58 s; so, about 1 s and at most 4.
+
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
 killed, a run of good musters - the others' best chance is to gang up on

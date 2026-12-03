@@ -246,7 +246,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
                 BattleAiConfig quick;  // as the estimate's (ai/estimator.cpp)
                 quick.strike_depth = 0;
                 quick.maneuver_orderings = 2;
-                play_battle(s, rng, config_.flee_battle == 2 ? config_.battle : quick);
+                play_battle(s, rng, config_.flee_battle == 2 ? config_.flee_player : quick);
             } else {
                 sample_battle(s, rng);
             }
@@ -414,6 +414,24 @@ Stakes MasterAi::stakes(const GameState& s) const {
         k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
     }
     return k;
+}
+
+MoveRecord MasterAi::fight_gain(const GameState& s) {
+    const auto find = [&](GameAction::Kind kind) {
+        std::vector<GameAction> actions;
+        legal_actions(s, actions);
+        for (const GameAction& a : actions)
+            if (a.kind == kind) return a;
+        return actions.front();
+    };
+    std::vector<GameState> afters(2, s);
+    apply(afters[0], find(GameAction::Fight));
+    apply(afters[1], find(GameAction::Flee));
+    played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land;
+    std::vector<MoveRecord> gains;
+    best_position(afters, to_act(s), &gains);
+    played_turn_ = played_land_ = -1;
+    return {-gains[1].gain, gains[1].error};
 }
 
 bool MasterAi::should_flee(const GameState& s) {
@@ -652,7 +670,10 @@ GameAction MasterAi::choose(const GameState& actual) {
             // plays on. The planner's own choice goes first and so wins ties.
             const bool flee = should_flee(s);
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land;
+            const int rollouts = config_.rollouts;
+            if (config_.flee_rollouts > 0) config_.rollouts = config_.flee_rollouts;
             const GameAction best = best_by_rollout(s, {*find(flee ? GameAction::Flee : GameAction::Fight), *find(flee ? GameAction::Fight : GameAction::Flee)});
+            config_.rollouts = rollouts;
             played_turn_ = played_land_ = -1;
             return best;
         }

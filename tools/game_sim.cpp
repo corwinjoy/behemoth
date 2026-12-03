@@ -21,6 +21,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -145,6 +146,84 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
     return 0;
 }
 
+// Flee choices recorded by --record-flee, each judged by `reference` paired
+// rollouts that fight the battle out with the battle AI and play on
+// (fight_gain): the expected gain in standing from standing rather than
+// fleeing. Against that, each flee rule's choice and what it gives up.
+// The rules decide seeing the position whole, as the reference does.
+int evaluate_flee(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int reference, int mode, int reference_horizon, int horizon, int rollouts, unsigned threads) {
+    std::vector<GameState> states;
+    if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
+        for (GameState s; std::fread(&s, sizeof s, 1, f) == 1;) states.push_back(s);
+        std::fclose(f);
+    }
+    if (states.empty()) {
+        std::fprintf(stderr, "game_sim: no flee choices in %s\n", path.c_str());
+        return 2;
+    }
+    struct Row {
+        MoveRecord truth;
+        bool fight[4];  // the formula alone, the lookahead as it is, mode 1, mode 2
+        double attacker_wins;
+    };
+    const char* names[4] = {"formula alone", "flee_battle=0", "flee_battle=1", "flee_battle=2"};
+    std::vector<Row> rows(states.size());
+    std::atomic<std::size_t> next{0};
+    const auto work = [&] {
+        for (std::size_t i; (i = next.fetch_add(1)) < states.size();) {
+            const GameState& s = states[i];
+            Row& r = rows[i];
+            MasterAiConfig judge;
+            judge.rollouts = reference, judge.horizon = reference_horizon, judge.flee_battle = mode, judge.doubt = 0;
+            judge.seed = 7777 + i;
+            r.truth = MasterAi(judge, estimator).fight_gain(s);
+            const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
+            r.attacker_wins = (*estimator)(setup).attacker_wins;
+            for (int m = 0; m < 4; ++m) {
+                MasterAiConfig c;
+                c.rollouts = m == 0 ? 0 : rollouts, c.horizon = horizon, c.flee_battle = m == 0 ? 0 : m - 1;
+                c.seed = 1 + i;
+                MasterAi ai(c, estimator);
+                r.fight[m] = m == 0 ? !ai.should_flee(s) : ai.choose(s).kind == GameAction::Fight;
+            }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
+    for (auto& t : pool) t.join();
+
+    int clear_fight = 0, clear_flee = 0;
+    for (const Row& r : rows) clear_fight += r.truth.gain > 2 * r.truth.error, clear_flee += r.truth.gain < -2 * r.truth.error;
+    std::printf("%zu flee choices, judged by %d rollouts to horizon %d (battle played by %s)\n", rows.size(), reference, reference_horizon,
+                mode == 1 ? "the quick players" : "the battle AI");
+    std::printf("  standing is clearly better (2 SE) for fighting in %d, for fleeing in %d\n", clear_fight, clear_flee);
+    std::printf("  rule                  fights  agrees  loss per choice (thousandths of standing)  on the clear ones: agrees\n");
+    for (int m = 0; m < 4; ++m) {
+        int fights = 0, agree = 0, clear = 0, clear_agree = 0;
+        double loss = 0, loss2 = 0;
+        for (const Row& r : rows) {
+            const double g = r.truth.gain;
+            fights += r.fight[m];
+            agree += r.fight[m] == (g > 0);
+            const double l = r.fight[m] ? std::max(0.0, -g) : std::max(0.0, g);
+            loss += l, loss2 += l * l;
+            if (std::abs(g) > 2 * r.truth.error) ++clear, clear_agree += r.fight[m] == (g > 0);
+        }
+        const double n = static_cast<double>(rows.size()), mean = loss / n;
+        std::printf("  %-20s  %5.1f%%  %5.1f%%  %6.2f +- %.2f  %5.1f%%\n", names[m], 100.0 * fights / n, 100.0 * agree / n, 1000 * mean,
+                    1000 * std::sqrt(std::max(0.0, loss2 / n - mean * mean) / n), clear ? 100.0 * clear_agree / clear : 0.0);
+    }
+    // Where the quick estimate gives the defence no chance: does fighting still pay?
+    int hopeless = 0, hopeless_fight = 0;
+    double hopeless_gain = 0;
+    for (const Row& r : rows)
+        if (r.attacker_wins > 0.95) ++hopeless, hopeless_fight += r.truth.gain > 0, hopeless_gain += r.truth.gain;
+    if (hopeless)
+        std::printf("  quick estimate gives the attacker >95%%: %d choices, fighting better in %d, mean gain of fighting %.2f thousandths\n", hopeless,
+                    hopeless_fight, 1000 * hopeless_gain / hopeless);
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -163,6 +242,9 @@ int main(int argc, char** argv) {
     bool first_six = false;
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_battles;  // file: the setup of every battle fought, for battle_gen --setups
+    std::string record_flee;  // file: every flee choice met, as raw GameStates, for --flee-eval
+    std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
+    int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     MasterAiConfig trial;  // what the +x players use
@@ -191,6 +273,11 @@ int main(int argc, char** argv) {
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
         else if (arg == "--record-battles") record_battles = next();
+        else if (arg == "--record-flee") record_flee = next();
+        else if (arg == "--flee-eval") flee_eval = next();
+        else if (arg == "--eval-rollouts") eval_rollouts = std::atoi(next().c_str());
+        else if (arg == "--eval-mode") eval_mode = std::atoi(next().c_str());  // the reference's battles: 2 the battle AI, 1 the quick players
+        else if (arg == "--eval-horizon") eval_horizon = std::atoi(next().c_str());  // the reference's horizon (default: --horizon)
         else if (arg == "--net") other_net = load_net_weights(next());
         else if (arg == "--opening-log") opening_log = next();
         else if (arg == "--o-first-six") first_six = true;  // seat g % n's first roll is a 6 (and its plan for one is measured)
@@ -255,6 +342,7 @@ int main(int argc, char** argv) {
     const auto estimator = std::make_shared<BattleEstimator>(playouts);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon);
     const auto model = std::make_shared<BattleEstimator>(0);
+    if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     std::FILE* rows = record.empty() ? nullptr : std::fopen(record.c_str(), "w");
@@ -262,6 +350,7 @@ int main(int argc, char** argv) {
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
+    std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
     std::FILE* opening_file = opening_log.empty() ? nullptr : std::fopen(opening_log.c_str(), "w");
     if (opening_file)
         std::fputs("game\tplayer\ttower\ttowers\tforced\tplan\tsplit\troll1\tmulligan\troll\ttele\ttele_land\ttele_terrain\t"
@@ -326,6 +415,7 @@ int main(int argc, char** argv) {
             int net_recorded = 0;
             std::vector<std::uint8_t> reaches;
             std::string battle_rows;  // --record-battles
+            std::vector<GameState> flee_states;  // --record-flee
             NetPosition np;
             while (s.stage != Stage::Over && s.turn <= turn_limit) {
                 // One turn in three: positions a turn apart are nearly the same.
@@ -394,6 +484,7 @@ int main(int argc, char** argv) {
                     ++differ_seen[round];
                     if (top(a0) != top(a1)) ++differ_other[round];
                 }
+                if (flee_file && s.stage == Stage::Flee) flee_states.push_back(s);
                 GameAction a = seat.ai->choose(s);
                 const bool masterboard = s.stage != Stage::Battle && s.stage != Stage::Setup;
                 if (seat.type == "random" && masterboard) {
@@ -471,6 +562,10 @@ int main(int argc, char** argv) {
                 std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
             }
+            if (flee_file && !flee_states.empty()) {
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                std::fwrite(flee_states.data(), sizeof(GameState), flee_states.size(), flee_file);
+            }
             if (battles_file && !battle_rows.empty()) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 std::fputs(battle_rows.c_str(), battles_file);
@@ -497,6 +592,7 @@ int main(int argc, char** argv) {
     }
     if (rows) std::fclose(rows);
     if (battles_file) std::fclose(battles_file);
+    if (flee_file) std::fclose(flee_file);
     if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
