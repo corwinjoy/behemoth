@@ -43,7 +43,6 @@ struct Seat {
     int ai_six = -1;  // the first-turn-6 plan drawn for a +o player
     std::unique_ptr<MasterAi> ai;
     std::mt19937_64 rng;
-    std::vector<MoveRecord> moves;  // --record-moves: its lookahead decisions this game
 };
 
 std::string describe(const GameState& s, int legion) {
@@ -138,7 +137,6 @@ int main(int argc, char** argv) {
     for (int m = 0; m < 64; ++m) o_mulligans.push_back(m);
     bool first_six = false;
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
-    std::string record_moves;  // file for the move scorer's training rows (MoveRecord)
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     MasterAiConfig trial;  // what the +x players use
@@ -165,7 +163,6 @@ int main(int argc, char** argv) {
         else if (arg == "--explain") explain = next();
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
-        else if (arg == "--record-moves") record_moves = next();
         else if (arg == "--net") other_net = load_net_weights(next());
         else if (arg == "--opening-log") opening_log = next();
         else if (arg == "--o-first-six") first_six = true;  // seat g % n's first roll is a 6 (and its plan for one is measured)
@@ -190,10 +187,6 @@ int main(int argc, char** argv) {
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }
                 if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
-                if (key == "learned_moves") { trial.learned_moves = v != 0; continue; }
-                if (key == "split_height") { trial.split_height = static_cast<int>(v); continue; }
-                if (key == "split_off") { trial.split_off = static_cast<int>(v); continue; }
-                if (key == "temperature") { trial.temperature = v; continue; }
                 if (!field) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
@@ -207,7 +200,6 @@ int main(int argc, char** argv) {
                                  "                [--explain FILE.state]  (what the lookahead makes of a position saved by the GUI's Snapshot)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
-                                 "                [--record-moves FILE]  (every lookahead move decision: each candidate's features and rollout gain)\n"
                                  "                [--net FILE]  (the network +n players judge by)\n");
             return 2;
         }
@@ -228,8 +220,6 @@ int main(int argc, char** argv) {
     std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
-    std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen(record_moves.c_str(), "wb");
-    std::uint32_t move_groups = 0;  // under rows_mutex
     std::FILE* opening_file = opening_log.empty() ? nullptr : std::fopen(opening_log.c_str(), "w");
     if (opening_file)
         std::fputs("game\tplayer\ttower\ttowers\tforced\tplan\tsplit\troll1\tmulligan\troll\ttele\ttele_land\ttele_terrain\t"
@@ -266,7 +256,6 @@ int main(int argc, char** argv) {
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
-                if (moves_file) seat.ai->move_log = &seat.moves;
                 seat.rng.seed(config.seed);
             }
             bool any_hidden = false;
@@ -413,15 +402,6 @@ int main(int argc, char** argv) {
                 std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
             }
-            if (moves_file) {
-                const std::lock_guard<std::mutex> lock(rows_mutex);
-                for (Seat& seat : seats) {
-                    std::uint32_t groups = 0;
-                    for (MoveRecord& r : seat.moves) groups = std::max(groups, r.group + 1), r.group += move_groups;
-                    std::fwrite(seat.moves.data(), sizeof(MoveRecord), seat.moves.size(), moves_file);
-                    move_groups += groups;
-                }
-            }
             if (rows && s.stage == Stage::Over && s.winner >= 0) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 for (const auto& row : seen) {
@@ -437,7 +417,6 @@ int main(int argc, char** argv) {
     for (std::thread& t : pool) t.join();
     if (rows) std::fclose(rows);
     if (opening_file) std::fclose(opening_file);
-    if (moves_file) std::fclose(moves_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 

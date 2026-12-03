@@ -620,6 +620,48 @@ shedding two or three creatures from any legion of five or more - no better
 than the fixed rule (41.5% against 43.0%), probably because a split pays
 off beyond the horizon.
 
+*Better play inside the rollouts (December 2026).* Every player in a
+rollout follows the one-turn planner. Four ways of changing that were
+measured; none is kept (code in commit 3d16f75, reverted).
+
+- *A learned move scorer.* `game_sim --record-moves` logged 1.37 million
+  lookahead decisions from 6,000 games (three lookahead players, 16
+  rollouts): for every candidate, 27 numbers about the move - the parts of
+  the planner's score, the legion, the game, and what the move puts in reach
+  (enemy worth it could attack next turn, enemies that could attack it) -
+  and how much better than the planner's choice its rollouts came out. On
+  average the planner's choice is the best candidate (the next-ranked move
+  is 1.2 points of standing worse, ending the move 3.4); in about 16% of
+  decisions some candidate is better by two standard errors. A small
+  network (27-64-64-1) fitted to the differences picks moves worth +0.001
+  of standing per decision over the planner's, on held-out decisions; more
+  width or epochs did not move that. As a player on its own (no rollouts)
+  it is clearly stronger: 38.7% of 6,000 games against two planners (+5.4 ±
+  0.6). As the rollout policy, against a planner-rollout lookahead and a
+  planner (16 rollouts, 12,000 games): 42.7% against 44.7%, −1.9 ± 0.9,
+  and a quarter slower.
+- *The network as a one-ply judge of moves*, the planner's attacks kept:
+  8.8% as a player against two planners; 28.3% when it also stops where the
+  planner stops. A position half-way through a turn, with musters and
+  battles still to come, is not what the network was trained to judge.
+- *Drawn moves*, weight exp(value / T) over the planner's best twelve and
+  ending the move, the draws from the rollout's own streams so that
+  candidates stay paired: T = 3 costs a player on its own nothing (32.8%),
+  but as the rollout policy loses 4.0 ± 1.7 points (41.5% against 45.5%).
+- *Other split rules*, played by the planner itself (12,000 games each
+  against two planners on the rule): splitting a legion of six, 19.5%;
+  shedding three from seven, 25.1%; both, 13.0%; splitting at five, 10.5%;
+  never splitting, 2.5%. The rule (a seven sheds its cheapest pair) is
+  well ahead of each.
+
+What the rollout policy needs is not strength. A stronger policy for every
+player in the rollouts, or a noisier one, judges the root's candidates
+worse; the planner's errors seem to fall evenly on the candidates and
+cancel in the paired differences, and the learned scorer's do not (in
+Monte Carlo search this is known as simulation balancing). Better root
+decisions now look likelier to come from elsewhere: more rollouts with
+depth, or a search that reaches a second decision.
+
 Cost: about 0.1 s per player-turn on one core at 8 rollouts; a network
 evaluation is about 0.3 ms.
 

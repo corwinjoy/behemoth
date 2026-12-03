@@ -12,8 +12,6 @@
 // average is made. Every candidate faces the same dice.
 #pragma once
 
-#include <array>
-#include <cstdint>
 #include <memory>
 #include <random>
 #include <utility>
@@ -67,26 +65,7 @@ struct MasterAiConfig {
     bool redraw = true;        // hidden: each rollout on a draw of its own of what cannot be seen (else one a turn; DESIGN.md 6.7)
     bool policy_opening = true;  // false: the opening before the study (Titan with two Centaurs and an Ogre,
                                  // no mulligan, a 6 like any other roll) - for comparison
-    int split_height = 7;      // the smallest legion that splits
-    int split_off = 2;         // how many creatures it sheds
-    bool learned_moves = false;  // moves among the planner's best few chosen by the learned scorer (ai/move_policy.h)
-                                 // instead of the planner's own score; with rollouts, by the players in them
-    double temperature = 0;    // > 0: the planner draws its move among its best few, weight exp(value / temperature);
-                               // with rollouts, the players in them do
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
-};
-
-// What the planner knows about one move, for the learned scorer: the parts
-// of its own score and a little about the legion and the game. Ending the
-// move is a row with only `done` and the game's part set.
-inline constexpr int kMoveFeatures = 27;
-using MoveFeatures = std::array<float, kMoveFeatures>;
-// One candidate of one lookahead decision (game_sim --record-moves): how
-// much better than the planner's own choice its rollouts came out.
-struct MoveRecord {
-    std::uint32_t group;
-    float gain, error;
-    MoveFeatures f;
 };
 
 // What a player's standing is judged from (train/standing_model.py fits the
@@ -115,15 +94,11 @@ public:
 
     // The planner's view of the moves on offer, best first, with what each
     // gains over the legion staying put (for hints; choose() may look further).
-    // `features`, if given, gets each ranked move's features, in the same order.
-    void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out,
-                    std::vector<MoveFeatures>* features = nullptr);
+    void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
     const BattleAi& battle_ai() const { return battle_; }
     // For hints, in the movement phase: the best move for one legion, by the
     // same lookahead as choose(). False if it is best left where it is.
     bool best_move_for(const GameState& s, int legion, GameAction& out);
-    // If set, every move decision made by rollout is appended here.
-    std::vector<MoveRecord>* move_log = nullptr;
 
 private:
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
@@ -134,8 +109,7 @@ private:
     bool should_flee(const GameState& s);
     double judge(const GameState& s, int player) const;
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
-    // `gains`, if given, gets each position's mean gain over the first and its standard error.
-    std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<std::pair<double, double>>* gains = nullptr);
+    std::size_t best_position(const std::vector<GameState>& afters, int me);
     double rollout(GameState s, int me, std::uint64_t seed);
     Stakes stakes(const GameState& s) const;
 
@@ -147,7 +121,6 @@ private:
     std::unique_ptr<MasterAi> policy_;
     const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout
-    std::uint32_t logged_ = 0;  // decisions in move_log
 };
 
 }  // namespace bh
