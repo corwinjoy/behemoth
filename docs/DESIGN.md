@@ -662,9 +662,9 @@ Monte Carlo search this is known as simulation balancing). Better root
 decisions now look likelier to come from elsewhere: more rollouts with
 depth, or a search that reaches a second decision.
 
-Cost: about 80 ms of processor time per player-turn at 16 rollouts, open
+Cost: about 70 ms of processor time per player-turn at 16 rollouts, open
 or hidden (December 2026, after the work below); a network evaluation of a
-13-legion position is about 0.12 ms.
+13-legion position is about 0.06 ms.
 
 *Making the lookahead cheaper (December 2026).* Profiled with gprof (perf
 is not open to users on the build machine) on three-player lookahead games
@@ -683,7 +683,9 @@ game logs compared) unless marked:
 | A cube instead of `pow(x, 3.0)`; move generation skips lands with no engagement; the exposure loop over enemy legions only | 1.2x |
 | The part of a rollout before its first roll or battle - the rest of the mover's turn - played once per candidate instead of once per rollout (open games only: hidden ones imagine the unseen differently in each rollout) | 1.1x |
 | *Racing* (`race`, changes play): after half and after three quarters of its rollouts, a candidate stops once its mean gain plus two standard errors is below the best so far; it could no longer be chosen except by luck | 1.3x |
-| After | 81.5 ms (hidden games: 225 to 85.6 ms) |
+| The planner works out once per decision each legion's worth, its best recruit on each terrain and the enemy on each land; move generation works out where legions stand once per call, and reuses whether each legion can move to decide whether the player may stop | 1.1x |
+| The network keeps its answers in registers, 48 at a time, while the inputs add up, instead of loading and storing every answer for every input | 1.06x |
+| After | 69.3 ms (hidden games: 225 to 72.4 ms) |
 
 Racing, measured against the lookahead without it and a planner, 9,000
 three-player games each: open games 43.8% against 43.6% (+0.2 ± 1.0);
@@ -691,21 +693,23 @@ hidden games 42.4% against 42.6%; at one standard error instead of two,
 43.7% against 44.1%, for a little more speed. It is on, at two. Compiling
 for the machine's own instruction set (AVX2, FMA) bought nothing.
 
-Where the time goes now: the planner inside the rollouts about half (its
-own arithmetic a third; finding enemy reach 7%), the network a quarter,
-generating legal moves a sixth, the battle model 5%.
+Where the time goes now, roughly: the planner inside the rollouts a little
+under half, the network a quarter, generating legal moves a seventh, the
+battle model 5%.
 
 *A GPU?* Not for the search as it is. Only the network could go to a GPU -
 the planner and the rules are branchy, small-state code, one game per
 thread - so the gain is bounded by the network's quarter of the time: 1.4x
 at the very most, less the cost of sending positions over and waiting for
-them, and the AI would then need a GPU and a GPU runtime to run at all. The
-same quarter could be taken on the processor by batching instead: all the
-positions a decision's rollouts end in (about 200) through the network
-together, as a few matrix products rather than one small product per
-legion per position; one evaluation now runs at about 4 billion
-multiply-adds a second, well short of what a core can do on batched
-matrices. Where a GPU does pay is in training, as now, and in what a
+them, and the AI would then need a GPU and a GPU runtime to run at all. Nor does
+batching help on the processor: a forward pass over many positions at
+once, every legion of every position through each matrix together
+(written and checked to give exactly the same answers), was no faster -
+the network's matrices fit in the core's caches, so sharing them between
+positions saves nothing; the time is the arithmetic and the loads and
+stores around it, which keeping answers in registers addressed. Wider
+vector instructions (AVX2 with FMA) make the network alone about 1.3x
+faster and the whole player no faster. Where a GPU does pay is in training, as now, and in what a
 better network could buy: a judge good enough to stop rollouts sooner (at
 two turns instead of three it cost two points with this network, §6.5)
 would make every rollout cheaper, and a much larger network is only
