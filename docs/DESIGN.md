@@ -615,6 +615,26 @@ the missing long-term play (blocking, holding the centre) is not simply a
 matter of looking further with this rollout policy; the cheaper levers are
 more candidates and a better judge at a short horizon.
 
+*Depth and rollouts again, after the speed work (December 2026).* Each
+setting against the default lookahead (three turns, 16 rollouts) and a
+planner, 9,000 three-player games a cell (the difference's standard error
+is about 1.0); below it, the cost in processor time per player-turn:
+
+| Turns ahead | 16 rollouts | 32 | 64 |
+|---|---|---|---|
+| 3 | (default; 70 ms) | +5.2 (148 ms) | +6.4 (269 ms) |
+| 4 | −0.3 (86 ms) | +4.3 (179 ms) | **+8.9** (376 ms) |
+| 6 | −5.2 (127 ms) | +2.4 (265 ms) | +6.1 (523 ms) |
+| 9 | | | +3.2 (761 ms) |
+
+The same story as before, with numbers to spare now: depth needs rollouts
+to pay for its noise. Four turns ahead is worth having from 64 rollouts on,
+and six and nine are still noisier than they are wise. Doubling rollouts at
+three turns is the best buy for the time (+5.2 for twice the cost). For
+self-play, where a million turns are played, the default stays three and 16;
+for play against people, where half a second a turn is nothing,
+`MasterAiConfig::strong()` is four and 64, and the GUI uses it.
+
 Tried and dropped: choosing splits by rollout, from the best way of
 shedding two or three creatures from any legion of five or more - no better
 than the fixed rule (41.5% against 43.0%), probably because a split pays
