@@ -121,9 +121,12 @@ public:
         for (std::size_t p = 0; p < t.size(); ++p) {
             bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
             config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + p;
+            // Sees what a player sees: its own legions, and of the others what the rules have shown.
+            config.hidden = true;
+            config.me = static_cast<int>(p);
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
-        undo_.clear();
+        clear_undo();
         tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
     }
@@ -173,7 +176,7 @@ public:
             config.battle.seed = config.seed;
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
-        undo_.clear();
+        clear_undo();
         tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
         return true;
@@ -353,6 +356,7 @@ public:
     // what cannot be seen, weighted by how players split.
     void learn(const bh::GameState& before, const bh::GameAction& a) {
         tracker_.observe(before, a, state_);
+        for (auto& ai : ais_) ai->observe(before, a, state_);
         estimate();
     }
     void estimate() {
@@ -459,8 +463,11 @@ public:
     // Taking moves back. The caller remembers the position before any action
     // it may want to undo, and forgets them all once the dice or another
     // player have been involved.
-    void push_undo() { undo_.push_back(state_), undo_known_.push_back(tracker_); }
-    void clear_undo() { undo_.clear(), undo_known_.clear(); }
+    void push_undo() {
+        undo_.push_back(state_), undo_known_.push_back(tracker_);
+        for (const auto& ai : ais_) undo_ai_known_.push_back(ai->known());
+    }
+    void clear_undo() { undo_.clear(), undo_known_.clear(), undo_ai_known_.clear(); }
     int undo_depth() const { return static_cast<int>(undo_.size()); }
     void undo() {
         ERR_FAIL_COND(undo_.empty());
@@ -468,6 +475,10 @@ public:
         tracker_ = undo_known_.back();
         undo_.pop_back();
         undo_known_.pop_back();
+        for (std::size_t p = ais_.size(); p-- > 0;) {  // pushed in seat order
+            ais_[p]->set_known(undo_ai_known_.back());
+            undo_ai_known_.pop_back();
+        }
         estimate();
     }
 
@@ -616,6 +627,7 @@ private:
     bh::LegionTracker tracker_;  // what everyone has seen of each legion
     std::array<bh::Counts, bh::kMaxLegions> guess_{};  // seen plus the likeliest rest
     std::vector<bh::LegionTracker> undo_known_;
+    std::vector<bh::LegionTracker> undo_ai_known_;  // each AI's, ais_.size() per undo step
     std::vector<bh::GameAction> actions_;
     std::mt19937_64 rng_;
     std::shared_ptr<bh::BattleEstimator> estimator_;

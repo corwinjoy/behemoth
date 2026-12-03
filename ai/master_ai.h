@@ -117,6 +117,9 @@ public:
     void observe(const GameState& before, const GameAction& a, const GameState& after) {
         if (config_.hidden) tracker_.observe(before, a, after);
     }
+    // What a hidden AI knows, to keep and put back when moves are taken back.
+    const LegionTracker& known() const { return tracker_; }
+    void set_known(const LegionTracker& known) { tracker_ = known; }
 
     // The planner's view of the moves on offer, best first, with what each
     // gains over the legion staying put (for hints; choose() may look further).
