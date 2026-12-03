@@ -262,9 +262,37 @@ applied to an attacking Titan, where it lost 6% of battles to the clock.
 What remains is mostly honest: when the attacker with its Angel is the
 stronger side, the guards die and the Titan with them.
 
+**Tuning the evaluation weights** (December 2026). The eight weights are
+`BattleWeights` in the config; `battle_lab --compare --xw` gives one player
+other weights, and `--setups` plays the battles of real games (recorded by
+`game_sim --record-battles`, 338,000 of them from light-player games).
+One weight at a time, one-ply players, 3,000 such battles each way (outcome
+score, standard error about 1):
+
+| Weight (was) | Effect |
+|---|---|
+| `threat` (0.35) | lower better, down to 0: +17 |
+| `healthy` (0.6) | lower better, down to 0: +10 |
+| `titan_danger` (600) | best near 300: +3 |
+| `titan_exposure` (3000) | higher slightly better: +1 |
+| `kill_points`, `elevation`, `native_ground`, `depth` | nothing within noise, 0 to 2x |
+
+Together, `healthy` 0 and `threat` 0 gave +24 on held-out battles - and in
+whole games (one seat, 9,000 games against a default seat and a planner)
+lost by 4.0 points. Without `threat` the player keeps more material but
+stops looking at what the enemy can reach next, and in a game, where the
+legions are worth more than their material, that costs. The battle test
+proposes; only games decide. In games: `healthy` 0 with `threat` 0.2, +3.3
+open and +3.5 hidden; `threat` 0.2 alone +1.7; `healthy` 0 alone +4.4 open
+and +2.8 hidden. Adopted: `healthy` = 0 - a unit is worth its remaining
+health, with no share kept whatever its wounds. One visible effect: a weak
+attacker with an Angel to summon now commits against a strong Titan legion
+instead of waiting out the clock (99% time losses before), and wins about
+one in ten; the defender's guard is unchanged.
+
 Still open: the playout policy is the one-ply player, so the deep planner
-inherits its blind spots; a concede action; tuning the hand-set evaluation
-weights by paired play (`battle_lab --compare`).
+inherits its blind spots; a concede action; tuning the weights in games
+directly rather than through the battle test.
 
 ### 6.3 Battle-outcome estimator (the battle AI's public face)
 

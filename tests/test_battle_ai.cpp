@@ -190,16 +190,19 @@ TEST_CASE("stakes: of two like targets, the one worth more to its owner is struc
 TEST_CASE("a strong legion keeps its Titan from a weak attacker that can summon an Angel") {
     // The Angel flies, and beside a power-6 Titan it kills it more often
     // than not: the Titan must leave it no hex to land on. Before the AI
-    // guarded for this the Titan survived 3 of these battles in 10.
+    // guarded for this the Titan survived 3 of these battles in 10. (Since
+    // wounds count fully against a unit's worth, the attacker commits
+    // instead of waiting for the clock and the Titan survives 85-89 in
+    // 100; with the old weights 99, nearly all of them time losses.)
     BattleSetup setup;
     setup.attacker_side = EntrySide::Left;
     setup.attacker = {C::Lion, C::Lion, C::Centaur, C::Centaur, C::Ogre};
     setup.defender = {C::Titan, C::Troll, C::Troll, C::Lion, C::Lion, C::Ogre, C::Ogre};
     setup.summon_angel = true;
     int survived = 0;
-    const int games = 40;
+    const int games = 100;
     for (int g = 0; g < games; ++g) survived += !result(play(setup, true, true, 900 + static_cast<std::uint64_t>(g))).defender_eliminated;
-    CHECK(survived >= games * 9 / 10);
+    CHECK(survived >= games * 8 / 10);
 }
 
 TEST_CASE("AI against itself always finishes, on every terrain") {

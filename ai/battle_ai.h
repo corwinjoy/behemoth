@@ -40,7 +40,7 @@ struct Stakes {
 
 // The evaluation's hand-set weights (ai/battle_ai.cpp says what each is).
 struct BattleWeights {
-    double healthy = 0.6;
+    double healthy = 0;  // was 0.6: +4.4 open, +2.8 hidden in games (DESIGN.md 6.2)
     double kill_points = 0.5;
     double threat = 0.35;
     double elevation = 1.0;

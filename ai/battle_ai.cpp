@@ -10,8 +10,8 @@ namespace bh {
 namespace {
 
 // --- evaluation weights -----------------------------------------------------
-// ponytail: hand-set constants. Tune by ladder (DESIGN.md 6.3b) once the
-// scenario suite exists; replace with a learned evaluation in M8.
+// Hand-set, then tuned by paired battles and confirmed in whole games
+// (DESIGN.md 6.2); the values are BattleWeights' defaults (ai/battle_ai.h).
 
 // healthy         share of a unit's worth that does not depend on its wounds
 // kill_points     how much of a dead enemy's value counts as points in the bank
