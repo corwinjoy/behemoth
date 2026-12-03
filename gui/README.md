@@ -63,17 +63,21 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   a legion selected, each land it can move to shows what it could muster on
   arriving (the best two; nothing if it has to fight first).
 - **Keys**: Space or Enter presses the gold button - the step that moves
-  the game on (end movement, finish a maneuver, clear the strikes); Escape
+  the game on (end movement, end a maneuver, clear the strikes, make the
+  split set up in the editor), or with AI hints on the AI's suggestion when
+  it is one of the buttons; Escape
   drops the selection; Ctrl+Z takes the last move back; H turns AI hints on
-  and off; M, when mustering, has every legion take the strongest creature
-  on offer (each can still be undone).
+  and off; M, when mustering, musters for every legion at once - the
+  strongest creature on offer, or with AI hints on what the AI would
+  muster (each can still be undone). Starting a new game over one in
+  progress asks first.
 - **Taking moves back**: splits, moves and musters can be undone ("Undo
   last", "Undo all") until the phase is ended. Ending movement asks for
   confirmation and says which legions moved and where the attacks are;
   battles come next, then mustering.
 - **Muster trees**: hover over a land and its terrain's tree appears below
   it - each creature and how many of the one before it muster it. The
-  "Musters" button shows the whole chart over the board's corner.
+  "Muster chart" button shows the whole chart over the board's corner.
 - **The board** uses the terrain pictures of the printed board, without the names
   (Colossus' artwork) on the terrain colours. Signs sit on the borders in
   white: an arrow points the way, three arrows are three, a half ring is an

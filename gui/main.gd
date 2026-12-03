@@ -107,6 +107,7 @@ const PANEL := Color("211c18")   # the player's side of it
 const IVORY := Color("ece3cf")
 const GOLD := Color("d6a53a")
 var serif: SystemFont
+var split_ready := false       # the split editor holds a split that can be made: that is the next step
 var primary := Callable()      # what Space does now: the button that moves the game on
 var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
@@ -183,7 +184,12 @@ func _ready() -> void:
 	setup.add_child(mode_box)
 	var start := Button.new()
 	start.text = "New game"
-	start.pressed.connect(_new_game)
+	start.pressed.connect(func() -> void:
+		# A game under way is not thrown away by one stray click.
+		if state.is_empty() or state["stage"] == "Over" or int(state["turn"]) <= 1 or lab or not humans.has(true):
+			_new_game()
+		else:
+			_ask("Start a new game?", "Start a new game", "Keep playing", "The game in progress (turn %d) will be lost." % int(state["turn"]), _new_game))
 	setup.add_child(start)
 	var lab_button := Button.new()
 	lab_button.text = "Battle simulator"
@@ -194,7 +200,7 @@ func _ready() -> void:
 	setup2.add_child(lab_button)
 	_build_lab_dialog()
 	var chart_button := Button.new()
-	chart_button.text = "Musters"
+	chart_button.text = "Muster chart"
 	chart_button.tooltip_text = "Show or hide the muster chart"
 	chart_button.pressed.connect(func() -> void:
 		chart_wanted = not chart_wanted
@@ -229,7 +235,7 @@ func _ready() -> void:
 	panel.add_child(options)
 	options.add_child(open_box)
 	var snap := Button.new()
-	snap.text = "Snapshot"
+	snap.text = "Save snapshot"
 	snap.tooltip_text = "Save this position - a picture, the state and the log - to report a questionable move"
 	snap.pressed.connect(_snapshot)
 	setup2.add_child(snap)
@@ -368,7 +374,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _build_lab_dialog() -> void:
 	lab_dialog = AcceptDialog.new()
 	lab_dialog.title = "Battle simulator"
-	lab_dialog.ok_button_text = "Fight"
+	lab_dialog.ok_button_text = "Fight this battle"
+	_gold(lab_dialog.get_ok_button())
 	lab_dialog.min_size = Vector2(1190, 600)
 	var box := VBoxContainer.new()
 	lab_dialog.add_child(box)
@@ -861,19 +868,24 @@ func _apply(index: int) -> void:
 	_refresh()
 
 
-# Every legion that can muster takes the strongest creature on offer - the
-# usual choice. The phase is not ended: each muster can still be taken back.
+# Musters for every legion at once. With AI hints on, the musters the AI
+# would make (it may leave a legion as it is); without, the strongest creature
+# on offer for each. The phase is not ended: each muster can still be taken back.
 func _muster_all() -> void:
 	for guard in 24:
 		if state.is_empty() or state["stage"] != "Muster" or not _human_to_act():
 			return
 		var best := -1
-		for i in actions.size():
-			var a: Dictionary = actions[i]
-			if a["kind"] != "Muster":
-				continue
-			if best < 0 or (int(a["legion"]) == int(actions[best]["legion"]) and int(a.get("worth", -1)) > int(actions[best].get("worth", -1))):
-				best = i
+		if hints_box.button_pressed:
+			if hint >= 0 and actions[hint]["kind"] == "Muster":
+				best = hint
+		else:
+			for i in actions.size():
+				var a: Dictionary = actions[i]
+				if a["kind"] != "Muster":
+					continue
+				if best < 0 or (int(a["legion"]) == int(actions[best]["legion"]) and int(a.get("worth", -1)) > int(actions[best].get("worth", -1))):
+					best = i
 		if best < 0:
 			return
 		_deselect()
@@ -985,15 +997,17 @@ func _build_split_editor() -> void:
 	var go := Button.new()
 	go.text = "Divide like this" if setup else "Split off the new legion"
 	go.disabled = index < 0
+	split_ready = index >= 0
 	if index >= 0:
 		go.pressed.connect(_apply.bind(index))
-	elif setup:
-		go.text = "Each lord needs three creatures"
-	elif split_go.is_empty():
-		go.text = "Move creatures to the new legion"
-	else:
-		go.text = "Not allowed: each legion needs at least two"
+		_primary(go, _apply.bind(index))
 	buttons.add_child(go)
+	if index < 0:  # why not yet
+		var why := Label.new()
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.modulate = Color(1, 1, 1, 0.7)
+		why.text = "Each lord needs three creatures with it." if setup else ("Move creatures to the new legion first." if split_go.is_empty() else "Each legion needs at least two creatures, and the new one no more than the old.")
+		buttons.add_child(why)
 
 
 # What is about to be fought: both legions, the ground, the stakes and the odds.
@@ -1078,7 +1092,7 @@ func _press(index: int) -> void:
 				text += "\nLegion in %s: %d high%s" % [str(board.lands[int(l["land"])]["label"]), int(l["height"]),
 					" - full, it cannot muster" if int(l["height"]) >= 7 else ""]
 		text += "\n\nSplits cannot be taken back after this."
-		_ask("Finish splitting?", "Finish splitting", "Keep splitting", text, index)
+		_ask("End splitting?", "End splitting", "Keep splitting", text, _apply.bind(index))
 		return
 	if actions[index]["kind"] != "DoneMoving" or not confirm_moves:
 		_apply(index)
@@ -1105,10 +1119,10 @@ func _press(index: int) -> void:
 	else:
 		text += "\nNo attacks - mustering comes next."
 	text += "\n\nMoves cannot be taken back after this."
-	_ask("End movement?", "End movement", "Keep moving", text, index)
+	_ask("End movement?", "End movement", "Keep moving", text, _apply.bind(index))
 
 
-func _ask(title: String, yes: String, no: String, text: String, index: int) -> void:
+func _ask(title: String, yes: String, no: String, text: String, action: Callable) -> void:
 	confirm.title = title
 	# As in the panel: the gold button goes on and Space presses it; Escape goes back.
 	confirm.ok_button_text = yes + "   (Space)"
@@ -1117,7 +1131,7 @@ func _ask(title: String, yes: String, no: String, text: String, index: int) -> v
 	confirm.dialog_text = text
 	for c in confirm.confirmed.get_connections():
 		confirm.confirmed.disconnect(c["callable"])
-	confirm.confirmed.connect(_apply.bind(index), CONNECT_ONE_SHOT)
+	confirm.confirmed.connect(action, CONNECT_ONE_SHOT)
 	confirm.popup_centered()
 	confirm.get_ok_button().grab_focus()
 
@@ -1456,6 +1470,7 @@ func _update_panel() -> void:
 		var again := Button.new()
 		again.text = "Fight it again"
 		again.pressed.connect(func() -> void: _start_battle(lab_last, lab_who))
+		_primary(again, func() -> void: _start_battle(lab_last, lab_who))
 		buttons.add_child(again)
 		var other := Button.new()
 		other.text = "Choose another battle"
@@ -1463,7 +1478,7 @@ func _update_panel() -> void:
 		buttons.add_child(other)
 	if strikes_held:
 		var ok := Button.new()
-		ok.text = "Continue - clear the strikes"
+		ok.text = "Clear the strikes"
 		ok.pressed.connect(_dismiss_strikes)
 		_primary(ok, _dismiss_strikes)
 		buttons.add_child(ok)
@@ -1474,7 +1489,7 @@ func _update_panel() -> void:
 		buttons.add_child(note)
 		mine = false  # nothing else until then
 		shown = []
-	if mine:
+	if mine and _hint() != "":
 		var help := Label.new()
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		help.text = _hint()
@@ -1520,8 +1535,8 @@ func _update_panel() -> void:
 		buttons.add_child(advice)
 	if mine and state["stage"] == "Muster" and actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"):
 		var all_button := Button.new()
-		all_button.text = "Muster the strongest for every legion   (M)"
-		all_button.tooltip_text = "Each legion that can muster takes the strongest creature on offer. Each can be undone until you finish."
+		all_button.text = ("Muster as the AI suggests, every legion   (M)" if hints_box.button_pressed else "Muster the strongest for every legion   (M)")
+		all_button.tooltip_text = "With AI hints on: the musters the AI would make. Without: the strongest creature on offer for each legion. Each can be undone until you end mustering."
 		all_button.pressed.connect(_muster_all)
 		buttons.add_child(all_button)
 	# Musters: the strongest first - mustering up is the usual choice.
@@ -1529,20 +1544,20 @@ func _update_panel() -> void:
 		var wx := int(actions[x].get("worth", -1))
 		var wy := int(actions[y].get("worth", -1))
 		return wx > wy if wx != wy else x < y)
+	split_ready = false
 	if mine and (state["stage"] == "Setup" or (state["stage"] == "Split" and selected_legion >= 0)):
 		_build_split_editor()
 	else:
 		split_of = -1
 	for i in shown:
 		var button := Button.new()
-		button.text = actions[i]["text"]
-		if actions[i]["kind"] == "DoneSplitting":
-			button.text = "Finish splitting - all legions"
+		button.text = _label(i)
 		if i == hint:
 			button.text = "★ " + button.text
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_press.bind(i))
-		if String(actions[i]["kind"]).begins_with("Done") or shown.size() == 1:
+		# Space takes the AI's suggestion when hints are on and it is one of
+		# these; otherwise the step that ends the phase, or the only choice.
+		if not split_ready and (i == hint or ((END_LABEL.has(actions[i]["kind"]) or shown.size() == 1) and not shown.has(hint))):
 			_primary(button, _press.bind(i))
 		buttons.add_child(button)
 	# After the buttons, so that the decision itself is never scrolled out of sight.
@@ -1555,7 +1570,7 @@ func _update_panel() -> void:
 		buttons.add_child(back)
 		if game.undo_depth() > 1:
 			var back_all := Button.new()
-			back_all.text = "Undo all (%d)" % game.undo_depth()
+			back_all.text = "Undo all %d" % game.undo_depth()
 			back_all.pressed.connect(_undo.bind(true))
 			buttons.add_child(back_all)
 	if mine and (selected_legion >= 0 or selected_unit >= 0 or not narrowed.is_empty()):
@@ -1570,11 +1585,19 @@ func _update_panel() -> void:
 	battle.queue_redraw()
 
 
+# What a button says. The steps that end a phase are all named alike.
+const END_LABEL := {"DoneSplitting": "End splitting", "DoneMoving": "End movement", "DoneMustering": "End mustering",
+	"DoneManeuver": "End maneuver", "DoneStrikes": "End strikes"}
+
+func _label(index: int) -> String:
+	return END_LABEL.get(actions[index]["kind"], actions[index]["text"])
+
+
 func _hint() -> String:
 	match String(state["stage"]):
-		"Split": return "Click a legion to split it. Each legion is split on its own; \"Finish splitting\" ends the phase for all of them, and splits can be undone until then."
+		"Split": return "Click a legion to split it. Each legion is split on its own; \"End splitting\" ends the phase for all of them, and splits can be undone until then."
 		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
-		"Muster": return "Click a legion that moved to muster for it, or press M to muster the strongest for all of them; then finish."
+		"Muster": return "Click a legion that moved to muster for it, or press M to muster for all of them; then end mustering."
 		"Battle":
 			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else "Click one of your creatures, then a hex outlined in yellow."
 	return ""

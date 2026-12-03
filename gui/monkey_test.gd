@@ -42,9 +42,17 @@ func _process(_delta: float) -> bool:
 				acc[l] = true
 				return acc, {}).size() if main.actions.size() > 1 else 0
 			var depth: int = main.game.undo_depth()
+			var plain := muster_alls % 2 == 1  # every other time without hints: the strongest for every legion
+			if plain:
+				main.hints_box.button_pressed = false
 			main._muster_all()
-			assert(main.game.undo_depth() == depth + could)
-			assert(not main.actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"))
+			if plain:
+				assert(main.game.undo_depth() == depth + could)
+				assert(not main.actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"))
+				main.hints_box.button_pressed = true
+			else:  # with hints the AI may leave a legion as it is, and then suggests ending
+				assert(main.game.undo_depth() <= depth + could)
+				assert(main.hint < 0 or main.actions[main.hint]["kind"] != "Muster")
 			muster_alls += 1
 			continue
 		if int(s["actor"]) < 0:
@@ -95,11 +103,11 @@ func _process(_delta: float) -> bool:
 			_press("Divide like this" if kind == "InitialSplit" else "Split off the new legion")
 		elif kind == "Muster" and s["stage"] == "Muster":
 			_select_legion(int(a["legion"]))
-			_press(a["text"])
+			_press(main._label(i))
 		elif kind == "DoneSplitting":
-			_press("Finish splitting - all legions")
+			_press("End splitting")
 		else:
-			_press(a["text"])
+			_press(main._label(i))
 		if _position() == before:
 			print("FAIL: clicking did not perform '%s' (%s) in stage %s" % [a["text"], kind, s["stage"]])
 			quit(1)
