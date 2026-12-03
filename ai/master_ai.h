@@ -81,6 +81,17 @@ struct MasterAiConfig {
     bool policy_opening = true;  // false: the opening before the study (Titan with two Centaurs and an Ogre,
                                  // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
+
+    // For play against people, where time is plentiful: four player-turns
+    // ahead, 64 rollouts (+8.9 points against the default lookahead of 3
+    // and 16 in three-player games, DESIGN.md 6.4; about 0.4 s of one core
+    // per turn). The defaults stay cheap for self-play.
+    static MasterAiConfig strong() {
+        MasterAiConfig c;
+        c.rollouts = 64;
+        c.horizon = 4;
+        return c;
+    }
 };
 
 // What a player's standing is judged from (train/standing_model.py fits the

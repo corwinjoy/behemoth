@@ -119,8 +119,7 @@ public:
         estimator_ = std::make_shared<bh::BattleEstimator>(12);
         ais_.clear();
         for (std::size_t p = 0; p < t.size(); ++p) {
-            bh::MasterAiConfig config;
-            config.rollouts = 8;  // lookahead: about a tenth of a second per turn
+            bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
             config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + p;
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
