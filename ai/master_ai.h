@@ -72,6 +72,9 @@ struct MasterAiConfig {
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)
     bool sampled_battles = true;   // a battle in a rollout that the estimator has played is settled as one of its playouts ended,
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
+    double policy_noise = 0;   // the one-turn planner (as rollout policy too) takes its second-best move this often (a probe)
+    int estimate_turns = 0;    // a battle in a rollout within this many player-turns of the start that the estimator has not
+                               // played is played by it then (cached), and settled as one of its playouts (under trial)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
@@ -103,7 +106,7 @@ struct MasterAiConfig {
     // for 2.25 times the time per game. The defaults stay cheap for self-play.
     static MasterAiConfig strong() {
         MasterAiConfig c;
-        c.rollouts = 64;
+        c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
         c.horizon = 4;
         c.battle = BattleAiConfig::deep();
         // A flee choice is decided by the lookahead, every rollout fighting the battle out

@@ -258,6 +258,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
         return z ^ (z >> 31);
     };
     std::vector<GameAction> actions;
+    const int first = s.turn;
     while (s.stage != Stage::Over && s.turn <= last) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
@@ -273,8 +274,10 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
                 quick.strike_depth = 0;
                 quick.maneuver_orderings = 2;
                 play_battle(s, rng, played_by_ == 2 ? config_.flee_player : quick);
-            } else if (!config_.sampled_battles || !replay_battle(s, *estimator_, rng)) {
-                sample_battle(s, rng);
+            } else {
+                if (config_.sampled_battles && s.turn < first + config_.estimate_turns)
+                    (*estimator_)(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)));
+                if (!config_.sampled_battles || !replay_battle(s, *estimator_, rng)) sample_battle(s, rng);
             }
         } else {
             apply(s, policy_->choose(s));
@@ -508,7 +511,12 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
         if (done && !planner_stops) candidates.push_back(*done);
         return best_by_rollout(s, candidates);
     }
-    if (!ranked.empty() && (ranked.front().first > 0 || !done)) return ranked.front().second;
+    if (!ranked.empty() && (ranked.front().first > 0 || !done)) {
+        // A rollout policy made worse on purpose, to measure what a better one is worth: the second choice.
+        if (config_.policy_noise > 0 && ranked.size() > 1 && std::uniform_real_distribution<double>(0, 1)(rng_) < config_.policy_noise)
+            return ranked[1].second;
+        return ranked.front().second;
+    }
     return done ? *done : actions.front();
 }
 

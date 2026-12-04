@@ -808,7 +808,23 @@ and six and nine are still noisier than they are wise. Doubling rollouts at
 three turns is the best buy for the time (+5.2 for twice the cost). For
 self-play, where a million turns are played, the default stays three and 16;
 for play against people, where half a second a turn is nothing,
-`MasterAiConfig::strong()` is four and 64, and the GUI uses it.
+`MasterAiConfig::strong()` is four turns, and the GUI uses it.
+
+Rollouts for `strong()`, measured again in December 2026 with every seat
+on the full `strong()` settings (`game_sim --strong`: four turns, deep
+battles, flee choices fought out, hidden contents). One seat at the count
+shown played two at 64, over 1,500 three-player games (±1.2):
+
+| Rollouts | That seat | The two at 64 |
+|---|---|---|
+| 32 | 29.0 | 35.1 / 33.2 |
+| 128 | **36.4** | 31.6 / 30.3 |
+| 256 | 35.3 | 30.5 / 32.2 |
+
+Two seats at 128 against one at 64 won 34.0 and 33.1 to 30.6. So
+`strong()` now runs 128 rollouts; 256 buys nothing more. At 64, a move decision
+in 21 positions from self-play took 0.49 s on average and 1.21 s at worst;
+at 128, about twice that.
 
 *Who fights the battles matters more than any of that.* One seat whose real
 battles are fought by the deep battle player (§6.2) instead of the one-ply
