@@ -623,8 +623,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
 }
 
 GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameAction>& actions) {
-    // Only a full legion splits: it sheds its two least valuable creatures,
-    // by preference a matched pair, and never the Titan. (Choosing among
+    // Only a full legion splits: it sheds two creatures, never the Titan: the
+    // least valuable, by preference a matched pair, weighed against what the
+    // two legions could muster afterwards. (Choosing among
     // splits of two or three from any legion of five or more by rollout was
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
@@ -639,7 +640,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             if (a.part[0] != a.part[1] && l.count(a.part[idx(k)]) == 2) score -= 10;  // breaks up a pair
         // What the two legions could then muster beyond the first rank, over all the terrains:
         // three Centaurs keep the Warbear, a lone one left behind musters only more Centaurs.
-        if (const double w = config_.experiment ? 0.5 : config_.split_recruits; w > 0) {
+        if (const double w = config_.split_recruits; w > 0) {
             Legion rest = l, part{};
             for (int k = 0; k < 2; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
             for (int t = 0; t < kTerrainCount; ++t)
