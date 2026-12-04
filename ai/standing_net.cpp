@@ -12,7 +12,10 @@ namespace {
 
 #include "ai/standing_net_generated.inc"
 
-static_assert(2 * kCreatureCount + kTerrainCount + 2 == kNetLegionInputs, "retrain: train/standing_net.py and LegionRow disagree");
+// A legion's inputs; a network may also read the caretaker's stacks, each as the share of it left, after them.
+constexpr int kNetBaseInputs = 2 * kCreatureCount + kTerrainCount + 2;
+static_assert(kNetLegionInputs == kNetBaseInputs || kNetLegionInputs == kNetBaseInputs + kCreatureCount,
+              "retrain: train/standing_net.py and LegionRow disagree");
 constexpr int D = kNetWidth;
 static_assert(kNetWidth % 16 == 0 && kNetHidden % 16 == 0 && kNetFeed % 16 == 0, "affine_t works in blocks of 16 answers");
 
@@ -47,6 +50,7 @@ void affine_t(const float* wt, const float* bias, int rows, int cols, const floa
 // matrices that are run transposed.
 struct NetWeights {
     int layers = kNetLayers;
+    int inputs = kNetLegionInputs;  // kNetBaseInputs, or with the stacks
     const float *w1 = kNetW1, *b1 = kNetB1, *w2 = kNetW2, *b2 = kNetB2, *wq = kNetWq, *wk = kNetWk, *wv = kNetWv,
                 *wo = kNetWo, *bo = kNetBo, *edge = kNetEdge, *wa = kNetWa, *ba = kNetBa, *wb = kNetWb, *bb = kNetBb,
                 *w3 = kNetW3, *b3 = kNetB3, *w4 = kNetW4;
@@ -81,13 +85,15 @@ const NetWeights* load_net_weights(const std::string& path) {
     std::FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) throw std::runtime_error("cannot open " + path);
     std::int32_t head[8];
-    const bool ok = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455431 && head[2] == kNetLegionInputs &&
+    const bool ok = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455431 &&
+                    (head[2] == kNetBaseInputs || head[2] == kNetBaseInputs + kCreatureCount) &&
                     head[3] == kNetHidden && head[4] == D && head[5] == kNetHeads && head[6] == kNetFeed && head[7] == kNetPlayerInputs;
     static std::deque<NetWeights> kept;  // for the life of the program; a deque never moves its elements
     NetWeights* w = &kept.emplace_back();
     w->layers = head[1];
+    w->inputs = head[2];
     const std::size_t L = static_cast<std::size_t>(w->layers), sizes[] = {
-        std::size_t{kNetLegionInputs} * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
+        static_cast<std::size_t>(w->inputs) * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
         L * D * D, L * D * D, L * D * D, L * D * D, L * D, L * kNetHeads * 4, L * kNetFeed * D, L * kNetFeed,
         L * D * kNetFeed, L * D, std::size_t{kNetHidden} * (2 * D + kNetPlayerInputs), kNetHidden, kNetHidden, 1};
     std::size_t total = 0;
@@ -109,6 +115,7 @@ void read_position(const GameState& s, NetPosition& out) {
     PositionRow& p = out.row;
     p = {};
     p.turn = s.turn;
+    for (int c = 0; c < kCreatureCount; ++c) out.stock[c] = s.stock[static_cast<std::size_t>(c)];
     p.players = s.player_count;
     p.mover = static_cast<std::uint8_t>(s.mover);
     for (int i = 0; i < s.player_count; ++i) {
@@ -147,7 +154,7 @@ void read_position(const GameState& s, NetPosition& out) {
 }
 
 void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint8_t* reach, double out[kMaxPlayers],
-                  const NetWeights* weights) {
+                  const NetWeights* weights, const std::uint8_t* stock) {
     const NetWeights& W = weights ? *weights : kBuiltIn;
     const int n = pos.legions;
     static thread_local float h[kMaxLegions][D], q[kMaxLegions][D], k[kMaxLegions][D], v[kMaxLegions][D];
@@ -172,6 +179,8 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         add(2 * kCreatureCount + r.terrain, 1);
         add(2 * kCreatureCount + kTerrainCount, r.titan_power);
         add(2 * kCreatureCount + kTerrainCount + 1, static_cast<float>(height));
+        if (W.inputs > kNetBaseInputs)
+            for (int c = 0; c < kCreatureCount; ++c) add(kNetBaseInputs + c, stock ? static_cast<float>(stock[c]) / static_cast<float>(kCreatures[static_cast<std::size_t>(c)].count) : 1.0f);
         for (float& x : a) x = std::max(x, 0.0f);
         affine_t(W.t2.data(), W.b2, D, kNetHidden, a, h[i]);
         for (float& x : h[i]) x = std::max(x, 0.0f);
@@ -250,7 +259,7 @@ double net_standing(const GameState& s, int me, const NetWeights* weights) {
     static thread_local NetPosition pos;
     read_position(s, pos);
     double out[kMaxPlayers];
-    net_standing(pos.row, pos.legions, pos.reach, out, weights);
+    net_standing(pos.row, pos.legions, pos.reach, out, weights, pos.stock);
     return out[me];
 }
 

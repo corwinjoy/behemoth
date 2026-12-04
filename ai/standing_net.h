@@ -39,6 +39,7 @@ struct NetPosition {
     PositionRow row;
     LegionRow legions[kMaxLegions];
     std::uint8_t reach[kMaxLegions * kMaxLegions];
+    std::uint8_t stock[kCreatureCount];  // the caretaker's stacks; recorded in a fourth file
 };
 void read_position(const GameState&, NetPosition& out);
 
@@ -52,7 +53,8 @@ const NetWeights* load_net_weights(const std::string& path);
 // `player`'s chance of winning, 0 to 1.
 double net_standing(const GameState&, int player, const NetWeights* = nullptr);
 // The network itself: every player's chance from a recorded position (winner unused).
+// stock: the caretaker's stacks, for a network that reads them (nullptr: all full).
 void net_standing(const PositionRow&, const LegionRow* legions, const std::uint8_t* reach, double out[kMaxPlayers],
-                  const NetWeights* = nullptr);
+                  const NetWeights* = nullptr, const std::uint8_t* stock = nullptr);
 
 }  // namespace bh

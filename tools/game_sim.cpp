@@ -288,7 +288,7 @@ int main(int argc, char** argv) {
     std::string record_flee;  // file: every flee choice met, as raw GameStates, for --flee-eval
     std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
     int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
-    std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
+    std::string record_net;  // PREFIX of the .pos, .leg, .reach and .stock files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     MasterAiConfig trial;  // what the +x players use
     int rollouts = 16, horizon = 3, candidates = 12;
@@ -401,6 +401,7 @@ int main(int argc, char** argv) {
     std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
+    std::FILE* stock_file = record_net.empty() ? nullptr : std::fopen((record_net + ".stock").c_str(), "wb");
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
     std::FILE* opening_file = opening_log.empty() ? nullptr : std::fopen(opening_log.c_str(), "w");
@@ -465,7 +466,7 @@ int main(int argc, char** argv) {
             std::vector<PositionRow> positions;
             std::vector<LegionRow> legion_rows;
             int net_recorded = 0;
-            std::vector<std::uint8_t> reaches;
+            std::vector<std::uint8_t> reaches, stocks;
             std::string battle_rows;  // --record-battles
             std::vector<GameState> flee_states;  // --record-flee
             NetPosition np;
@@ -507,6 +508,7 @@ int main(int argc, char** argv) {
                         positions.push_back(np.row);
                         legion_rows.insert(legion_rows.end(), np.legions, np.legions + np.row.legions);
                         reaches.insert(reaches.end(), np.reach, np.reach + np.row.legions * np.row.legions);
+                        stocks.insert(stocks.end(), np.stock, np.stock + kCreatureCount);
                     }
                 }
                 if (rows && s.turn != recorded && s.stage != Stage::Setup) {
@@ -646,6 +648,7 @@ int main(int argc, char** argv) {
                 std::fwrite(positions.data(), sizeof(PositionRow), positions.size(), pos_file);
                 std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
+                std::fwrite(stocks.data(), 1, stocks.size(), stock_file);
             }
             if (flee_file && !flee_states.empty()) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
@@ -679,7 +682,7 @@ int main(int argc, char** argv) {
     if (battles_file) std::fclose(battles_file);
     if (flee_file) std::fclose(flee_file);
     if (opening_file) std::fclose(opening_file);
-    if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
+    if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file), std::fclose(stock_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     std::printf("%ld games, %.0f s, mean length %.0f player-turns, %zu battle line-ups estimated\n", games, seconds,
