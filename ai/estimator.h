@@ -50,8 +50,6 @@ public:
     // One of the playouts behind a cached estimate, picked by `pick`; false if
     // the setup has not been estimated (nothing is played to answer).
     bool sample(const BattleSetup& setup, std::uint64_t pick, BattleSample& out);
-    // All of them (none if the setup has not been estimated).
-    void samples(const BattleSetup& setup, std::vector<BattleSample>& out);
     static constexpr std::size_t kSamples = 8;  // kept per setup
 
 private:

@@ -1358,6 +1358,35 @@ Adopted. It does nothing for a player whose estimator is the model
 (`playouts = 0`), which has no playouts to keep. Memory: about 1 KB per
 setup estimated.
 
+**Titan safety, measured.** Playing it, the AI sends its Titan's legion into
+danger and wins battles that leave it crippled and easy prey. `game_sim` now
+prints, for each player, how often it was put out and when, how often first,
+and how often in a battle its own Titan's legion began or within a round after
+one (`--dump-titan-deaths DIR` writes the position before each such attack).
+Three hidden lookahead players: put out in about 67% of games (one of the
+three wins), at player-turn 50 on average; in its Titan's own attack in about
+8%, within a round after one in about 11%. Tried, each one seat against two
+plain, 3,000 games (one share +- 0.9):
+
+| change | its seat | plain seats |
+|---|---|---|
+| exposure by the battle model, Titan legions (`danger=1`) | 33.3%, again 31.8% | 33.0/31.2, 34.0/32.1 |
+| exposure by the battle model, every legion (`danger=2`) | 31.5% | 31.9/34.2 |
+| after an attack, exposure of each remnant the playouts left (`remnant_risk`) | 32.9% | 32.3/31.8 |
+| other battles drawn like played ones: Angel 73%, reinforcement 22%, losses by kind (`fuzzy_battles`) | 34.8%, again 32.2% | 30.2/32.5, 33.3/32.1 |
+
+None held (the second run of each is a fresh seed; `fuzzy_battles` two
+against one: 32.0/33.2 against 32.5, then 32.5/33.9 against 31.5, about +1
+pooled); all removed. In none did the Titan death rates move. Of 11 positions where a
+player was put out within a round after its Titan attacked, the lookahead
+seeing every legion would not have made that attack in 8 - but the hidden
+player's draws of unseen legions are not biased (72.7 drawn against 72.3
+actual, 5.2 off on average), so that is the noise of single decisions as
+much as belief. Under trial: `belief_draws` (hidden; an attack judged over
+that many draws of the defender): 8 draws, one seat 33.4% against 32.5 and
+31.5, two seats 32.7 and 33.1 against 31.9 - leaning the right way, short of
+the bar.
+
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
 killed, a run of good musters - the others' best chance is to gang up on

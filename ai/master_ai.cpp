@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <numeric>
 
 #include "ai/battle_model.h"
 #include "ai/standing_net.h"
@@ -96,29 +95,6 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
         survives *= 1 - reach(i, land) / 6.0 * win * win;
     }
     // It can only be lost once, however many enemies are in reach.
-    return (1 - survives) * value;
-}
-
-// The same, by the fitted battle model: the chance that each enemy in reach
-// both can and would come (reach / 6) and wins against `mine` in `land`.
-double model_exposure(const GameState& s, Reach& reach, const int* enemies, int count, const Counts& mine, int owner, double value, int land) {
-    BattleSetup setup;
-    setup.terrain = kLands[idx(land)].terrain;
-    for (int c = 0; c < kCreatureCount; ++c) setup.defender.insert(setup.defender.end(), mine[idx(c)], static_cast<C>(c));
-    if (setup.defender.empty()) return 0;
-    setup.defender_score = s.players[owner].score;
-    double survives = 1;
-    for (int n = 0; n < count; ++n) {
-        const int i = enemies[n];
-        const Legion& e = s.legions[i];
-        if (e.land == land) continue;
-        const int rolls = reach(i, land);
-        if (rolls == 0) continue;
-        setup.attacker.clear();
-        for (int c = 0; c < kCreatureCount; ++c) setup.attacker.insert(setup.attacker.end(), e.creatures[idx(c)], static_cast<C>(c));
-        setup.attacker_score = s.players[e.owner].score;
-        survives *= 1 - rolls / 6.0 * model_estimate(setup).attacker_wins;
-    }
     return (1 - survives) * value;
 }
 
@@ -627,15 +603,17 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const auto is_early = [&](int rounds, double limit) {
         return s.player_count >= 3 && (s.turn <= rounds * s.player_count || strongest < limit);
     };
-    // `mine`: the legion as it would stand there, worth `strength` (and `value` lost with it).
-    const auto at_risk = [&](const Counts& mine, double strength, double value, int land) {
-        const bool titan = mine[idx(static_cast<int>(C::Titan))] > 0;
-        const double lost = value + (titan ? config_.titan : 0);
-        const double scale = config_.caution * (is_early(config_.bold_rounds, config_.bold_worth) ? config_.bold : 1.0);
-        if (config_.danger == 2 || (config_.danger == 1 && titan)) return scale * model_exposure(s, reach, enemies, enemy_count, mine, me, lost, land);
-        return scale * exposure(s, reach, enemies, enemy_count, strength, lost, land, enemy_worth);
+    const auto at_risk = [&](const Legion& l, double strength, double value, int land) {
+        return config_.caution * (is_early(config_.bold_rounds, config_.bold_worth) ? config_.bold : 1.0) *
+               exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
     };
-    std::vector<BattleSample> remnants;
+    // Hidden: an attack is judged against several draws of what the defender may hold, not
+    // only the one this turn is decided on - one weak draw sent Titans into battles they lose.
+    std::vector<GameState> draws;
+    if (config_.hidden && actual_ && config_.belief_draws > 0) {
+        std::mt19937_64 draw(config_.seed * 0x2545f4914f6cdd1dull + static_cast<std::uint64_t>(s.turn));
+        for (int k = 0; k < config_.belief_draws; ++k) draws.push_back(tracker_.sample(*actual_, draw));
+    }
 
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
@@ -647,7 +625,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         }
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
-            stay[a.legion] = -at_risk(l.creatures, mine, mine, l.land);
+            stay[a.legion] = -at_risk(l, mine, mine, l.land);
             stay_known[a.legion] = true;
         }
         const Terrain terrain = kLands[idx(a.land)].terrain;
@@ -657,49 +635,32 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
-            Counts grown = l.creatures;
-            if (recruit >= 0) ++grown[idx(recruit)];
-            value = recruit_worth - at_risk(grown, mine + recruit_worth, mine + recruit_worth, a.land);
+            value = recruit_worth - at_risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
         } else {
-            const Legion& f = s.legions[foe];
-            const BattleSetup setup = battle_setup(s, a.legion, foe, static_cast<EntrySide>(a.value));
-            const BattleEstimate e = (*estimator_)(setup);
-            const double theirs = legion_value(s, foe);
-            const bool flees = !f.count(C::Titan) && !f.count(C::Angel) && !f.count(C::Archangel) && e.defender_wins < 0.1;
-            if (flees) {
-                value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - at_risk(l.creatures, mine, mine, a.land);
-            } else {
-                const double left = e.attacker_left;
-                value = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion)) + config_.points * (e.attacker_points - e.defender_points) +
-                        config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies;
-                if (config_.remnant_risk) estimator_->samples(setup, remnants);
-                if (config_.remnant_risk && !remnants.empty()) {
-                    // What each playout left of the legion (the Angel it summoned with it) is exposed to there.
-                    const int titan_power = titan_power_of(s, l.owner);
-                    double risk = 0;
-                    for (const BattleSample& b : remnants) {
-                        BattleState end{};
-                        std::copy(b.units.begin(), b.units.begin() + b.unit_count, end.units);
-                        end.unit_count = b.unit_count;
-                        end.time_loss = b.time_loss;
-                        const BattleResult r = result(end);
-                        if (r.attacker_eliminated || !r.defender_eliminated) continue;
-                        Counts rest{};
-                        double strength = 0;
-                        for (int i = 0; i < b.unit_count; ++i) {
-                            const Unit& u = b.units[i];
-                            if (u.side != Side::Attacker || !u.alive) continue;
-                            ++rest[idx(static_cast<int>(u.type))];
-                            strength += worth(static_cast<int>(u.type), titan_power);
-                        }
-                        Counts grown = rest;
-                        if (recruit >= 0 && std::accumulate(rest.begin(), rest.end(), 0) < kMaxLegion) ++grown[idx(recruit)], strength += recruit_worth;
-                        risk += recruit_worth - at_risk(grown, strength, strength, a.land);
-                    }
-                    value += risk / static_cast<double>(remnants.size());
+            // The attack as it would go against the defender as `w` has it.
+            const auto attack_value = [&](const GameState& w) {
+                double value;
+                const Legion& f = w.legions[foe];
+                const BattleSetup setup = battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value));
+                const BattleEstimate e = (*estimator_)(setup);
+                const double theirs = legion_value(w, foe);
+                const bool flees = !f.count(C::Titan) && !f.count(C::Angel) && !f.count(C::Archangel) && e.defender_wins < 0.1;
+                if (flees) {
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - at_risk(l, mine, mine, a.land);
                 } else {
-                    value += e.attacker_wins * (recruit_worth - at_risk(l.creatures, left, left, a.land));
+                    const double left = e.attacker_left;
+                    value = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion)) + config_.points * (e.attacker_points - e.defender_points) +
+                            config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies;
+                    value += e.attacker_wins * (recruit_worth - at_risk(l, left, left, a.land));
                 }
+                return value;
+            };
+            if (draws.empty()) {
+                value = attack_value(s);
+            } else {
+                value = 0;
+                for (const GameState& w : draws) value += attack_value(w);
+                value /= static_cast<double>(draws.size());
             }
         }
         out.emplace_back(value - stay[a.legion], a);

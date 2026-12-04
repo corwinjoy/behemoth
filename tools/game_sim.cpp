@@ -277,6 +277,8 @@ int main(int argc, char** argv) {
     bool differ = false;  // count, by round, the movement decisions the planner with the --x weights makes otherwise
     std::atomic<long> differ_seen[12] = {}, differ_other[12] = {};
     std::string explain;  // a position saved by the GUI's Snapshot button
+    std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
+    std::atomic<int> dumped{0};
     std::string record;  // file for the standing model's training rows
     std::vector<int> o_splits = {0, 1, 2, 3, 4, 5, 6}, o_six = {0, 1, 2, 3, 4}, o_mulligans;
     for (int m = 0; m < 64; ++m) o_mulligans.push_back(m);
@@ -310,6 +312,7 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
+        else if (arg == "--dump-titan-deaths") dump_titan = next();
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
@@ -345,8 +348,7 @@ int main(int argc, char** argv) {
                 if (key == "bold_worth") { trial.bold_worth = v; continue; }
                 if (key == "peace_worth") { trial.peace_worth = v; continue; }
                 if (key == "sampled_battles") { trial.sampled_battles = v != 0; continue; }
-                if (key == "danger") { trial.danger = static_cast<int>(v); continue; }
-                if (key == "remnant_risk") { trial.remnant_risk = v != 0; continue; }
+                if (key == "belief_draws") { trial.belief_draws = static_cast<int>(v); continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
                 if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
@@ -390,6 +392,11 @@ int main(int argc, char** argv) {
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
+    // By entry of --players: games in which that player was put out (its Titan killed), the
+    // player-turns that took in total, and games in which it was the first out.
+    std::vector<std::atomic<long>> out(static_cast<std::size_t>(n)), out_turns(static_cast<std::size_t>(n)), first_out(static_cast<std::size_t>(n));
+    // ... and of those, put out in a battle its Titan's legion began, or within a round after one.
+    std::vector<std::atomic<long>> out_attacking(static_cast<std::size_t>(n)), out_after(static_cast<std::size_t>(n));
     std::FILE* rows = record.empty() ? nullptr : std::fopen(record.c_str(), "w");
     std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
@@ -462,7 +469,35 @@ int main(int argc, char** argv) {
             std::string battle_rows;  // --record-battles
             std::vector<GameState> flee_states;  // --record-flee
             NetPosition np;
+            int out_at[kMaxPlayers];
+            std::fill(out_at, out_at + kMaxPlayers, -1);
+            int outs = 0;
+            GameState before_titan_move[kMaxPlayers];  // the position when its Titan's legion last moved onto an enemy
+            int titan_attacked[kMaxPlayers];  // the player-turn its Titan's legion last began a battle
+            std::fill(titan_attacked, titan_attacked + kMaxPlayers, -1000);
+            const auto note_out = [&] {
+                for (int p = 0; p < s.player_count; ++p)
+                    if (!s.players[p].alive && out_at[p] < 0) {
+                        out_at[p] = s.turn;
+                        const auto e = static_cast<std::size_t>((p + g) % n);
+                        ++out[e], out_turns[e] += s.turn;
+                        if (outs++ == 0) ++first_out[e];
+                        if (s.turn == titan_attacked[p]) ++out_attacking[e];
+                        else if (s.turn - titan_attacked[p] <= n) {
+                            ++out_after[e];
+                            if (!dump_titan.empty() && dumped < 200) {
+                                const std::string path = dump_titan + "/g" + std::to_string(g) + "_p" + std::to_string(p) + "_" + types[e] + ".behemoth";
+                                if (std::FILE* f = std::fopen(path.c_str(), "w")) {
+                                    std::fputs(to_text(before_titan_move[p]).c_str(), f);
+                                    std::fclose(f);
+                                    ++dumped;
+                                }
+                            }
+                        }
+                    }
+            };
             while (s.stage != Stage::Over && s.turn <= turn_limit) {
+                note_out();
                 // One turn in three: positions a turn apart are nearly the same.
                 if (pos_file && s.turn != net_recorded && s.stage != Stage::Setup) {
                     net_recorded = s.turn;
@@ -556,6 +591,8 @@ int main(int argc, char** argv) {
                     if (a.kind == GameAction::Muster) f.muster[s.legions[a.legion].count(Creature::Titan) ? 0 : 1] = a.value;
                 }
                 const Stage was = s.stage;
+                if (a.kind == GameAction::Move && s.legions[a.legion].count(Creature::Titan) && enemy_at(s, a.land, s.mover) >= 0)
+                    before_titan_move[s.mover] = s;
                 if (any_hidden) {
                     const GameState before = s;
                     apply(s, a);
@@ -563,6 +600,8 @@ int main(int argc, char** argv) {
                 } else {
                     apply(s, a);
                 }
+                if (was != Stage::Battle && s.stage == Stage::Battle && s.legions[s.attacker].count(Creature::Titan))
+                    titan_attacked[s.legions[s.attacker].owner] = s.turn;
                 if (battles_file && was != Stage::Battle && s.stage == Stage::Battle) {
                     const BattleSetup b = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
                     const auto list = [](const std::vector<Creature>& l) {
@@ -596,6 +635,7 @@ int main(int argc, char** argv) {
                                  f.theight[0], f.tworth[0], f.rest[0], f.theight[1], f.tworth[1], f.rest[1], f.died);
                 }
             }
+            note_out();
             if (s.stage != Stage::Over) ++unfinished;
             else if (s.winner < 0) ++draws;
             else ++wins[static_cast<std::size_t>((s.winner + g) % n)];
@@ -645,8 +685,15 @@ int main(int argc, char** argv) {
     std::printf("%ld games, %.0f s, mean length %.0f player-turns, %zu battle line-ups estimated\n", games, seconds,
                 static_cast<double>(turns) / static_cast<double>(games), estimator->size());
     for (int k = 0; k < n; ++k)
-        std::printf("  %-8s wins %5.1f%%\n", types[static_cast<std::size_t>(k)].c_str(),
-                    100.0 * static_cast<double>(wins[static_cast<std::size_t>(k)]) / static_cast<double>(games));
+        std::printf("  %-8s wins %5.1f%%   put out %5.1f%% (at player-turn %.0f on average), first out %5.1f%%\n", types[static_cast<std::size_t>(k)].c_str(),
+                    100.0 * static_cast<double>(wins[static_cast<std::size_t>(k)]) / static_cast<double>(games),
+                    100.0 * static_cast<double>(out[static_cast<std::size_t>(k)]) / static_cast<double>(games),
+                    static_cast<double>(out_turns[static_cast<std::size_t>(k)]) / std::max(1.0, static_cast<double>(out[static_cast<std::size_t>(k)])),
+                    100.0 * static_cast<double>(first_out[static_cast<std::size_t>(k)]) / static_cast<double>(games));
+    for (int k = 0; k < n; ++k)
+        std::printf("  %-8s put out in its Titan's own attack %5.1f%%, within a round after one %5.1f%% (of games)\n", types[static_cast<std::size_t>(k)].c_str(),
+                    100.0 * static_cast<double>(out_attacking[static_cast<std::size_t>(k)]) / static_cast<double>(games),
+                    100.0 * static_cast<double>(out_after[static_cast<std::size_t>(k)]) / static_cast<double>(games));
     std::printf("  draws %.1f%%, unfinished after %d turns %.1f%%\n", 100.0 * static_cast<double>(draws) / static_cast<double>(games),
                 turn_limit, 100.0 * static_cast<double>(unfinished) / static_cast<double>(games));
     return 0;

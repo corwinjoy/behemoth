@@ -97,15 +97,6 @@ BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
     return cache_.emplace(key, std::move(entry)).first->second.estimate;
 }
 
-void BattleEstimator::samples(const BattleSetup& setup, std::vector<BattleSample>& out) {
-    out.clear();
-    if (playouts_ == 0) return;
-    const std::string key = setup_key(setup);
-    const std::lock_guard<std::mutex> lock(mutex_);
-    const auto it = cache_.find(key);
-    if (it != cache_.end()) out = it->second.samples;
-}
-
 bool BattleEstimator::sample(const BattleSetup& setup, std::uint64_t pick, BattleSample& out) {
     if (playouts_ == 0) return false;
     const std::string key = setup_key(setup);
