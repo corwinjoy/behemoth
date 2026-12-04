@@ -12,6 +12,7 @@
 // average is made. Every candidate faces the same dice.
 #pragma once
 
+#include <array>
 #include <memory>
 #include <random>
 #include <utility>
@@ -30,6 +31,20 @@ struct NetWeights;  // ai/standing_net.h
 // much better than the first (the planner's own choice) its rollouts came
 // out, in standing, and the standard error of that (game_sim --explain).
 struct MoveRecord {
+    float gain, error;
+};
+
+// What the planner's score of a move is made of (rank_moves): [0] the score
+// itself, then the terms it is a weighted sum of, then some it does not use.
+// For comparing the planner's judgment of moves with the lookahead's
+// (game_sim --record-moves, train/move_fit.py).
+inline constexpr int kMoveFeatures = 15;
+using MoveFeatures = std::array<float, kMoveFeatures>;
+// One candidate of a lookahead move decision: its features (all zero for
+// stopping) and its rollouts' gain over the first candidate.
+struct MoveSample {
+    int decision;
+    MoveFeatures f;
     float gain, error;
 };
 
@@ -72,7 +87,7 @@ struct MasterAiConfig {
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)
     bool sampled_battles = true;   // a battle in a rollout that the estimator has played is settled as one of its playouts ended,
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
-    double policy_noise = 0;   // the one-turn planner (as rollout policy too) takes its second-best move this often (a probe)
+    bool attack_titans = false;  // with attack_battle: only the battles with a Titan in them are played (under trial)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
@@ -150,7 +165,8 @@ public:
 
     // The planner's view of the moves on offer, best first, with what each
     // gains over the legion staying put (for hints; choose() may look further).
-    void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out);
+    void rank_moves(const GameState& s, const std::vector<GameAction>& actions, std::vector<std::pair<double, GameAction>>& out,
+                    std::vector<MoveFeatures>* features = nullptr);
     const BattleAi& battle_ai() const { return battle_; }
     // For hints, in the movement phase: the best move for one legion, by the
     // same lookahead as choose(). False if it is best left where it is.
@@ -160,6 +176,8 @@ public:
     std::vector<GameAction> move_order(const GameState& s);
     // If set, every move decision made by rollout appends its candidates here.
     std::vector<MoveRecord>* move_log = nullptr;
+    // If set, every move decision made by rollout appends each candidate's features and gain here.
+    std::vector<MoveSample>* move_samples = nullptr;
     // At a flee choice (seen whole, not hidden): what standing fighting gains over
     // fleeing by the lookahead, each rollout playing the battle out (by the battle
     // AI, or by the quick players if flee_battle == 1) and going on from what it
@@ -192,6 +210,7 @@ private:
     // this land (-1: any), by these players (flee_battle's 1 or 2).
     int played_turn_ = -1, played_land_ = -1, played_by_ = 0;
     std::unique_ptr<MasterAi> policy_;
+    int decisions_ = 0;  // move decisions recorded in move_samples
     const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout
 };

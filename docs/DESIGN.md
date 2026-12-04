@@ -958,6 +958,40 @@ battles inside rollouts come from the fitted model, which is the weaker
 estimator - the root's own attacks could be drawn from cached playouts
 instead; and the AI still sees every legion's contents.
 
+**How much the rollout policy matters (December 2026).** Inside the
+rollouts every player moves by the one-turn planner. To see what a better
+policy could be worth, one seat's rollout policy was made worse on purpose:
+it took the planner's second-best move some of the time. One seat against
+two, 3,000 games each (±0.9):
+
+| Second-best move taken | Wins | Others |
+|---|---|---|
+| 20% of the time | 30.8 | 34.0 / 32.8 |
+| 50% of the time | 27.5 | 34.6 / 35.6 |
+
+That is about 13 points per unit of noise, so the policy's quality
+matters. The cheapest improvement would be to reweight the planner's own
+terms (recruit, danger where the legion ends up, danger staying, what an
+attack keeps, points, enemy loss, the Titan terms, and a few it does not
+use) so that it ranks moves as the lookahead does. `game_sim --record-moves`
+writes, for every lookahead move decision, each candidate's terms and its
+rollouts' gain over the planner's choice. `train/move_fit.py` regresses the
+gains on the terms within each decision, with ridge shrinkage towards the
+planner as it is, and measures on held-out games how much less the
+top-scored candidate gained than the best one tried. Over 720,000
+decisions from 3,000 hidden lookahead games, the planner as it is had
+0.01325 and the best correction 0.01329; no correction did better.
+Within the terms it already weighs, the planner's weighting is as good as
+a linear refit can get. A better policy needs to see more of the board
+than these terms do: a policy output on the standing network, still to do.
+
+The recording turned up a bug, now fixed. An attack whose estimate leaves
+the attacker less than nothing (the Angel it summons is subtracted) had its
+danger afterwards computed from a negative strength. That divided by zero
+in the strength ratio and gave the move a score that was not a number, in
+0.05% of candidates, so it sorted anywhere. Such an attack now has nothing
+left to lose.
+
 ### 6.5 Stage 4 — learned evaluation
 - Network: inputs are a set of legion tokens (owner, land, contents, flags)
   plus globals (scores, caretaker stock, phase, roll). Outputs a win

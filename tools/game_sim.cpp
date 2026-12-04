@@ -46,6 +46,7 @@ struct Seat {
     int ai_six = -1;  // the first-turn-6 plan drawn for a +o player
     std::unique_ptr<MasterAi> ai;
     std::mt19937_64 rng;
+    std::vector<MoveSample> samples;  // --record-moves
 };
 
 std::string describe(const GameState& s, int legion) {
@@ -286,6 +287,7 @@ int main(int argc, char** argv) {
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_battles;  // file: the setup of every battle fought, for battle_gen --setups
     std::string record_flee;  // file: every flee choice met, as raw GameStates, for --flee-eval
+    std::string record_moves;  // file: every lookahead move decision's candidates, their features and gains (TSV)
     std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
     int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
@@ -319,6 +321,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record-net") record_net = next();
         else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--record-flee") record_flee = next();
+        else if (arg == "--record-moves") record_moves = next();
         else if (arg == "--flee-eval") flee_eval = next();
         else if (arg == "--eval-rollouts") eval_rollouts = std::atoi(next().c_str());
         else if (arg == "--eval-mode") eval_mode = std::atoi(next().c_str());  // the reference's battles: 2 the battle AI, 1 the quick players
@@ -352,7 +355,7 @@ int main(int argc, char** argv) {
                 if (key == "sampled_battles") { trial.sampled_battles = v != 0; continue; }
                 if (key == "belief_draws") { trial.belief_draws = static_cast<int>(v); continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
-                if (key == "policy_noise") { trial.policy_noise = v; continue; }
+                if (key == "attack_titans") { trial.attack_titans = v != 0; continue; }
                 if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
                 if (key == "peace") { trial.peace = v; continue; }
@@ -406,6 +409,12 @@ int main(int argc, char** argv) {
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
+    std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen(record_moves.c_str(), "w");
+    if (moves_file) {
+        std::fputs("game\tseat\tdecision\tgain\terror", moves_file);
+        for (int k = 0; k < kMoveFeatures; ++k) std::fprintf(moves_file, "\tf%d", k);
+        std::fputs("\n", moves_file);
+    }
     std::FILE* opening_file = opening_log.empty() ? nullptr : std::fopen(opening_log.c_str(), "w");
     if (opening_file)
         std::fputs("game\tplayer\ttower\ttowers\tforced\tplan\tsplit\troll1\tmulligan\troll\ttele\ttele_land\ttele_terrain\t"
@@ -442,6 +451,7 @@ int main(int argc, char** argv) {
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
+                if (moves_file) seat.ai->move_samples = &seat.samples;
                 seat.rng.seed(config.seed);
             }
             bool any_hidden = false;
@@ -650,6 +660,19 @@ int main(int argc, char** argv) {
                 std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
             }
+            if (moves_file) {
+                std::string text;
+                char buf[64];
+                for (int k = 0; k < n; ++k)
+                    for (const MoveSample& m : seats[static_cast<std::size_t>(k)].samples) {
+                        std::snprintf(buf, sizeof buf, "%ld\t%d\t%d\t%.6g\t%.6g", g, k, m.decision, m.gain, m.error);
+                        text += buf;
+                        for (float x : m.f) std::snprintf(buf, sizeof buf, "\t%.6g", x), text += buf;
+                        text += '\n';
+                    }
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                std::fputs(text.c_str(), moves_file);
+            }
             if (flee_file && !flee_states.empty()) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 std::fwrite(flee_states.data(), sizeof(GameState), flee_states.size(), flee_file);
@@ -681,6 +704,7 @@ int main(int argc, char** argv) {
     if (rows) std::fclose(rows);
     if (battles_file) std::fclose(battles_file);
     if (flee_file) std::fclose(flee_file);
+    if (moves_file) std::fclose(moves_file);
     if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
