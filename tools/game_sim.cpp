@@ -344,6 +344,9 @@ int main(int argc, char** argv) {
                 if (key == "bold") { trial.bold = v; continue; }
                 if (key == "bold_worth") { trial.bold_worth = v; continue; }
                 if (key == "peace_worth") { trial.peace_worth = v; continue; }
+                if (key == "sampled_battles") { trial.sampled_battles = v != 0; continue; }
+                if (key == "danger") { trial.danger = static_cast<int>(v); continue; }
+                if (key == "remnant_risk") { trial.remnant_risk = v != 0; continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
                 if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }

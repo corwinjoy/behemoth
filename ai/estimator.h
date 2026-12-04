@@ -3,6 +3,7 @@
 // averaged (DESIGN.md 6.3). Results are cached by setup.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -21,11 +22,22 @@ struct BattleEstimate {
     double attacker_titan_dies = 0, defender_titan_dies = 0;
 };
 
-BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed = 1);
+// How one playout of a battle ended: its units (those of start_battle(setup),
+// then any that arrived - a summoned Angel, a reinforcement) as they were at
+// the end, alive or not.
+struct BattleSample {
+    std::array<Unit, kMaxUnits> units;
+    std::uint8_t unit_count = 0;
+    bool time_loss = false;
+};
+
+// With `samples`, also the end of each of the first samples->capacity() playouts.
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed = 1, std::vector<BattleSample>* samples = nullptr);
 // The same, with both sides played by the given player rather than the quick
 // one: slower, and truer where care matters - the quick attacker loses far
 // more to a hopeless defence than a careful one does.
-BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig player);
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig player,
+                               std::vector<BattleSample>* samples = nullptr);
 
 // Thread-safe. Two setups that differ only in the order of their creatures
 // are the same battle. With playouts = 0 the fitted model answers instead
@@ -35,11 +47,21 @@ public:
     explicit BattleEstimator(int playouts = 16) : playouts_(playouts) {}
     BattleEstimate operator()(const BattleSetup& setup);
     std::size_t size() const { return cache_.size(); }
+    // One of the playouts behind a cached estimate, picked by `pick`; false if
+    // the setup has not been estimated (nothing is played to answer).
+    bool sample(const BattleSetup& setup, std::uint64_t pick, BattleSample& out);
+    // All of them (none if the setup has not been estimated).
+    void samples(const BattleSetup& setup, std::vector<BattleSample>& out);
+    static constexpr std::size_t kSamples = 8;  // kept per setup
 
 private:
     int playouts_;
     std::mutex mutex_;
-    std::unordered_map<std::string, BattleEstimate> cache_;
+    struct Entry {
+        BattleEstimate estimate;
+        std::vector<BattleSample> samples;
+    };
+    std::unordered_map<std::string, Entry> cache_;
 };
 
 }  // namespace bh

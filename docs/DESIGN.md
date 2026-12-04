@@ -1336,6 +1336,28 @@ turn in hand are fought, as for `flee_battle`. On the snapshot the safe move
 is then ahead by 30 +- 7 (quick players) and 27 +- 7 (the battle AI), and is
 chosen.
 
+Measured, and dropped as too costly: `attack_battle=2` against plain seats
+(1,500 three-player hidden games, 16 rollouts) won 35.3% against 30.7% and
+31.4% - but a game took about 20 times as long (8,339 s for 1,500 games on
+the whole machine), since every candidate move fights its battles in every
+rollout. The two-against-one run was stopped unfinished.
+
+**Replayed battles (`sampled_battles`, on).** The same information without
+playing anything: the estimator already plays every battle the planner
+considers 16 times (quick players) to score it, and now keeps how 8 of those
+playouts ended (`BattleSample`: every unit, alive or not, the arrivals
+included). A battle a rollout comes to whose setup the estimator has played
+is settled as one of them ended (`replay_battle`): these survivors, the
+Angel summoned and taken from a legion that has one, the reinforcement
+mustered, the points. Other battles are still drawn from the outcome model.
+About one rollout battle in five is replayed - the turn in hand's - at no
+measurable cost (544 s for 3,000 games on half the machine). Three hidden
+lookahead players, 3,000 games each (one share +- 0.9): one with it won
+34.9% against 30.8% and 32.1%; two with it won 33.4% and 33.0% against 31.4%.
+Adopted. It does nothing for a player whose estimator is the model
+(`playouts = 0`), which has no playouts to keep. Memory: about 1 KB per
+setup estimated.
+
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
 killed, a run of good musters - the others' best chance is to gang up on

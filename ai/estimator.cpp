@@ -7,14 +7,14 @@
 
 namespace bh {
 
-BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed) {
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, std::vector<BattleSample>* samples) {
     BattleAiConfig quick;
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
-    return estimate_battle(setup, playouts, seed, quick);
+    return estimate_battle(setup, playouts, seed, quick, samples);
 }
 
-BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig config) {
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig config, std::vector<BattleSample>* samples) {
     BattleEstimate e;
     const bool titan[2] = {std::find(setup.attacker.begin(), setup.attacker.end(), Creature::Titan) != setup.attacker.end(),
                            std::find(setup.defender.begin(), setup.defender.end(), Creature::Titan) != setup.defender.end()};
@@ -29,6 +29,12 @@ BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint
             else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
         }
         const BattleResult r = result(s);
+        if (samples && samples->size() < samples->capacity()) {
+            BattleSample& out = samples->emplace_back();
+            std::copy(s.units, s.units + s.unit_count, out.units.begin());
+            out.unit_count = static_cast<std::uint8_t>(s.unit_count);
+            out.time_loss = s.time_loss;
+        }
         e.attacker_wins += r.defender_eliminated && !r.attacker_eliminated;
         e.defender_wins += r.attacker_eliminated && !r.defender_eliminated;
         e.attacker_points += r.attacker_points;
@@ -52,8 +58,10 @@ BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint
     return e;
 }
 
-BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
-    if (playouts_ == 0) return model_estimate(setup);
+namespace {
+
+// Two setups that differ only in the order of their creatures are one key.
+std::string setup_key(const BattleSetup& setup) {
     std::string key;
     const auto list = [&](std::vector<Creature> legion, int score) {
         std::sort(legion.begin(), legion.end());
@@ -69,14 +77,43 @@ BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
     list(setup.attacker, a_titan ? setup.attacker_score : 0);
     list(setup.defender, d_titan ? setup.defender_score : 0);
     key += std::to_string(setup.reinforcements);
+    return key;
+}
+
+}  // namespace
+
+BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
+    if (playouts_ == 0) return model_estimate(setup);
+    const std::string key = setup_key(setup);
     {
         const std::lock_guard<std::mutex> lock(mutex_);
         const auto it = cache_.find(key);
-        if (it != cache_.end()) return it->second;
+        if (it != cache_.end()) return it->second.estimate;
     }
-    const BattleEstimate e = estimate_battle(setup, playouts_, std::hash<std::string>{}(key));
+    Entry entry;
+    entry.samples.reserve(kSamples);
+    entry.estimate = estimate_battle(setup, playouts_, std::hash<std::string>{}(key), &entry.samples);
     const std::lock_guard<std::mutex> lock(mutex_);
-    return cache_.emplace(key, e).first->second;
+    return cache_.emplace(key, std::move(entry)).first->second.estimate;
+}
+
+void BattleEstimator::samples(const BattleSetup& setup, std::vector<BattleSample>& out) {
+    out.clear();
+    if (playouts_ == 0) return;
+    const std::string key = setup_key(setup);
+    const std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = cache_.find(key);
+    if (it != cache_.end()) out = it->second.samples;
+}
+
+bool BattleEstimator::sample(const BattleSetup& setup, std::uint64_t pick, BattleSample& out) {
+    if (playouts_ == 0) return false;
+    const std::string key = setup_key(setup);
+    const std::lock_guard<std::mutex> lock(mutex_);
+    const auto it = cache_.find(key);
+    if (it == cache_.end() || it->second.samples.empty()) return false;
+    out = it->second.samples[pick % it->second.samples.size()];
+    return true;
 }
 
 }  // namespace bh

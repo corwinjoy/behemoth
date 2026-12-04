@@ -69,6 +69,11 @@ struct MasterAiConfig {
                                // now only strong() (the GUI) has it
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
+    int danger = 0;            // what a legion risks where it stands: 0 by a rule of thumb on worth (exposure()); by the fitted
+                               // battle model for each enemy in reach, 1 for legions with the Titan only, 2 for all (under trial)
+    bool remnant_risk = false; // after an attack, that risk for each remnant the estimator's playouts left, not for the mean (under trial)
+    bool sampled_battles = true;   // a battle in a rollout that the estimator has played is settled as one of its playouts ended,
+                                   // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
