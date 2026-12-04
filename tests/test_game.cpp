@@ -6,6 +6,7 @@
 #include <random>
 
 #include "engine/game.h"
+#include "engine/state_text.h"
 #include "ai/master_ai.h"
 
 using namespace bh;
@@ -353,6 +354,60 @@ TEST_CASE("random games keep their books straight") {
         }
     }
     MESSAGE("random games finished within 400 turns: " << finished << " of " << games);
+}
+
+TEST_CASE("a game written as text reads back as the same game") {
+    // A copy read back from text every 37 steps is played alongside the game: it must
+    // offer the same actions and stay the same game, at every stage, battles included.
+    for (int g = 0; g < 12; ++g) {
+        Rng rng(static_cast<std::uint64_t>(g) + 77);
+        std::vector<int> towers = {100, 200, 300, 400, 500, 600};
+        towers.resize(2 + static_cast<std::size_t>(g) % 5);
+        GameState s = new_game(towers), copy = s;
+        std::vector<GameAction> actions, others;
+        for (long step = 0; s.stage != Stage::Over && s.turn < 150; ++step) {
+            const std::string text = to_text(s);
+            CAPTURE(text);
+            GameState read;
+            REQUIRE(from_text(text, read) == "");
+            REQUIRE(to_text(read) == text);
+            if (step % 37 == 0) copy = read;
+            REQUIRE(to_text(copy) == text);
+            legal_actions(s, actions);
+            legal_actions(copy, others);
+            REQUIRE(actions == others);
+            REQUIRE(to_act(s) == to_act(copy));
+            GameAction pick = actions[rng() % actions.size()];
+            if (s.stage == Stage::Battle)
+                for (const GameAction& x : actions)
+                    if (x.battle.kind == Action::Move && s.battle.units[x.battle.unit].hex < 0) pick = x;
+            if (pick.kind == GameAction::Concede) pick = actions.front();
+            apply(s, pick);
+            apply(copy, pick);
+        }
+    }
+}
+
+TEST_CASE("a game written by hand: what is left out follows from the rest, and mistakes are named") {
+    GameState s;
+    REQUIRE(from_text("behemoth 1\n# a scenario\ngame turn=21 stage=Move mover=Green roll=3\n"
+                      "player Red tower=600 score=24\nplayer Blue tower=400\nplayer Green tower=200\n"
+                      "legion Red 100: Titan Ogre Ogre\nlegion Blue 142: Titan Ogre Ogre Troll Troll\nlegion Green 3: Titan Ogre Ogre Troll\n", s) == "");
+    CHECK(s.player_count == 3);
+    CHECK(s.players[0].score == 24);
+    CHECK(s.players[2].markers == kMarkersEach - 1);
+    CHECK(s.players[2].turns == 6);  // Green has moved six times before turn 21
+    CHECK(s.stock[static_cast<std::size_t>(C::Ogre)] == full_stock()[static_cast<std::size_t>(C::Ogre)] - 6);
+    CHECK(s.legions[2].count(C::Troll) == 1);
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    CHECK(!actions.empty());
+    check_invariants(s);
+    CHECK(from_text("behemoth 1\nplayer Red tower=600\nplayer Blue tower=400\nlegion Red 100: Titan Ogr\n", s).find("line 4") != std::string::npos);
+    CHECK(from_text("behemoth 1\nplayer Red tower=7\n", s).find("not a Tower") != std::string::npos);
+    CHECK(from_text("behemoth 1\nplayer Red tower=600\n", s).find("two players") != std::string::npos);
+    CHECK(from_text("game turn=3\n", s).find("behemoth 1") != std::string::npos);
+    CHECK(from_text("behemoth 1\nplayer Red tower=600\nplayer Blue tower=400\nlegion Red 999: Titan\n", s).find("not a land") != std::string::npos);
 }
 
 TEST_CASE("the lookahead player flees a hopeless defence, and stands in an even one") {

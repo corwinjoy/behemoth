@@ -23,6 +23,7 @@ var muster_hint: Dictionary = {}  # land index -> names of what the selected leg
 var hover_land := -1
 var muster_chart: Dictionary = {} # terrain -> steps, to show under the land the mouse is over
 var hint_legion := -1             # the legion the AI's suggestion is about: its marker is ringed
+var hint_order: Dictionary = {}   # legion id -> 1, 2, 3...: the order the AI would move them in
 var notes: Dictionary = {}        # land index -> short text drawn on it (hints: odds of an attack, the AI's pick)
 var pinned_land := -1             # contents stay shown here (right click)
 var recent: Dictionary = {}       # legion id -> creature it mustered in the last round
@@ -222,6 +223,11 @@ func _draw() -> void:
 			draw_rect(rect, Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.8), false, 3.0 if int(l["id"]) == selected_legion else 1.0)
 			if int(l["id"]) == hint_legion:
 				draw_rect(rect.grow(4.0), Color("7df9ff"), false, 3.0)
+			# Its place in the order the AI would move the legions in, at the top right corner.
+			if hint_order.has(int(l["id"])):
+				var spot := pos + Vector2(m * 0.9, m * 0.08)
+				draw_circle(spot, _scale * 0.62, Color("7df9ff"))
+				draw_string(font, spot + Vector2(-_scale * 0.62, _scale * 0.34), str(hint_order[int(l["id"])]), HORIZONTAL_ALIGNMENT_CENTER, _scale * 1.24, int(_scale * 0.95), Color(0.05, 0.08, 0.12))
 			# Its height, on a dark disc at the corner: the one number read at every glance.
 			var h := str(l["height"])
 			var fs2 := int(_scale * 1.0)

@@ -15,6 +15,7 @@
 #include <utility>
 #include <memory>
 #include <random>
+#include <sstream>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -32,6 +33,7 @@
 #include "ai/legion_info.h"
 #include "ai/master_ai.h"
 #include "engine/names.h"
+#include "engine/state_text.h"
 
 using namespace godot;
 
@@ -448,6 +450,14 @@ public:
         return -1;
     }
 
+    // The mover's legions that the AI's planner would move, the most to gain first.
+    PackedInt32Array move_order() {
+        PackedInt32Array out;
+        if (!started_ || state_.stage != bh::Stage::Move) return out;
+        for (int legion : ais_[static_cast<std::size_t>(state_.mover)]->move_order(state_)) out.push_back(legion);
+        return out;
+    }
+
     // The engagement being resolved: who, where, what each side stands to
     // gain, and how the estimator thinks a battle would go.
     Dictionary engagement() {
@@ -636,45 +646,61 @@ public:
         return out;
     }
 
-    // The whole position as bytes, for a report of a questionable move:
-    // tools/game_sim --explain reads it back. ponytail: the engine's state as
-    // it lies in memory, good for this build on this kind of machine only.
-    PackedByteArray snapshot() const {
-        PackedByteArray out;
-        out.resize(static_cast<int64_t>(sizeof state_));
-        std::memcpy(out.ptrw(), &state_, sizeof state_);
-        return out;
-    }
-
-    // A game to take up again: the position, and what has been seen of every
-    // legion by the onlooker and by each seat's AI. ponytail: as snapshot(),
-    // the structures as they lie in memory, so a save is for this build only
-    // (load_game refuses any other size); the dice are not kept.
-    PackedByteArray save_game() const {
+    // A game to take up again, as text (engine/state_text.h, docs/SAVE_FORMAT.md): the
+    // position, then what has been seen of every legion by the onlooker and by each
+    // seat's AI. ponytail: that knowledge is the trackers as they lie in memory, in
+    // hex - for this build only; a file without it (or with another build's) is
+    // loaded with every legion seen. The dice are not kept.
+    String save_game() const {
+        std::string text = bh::to_text(state_);
+        text += "# What each player has seen of the others' legions (an onlooker first). Not for editing:\n"
+                "# delete these lines and every legion counts as seen.\n";
         std::vector<bh::LegionTracker> known{tracker_};
         for (const auto& ai : ais_) known.push_back(ai->known());
-        PackedByteArray out;
-        out.resize(static_cast<int64_t>(sizeof state_ + known.size() * sizeof(bh::LegionTracker)));
-        std::memcpy(out.ptrw(), &state_, sizeof state_);
-        std::memcpy(out.ptrw() + sizeof state_, known.data(), known.size() * sizeof(bh::LegionTracker));
-        return out;
+        for (const bh::LegionTracker& k : known) {
+            text += "knowledge ";
+            const auto* bytes = reinterpret_cast<const unsigned char*>(&k);
+            for (std::size_t i = 0; i < sizeof k; ++i) text += "0123456789abcdef"[bytes[i] >> 4], text += "0123456789abcdef"[bytes[i] & 15];
+            text += "\n";
+        }
+        return String(text.c_str());
     }
-    bool load_game(const PackedByteArray& bytes, int seed) {
-        static_assert(std::is_trivially_copyable_v<bh::GameState> && std::is_trivially_copyable_v<bh::LegionTracker>);
+    // Empty if the game was loaded; otherwise what is wrong with the text.
+    String load_game(const String& text, int seed) {
+        static_assert(std::is_trivially_copyable_v<bh::LegionTracker>);
+        const std::string all = text.utf8().get_data();
         bh::GameState s;
-        if (static_cast<std::size_t>(bytes.size()) < sizeof s) return false;
-        std::memcpy(&s, bytes.ptr(), sizeof s);
-        if (s.player_count < 2 || s.player_count > bh::kMaxPlayers) return false;
+        const std::string error = bh::from_text(all, s);
+        if (!error.empty()) return String(error.c_str());
+        std::vector<bh::LegionTracker> known;
+        std::istringstream lines(all);
+        for (std::string line; std::getline(lines, line) && line != "log";) {
+            if (line.rfind("knowledge ", 0) != 0) continue;
+            while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back()))) line.pop_back();
+            const std::string hex = line.substr(10);
+            bh::LegionTracker k;
+            if (hex.size() != 2 * sizeof k || hex.find_first_not_of("0123456789abcdef") != std::string::npos) continue;
+            auto* bytes = reinterpret_cast<unsigned char*>(&k);
+            const auto digit = [](char c) { return c <= '9' ? c - '0' : c - 'a' + 10; };
+            for (std::size_t i = 0; i < sizeof k; ++i) bytes[i] = static_cast<unsigned char>(digit(hex[2 * i]) << 4 | digit(hex[2 * i + 1]));
+            known.push_back(k);
+        }
         const std::size_t n = static_cast<std::size_t>(s.player_count);
-        if (static_cast<std::size_t>(bytes.size()) != sizeof s + (n + 1) * sizeof(bh::LegionTracker)) return false;
-        std::vector<bh::LegionTracker> known(n + 1);
-        std::memcpy(static_cast<void*>(known.data()), bytes.ptr() + sizeof s, known.size() * sizeof(bh::LegionTracker));
         state_ = s;
         seat(s.player_count, seed);
-        tracker_ = known[0];
-        for (std::size_t p = 0; p < n; ++p) ais_[p]->set_known(known[p + 1]);
+        if (known.size() == n + 1) {
+            tracker_ = known[0];
+            for (std::size_t p = 0; p < n; ++p) ais_[p]->set_known(known[p + 1]);
+        } else {
+            tracker_.reveal_all(s);
+            for (std::size_t p = 0; p < n; ++p) {
+                bh::LegionTracker k(static_cast<int>(p));
+                k.reveal_all(s);
+                ais_[p]->set_known(k);
+            }
+        }
         estimate();
-        return true;
+        return String();
     }
 
     String legion_summary(int legion) const { return String(legion_text(state_, legion).c_str()); }
@@ -684,15 +710,15 @@ protected:
         ClassDB::bind_method(D_METHOD("new_game", "towers", "seed"), &Behemoth::new_game);
         ClassDB::bind_method(D_METHOD("new_battle", "terrain", "side", "attacker", "defender", "seed"), &Behemoth::new_battle);
         ClassDB::bind_method(D_METHOD("state"), &Behemoth::state);
-        ClassDB::bind_method(D_METHOD("snapshot"), &Behemoth::snapshot);
         ClassDB::bind_method(D_METHOD("save_game"), &Behemoth::save_game);
-        ClassDB::bind_method(D_METHOD("load_game", "bytes", "seed"), &Behemoth::load_game);
+        ClassDB::bind_method(D_METHOD("load_game", "text", "seed"), &Behemoth::load_game);
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
         ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);
         ClassDB::bind_method(D_METHOD("battle_hint"), &Behemoth::battle_hint);
         ClassDB::bind_method(D_METHOD("legion_hint", "legion"), &Behemoth::legion_hint);
         ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
+        ClassDB::bind_method(D_METHOD("move_order"), &Behemoth::move_order);
         ClassDB::bind_method(D_METHOD("matchup", "attacker", "defender", "believed"), &Behemoth::matchup);
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);

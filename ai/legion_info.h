@@ -42,6 +42,11 @@ public:
     // `observer` sees its own legions whole; -1: an onlooker.
     explicit LegionTracker(int observer = -1) : observer_(observer) {}
 
+    // Every legion counts as seen whole: for a game taken up from a file that does not say what was seen.
+    void reveal_all(const GameState& s) {
+        for (int i = 0; i < kMaxLegions; ++i)
+            if (s.legions[i].owner >= 0) reveal(s, i);
+    }
     // Learn from one action: `before` and `after` are the states either side of it.
     void observe(const GameState& before, const GameAction& a, const GameState& after);
 

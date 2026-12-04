@@ -349,6 +349,23 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
 
 // For hints: where one legion had best go, judged the way choose() judges
 // (the planner proposes, rollouts decide), against its staying where it is.
+std::vector<int> MasterAi::move_order(const GameState& actual) {
+    GameState believed;  // a hidden AI judges from what it knows, as in choose()
+    if (config_.hidden) {
+        std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);
+        believed = tracker_.sample(actual, draw);
+    }
+    const GameState& s = config_.hidden ? believed : actual;
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    std::vector<std::pair<double, GameAction>> ranked;
+    rank_moves(s, actions, ranked);
+    std::vector<int> order;
+    for (const auto& [gain, a] : ranked)
+        if (gain > 0 && std::find(order.begin(), order.end(), a.legion) == order.end()) order.push_back(a.legion);
+    return order;
+}
+
 bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& out) {
     // A hidden AI judges from what it knows, as in choose().
     GameState believed;

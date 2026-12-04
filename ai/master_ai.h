@@ -144,6 +144,8 @@ public:
     // For hints, in the movement phase: the best move for one legion, by the
     // same lookahead as choose(). False if it is best left where it is.
     bool best_move_for(const GameState& s, int legion, GameAction& out);
+    // For hints, in the movement phase: the legions the planner would move, the most to gain first.
+    std::vector<int> move_order(const GameState& s);
     // If set, every move decision made by rollout appends its candidates here.
     std::vector<MoveRecord>* move_log = nullptr;
     // At a flee choice (seen whole, not hidden): what standing fighting gains over

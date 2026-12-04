@@ -119,6 +119,7 @@ var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var hint := -1                 # the action the AI would take here, or -1
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
+var move_order: Variant = null     # the legions the AI would move, in its order, for this position (null: not asked yet)
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
 var split_of := -1
 var split_stay: Array = []
@@ -1356,17 +1357,14 @@ func _snapshot() -> void:
 	var base := dir.path_join(Time.get_datetime_string_from_system().replace(":", "-"))
 	if DisplayServer.get_name() != "headless":  # no picture without a window
 		get_viewport().get_texture().get_image().save_png(base + ".png")
-	var raw := FileAccess.open(base + ".state", FileAccess.WRITE)
-	raw.store_buffer(game.snapshot())
-	raw.close()
-	var choices: Array = []
+	# The game itself, as Save game writes it (Load game and game_sim --explain read it), with what was on offer.
+	var notes: Array = ["Snapshot: " + status.text, "The AI suggested: " + (actions[hint]["text"] if hint >= 0 and hint < actions.size() else "(nothing)")]
 	for a in actions:
-		choices.append(a["text"])
-	var text := FileAccess.open(base + ".json", FileAccess.WRITE)
-	text.store_string(JSON.stringify({"hint": actions[hint]["text"] if hint >= 0 and hint < actions.size() else "", "status": status.text,
-		"humans": humans, "choices": choices, "log": log_box.get_parsed_text().split("\n"), "state": state}, "  "))
-	text.close()
-	_log("[color=#9cf]Snapshot saved: %s.png, .state, .json[/color]" % ProjectSettings.globalize_path(base))
+		notes.append("  on offer: " + a["text"])
+	var f := FileAccess.open(base + ".behemoth", FileAccess.WRITE)
+	f.store_string(_game_text(notes))
+	f.close()
+	_log("[color=#9cf]Snapshot saved: %s.png, .behemoth[/color]" % ProjectSettings.globalize_path(base))
 
 
 func _pick_file(saving: bool) -> void:
@@ -1381,24 +1379,41 @@ func _pick_file(saving: bool) -> void:
 	file_dialog.popup_centered_ratio(0.6)
 
 
-# The game as a file: the engine's position with what each player has seen, and what this window keeps of it.
+# The game as text (docs/SAVE_FORMAT.md): the engine's position with what each player has seen, then what
+# this window keeps of it - who is played by a person, what legions were seen to muster, the log.
+func _game_text(notes: Array = []) -> String:
+	var text: String = game.save_game()
+	var head := ""
+	for note in notes:
+		head += "# %s\n" % note
+	text = text.insert(text.find("\n") + 1, head)  # after the first line, which says what the file is
+	var people: Array = []
+	for p in humans.size():
+		if humans[p]:
+			people.append(PLAYER_NAME[p])
+	text += "humans %s\n" % (" ".join(people) if not people.is_empty() else "none")
+	for id in seen.keys():
+		for entry in seen[id]:
+			text += "shown %d %s turn=%d %s\n" % [id, entry["creature"], int(entry["turn"]), entry["shows"]]
+	return text + "log\n" + log_text
+
+
 func _save_game(path: String) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		_log("[color=#f88]Could not write %s[/color]" % path)
 		return
-	f.store_var({"behemoth": 1, "engine": game.save_game(), "humans": humans, "human_seat": human_seat, "mode": mode_box.selected,
-		"seen": seen, "log": log_text, "steps": steps})
+	f.store_string(_game_text())
 	f.close()
 	_log("[color=#9cf]Game saved: %s[/color]" % path)
 
 
 func _load_game(path: String) -> void:
-	var f := FileAccess.open(path, FileAccess.READ)
-	var d: Variant = f.get_var() if f != null else null
+	var text := FileAccess.get_file_as_string(path)
 	var fresh: Object = ClassDB.instantiate("Behemoth")
-	if not (d is Dictionary) or not d.has("behemoth") or not fresh.load_game(d["engine"], randi()):
-		_log("[color=#f88]%s is not a game saved by this version[/color]" % path)
+	var error: String = "the file could not be read" if text == "" else fresh.load_game(text, randi())
+	if error != "":
+		_log("[color=#f88]%s was not loaded - %s[/color]" % [path, error])
 		return
 	game = fresh
 	game.set_hints(hints_box.button_pressed)
@@ -1410,14 +1425,36 @@ func _load_game(path: String) -> void:
 	mark_live = false
 	battle.strikes = []
 	battle_terrain = ""
-	humans = d["humans"]
-	human_seat = int(d["human_seat"])
-	mode_box.select(int(d["mode"]))
-	count_box.value = humans.size()
-	seen = d["seen"]
-	steps = int(d["steps"])
+	var n: int = game.state()["players"].size()
+	count_box.value = n
+	# Who is played by a person: as the file says, or (a file written by hand) as the mode box stands.
+	var people: Variant = null
+	seen.clear()
+	log_text = ""
+	var lines := text.split("\n")
+	for i in lines.size():
+		var words := lines[i].split(" ", false)
+		if words.is_empty():
+			continue
+		if words[0] == "log":
+			log_text = "\n".join(lines.slice(i + 1))
+			break
+		if words[0] == "humans":
+			people = Array(words.slice(1))
+		elif words[0] == "shown" and words.size() >= 4:
+			var id := int(words[1])
+			if not seen.has(id):
+				seen[id] = []
+			seen[id].append({"creature": words[2], "turn": int(words[3].trim_prefix("turn=")), "shows": " ".join(words.slice(4))})
+	humans.clear()
+	for p in n:
+		humans.append(people.has(PLAYER_NAME[p]) if people != null else mode_box.selected == 2)
+	if people == null and mode_box.selected == 0:
+		humans[randi() % n] = true
+	human_seat = humans.find(true) if humans.count(true) == 1 else -1
+	mode_box.select(2 if not humans.has(false) else 1 if not humans.has(true) else 0)
+	steps = 0
 	log_box.clear()
-	log_text = d["log"]
 	log_box.append_text(log_text)
 	_deselect()
 	_refresh()
@@ -1435,6 +1472,7 @@ func _refresh() -> void:
 	# What the AI would do in the player's place (the lookahead's choice: a moment's thought).
 	hint = -1
 	legion_hints.clear()
+	move_order = null
 	battle_moves = {}
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
 		if state.has("battle") and not state["battle"]["striking"]:
@@ -1639,6 +1677,19 @@ func _update_panel() -> void:
 	# Hints for the legion selected: the best place for it, starred. If the
 	# AI's overall choice is a move of this legion, that is the place;
 	# otherwise the same lookahead is asked about this legion alone.
+	# With a legion selected the suggestion on offer is the one for that legion, not the AI's next move overall.
+	var focus := hint
+	var focused := false
+	board.hint_order = {}
+	if mine and hint >= 0 and state["stage"] == "Move":
+		# The legions the AI would move, numbered in its order: its next move first, then by what each stands to gain.
+		if move_order == null:
+			move_order = Array(game.move_order())
+			if actions[hint]["kind"] == "Move":
+				move_order.erase(int(actions[hint]["legion"]))
+				move_order.push_front(int(actions[hint]["legion"]))
+		for n in move_order.size():
+			board.hint_order[move_order[n]] = n + 1
 	if mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0:
 		if not legion_hints.has(selected_legion):
 			var overall: Dictionary = actions[hint]
@@ -1647,6 +1698,8 @@ func _update_panel() -> void:
 		if best >= 0:
 			var land := int(actions[best]["land"])
 			board.notes[land] = "★ " + String(board.notes.get(land, ""))
+		focus = best
+		focused = true
 	for child in buttons.get_children():
 		child.queue_free()
 	primary = Callable()
@@ -1679,7 +1732,18 @@ func _update_panel() -> void:
 		help.text = _hint()
 		help.modulate = Color(1, 1, 1, 0.7)
 		buttons.add_child(help)
-	if mine and hint >= 0:
+	if mine and focused:
+		var own := Label.new()
+		own.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		own.modulate = Color("7df9ff")
+		if focus >= 0:
+			own.text = "AI suggests for this legion: %s (starred on the board)." % (String(actions[focus]["text"]).substr(0, 1).to_lower() + String(actions[focus]["text"]).substr(1))
+		else:
+			own.text = "AI suggests for this legion: leave it where it is."
+		if not board.hint_order.is_empty():
+			own.text += " The numbers on the legions are the order it would move them in."
+		buttons.add_child(own)
+	elif mine and hint >= 0:
 		var a: Dictionary = actions[hint]
 		var advice := Label.new()
 		advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1735,8 +1799,8 @@ func _update_panel() -> void:
 		split_of = -1
 	# With hints on, the AI's suggestion is always there to take, first and in gold,
 	# even when it is about a legion or a creature that is not selected.
-	if mine and hint >= 0 and not shown.has(hint):
-		shown.insert(0, hint)
+	if mine and focus >= 0 and not shown.has(focus):
+		shown.insert(0, focus)
 	var offer := -1  # the first reinforcement or Angel on offer
 	for i in shown:
 		if offer < 0 and actions[i]["kind"] in ["Reinforce", "BattleSummon"]:
@@ -1744,13 +1808,13 @@ func _update_panel() -> void:
 	for i in shown:
 		var button := Button.new()
 		button.text = _label(i)
-		if i == hint:
+		if i == focus:
 			button.text = "★ " + button.text
 		button.pressed.connect(_press.bind(i))
 		# Space takes the AI's suggestion when hints are on; otherwise the
 		# step that ends the phase, or the only choice.
 		var take: bool = actions[i]["kind"] in ["Reinforce", "BattleSummon"] and i == offer  # nearly always wanted: it comes before ending
-		if not split_ready and (i == hint or (hint < 0 and (take or (offer < 0 and (END_LABEL.has(actions[i]["kind"]) or shown.size() == 1))))):
+		if not split_ready and (i == focus or (focus < 0 and not focused and (take or (offer < 0 and (END_LABEL.has(actions[i]["kind"]) or shown.size() == 1))))):
 			_primary(button, _press.bind(i))
 		buttons.add_child(button)
 	# After the buttons, so that the decision itself is never scrolled out of sight.

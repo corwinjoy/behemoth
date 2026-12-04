@@ -24,6 +24,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <mutex>
 #include <sstream>
@@ -34,6 +35,7 @@
 #include "ai/master_ai.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
+#include "engine/state_text.h"
 
 using namespace bh;
 
@@ -68,12 +70,25 @@ void print_turn(const GameState& s) {
 // movement phase every candidate move with the planner's score and how its
 // rollouts came out against the planner's own choice; otherwise its choice.
 int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon) {
+    // A game as text (engine/state_text.h: a snapshot or a saved game), or an old snapshot: the state as it lay in memory.
     GameState s;
-    std::FILE* f = std::fopen(path.c_str(), "rb");
-    const bool ok = f && std::fread(&s, sizeof s, 1, f) == 1 && std::fgetc(f) == EOF;
-    if (f) std::fclose(f);
-    if (!ok || s.player_count < 2 || s.player_count > kMaxPlayers) {
-        std::fprintf(stderr, "game_sim: %s is not a snapshot from this build\n", path.c_str());
+    std::string bytes;
+    if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
+        char buffer[4096];
+        for (std::size_t n; (n = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, n);
+        std::fclose(f);
+    }
+    if (bytes.rfind("behemoth", 0) == 0) {
+        const std::string error = from_text(bytes, s);
+        if (!error.empty()) {
+            std::fprintf(stderr, "game_sim: %s: %s\n", path.c_str(), error.c_str());
+            return 2;
+        }
+    } else if (bytes.size() == sizeof s) {
+        std::memcpy(static_cast<void*>(&s), bytes.data(), sizeof s);
+    }
+    if (bytes.rfind("behemoth", 0) != 0 && (bytes.size() != sizeof s || s.player_count < 2 || s.player_count > kMaxPlayers)) {
+        std::fprintf(stderr, "game_sim: %s is neither a game as text nor a snapshot from this build\n", path.c_str());
         return 2;
     }
     // A battle not yet joined is taken back to the defender's choice to flee, which is what gets asked about.
@@ -329,7 +344,7 @@ int main(int argc, char** argv) {
         else {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
-                                 "                [--explain FILE.state]  (what the lookahead makes of a position saved by the GUI's Snapshot)\n"
+                                 "                [--explain FILE.behemoth]  (what the lookahead makes of a game saved by the GUI: a snapshot or a saved game)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
                                  "                [--net FILE]  (the network +n players judge by)\n");

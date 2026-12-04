@@ -19,7 +19,7 @@ else()
 endif()
 
 # Rules engine: no dependencies, no I/O, no randomness.
-add_library(engine STATIC engine/battle.cpp engine/masterboard.cpp engine/game.cpp)
+add_library(engine STATIC engine/battle.cpp engine/masterboard.cpp engine/game.cpp engine/state_text.cpp)
 target_include_directories(engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Players: search and evaluation on top of the engine.
