@@ -349,7 +349,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
 
 // For hints: where one legion had best go, judged the way choose() judges
 // (the planner proposes, rollouts decide), against its staying where it is.
-std::vector<int> MasterAi::move_order(const GameState& actual) {
+std::vector<GameAction> MasterAi::move_order(const GameState& actual) {
     GameState believed;  // a hidden AI judges from what it knows, as in choose()
     if (config_.hidden) {
         std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);
@@ -360,9 +360,9 @@ std::vector<int> MasterAi::move_order(const GameState& actual) {
     legal_actions(s, actions);
     std::vector<std::pair<double, GameAction>> ranked;
     rank_moves(s, actions, ranked);
-    std::vector<int> order;
+    std::vector<GameAction> order;
     for (const auto& [gain, a] : ranked)
-        if (gain > 0 && std::find(order.begin(), order.end(), a.legion) == order.end()) order.push_back(a.legion);
+        if (gain > 0 && std::none_of(order.begin(), order.end(), [&](const GameAction& b) { return b.legion == a.legion; })) order.push_back(a);
     return order;
 }
 
@@ -637,6 +637,15 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
             if (a.part[0] != a.part[1] && l.count(a.part[idx(k)]) == 2) score -= 10;  // breaks up a pair
+        // What the two legions could then muster beyond the first rank, over all the terrains:
+        // three Centaurs keep the Warbear, a lone one left behind musters only more Centaurs.
+        if (const double w = config_.experiment ? 0.5 : config_.split_recruits; w > 0) {
+            Legion rest = l, part{};
+            for (int k = 0; k < 2; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
+            for (int t = 0; t < kTerrainCount; ++t)
+                for (const Legion* half : {&rest, &part})
+                    if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
+        }
         if (score > best_score) best_score = score, best = &a;
     }
     return best ? *best : actions.back();  // DoneSplitting is last

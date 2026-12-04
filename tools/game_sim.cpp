@@ -111,11 +111,17 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         if (a.kind == GameAction::Move)
             return describe(s, a.legion) + "  ->  " + std::to_string(kLands[a.land].label) + " " + kTerrainName[static_cast<std::size_t>(kLands[a.land].terrain)] +
                    (enemy_at(s, a.land, s.mover) >= 0 ? "  (attacks " + describe(s, enemy_at(s, a.land, s.mover)) + ")" : "") + (a.teleport ? "  (teleport)" : "");
+        if (a.kind == GameAction::Split) {
+            std::string part = "split off";
+            for (int k = 0; k < a.part_size; ++k) part += std::string(" ") + info(a.part[static_cast<std::size_t>(k)]).name;
+            return part + " from " + describe(s, a.legion);
+        }
         return "action kind " + std::to_string(a.kind) + " legion " + std::to_string(a.legion) + " value " + std::to_string(a.value);
     };
     MasterAiConfig config;
     config.rollouts = rollouts;
     if (horizon > 0) config.horizon = horizon;
+    config.split_recruits = MasterAiConfig::strong().split_recruits;  // splits as the GUI's player makes them
     std::vector<GameAction> actions;
     legal_actions(s, actions);
     // A move also with the battles of the turn played out in the lookahead: by quick players, by the battle AI.

@@ -1736,16 +1736,16 @@ func _update_panel() -> void:
 	# With a legion selected the suggestion on offer is the one for that legion, not the AI's next move overall.
 	var focus := hint
 	var focused := false
-	board.hint_order = {}
-	if mine and hint >= 0 and state["stage"] == "Move":
+	board.hint_moves = []
+	if mine and hint >= 0 and state["stage"] == "Move" and actions[hint]["kind"] == "Move":  # none once it would end the movement
 		# The legions the AI would move, numbered in its order: its next move first, then by what each stands to gain.
 		if move_order == null:
-			move_order = Array(game.move_order())
-			if actions[hint]["kind"] == "Move":
-				move_order.erase(int(actions[hint]["legion"]))
-				move_order.push_front(int(actions[hint]["legion"]))
+			move_order = [{"legion": int(actions[hint]["legion"]), "land": int(actions[hint]["land"])}]
+			for m in game.move_order():
+				if int(m["legion"]) != int(move_order[0]["legion"]):
+					move_order.append(m)
 		for n in move_order.size():
-			board.hint_order[move_order[n]] = n + 1
+			board.hint_moves.append([_land_of(int(move_order[n]["legion"])), int(move_order[n]["land"]), n + 1])
 	if mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0:
 		if not legion_hints.has(selected_legion):
 			var overall: Dictionary = actions[hint]
@@ -1796,8 +1796,7 @@ func _update_panel() -> void:
 			own.text = "AI suggests for this legion: %s (starred on the board)." % (String(actions[focus]["text"]).substr(0, 1).to_lower() + String(actions[focus]["text"]).substr(1))
 		else:
 			own.text = "AI suggests for this legion: leave it where it is."
-		if not board.hint_order.is_empty():
-			own.text += " The numbers on the legions are the order it would move them in."
+		own.text += _order_text()
 		buttons.add_child(own)
 	elif mine and hint >= 0:
 		var a: Dictionary = actions[hint]
@@ -1818,6 +1817,7 @@ func _update_panel() -> void:
 				advice.text += " - the legion with %s (ringed)" % what
 			if state["stage"] == "Move" and selected_legion < 0:
 				board.highlight[_land_of(id)] = Color("7df9ff")
+			advice.text += _order_text()
 		elif a["kind"] == "BattleMove" and selected_unit >= 0:
 			# In a maneuver the advice is about the creature selected, so that words and blue hex agree.
 			var mine_name := ""
@@ -1939,6 +1939,17 @@ func _hint() -> String:
 					extra = "Your %s waits beside the field, by the ringed hexes: click it, then a hex outlined in yellow. Left there when the maneuver ends, it is lost. " % u["creature"]
 			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else extra + "Click one of your creatures, then a hex outlined in yellow."
 	return ""
+
+
+# The AI's order of moves in words, to go with the numbered arrows on the board.
+func _order_text() -> String:
+	if move_order == null or move_order.size() < 2:
+		return ""
+	var steps: Array = []
+	for n in move_order.size():
+		var to: Dictionary = board.lands[int(move_order[n]["land"])]
+		steps.append("%d. the legion in %s to %s (%s)" % [n + 1, _land_label_of(int(move_order[n]["legion"])), str(to["label"]), to["terrain"]])
+	return "\nIts order of moves (numbered arrows; a first look - click a legion for its considered move):\n" + "\n".join(steps)
 
 
 func _land_of(legion: int) -> int:

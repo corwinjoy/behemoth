@@ -70,6 +70,8 @@ struct MasterAiConfig {
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
+    double split_recruits = 0; // a split is also scored by what both halves could then muster, this many times its worth
+                               // (the GUI's player: 0.5; in self-play level with the plain rule so far)
     double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
     int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
@@ -111,6 +113,7 @@ struct MasterAiConfig {
         // because the drawn outcomes sent small legions and Titans into coin-flip attacks in
         // three positions from games, and the fought ones do not (DESIGN 6.7).
         c.attack_battle = 1;
+        c.split_recruits = 0.5;
         return c;
     }
 };
@@ -150,7 +153,8 @@ public:
     // same lookahead as choose(). False if it is best left where it is.
     bool best_move_for(const GameState& s, int legion, GameAction& out);
     // For hints, in the movement phase: the legions the planner would move, the most to gain first.
-    std::vector<int> move_order(const GameState& s);
+    // Each with the planner's move for it (the lookahead may prefer another: best_move_for).
+    std::vector<GameAction> move_order(const GameState& s);
     // If set, every move decision made by rollout appends its candidates here.
     std::vector<MoveRecord>* move_log = nullptr;
     // At a flee choice (seen whole, not hidden): what standing fighting gains over

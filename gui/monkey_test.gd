@@ -18,7 +18,7 @@ var restarts_after := 0
 
 
 func _initialize() -> void:
-	seed(5)
+	seed(6)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 

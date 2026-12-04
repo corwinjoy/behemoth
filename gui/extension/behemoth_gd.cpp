@@ -484,10 +484,15 @@ public:
     }
 
     // The mover's legions that the AI's planner would move, the most to gain first.
-    PackedInt32Array move_order() {
-        PackedInt32Array out;
+    Array move_order() {
+        Array out;
         if (!started_ || state_.stage != bh::Stage::Move) return out;
-        for (int legion : ais_[static_cast<std::size_t>(state_.mover)]->move_order(state_)) out.push_back(legion);
+        for (const bh::GameAction& a : ais_[static_cast<std::size_t>(state_.mover)]->move_order(state_)) {
+            Dictionary d;
+            d["legion"] = a.legion;
+            d["land"] = a.land;
+            out.push_back(d);
+        }
         return out;
     }
 

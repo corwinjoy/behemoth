@@ -23,7 +23,7 @@ var muster_hint: Dictionary = {}  # land index -> names of what the selected leg
 var hover_land := -1
 var muster_chart: Dictionary = {} # terrain -> steps, to show under the land the mouse is over
 var hint_legion := -1             # the legion the AI's suggestion is about: its marker is ringed
-var hint_order: Dictionary = {}   # legion id -> 1, 2, 3...: the order the AI would move them in
+var hint_moves: Array = []          # [from land, to land, number]: the same moves, drawn as arrows
 var notes: Dictionary = {}        # land index -> short text drawn on it (hints: odds of an attack, the AI's pick)
 var pinned_land := -1             # contents stay shown here (right click)
 var recent: Dictionary = {}       # legion id -> creature it mustered in the last round
@@ -35,6 +35,30 @@ var _centers: Array = []
 var _scale := 16.0
 var _origin := Vector2.ZERO
 var _textures: Dictionary = {}
+
+
+# A place in the AI's order of moves: a number on a cyan disc with a dark rim.
+func _draw_order(spot: Vector2, n: int, font: Font) -> void:
+	var r := _scale * 0.8
+	draw_circle(spot, r + 2.0, Color(0.05, 0.08, 0.12))
+	draw_circle(spot, r, Color("7df9ff"))
+	draw_string(font, spot + Vector2(-r, r * 0.5), str(n), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, int(r * 1.4), Color(0.05, 0.08, 0.12))
+
+
+# The moves the AI would make, as arrows from legion to land, each with its number at the head.
+func _draw_hint_moves(font: Font) -> void:
+	for mv in hint_moves:
+		if int(mv[0]) < 0 or int(mv[1]) < 0:
+			continue
+		var a := Vector2(_centers[int(mv[0])])
+		var b := Vector2(_centers[int(mv[1])])
+		var dir := (b - a).normalized()
+		var tip := b - dir * _scale * 1.2
+		draw_line(a + dir * _scale * 1.6, tip, Color(0.05, 0.08, 0.12, 0.8), 6.0, true)
+		draw_line(a + dir * _scale * 1.6, tip, Color("7df9ff"), 3.0, true)
+		var side := dir.orthogonal() * _scale * 0.7
+		draw_colored_polygon(PackedVector2Array([tip + dir * _scale * 1.0, tip + side, tip - side]), Color("7df9ff"))
+		_draw_order((a + dir * _scale * 1.6 + tip) / 2.0, int(mv[2]), font)
 
 
 func _ready() -> void:
@@ -223,11 +247,6 @@ func _draw() -> void:
 			draw_rect(rect, Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.8), false, 3.0 if int(l["id"]) == selected_legion else 1.0)
 			if int(l["id"]) == hint_legion:
 				draw_rect(rect.grow(4.0), Color("7df9ff"), false, 3.0)
-			# Its place in the order the AI would move the legions in, at the top right corner.
-			if hint_order.has(int(l["id"])):
-				var spot := pos + Vector2(m * 0.9, m * 0.08)
-				draw_circle(spot, _scale * 0.62, Color("7df9ff"))
-				draw_string(font, spot + Vector2(-_scale * 0.62, _scale * 0.34), str(hint_order[int(l["id"])]), HORIZONTAL_ALIGNMENT_CENTER, _scale * 1.24, int(_scale * 0.95), Color(0.05, 0.08, 0.12))
 			# Its height, on a dark disc at the corner: the one number read at every glance.
 			var h := str(l["height"])
 			var fs2 := int(_scale * 1.0)
@@ -242,6 +261,7 @@ func _draw() -> void:
 				var badge_tex := _texture("res://assets/creatures/%s.png" % recent[int(l["id"])])
 				if badge_tex:
 					draw_texture_rect(badge_tex, badge, false)
+	_draw_hint_moves(font)
 	# What the selected legion would muster in each land it can move to.
 	for land_index in muster_hint:
 		var names: Array = muster_hint[land_index]
