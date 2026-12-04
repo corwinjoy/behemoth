@@ -36,6 +36,9 @@ var log_box: RichTextLabel
 var count_box: SpinBox
 var mode_box: OptionButton
 var chart: PanelContainer
+var stock_panel: PanelContainer   # the caretaker's stacks: what is left of every creature
+var stock_wanted := false
+var stock_note: Label             # under the scores: which stacks are running low or out
 var chart_wanted := false     # the whole chart, over the board's corner; hovering a land shows that land's tree
 var confirm: ConfirmationDialog
 var confirm_moves := true      # ask before ending the movement phase (the click test turns this off)
@@ -248,6 +251,19 @@ func _ready() -> void:
 	players_box.fit_content = true
 	players_box.autowrap_mode = TextServer.AUTOWRAP_OFF  # a table: its rows are never broken
 	panel.add_child(players_box)
+	stock_note = Label.new()
+	stock_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stock_note.add_theme_color_override("font_color", Color("ffa64d"))
+	stock_note.visible = false
+	panel.add_child(stock_note)
+	var stock_button := Button.new()
+	stock_button.text = "Caretaker"
+	stock_button.tooltip_text = "Show or hide the caretaker's stacks: how many of each creature are left to muster"
+	stock_button.focus_mode = Control.FOCUS_NONE
+	stock_button.pressed.connect(func() -> void:
+		stock_wanted = not stock_wanted
+		_refresh())
+	games.add_child(stock_button)
 	open_box = CheckBox.new()
 	open_box.text = "Show all legions' contents"
 	open_box.tooltip_text = "Off: opponents' legions show what they have been seen to hold, and a guess (marked ?) at the rest"
@@ -811,6 +827,72 @@ func _build_chart() -> void:
 	key.add_theme_font_size_override("font_size", small - 1)
 	key.modulate = Color(1, 1, 1, 0.75)
 	rows.add_child(key)
+
+
+# A stack counts as low with a sixth of it left, or three; the Titans are never mustered.
+func _stock_low(name: String, left: int) -> bool:
+	return name != "Titan" and left <= max(3, int(game.creatures()[name]["count"]) / 6)
+
+
+# The caretaker's stacks: a line under the scores when any runs low, and on request
+# the whole inventory over the table, low stacks in orange and empty ones in red.
+func _show_stock() -> void:
+	var stock: Dictionary = state.get("stock", {})
+	var low: Array = []
+	for name in stock:
+		if _stock_low(name, int(stock[name])):
+			low.append("%s %s" % [name, "none left" if int(stock[name]) == 0 else str(int(stock[name]))])
+	stock_note.visible = not low.is_empty()
+	stock_note.text = "Caretaker running low: " + ", ".join(low)
+	if stock_panel:
+		stock_panel.queue_free()
+		stock_panel = null
+	if not stock_wanted or stock.is_empty():
+		return
+	stock_panel = PanelContainer.new()
+	stock_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate := StyleBoxFlat.new()  # opaque: it lies over the board
+	plate.bg_color = Color(0.09, 0.08, 0.1, 0.96)
+	plate.border_color = Color(1, 1, 1, 0.4)
+	plate.set_border_width_all(1)
+	plate.set_content_margin_all(8)
+	stock_panel.add_theme_stylebox_override("panel", plate)
+	table.add_child(stock_panel)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stock_panel.add_child(rows)
+	var title := Label.new()
+	title.text = "Caretaker: left of each creature / in the game"
+	title.add_theme_font_size_override("font_size", 13)
+	rows.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(grid)
+	var info: Dictionary = game.creatures()
+	for name in stock:
+		if name == "Titan":
+			continue
+		var left := int(stock[name])
+		var cell := VBoxContainer.new()
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var chit := _chit(name, Color(0.2, 0.2, 0.2))
+		chit.custom_minimum_size = Vector2(44, 44)
+		chit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chit.modulate = Color(1, 1, 1, 0.35) if left == 0 else Color.WHITE
+		cell.add_child(chit)
+		var count := Label.new()
+		count.text = "%d/%d" % [left, int(info[name]["count"])]
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count.add_theme_font_size_override("font_size", 13)
+		if left == 0:
+			count.add_theme_color_override("font_color", Color("ff5a4d"))
+		elif _stock_low(name, left):
+			count.add_theme_color_override("font_color", Color("ffa64d"))
+		cell.add_child(count)
+		grid.add_child(cell)
+	# Over the board's top right corner; in a battle, at the left under the legend.
+	stock_panel.position = Vector2(table.size.x - 350.0, 4) if board.visible else Vector2(4, 220)
 
 
 func _deselect() -> void:
@@ -1548,6 +1630,7 @@ func _refresh() -> void:
 	if chart:  # over the board's empty corner; in a battle, to the right of the field
 		chart.visible = chart_wanted
 		chart.position = Vector2(4, 4) if board.visible else Vector2(table.size.x - chart.size.x - 8, 4)
+	_show_stock()
 	board.legions = state["legions"]
 	# A legion that is gone takes what was known of it along (its slot may be used again).
 	var present: Dictionary = {}

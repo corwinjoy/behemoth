@@ -219,6 +219,9 @@ public:
             players.push_back(x);
         }
         d["players"] = players;
+        Dictionary stock;  // what is left in the caretaker's stacks
+        for (int c = 0; c < bh::kCreatureCount; ++c) stock[creature_name(c)] = s.stock[static_cast<std::size_t>(c)];
+        d["stock"] = stock;
         Array legions;
         for (int i = 0; i < bh::kMaxLegions; ++i) {
             const bh::Legion& l = s.legions[i];
@@ -596,6 +599,7 @@ public:
             d["skill"] = i.skill;
             d["flies"] = i.flies;
             d["rangestrikes"] = i.rangestrikes;
+            d["count"] = i.count;
             out[creature_name(c)] = d;
         }
         return out;
