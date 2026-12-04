@@ -401,7 +401,10 @@ bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& ou
         apply(afters.back(), r.second);
     }
     if (planner_moves) afters.push_back(stay);
+    // As in best_by_rollout: the battles of this turn are fought, if moves are judged that way.
+    if (config_.attack_battle > 0) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
     const std::size_t best = best_position(afters, s.mover);
+    played_turn_ = -1;
     const std::size_t first_move = planner_moves ? 0 : 1;
     if (best < first_move || best - first_move >= ranked.size()) return false;
     out = ranked[best - first_move].second;

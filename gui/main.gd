@@ -1704,7 +1704,10 @@ func _update_panel() -> void:
 					if kind == "Move":
 						board.highlight[int(a["land"])] = Color("ff3b30") if a["attack"] else Color("fff23a")
 						if a.has("win"):  # hints: the estimated chance of winning the attack
-							board.notes[int(a["land"])] = "%d%%" % int(round(100.0 * float(a["win"])))
+							# The odds, not advice (the star is the advice): with the Titan in it, also how often the game is lost there.
+							board.notes[int(a["land"])] = "win %d%%" % int(round(100.0 * float(a["win"])))
+							if float(a["titan_dies"]) > 0.005:
+								board.notes[int(a["land"])] += ", Titan dies %d%%" % int(round(100.0 * float(a["titan_dies"])))
 						if not a["musters"].is_empty():
 							board.muster_hint[int(a["land"])] = a["musters"]
 					else:

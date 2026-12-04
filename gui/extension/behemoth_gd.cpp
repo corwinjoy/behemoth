@@ -294,7 +294,11 @@ public:
             Dictionary x;
             if (hinting && a.kind == bh::GameAction::Move) {  // hints: the estimator's odds for every attack
                 const int foe = bh::enemy_at(state_, a.land, state_.mover);
-                if (foe >= 0) x["win"] = (*estimator_)(bh::battle_setup(state_, a.legion, foe, static_cast<bh::EntrySide>(a.value))).attacker_wins;
+                if (foe >= 0) {
+                    const bh::BattleEstimate e = (*estimator_)(bh::battle_setup(state_, a.legion, foe, static_cast<bh::EntrySide>(a.value)));
+                    x["win"] = e.attacker_wins;
+                    x["titan_dies"] = e.attacker_titan_dies;  // 0 for a legion without the Titan
+                }
             }
             x["text"] = String(action_text(state_, a).c_str());
             const bool battle = a.kind == bh::GameAction::Battle;

@@ -106,6 +106,11 @@ struct MasterAiConfig {
         // self-play measured it, 16 rollouts with the light player: about 1 s.
         c.flee_battle = 2;
         c.flee_rollouts = 16;
+        // Moves likewise fight the battles they lead to (quick players: about as fast as drawing
+        // them). Not yet measured in self-play (tools/played_battle_trial.sh); on for the GUI
+        // because the drawn outcomes sent small legions and Titans into coin-flip attacks in
+        // three positions from games, and the fought ones do not (DESIGN 6.7).
+        c.attack_battle = 1;
         return c;
     }
 };

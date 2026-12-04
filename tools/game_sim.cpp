@@ -140,7 +140,21 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
                         text(shown[i].second).c_str());
         std::printf("chosen: %s\n", text(chosen).c_str());
         for (std::size_t i = config.candidates; i < ranked.size(); ++i) std::printf("  %7.1f  (not examined)  %s\n", ranked[i].first, text(ranked[i].second).c_str());
-        if (played == 2) return 0;
+        if (played < 2) continue;
+        // And legion by legion, as the GUI's hint for a selected legion has it (its player's settings, seeing all).
+        std::printf("\neach legion on its own, by the GUI's player:\n");
+        MasterAiConfig strong = MasterAiConfig::strong();
+        for (int drawn = 0; drawn <= 1; ++drawn) {
+            strong.attack_battle = drawn ? 0 : MasterAiConfig::strong().attack_battle;
+            MasterAi hinter(strong, estimator);
+            for (int i = 0; i < kMaxLegions; ++i) {
+                if (s.legions[i].owner != s.mover) continue;
+                GameAction best;
+                const bool moves = hinter.best_move_for(s, i, best);
+                std::printf("  %s%s: %s\n", drawn ? "(battles drawn from the model) " : "", describe(s, i).c_str(), moves ? text(best).c_str() : "stays");
+            }
+        }
+        return 0;
     }
     if (s.stage == Stage::Flee) {
         // What the flee decision weighs: the estimate of the battle, from playouts and from the model.
