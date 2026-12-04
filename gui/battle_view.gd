@@ -44,6 +44,7 @@ var hover_hex := -1
 var acting_attacker := true   # whose creatures are being moved or are striking now
 var striking := false
 var battle_round := 0            # the battle's round, 1 to 7; 0: not shown
+var defender_musters: Array = []  # what the defender could muster in round 4 of this battle
 var can_act: Dictionary = {}  # unit id -> true: it still has a move or a strike to make
 var hint_hex := -1    # where the AI would move the selected creature
 var hint_unit := -1   # whom it would strike with it
@@ -165,6 +166,10 @@ func _draw_side(a: Vector2, b: Vector2, centre: Vector2, kind: int, r: float) ->
 # What the signs on this battlefield mean: only those that are on it.
 # The clock: seven rounds, the one being played in gold, those gone dimmed.
 # The defender's muster comes in round 4; after round 7 the attacker is lost.
+func _a(creature: String) -> String:
+	return ("an " if creature.left(1) in "AEIOU" else "a ") + creature
+
+
 func _draw_rounds(font: Font) -> void:
 	if battle_round <= 0:
 		return
@@ -173,15 +178,17 @@ func _draw_rounds(font: Font) -> void:
 	for n in range(1, 8):
 		var r := Rect2(8.0 + (n - 1) * (box + 4.0), 30.0, box, box)
 		draw_rect(r, gold if n == battle_round else Color(0.08, 0.08, 0.1, 0.85))
-		if n == 4 and battle_round <= 4:  # the round the defender musters in
+		if n == 4 and battle_round <= 4 and not defender_musters.is_empty():  # the round the defender musters in
 			draw_rect(r, Color("7df9ff"), false, 2.0)
 		var ink := Color("1d1710") if n == battle_round else Color(1, 1, 1, 0.3 if n < battle_round else 0.9)
 		draw_string(font, r.position + Vector2(0, 22), str(n), HORIZONTAL_ALIGNMENT_CENTER, box, 18, ink)
 	var note := "Round %d of 7. " % battle_round
-	if battle_round < 4:
-		note += "The defender may muster in round 4."
+	if battle_round <= 4 and defender_musters.is_empty():
+		note += "The defender has nothing to muster on this ground."
+	elif battle_round < 4:
+		note += "The defender may muster %s in round 4." % " or ".join(defender_musters.map(_a))
 	elif battle_round == 4:
-		note += "The defender may muster now."
+		note += "The defender may muster %s now." % " or ".join(defender_musters.map(_a))
 	elif battle_round == 7:
 		note += "The attacker's last."
 	else:

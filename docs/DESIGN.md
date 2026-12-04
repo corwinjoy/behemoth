@@ -573,6 +573,19 @@ happens in 2 of 20 and the attacker wins 18 (from 13); against defenders that
 come out nothing changes (-1.5 +- 1.6 of outcome score over 208 sampled battles
 with a reinforcement, 24 each way). It is a test (`test_battle_ai.cpp`).
 
+The same holds with nothing to muster. From another game: two Ogres in a
+Swamp stayed on A1 and B1, and the attacker's two Ogres had struck no blow by
+round 5 (first blow after round 3 in 16 battles of 20 for the deep player, 12
+for the light one) - though a battle that runs out of time is the attacker's
+loss. The lean on the one-ply ranking now applies in every round and whether
+or not the defender can muster, whenever the defender keeps to its edge: first
+blow after round 3 in 0 of 20 (deep) and 6 of 20 (light). Against defenders
+that come out the wins are unchanged and the outcome score is -3.2 +- 1.8
+(1800 battles each way of `tests/scenarios/battles.txt`). What is missing
+underneath is unchanged: the planner looks one maneuver ahead and its playouts
+have both sides close at once, so neither the cost of waiting to the attacker
+nor the worth of it to the defender shows in them.
+
 ### 6.3a Battle lab
 
 A mode for setting up arbitrary battles, needed to develop and judge the

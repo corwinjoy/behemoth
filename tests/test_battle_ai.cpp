@@ -223,13 +223,10 @@ namespace {
 // A defender that waits: it comes on as far from the attacker as it can and
 // stays there, strikes when struck at, and musters its reinforcement.
 // Returns whether the reinforcement came on.
-bool wait_for_muster(BattleAiConfig config, std::uint64_t seed, BattleState* end = nullptr) {
-    BattleSetup setup;
-    setup.terrain = Terrain::Jungle;
-    setup.attacker_side = EntrySide::Left;
-    setup.attacker = {C::Cyclops, C::Gargoyle, C::Gargoyle};
-    setup.defender = {C::Gargoyle, C::Gargoyle};
-    setup.reinforcements = 1u << static_cast<int>(C::Cyclops);
+// A defender that only comes on, to the corner furthest from the attacker, and waits there
+// (mustering if it can) against an attacker played by `config`. Whether it mustered.
+bool wait_for_muster(const BattleSetup& setup, BattleAiConfig config, std::uint64_t seed, BattleState* end = nullptr, int* first_blow = nullptr,
+                     const std::vector<int>& corner = {}) {
     config.seed = seed;
     std::mt19937_64 rng(seed);
     BattleAi attacker(config), striker;
@@ -240,8 +237,11 @@ bool wait_for_muster(BattleAiConfig config, std::uint64_t seed, BattleState* end
         legal_actions(s, actions);
         const Actor actor = to_act(s);
         if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(rng)));
-        else if (actor == Actor::Attacker) apply(s, attacker.choose(s));
-        else if (s.phase != Phase::Maneuver) apply(s, striker.choose(s));
+        else if (actor == Actor::Attacker) {
+            const Action a = attacker.choose(s);
+            if (a.kind == Action::Strike && first_blow && *first_blow == 0) *first_blow = s.round;  // the round of its first strike
+            apply(s, a);
+        } else if (s.phase != Phase::Maneuver) apply(s, striker.choose(s));
         else {
             Action pick{Action::DoneManeuver};
             for (const Action& a : actions) {
@@ -250,6 +250,12 @@ bool wait_for_muster(BattleAiConfig config, std::uint64_t seed, BattleState* end
                 if (a.kind == Action::Move && s.units[a.unit].hex < 0 && pick.kind != Action::Reinforce &&
                     (pick.kind != Action::Move || a.target > pick.target))
                     pick = a;
+                // Or to the hexes named, if any is free.
+                if (a.kind == Action::Move && s.units[a.unit].hex < 0 && pick.kind != Action::Reinforce &&
+                    std::find(corner.begin(), corner.end(), a.target) != corner.end()) {
+                    pick = a;
+                    break;
+                }
             }
             apply(s, pick);
         }
@@ -269,11 +275,46 @@ TEST_CASE("the attacker presses a defender that waits for its reinforcement") {
     int mustered = 0, won = 0;
     for (std::uint64_t seed = 1; seed <= 20; ++seed) {
         BattleState s;
-        mustered += wait_for_muster(BattleAiConfig::light(), seed, &s);
+        BattleSetup setup;
+        setup.terrain = Terrain::Jungle;
+        setup.attacker_side = EntrySide::Left;
+        setup.attacker = {C::Cyclops, C::Gargoyle, C::Gargoyle};
+        setup.defender = {C::Gargoyle, C::Gargoyle};
+        setup.reinforcements = 1u << static_cast<int>(C::Cyclops);
+        mustered += wait_for_muster(setup, BattleAiConfig::light(), seed, &s);
         const BattleResult r = result(s);
         won += r.defender_eliminated && !r.attacker_eliminated;
     }
     MESSAGE("reinforcement mustered in " << mustered << " of 20, attacker won " << won);
     CHECK(mustered <= 6);
     CHECK(won >= 15);
+}
+
+// From a game: two Ogres in a Swamp, with nothing to muster, stayed by their edge, and
+// the attacker's two Ogres (an Angel to summon after a kill) had not struck a blow by
+// round 5 (first blow after round 3 in 16 battles of 20 for the deep player, 12 for
+// the light one). The attacker loses a battle that runs out of time: waiting is never free.
+TEST_CASE("the attacker comes to a defender that waits, with or without a muster to stop") {
+    for (const BattleAiConfig& config : {BattleAiConfig::light(), BattleAiConfig::deep()}) {
+        int timed_out = 0, won = 0, late = 0, rounds = 0;
+        for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+            BattleSetup setup;
+            setup.terrain = Terrain::Swamp;
+            setup.attacker_side = EntrySide::Right;
+            setup.attacker = {C::Ogre, C::Ogre};
+            setup.defender = {C::Ogre, C::Ogre};
+            setup.summon_angel = true;
+            BattleState s;
+            int first_blow = 0;
+            wait_for_muster(setup, config, seed, &s, &first_blow, {hex("A1"), hex("B1")});  // where they stood in that game
+            late += first_blow == 0 || first_blow > 3;
+            rounds += first_blow;
+            const BattleResult r = result(s);
+            timed_out += s.time_loss;
+            won += r.defender_eliminated && !r.attacker_eliminated;
+        }
+        MESSAGE("out of time in " << timed_out << " of 20, attacker won " << won << ", first blow after round 3 in " << late << ", mean round " << rounds / 20.0);
+        CHECK(timed_out <= 2);
+        CHECK(late <= 9);  // measured 6 (light) and 0 (deep); 12 and 16 before the attacker pressed
+    }
 }

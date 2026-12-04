@@ -44,7 +44,7 @@ func _process(_delta: float) -> bool:
 			return true
 		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
 			snapped = true
-			main._snapshot()
+			DirAccess.remove_absolute(main._snapshot() + ".behemoth")  # written, and not left among the player's own
 		# Save and load, once in the middle of a battle (after the restarts: a loaded battle has no beginning
 		# to go back to): the game comes back as it was, with what has been seen of each legion.
 		if not saved and int(s["turn"]) >= 45 and s.has("battle") and int(s["actor"]) >= 0 and not main.strikes_held:

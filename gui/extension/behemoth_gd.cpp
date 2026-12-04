@@ -45,6 +45,8 @@ const char* kHexTerrainName[] = {"Plains", "Tree", "Brambles", "Drift", "Volcano
 const char* kSideName[] = {"", "the right", "", "below", "", "the left"};
 
 const char* creature_name(int c) { return bh::kCreatures[static_cast<std::size_t>(c)].name; }
+// "a Troll", "an Ogre".
+std::string a_creature(int c) { return std::string(std::strchr("AEIOU", creature_name(c)[0]) ? "an " : "a ") + creature_name(c); }
 
 std::string legion_text(const bh::GameState& s, int i) {
     const bh::Legion& l = s.legions[i];
@@ -86,7 +88,7 @@ std::string action_text(const bh::GameState& s, const bh::GameAction& a) {
     case A::Fight: return s.stage == bh::Stage::Flee ? "Stand and fight" : "Fight";
     case A::Acquire: return std::string("Take an ") + creature_name(a.value);
     case A::Summon: return std::string("Summon the ") + creature_name(a.value) + " from " + land(s.legions[a.legion].land);
-    case A::Muster: return std::string("Muster a ") + creature_name(a.value) + " in " + land(s.legions[a.legion].land);
+    case A::Muster: return "Muster " + a_creature(a.value) + " in " + land(s.legions[a.legion].land);
     case A::Decline: return "Decline";
     case A::DoneMustering: return "Done mustering";
     case A::Battle: break;
@@ -104,7 +106,7 @@ std::string action_text(const bh::GameState& s, const bh::GameAction& a) {
     case bh::Action::Carry: return "Carry the excess to " + unit_text(b, x.target);
     case bh::Action::NoCarry: return "No carry";
     case bh::Action::Summon: return std::string("Summon the ") + creature_name(x.target) + " from " + land(s.legions[a.legion].land);
-    case bh::Action::Reinforce: return std::string("Reinforce with a ") + creature_name(x.target);
+    case bh::Action::Reinforce: return "Reinforce with " + a_creature(x.target);
     }
     return "?";
 }
@@ -252,6 +254,11 @@ public:
             battle["striking"] = b.phase != bh::Phase::Maneuver;
             battle["attacker_side"] = static_cast<int>(b.attacker_side);
             battle["defender_owner"] = s.defender_owner;
+            // What the defender could muster in round 4 (nothing, for many a legion on foreign ground).
+            PackedStringArray musters;
+            for (int c = 0; c < bh::kCreatureCount; ++c)
+                if (b.reinforcements >> c & 1 && !b.reinforced) musters.push_back(creature_name(c));
+            battle["musters"] = musters;
             Array units;
             for (int i = 0; i < b.unit_count; ++i) {
                 const bh::Unit& u = b.units[i];
@@ -346,6 +353,8 @@ public:
                 x["by_attacker"] = striker.side == bh::Side::Attacker;
             }
             if (battle && a.battle.kind == bh::Action::Hits) x["hits"] = a.battle.target;
+            if (battle && (a.battle.kind == bh::Action::Reinforce || a.battle.kind == bh::Action::Summon))
+                x["creature"] = creature_name(a.battle.target);
             if (battle && (a.battle.kind == bh::Action::Reinforce || a.battle.kind == bh::Action::Summon))  // the strongest is listed first
                 x["worth"] = bh::kCreatures[static_cast<std::size_t>(a.battle.target)].power * bh::kCreatures[static_cast<std::size_t>(a.battle.target)].skill;
             x["unit"] = battle ? a.battle.unit : -1;

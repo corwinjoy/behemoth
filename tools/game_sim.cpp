@@ -91,6 +91,10 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         std::fprintf(stderr, "game_sim: %s is neither a game as text nor a snapshot from this build\n", path.c_str());
         return 2;
     }
+    if (std::getenv("BEHEMOTH_AS_TEXT")) {  // an old snapshot, rewritten as text
+        std::fputs(to_text(s).c_str(), stdout);
+        return 0;
+    }
     // A battle not yet joined is taken back to the defender's choice to flee, which is what gets asked about.
     if (s.stage == Stage::Battle) {
         const Legion& d = s.legions[s.defender];

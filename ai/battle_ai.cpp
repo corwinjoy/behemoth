@@ -554,12 +554,14 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
 
     // Every candidate faces the same dice, so the comparison is between
     // placements and not between rolls.
-    // A defender that hangs back by its own edge is waiting for its reinforcement in
-    // round 4. The playouts do not see that waiting pays - in them the attacker always
-    // charges next turn - so there the one-ply ranking, which closes, is leant on. Against the
-    // waiting defender of the test it lets the muster happen in one battle in eight, from one
-    // in two; against defenders that come out nothing changes (-1.5 +- 1.6 of outcome, 208 battles).
-    bool hurry = me == Side::Attacker && start.round < 4 && start.reinforcements != 0 && !start.reinforced;
+    // A defender that hangs back by its own edge is waiting: for its reinforcement in
+    // round 4, or for the attacker's time to run out. The playouts do not see that waiting
+    // pays - in them the attacker always charges next turn - so there the one-ply ranking,
+    // which closes, is leant on. Against the waiting defenders of the tests the muster
+    // happens in one battle in ten, from one in two, and the deep attacker's first blow
+    // comes by round 3 in 20 battles of 20, from 4; against defenders that come out the
+    // wins are the same and the outcome -3.2 +- 1.8 (1800 battles each way of the suite).
+    bool hurry = me == Side::Attacker;
     for (int i = 0; i < start.unit_count && hurry; ++i) {
         const Unit& u = start.units[i];
         if (!u.alive || u.side != Side::Defender || u.hex < 0) continue;

@@ -119,6 +119,8 @@ var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var hint := -1                 # the action the AI would take here, or -1
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
+var offer_dialog: AcceptDialog     # a reinforcement or an Angel to be had: asked once, as the maneuver begins
+var offer_key := ""                # the maneuver it was last asked in
 var move_order: Variant = null     # the legions the AI would move, in its order, for this position (null: not asked yet)
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
 var split_of := -1
@@ -224,7 +226,8 @@ func _ready() -> void:
 	chart_button.pressed.connect(func() -> void:
 		chart_wanted = not chart_wanted
 		if chart:
-			chart.visible = chart_wanted and not state.has("battle"))
+			chart.visible = chart_wanted
+			chart.position = Vector2(4, 4) if board.visible else Vector2(table.size.x - chart.size.x - 8, 4))
 	setup2.add_child(chart_button)
 	chart_button.focus_mode = Control.FOCUS_NONE
 	confirm = ConfirmationDialog.new()
@@ -935,6 +938,7 @@ func _mark_battle() -> void:
 
 
 func _restart_battle() -> void:
+	offer_key = ""
 	game.restart_battle()
 	seen = mark_seen.duplicate(true)
 	strikes_held = false
@@ -1215,7 +1219,7 @@ func _press(index: int) -> void:
 		elif not offered.is_empty():
 			text = "You may %s in this maneuver and have not. The chance does not come again in this battle." % ("muster a reinforcement" if offered[0]["kind"] == "Reinforce" else "summon an Angel")
 		if text != "":
-			_ask("End the maneuver?", "End maneuver", "Go back", text, _apply.bind(index))
+			_ask("End the maneuver?", ("Lose the %s and end" % waiting[-1]) if not waiting.is_empty() else "End without it", "Go back", text, _apply.bind(index))
 			return
 	if actions[index]["kind"] != "DoneMoving" or not confirm_moves:
 		_apply(index)
@@ -1243,6 +1247,49 @@ func _press(index: int) -> void:
 		text += "\nNo attacks - mustering comes next."
 	text += "\n\nMoves cannot be taken back after this."
 	_ask("End movement?", "End movement", "Keep moving", text, _apply.bind(index))
+
+
+# The defender's muster in round 4, or the attacker's Angel: put to the player as the maneuver
+# begins, since it is nearly always wanted and is lost if the maneuver ends without it.
+func _offer(offered: Array) -> void:
+	if offer_dialog == null:
+		offer_dialog = AcceptDialog.new()
+		offer_dialog.get_ok_button().hide()
+		add_child(offer_dialog)
+	for child in offer_dialog.get_children():
+		if child is VBoxContainer:
+			offer_dialog.remove_child(child)
+			child.queue_free()
+	var muster: bool = actions[offered[0]]["kind"] == "Reinforce"
+	offer_dialog.title = "Muster a reinforcement" if muster else "Summon an Angel"
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	var text := Label.new()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(460, 0)
+	text.text = ("Round 4: your legion may muster now. " if muster else "Your legion has made its first kill and may summon now. ") + \
+		"The creature appears beside the field, and must be moved onto a ringed hex before you end this maneuver, or it is lost. The chance does not come again in this battle."
+	box.add_child(text)
+	var mover := int(state["actor"])
+	for i in offered:
+		var row := HBoxContainer.new()
+		row.add_child(_chit(actions[i]["creature"], PLAYER_COLOR[mover]))
+		var b := Button.new()
+		b.text = _label(i)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if i == offered[0]:
+			_gold(b)
+		b.pressed.connect(func() -> void:
+			offer_dialog.hide()
+			_press(i))
+		row.add_child(b)
+		box.add_child(row)
+	var later := Button.new()
+	later.text = "Not now (it stays on offer in the panel until the maneuver ends)"
+	later.pressed.connect(func() -> void: offer_dialog.hide())
+	box.add_child(later)
+	offer_dialog.add_child(box)
+	offer_dialog.popup_centered()
 
 
 func _ask(title: String, yes: String, no: String, text: String, action: Callable) -> void:
@@ -1349,9 +1396,9 @@ func _land_label_of(legion: int) -> String:
 
 # Saves the position for a report: the window as a picture, the engine's state
 # (for tools/game_sim --explain) and, to read, the state, the choices and the log.
-func _snapshot() -> void:
+func _snapshot() -> String:  # where it was written, less the extension
 	if game == null or state.is_empty():
-		return
+		return ""
 	var dir := "user://snapshots" if OS.has_feature("template") else ProjectSettings.globalize_path("res://").path_join("../snapshots").simplify_path()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var base := dir.path_join(Time.get_datetime_string_from_system().replace(":", "-"))
@@ -1365,6 +1412,7 @@ func _snapshot() -> void:
 	f.store_string(_game_text(notes))
 	f.close()
 	_log("[color=#9cf]Snapshot saved: %s.png, .behemoth[/color]" % ProjectSettings.globalize_path(base))
+	return base
 
 
 func _pick_file(saving: bool) -> void:
@@ -1491,8 +1539,9 @@ func _refresh() -> void:
 		mark_live = false  # that battle is behind us
 	restart_button.visible = mark_live
 	restart_button.position = Vector2(10, battle.size.y - 150)
-	if chart:  # no use in a battle, and the battle wants the room
-		chart.visible = chart_wanted and not in_battle
+	if chart:  # over the board's empty corner; in a battle, to the right of the field
+		chart.visible = chart_wanted
+		chart.position = Vector2(4, 4) if board.visible else Vector2(table.size.x - chart.size.x - 8, 4)
 	board.legions = state["legions"]
 	# A legion that is gone takes what was known of it along (its slot may be used again).
 	var present: Dictionary = {}
@@ -1519,6 +1568,7 @@ func _refresh() -> void:
 		battle.defender_owner = int(b["defender_owner"])
 		battle.attacker_side = int(b["attacker_side"])
 		battle.battle_round = int(b["round"])
+		battle.defender_musters = Array(b["musters"])
 	_update_panel()
 	if lab and not in_battle and not strikes_held and not result_shown:
 		_show_result()
@@ -1805,6 +1855,12 @@ func _update_panel() -> void:
 	for i in shown:
 		if offer < 0 and actions[i]["kind"] in ["Reinforce", "BattleSummon"]:
 			offer = i
+	# Put to the player in a dialog of its own, once, as the maneuver begins (not to the click test).
+	if mine and offer >= 0 and confirm_moves and state.has("battle"):
+		var key := "%d/%d/%s" % [int(state["turn"]), int(state["battle"]["round"]), str(state["battle"]["attacker_turn"])]
+		if key != offer_key:
+			offer_key = key
+			_offer(shown.filter(func(i: int) -> bool: return actions[i]["kind"] in ["Reinforce", "BattleSummon"]))
 	for i in shown:
 		var button := Button.new()
 		button.text = _label(i)
