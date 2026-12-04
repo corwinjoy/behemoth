@@ -282,8 +282,12 @@ func _draw_strikes(font: Font) -> void:
 	var x := size.x - width - 8.0
 	var y := 8.0
 	for s in strikes:
-		var rows: int = 2 + (1 if s["why"] != "" else 0) + (1 if s.has("faces") else 0)
-		var h := rows * line + (die - line + 12.0 if s.has("faces") else 6.0)
+		# Dice keep one size; more than fit in a row go on to the next.
+		var step := die + 6.0
+		var per_row: int = max(1, int((width - 120.0) / step))
+		var dice_rows: int = (s["faces"].size() + per_row - 1) / per_row if s.has("faces") else 0
+		var rows: int = 2 + (1 if s["why"] != "" else 0)
+		var h: float = rows * line + (max(1, dice_rows) * step + 8.0 if s.has("faces") else 6.0)
 		draw_rect(Rect2(x, y, width, h), Color(0.08, 0.08, 0.1, 0.9))
 		draw_rect(Rect2(x, y, width, h), PLAYER_COLOR[int(s["owner"]) % 6], false, 2.0)
 		var ty := y + line - 3.0
@@ -295,10 +299,9 @@ func _draw_strikes(font: Font) -> void:
 			draw_string(font, Vector2(x + 8, ty), s["why"], HORIZONTAL_ALIGNMENT_LEFT, width - 16, 13, Color(1, 1, 1, 0.7))
 		if s.has("faces"):
 			var faces: Array = s["faces"]
-			var step: float = min(die + 6.0, (width - 120.0) / max(1, faces.size()))
-			var d: float = step - 5.0   # dice are square, whatever room there is
+			var d := die
 			for k in faces.size():
-				var cell := Rect2(x + 9 + k * step, ty + 9.0 + (die - d) / 2.0, d, d)
+				var cell := Rect2(x + 9 + (k % per_row) * step, ty + 9.0 + (k / per_row) * step, d, d)
 				var hit: bool = int(faces[k]) >= int(s["number"])
 				draw_rect(cell, Color(0.98, 0.98, 0.96) if hit else Color(0.7, 0.7, 0.7))
 				draw_rect(cell, Color(0, 0, 0, 0.55), false, 1.0)
