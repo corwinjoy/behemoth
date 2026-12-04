@@ -291,6 +291,7 @@ int main(int argc, char** argv) {
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     MasterAiConfig trial;  // what the +x players use
+    MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
     int rollouts = 16, horizon = 3, candidates = 12;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -333,6 +334,7 @@ int main(int argc, char** argv) {
         }
         else if (arg == "--rollouts") rollouts = std::atoi(next().c_str());
         else if (arg == "--horizon") horizon = std::atoi(next().c_str());
+        else if (arg == "--strong") base = trial = MasterAiConfig::strong();  // rollouts and horizon still from the flags
         else if (arg == "--candidates") candidates = std::atoi(next().c_str());
         else if (arg == "--x") {  // weights for the +x players: points=0.7,caution=1.5
             std::stringstream list(next());
@@ -418,12 +420,12 @@ int main(int argc, char** argv) {
                 Seat& seat = seats[static_cast<std::size_t>(k)];
                 seat.type = types[static_cast<std::size_t>((k + g) % n)];
                 const bool x = seat.type.find("+x") != std::string::npos;
-                MasterAiConfig config = x ? trial : MasterAiConfig{};
+                MasterAiConfig config = x ? trial : base;
                 if (seat.type.find("+r") != std::string::npos) {
                     // --x horizon= / rollouts= set these for the +x players alone.
-                    config.rollouts = x && trial.rollouts > 0 ? trial.rollouts : rollouts;
-                    config.horizon = x && trial.horizon != MasterAiConfig{}.horizon ? trial.horizon : horizon;
-                    config.candidates = x && trial.candidates != MasterAiConfig{}.candidates ? trial.candidates : candidates;
+                    config.rollouts = x && trial.rollouts != base.rollouts ? trial.rollouts : rollouts;
+                    config.horizon = x && trial.horizon != base.horizon ? trial.horizon : horizon;
+                    config.candidates = x && trial.candidates != base.candidates ? trial.candidates : candidates;
                 }
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;
