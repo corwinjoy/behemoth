@@ -1113,6 +1113,21 @@ line-ups (3,000 games each, ±0.9) and none held; all are removed.
   and the version without won 33.5%. Neither passes the keep rule: 1.6
   points is below 2 standard errors, and the stacks add nothing.
 
+*Retrained again on the current players (December 2026), after
+`sampled_battles` and `belief_draws`.* There were 20,000 open and 20,000
+hidden games of the lookahead player with estimated battles (8
+rollouts), with 100,000 fresh planner games. One lookahead seat with each
+network against two with the built-in one (3,000 games, ±0.9):
+
+| Trained on | Wins | Built-in seats |
+|---|---|---|
+| Open games, counted twice | 32.0 | 33.3 / 32.4 |
+| Open and hidden games | 33.1 | 33.0 / 31.4 |
+| Both, counted twice, and the earlier perfect-information games | 32.3 | 34.2 / 31.3 |
+
+None is better: fresh games of today's players no longer improve the
+judge, and the built-in network stays.
+
 Still open here: the network is trained to predict the winner of games
 between particular players, so it inherits their habits; it sees every
 legion's contents; and rollouts remain one decision deep - a policy output
