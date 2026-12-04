@@ -164,6 +164,25 @@ func _process(_delta: float) -> bool:
 				quit(1)
 				return true
 			undone += 1
+		# A maneuver likewise.
+		if kind == "BattleMove" and randf() < 0.2:
+			var after := _position()
+			if main.game.undo_depth() == 0:
+				print("FAIL: a maneuver cannot be taken back")
+				quit(1)
+				return true
+			main._undo()
+			if _position() != before:
+				print("FAIL: undo did not restore the battle")
+				quit(1)
+				return true
+			main._on_unit_clicked(int(a["unit"]))
+			main._on_hex_clicked(int(a["target"]))
+			if _position() != after:
+				print("FAIL: the maneuver could not be made again after undo")
+				quit(1)
+				return true
+			undone += 1
 		by_kind[kind] = int(by_kind.get(kind, 0)) + 1
 		done += 1
 	return false

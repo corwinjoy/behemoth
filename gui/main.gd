@@ -878,9 +878,9 @@ func _apply(index: int) -> void:
 		_log("%s: %s%s" % [who, a["text"], "" if a["shows"] == "" else ", showing " + a["shows"]])
 	elif not a["kind"] in ["DoneManeuver", "DoneStrikes", "NoCarry", "DoneSplitting", "DoneMoving", "DoneMustering", "BattleMove"]:
 		_log("%s: %s" % [who, a["text"]])
-	# Moves, splits and musters can be taken back until the phase is ended:
-	# nothing has been rolled and nobody else has acted.
-	if actor >= 0 and humans[actor] and a["kind"] in ["Move", "Split", "Muster"] and state["stage"] in ["Split", "Move", "Muster"]:
+	# Moves, splits and musters can be taken back until the phase is ended, and so can
+	# a battle's maneuvers: nothing has been rolled and nobody else has acted.
+	if actor >= 0 and humans[actor] and a["kind"] in ["Move", "Split", "Muster", "BattleMove"] and state["stage"] in ["Split", "Move", "Muster", "Battle"]:
 		game.push_undo()
 	else:
 		game.clear_undo()
@@ -1937,7 +1937,7 @@ func _hint() -> String:
 			for u in state["battle"]["units"]:
 				if int(u["hex"]) < 0 and bool(u["attacker"]) == battle.acting_attacker and not state["battle"]["striking"] and int(state["battle"]["round"]) > 1:
 					extra = "Your %s waits beside the field, by the ringed hexes: click it, then a hex outlined in yellow. Left there when the maneuver ends, it is lost. " % u["creature"]
-			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else extra + "Click one of your creatures, then a hex outlined in yellow."
+			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else extra + "Click one of your creatures, then a hex outlined in yellow. Moves can be undone (Ctrl+Z) until you end the maneuver."
 	return ""
 
 
