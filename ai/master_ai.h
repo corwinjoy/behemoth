@@ -73,8 +73,6 @@ struct MasterAiConfig {
     bool sampled_battles = true;   // a battle in a rollout that the estimator has played is settled as one of its playouts ended,
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
     double policy_noise = 0;   // the one-turn planner (as rollout policy too) takes its second-best move this often (a probe)
-    int estimate_turns = 0;    // a battle in a rollout within this many player-turns of the start that the estimator has not
-                               // played is played by it then (cached), and settled as one of its playouts (under trial)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play

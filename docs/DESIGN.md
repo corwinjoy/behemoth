@@ -1411,6 +1411,23 @@ Adopted. It does nothing for a player whose estimator is the model
 (`playouts = 0`), which has no playouts to keep. Memory: about 1 KB per
 setup estimated.
 
+Estimating the other rollout battles too (`estimate_turns`, December 2026,
+removed): a battle in the first K player-turns of a rollout that the
+estimator had not played was played by it there and then (16 playouts,
+cached), and replayed like the rest. One seat against two (3,000 games,
+±0.9):
+
+| K | Wins | Others |
+|---|---|---|
+| 1 (the turn in hand) | 32.5 | 32.2 / 33.0 |
+| 3 (the round: the replies) | 33.7, again 32.3 | 32.6 / 31.1, 34.5 / 30.9 |
+| 6 | 32.8 | 32.9 / 31.8 |
+
+It also cost 30% more time at K = 3. The outcome model's draws are good
+enough for the battles the player does not choose. Whatever
+`attack_battle` gained (above) did not come from settling more battles by
+playouts.
+
 **Titan safety, measured.** Playing it, the AI sends its Titan's legion into
 danger and wins battles that leave it crippled and easy prey. `game_sim` now
 prints, for each player, how often it was put out and when, how often first,

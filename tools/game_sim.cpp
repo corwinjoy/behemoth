@@ -353,7 +353,6 @@ int main(int argc, char** argv) {
                 if (key == "belief_draws") { trial.belief_draws = static_cast<int>(v); continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
                 if (key == "policy_noise") { trial.policy_noise = v; continue; }
-                if (key == "estimate_turns") { trial.estimate_turns = static_cast<int>(v); continue; }
                 if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
                 if (key == "peace") { trial.peace = v; continue; }
