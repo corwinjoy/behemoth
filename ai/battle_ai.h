@@ -63,6 +63,12 @@ struct BattleAiConfig {
     int playouts = 0;
     std::uint64_t seed = 1;
     bool experiment = false;  // a change under trial: battle_lab --compare deep+x against deep
+    // Deep planning, defending: also weigh taking up a position where the ground lets few
+    // strike at once and on bad terms, and standing there (ai/formations.h).
+    bool positions = false;
+    // Stands its ground: in a maneuver it only musters, summons and brings its creatures
+    // on. What a playout's defender does when the plan being judged is to hold a position.
+    bool hold = false;
 
     static BattleAiConfig fast() { return {}; }
     // Deep planning on a budget: four playouts per candidate. Kept most of the
@@ -77,6 +83,7 @@ struct BattleAiConfig {
     static BattleAiConfig deep() {
         BattleAiConfig c;
         c.playouts = 16;
+        c.positions = true;
         return c;
     }
 };
@@ -103,6 +110,8 @@ public:
 
     // The whole maneuver last planned by choose(), in order (for hints).
     const std::vector<Action>& maneuver() const { return maneuver_; }
+    // Whether that maneuver takes up or keeps a position to be held (ai/formations.h).
+    bool holding() const { return holding_; }
 
     // Heuristic value of an unfinished position for `me`, in the scorer's units.
     double evaluate(const BattleState& state, Side me, const Style& style = {}) const;
@@ -115,7 +124,8 @@ private:
     };
     void one_ply_plans(const BattleState& start, const Style& style, int orderings, std::vector<Plan>& out);
     std::vector<Action> plan_maneuver(const BattleState& start);
-    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed) const;
+    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false) const;
+    Action hold_step(const BattleState& state) const;
     Action choose_strike(const BattleState& state, int depth) const;
     double strike_value(const BattleState& state, Side me, int depth) const;
     double value(const BattleState& state, Side me) const;  // scorer if over, else material
@@ -127,6 +137,7 @@ private:
     // The rest of the maneuver planned at its start, and the state each step expects.
     std::vector<Action> plan_;
     std::vector<Action> maneuver_;
+    bool holding_ = false;
     BattleState expected_{};
 };
 

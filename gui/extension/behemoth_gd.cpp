@@ -30,6 +30,7 @@
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
+#include "ai/formations.h"
 #include "ai/legion_info.h"
 #include "ai/master_ai.h"
 #include "engine/names.h"
@@ -422,6 +423,9 @@ public:
         Dictionary moves;
         d["next"] = -1;
         d["moves"] = moves;
+        d["hold"] = false;
+        d["slots"] = PackedInt32Array();
+        d["engaged"] = 0;
         const bh::GameState& s = state_;
         if (!started_ || s.stage != bh::Stage::Battle || s.battle.phase != bh::Phase::Maneuver) return d;
         const int actor = bh::to_act(s);
@@ -432,7 +436,23 @@ public:
             ais_[static_cast<std::size_t>(actor)]->choose(s);
             battle_plan_ = ais_[static_cast<std::size_t>(actor)]->battle_ai().maneuver();
             battle_plan_key_ = key;
+            // A plan to hold a position: where it would stand, and from where it could then be struck.
+            battle_hold_ = bh::Formation{};
+            if (ais_[static_cast<std::size_t>(actor)]->battle_ai().holding()) {
+                bh::BattleState end = s.battle;
+                for (const bh::Action& step : battle_plan_)
+                    if (step.kind != bh::Action::DoneManeuver) bh::apply(end, step);
+                battle_hold_ = bh::standing_formation(end, s.battle.active);
+                battle_holding_ = true;
+            } else {
+                battle_holding_ = false;
+            }
         }
+        d["hold"] = battle_holding_;
+        PackedInt32Array slots;
+        for (int h : battle_hold_.slots) slots.push_back(h);
+        d["slots"] = slots;
+        d["engaged"] = battle_hold_.engaged;
         bh::legal_actions(s, actions_);
         for (const bh::Action& step : battle_plan_) {
             int index = -1;
@@ -750,6 +770,8 @@ private:
     bool hints_ = false;
     std::vector<bh::Action> battle_plan_;  // the AI's maneuver for battle_hint, and the maneuver it is for
     std::uint64_t battle_plan_key_ = ~0ull;
+    bh::Formation battle_hold_;  // if that maneuver is to hold a position: the position
+    bool battle_holding_ = false;
     bh::GameState state_{};
     std::vector<bh::GameState> undo_;
     bh::LegionTracker tracker_;  // what everyone has seen of each legion

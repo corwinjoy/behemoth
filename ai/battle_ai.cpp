@@ -1,7 +1,9 @@
 #include "ai/battle_ai.h"
+#include "ai/formations.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <limits>
@@ -514,7 +516,7 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 
 // How a placement turns out for `me`: the rest of the battle played out
 // once, both sides playing one-ply with a shallow strike search.
-double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed) const {
+double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold) const {
     BattleAiConfig quick;
     quick.scorer = config_.scorer;
     quick.seed = dice_seed;
@@ -522,7 +524,9 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     quick.weights = config_.weights;        // and its weights: the playouts' players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
-    BattleAi attacker(quick), defender(quick);
+    BattleAiConfig held = quick;
+    held.hold = hold;  // the side whose plan this is stands where the plan put it
+    BattleAi attacker(me == Side::Attacker ? held : quick), defender(me == Side::Defender ? held : quick);
     attacker.set_stakes(stakes_), defender.set_stakes(stakes_);
     std::mt19937_64 dice(dice_seed);
     BattleState s = placed;
@@ -534,8 +538,34 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     return finished(s, me);
 }
 
+// Standing one's ground, one step of the maneuver at a time: the strongest muster or
+// summons on offer, then each creature still off the field to the best hex it can reach.
+Action BattleAi::hold_step(const BattleState& s) const {
+    const Side me = s.active;
+    std::vector<Action> actions;
+    legal_actions(s, actions);
+    const Action* best = nullptr;
+    double best_value = -std::numeric_limits<double>::infinity();
+    for (const Action& a : actions) {
+        double v;
+        if (a.kind == Action::Summon || a.kind == Action::Reinforce) {
+            const CreatureInfo& c = info(static_cast<Creature>(a.target));
+            v = 1e9 + c.power * c.skill;
+        } else if (a.kind == Action::Move && s.units[a.unit].hex < 0) {
+            BattleState t = s;
+            apply(t, a);
+            v = evaluate(t, me, Style{0.1, 3.0});
+        } else {
+            continue;
+        }
+        if (v > best_value) best_value = v, best = &a;
+    }
+    return best ? *best : Action{Action::DoneManeuver};
+}
+
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
+    holding_ = false;
     std::vector<Plan> plans;
     one_ply_plans(start, {}, config_.maneuver_orderings, plans);
     if (config_.playouts > 0) {
@@ -570,16 +600,76 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
             if (h >= 0) depth = std::min(depth, hex_range(u.hex, h) - 1);
         if (depth > 1) hurry = false;
     }
-    const std::uint64_t base = rng_();
-    const Plan* best = &plans.front();
-    double best_value = -std::numeric_limits<double>::infinity();
-    for (const Plan& p : plans) {
-        double total = 0;
-        for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k));
-        if (hurry) total += config_.playouts * 2.0 * (p.value - plans.front().value);
-        if (total > best_value) best_value = total, best = &p;
+    // The defender's other way to fight: take up a position where few can strike it at once and
+    // on bad terms (ai/formations.h), and stand there. These plans are judged as they are meant,
+    // by playouts in which the defender stays put; the planner chooses again every round, so it
+    // leaves the position when coming out looks better. On small defences with a muster to
+    // wait for: +1.8% wins +- 0.4 and +2.5 +- 0.5 of outcome over ten such battles, 1500 each
+    // way (+10% in a Swamp of Ogres and Trolls with an Angel against them); level on the suite
+    // of large battles (+0.2 +- 0.2); the defender's maneuvers take up to 2.4 times as long.
+    const std::size_t free_plans = plans.size();
+    if (config_.positions && me == Side::Defender) {
+        BattleState t = start;
+        std::vector<Action> opening;
+        // The muster first, as in every plan: the new creature takes its place in the position.
+        for (Action a = hold_step(t); a.kind == Action::Reinforce || a.kind == Action::Summon; a = hold_step(t)) opening.push_back(a), apply(t, a);
+        const auto add = [&](std::vector<Action> actions, BattleState end) {
+            actions.push_back({Action::DoneManeuver});
+            apply(end, actions.back());
+            const auto same = [&](const Plan& p) { return p.end.unit_count == end.unit_count && std::memcmp(p.end.occupant, end.occupant, sizeof end.occupant) == 0; };
+            if (std::none_of(plans.begin() + static_cast<std::ptrdiff_t>(free_plans), plans.end(), same)) plans.push_back({std::move(actions), end, evaluate(end, me)});
+        };
+        for (const Formation& f : defensive_formations(t, me, 3)) {
+            // Only where the ground does give the better of the exchange: elsewhere standing still
+            // is no plan, whatever playouts against a headlong attacker make of it.
+            if (f.exchange <= 0 && !f.slots.empty()) continue;
+            // The creatures that go furthest move first, so that none is in another's way.
+            std::vector<std::size_t> order(f.units.size());
+            for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
+            const auto depth = [&](int hex) {
+                int d = 99;
+                for (int h : kEntryHexes[static_cast<std::size_t>(t.entry_side(me))])
+                    if (h >= 0) d = std::min(d, hex_range(hex, h));
+                return d;
+            };
+            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return depth(f.hexes[a]) > depth(f.hexes[b]); });
+            BattleState s = t;
+            std::vector<Action> actions = opening;
+            bool made = true;
+            for (std::size_t k : order) {
+                if (s.units[f.units[k]].hex == f.hexes[k]) continue;
+                if (!(reachable(s, f.units[k]) & (1u << f.hexes[k]))) {
+                    made = false;
+                    break;
+                }
+                actions.push_back({Action::Move, static_cast<std::int8_t>(f.units[k]), static_cast<std::int8_t>(f.hexes[k])});
+                apply(s, actions.back());
+            }
+            if (made) add(std::move(actions), s);
+        }
+        // And staying exactly where it is, on the same condition.
+        BattleState s = t;
+        std::vector<Action> actions = opening;
+        for (Action a = hold_step(s); a.kind != Action::DoneManeuver; a = hold_step(s)) actions.push_back(a), apply(s, a);
+        const Formation here = standing_formation(s, me);
+        if (!here.units.empty() && (here.exchange > 0 || here.slots.empty())) add(std::move(actions), s);
     }
-    return best->actions;
+
+    const std::uint64_t base = rng_();
+    std::size_t best = 0;
+    double best_value = -std::numeric_limits<double>::infinity();
+    for (std::size_t i = 0; i < plans.size(); ++i) {
+        const Plan& p = plans[i];
+        double total = 0;
+        for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k), i >= free_plans);
+        if (hurry) total += config_.playouts * 2.0 * (p.value - plans.front().value);
+        // Holding must look better by six points a playout: the playouts' attacker comes on
+        // headlong, one creature at a time, and so flatters a defender that waits (measured: 0, 4, 8).
+        if (i >= free_plans) total -= config_.playouts * 6.0;
+        if (total > best_value) best_value = total, best = i;
+    }
+    holding_ = best >= free_plans;
+    return plans[best].actions;
 }
 
 Action BattleAi::choose_strike(const BattleState& s, int depth) const {
@@ -608,6 +698,7 @@ Action BattleAi::choose_strike(const BattleState& s, int depth) const {
 Action BattleAi::choose(const BattleState& s) {
     g_weights = config_.weights;
     if (s.phase != Phase::Maneuver) return choose_strike(s, config_.strike_depth);
+    if (config_.hold) return hold_step(s);
     if (plan_.empty() || !same_point(expected_, s)) {
         plan_ = plan_maneuver(s);
         maneuver_ = plan_;

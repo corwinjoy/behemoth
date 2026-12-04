@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "ai/battle_ai.h"
+#include "ai/formations.h"
 #include "engine/battle.h"
 #include "engine/names.h"
 #include "tools/setups.h"
@@ -46,6 +47,7 @@ const char* const kUsage =
     "  --seed N            dice and player seed (default 1)\n"
     "  --batch N           play N battles and print the outcome table\n"
     "  --suite FILE        with --batch: play N battles of every scenario in FILE\n"
+    "  --formations        print where the defender would best stand to be attacked\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
     "                      players swap sides, same dice seed) and print how much\n"
     "                      better the --attacker player does than the --defender one\n"
@@ -406,6 +408,7 @@ int main(int argc, char** argv) {
     unsigned long long seed = 1;
     long batch_count = 0;
     std::string scenario;
+    bool formations = false;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto value = [&]() -> std::string {
@@ -452,6 +455,7 @@ int main(int argc, char** argv) {
         else if (arg == "--threads") threads = static_cast<unsigned>(std::atoi(value().c_str()));
         else if (arg == "--samples") deep.playouts = std::atoi(value().c_str());
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
+        else if (arg == "--formations") formations = true;
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
@@ -476,6 +480,24 @@ int main(int argc, char** argv) {
         return 2;
     } else {
         setups.push_back(parse_scenario(scenario));
+    }
+
+    if (formations) {
+        // Where the defender would best stand to be attacked, as its first maneuver opens (ai/formations.h).
+        const BattleState s = start_battle(setups.front());
+        const auto label = [](const std::vector<int>& hexes) {
+            std::string text;
+            for (int h : hexes) text += std::string(text.empty() ? "" : " ") + kBattleHexLabel[static_cast<std::size_t>(h)];
+            return text;
+        };
+        for (const Formation& f : defensive_formations(s, Side::Defender, 6)) {
+            std::string who;
+            for (std::size_t k = 0; k < f.units.size(); ++k)
+                who += std::string(who.empty() ? "" : ", ") + info(s.units[f.units[k]].type).name + " " + kBattleHexLabel[static_cast<std::size_t>(f.hexes[k])];
+            std::printf("score %6.1f  exchange %+5.1f  %d can strike at once from {%s}, arriving in %.1f rounds:  %s\n", f.score, f.exchange,
+                        f.engaged, label(f.slots).c_str(), f.arrival, who.c_str());
+        }
+        return 0;
     }
 
     Rng rng(seed);

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "ai/battle_ai.h"
+#include "ai/formations.h"
 #include "engine/names.h"
 
 using namespace bh;
@@ -317,4 +318,61 @@ TEST_CASE("the attacker comes to a defender that waits, with or without a muster
         CHECK(timed_out <= 2);
         CHECK(late <= 9);  // measured 6 (light) and 0 (deep); 12 and 16 before the attacker pressed
     }
+}
+
+// --- choke points (ai/formations.h) --------------------------------------------
+
+namespace {
+BattleState opening(Terrain terrain, EntrySide side, std::vector<C> attacker, std::vector<C> defender) {
+    BattleSetup setup;
+    setup.terrain = terrain;
+    setup.attacker_side = side;
+    setup.attacker = std::move(attacker);
+    setup.defender = std::move(defender);
+    return start_battle(setup);
+}
+}  // namespace
+
+TEST_CASE("a position is judged by who can reach it and how the blows would go there") {
+    // Natives of the bog against creatures that cannot enter it: there is ground in a Swamp
+    // where three stand and only two can come at them, and get the worse of it.
+    const BattleState swamp = opening(Terrain::Swamp, EntrySide::Right, {C::Centaur, C::Centaur, C::Lion}, {C::Ogre, C::Ogre, C::Troll});
+    const std::vector<Formation> found = defensive_formations(swamp, Side::Defender, 3);
+    REQUIRE(!found.empty());
+    CHECK(found.front().units.size() == 3);
+    CHECK(found.front().engaged <= 2);
+    CHECK(found.front().exchange > 0);
+    CHECK(found.front().score >= found.back().score);
+    for (int h : found.front().slots) CHECK(swamp.map().terrain[h] != HexTerrain::Bog);  // no Centaur or Lion stands in a bog
+    for (std::size_t k = 0; k < found.front().units.size(); ++k) CHECK((reachable(swamp, found.front().units[k]) & (1u << found.front().hexes[k])) != 0);
+
+    // Two Lions against three in a Desert: outnumbered wherever they stand - nowhere gives them the exchange.
+    const BattleState desert = opening(Terrain::Desert, EntrySide::Left, {C::Troll, C::Troll, C::Ogre}, {C::Lion, C::Lion});
+    for (const Formation& f : defensive_formations(desert, Side::Defender, 3)) CHECK(f.exchange <= 0);
+}
+
+// From a game: Ogre, Troll, Troll defending a Swamp against Ogre, Ogre, Troll with an Angel
+// to come, and a Troll to muster in round 4. Holding a position there wins the defender one
+// battle in ten more (battle_lab, 150 each way); here, that the deep player takes it up.
+TEST_CASE("the deep defender takes up a position where the ground offers one") {
+    BattleSetup setup;
+    setup.terrain = Terrain::Swamp;
+    setup.attacker_side = EntrySide::Right;
+    setup.attacker = {C::Ogre, C::Ogre, C::Troll};
+    setup.defender = {C::Ogre, C::Troll, C::Troll};
+    setup.summon_angel = true;
+    setup.reinforcements = 1u << static_cast<int>(C::Troll);
+    int held = 0;
+    for (std::uint64_t seed = 1; seed <= 6; ++seed) {
+        BattleAiConfig config = BattleAiConfig::deep();
+        config.seed = seed;
+        BattleAi defender(config);
+        defender.choose(start_battle(setup));
+        held += defender.holding();
+    }
+    MESSAGE("holds a position in its first maneuver in " << held << " of 6");
+    CHECK(held >= 3);
+    BattleAi plain(BattleAiConfig::light());  // not asked of the light player
+    plain.choose(start_battle(setup));
+    CHECK(!plain.holding());
 }

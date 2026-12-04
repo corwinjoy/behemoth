@@ -41,7 +41,6 @@ var confirm: ConfirmationDialog
 var confirm_moves := true      # ask before ending the movement phase (the click test turns this off)
 var table: Control
 var open_box: CheckBox         # show every legion's contents, or only what has been seen
-var musters_box: RichTextLabel
 var mark_seen: Dictionary = {}  # `seen` as the battle that can be fought over began
 var mark_live := false         # the battle on the field is one that can be fought over
 var restart_button: Button     # on the battlefield: fight this battle over
@@ -117,6 +116,7 @@ var split_ready := false       # the split editor holds a split that can be made
 var primary := Callable()      # what Space does now: the button that moves the game on
 var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
+var battle_hold: Dictionary = {}   # the AI's plan for this maneuver, if it is to hold a position: "slots", "engaged"
 var hint := -1                 # the action the AI would take here, or -1
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
 var offer_dialog: AcceptDialog     # a reinforcement or an Angel to be had: asked once, as the maneuver begins
@@ -308,16 +308,18 @@ func _ready() -> void:
 	middle.add_child(buttons)
 	inspect_box = VBoxContainer.new()
 	middle.add_child(inspect_box)
-	musters_box = RichTextLabel.new()
-	musters_box.bbcode_enabled = true
-	musters_box.fit_content = true
-	musters_box.add_theme_font_size_override("normal_font_size", 14)
-	middle.add_child(musters_box)
+	# The log: one block at the foot of the panel, of a fixed height, scrolling within itself. The
+	# buttons above have the rest. (What a legion showed to muster is in the log's own line for it.)
 	panel.add_child(HSeparator.new())
+	var log_title := Label.new()
+	log_title.text = "Log"
+	log_title.add_theme_font_size_override("font_size", 13)
+	log_title.modulate = Color(1, 1, 1, 0.55)
+	panel.add_child(log_title)
 	log_box = RichTextLabel.new()
 	log_box.bbcode_enabled = true
 	log_box.scroll_following = true
-	log_box.custom_minimum_size = Vector2(0, 190)
+	log_box.custom_minimum_size = Vector2(0, 150)
 	log_box.add_theme_font_size_override("normal_font_size", 13)
 	log_box.add_theme_color_override("default_color", Color(0.78, 0.8, 0.84))
 	panel.add_child(log_box)
@@ -872,6 +874,8 @@ func _apply(index: int) -> void:
 		# With contents hidden, the log does not give an opponent's legion away either.
 		var what: String = game.legion_summary(int(a["legion"])) if open_box.button_pressed or humans[actor] else "%d creatures" % _height_of(int(a["legion"]))
 		_log("%s: %s (from %s: %s)" % [who, a["text"] if a["kind"] == "Move" or open_box.button_pressed or humans[actor] else "Split off %d" % int(a["text"].split(" ").size() - 2), _land_label_of(int(a["legion"])), what])
+	elif a["kind"] == "Muster":  # with what the legion showed to do it, which everyone sees
+		_log("%s: %s%s" % [who, a["text"], "" if a["shows"] == "" else ", showing " + a["shows"]])
 	elif not a["kind"] in ["DoneManeuver", "DoneStrikes", "NoCarry", "DoneSplitting", "DoneMoving", "DoneMustering", "BattleMove"]:
 		_log("%s: %s" % [who, a["text"]])
 	# Moves, splits and musters can be taken back until the phase is ended:
@@ -1522,12 +1526,14 @@ func _refresh() -> void:
 	legion_hints.clear()
 	move_order = null
 	battle_moves = {}
+	battle_hold = {}
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
 		if state.has("battle") and not state["battle"]["striking"]:
 			# A maneuver: the AI's whole plan, fixed for the phase, so that every creature has its place.
 			var plan: Dictionary = game.battle_hint()
 			hint = int(plan["next"])
 			battle_moves = plan["moves"]
+			battle_hold = plan if plan["hold"] else {}
 		else:
 			hint = game.ai_choice()
 	var in_battle := state.has("battle")
@@ -1649,7 +1655,6 @@ func _update_panel() -> void:
 	for l in state["legions"]:
 		board.known[int(l["id"])] = l["creatures"] if facing.has(int(l["id"])) else l["known"]
 		board.guess[int(l["id"])] = [] if facing.has(int(l["id"])) else l["guess"]
-	var lines := ""
 	for l in state["legions"]:
 		var id := int(l["id"])
 		if not seen.has(id):
@@ -1657,9 +1662,6 @@ func _update_panel() -> void:
 		for entry in seen[id]:
 			if int(entry["turn"]) > round_start:
 				board.recent[id] = entry["creature"]
-				lines += "[color=#%s]%s[/color] in %s: +%s%s\n" % [PLAYER_COLOR[int(l["owner"])].to_html(false), PLAYER_NAME[int(l["owner"])],
-					str(board.lands[int(l["land"])]["label"]), entry["creature"], "" if entry["shows"] == "" else ", showing " + entry["shows"]]
-	musters_box.text = ("Mustered this round:\n" + lines) if lines != "" else ""
 
 	# Highlights and the buttons on offer.
 	var mine := _human_to_act() and not (lab and not state.has("battle"))  # a simulated battle ends there
@@ -1673,6 +1675,7 @@ func _update_panel() -> void:
 	battle.selected_unit = selected_unit
 	# Hints for the creature selected: where the AI would move it, or whom it would strike with it, in blue.
 	battle.hint_hex = int(battle_moves.get(selected_unit, -1)) if selected_unit >= 0 else -1
+	battle.hold_slots = Array(battle_hold["slots"]) if not battle_hold.is_empty() and _human_to_act() else []
 	battle.hint_unit = -1
 	if hint >= 0 and selected_unit >= 0 and actions[hint]["kind"] == "Strike" and int(actions[hint]["unit"]) == selected_unit:
 		battle.hint_unit = int(actions[hint]["target"])
@@ -1830,6 +1833,13 @@ func _update_panel() -> void:
 			advice.text = "AI suggests: no (more) splits."
 		if state["stage"] == "Move" and selected_legion >= 0 and int(a.get("legion", -1)) != selected_legion:
 			advice.text += "\nFor this legion the star marks where the AI would send it; no star: it would leave it."
+		if state.has("battle") and not battle_hold.is_empty():
+			# The plan is a position to stand in: say so, and why it is one.
+			var slots: Array = Array(battle_hold["slots"])
+			if slots.is_empty():
+				advice.text += "\nIts plan is to hold a position that no enemy here can reach to strike."
+			else:
+				advice.text += "\nIts plan is to hold a position: at most %d of the enemy can strike it at once, from the hexes ringed in red, and it has the better of the blows there. Let them come." % int(battle_hold["engaged"])
 		buttons.add_child(advice)
 	if mine and state["stage"] == "Muster" and actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"):
 		var all_button := Button.new()

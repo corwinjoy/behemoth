@@ -595,6 +595,37 @@ pay against an attacker that comes on properly; where to stand so that the
 attacker must arrive one at a time is a matter of the ground, which only a
 search that plays the attacker's reply would find.
 
+**Choke points** (`ai/formations.h`). That search, in two parts. First the
+ground is read for positions: for the creatures a side has and the enemies it
+faces, every set of hexes it can take up in the maneuver is judged by who can
+come to strike it and how the blows would go - the enemy creatures that can
+reach each hex beside it at all (a bog shuts out all but its natives, a cliff
+cannot be struck across), filling those hexes one each where they do best;
+then one round of strikes with the engine's own dice and strike numbers (so
+slopes, dunes, brambles and walls count as they do in play), each defender
+striking once; plus two points for every round the enemy needs to arrive.
+Nothing is tabulated by terrain: it follows from the map and the rules, for
+any pairing. A beam search places the creatures strongest first
+(`battle_lab --formations "<scenario>"` prints the result).
+
+Second, the deep defender weighs holding such a position against its other
+plans, in the only way that shows what waiting is worth: for these plans the
+playouts' defender stands where the plan put it (it musters, and brings its
+creatures on, and no more), while the attacker comes on. The planner chooses
+afresh each round, so the position is left when coming out looks better. Two
+guards, both measured: only positions that have the better of that exchange
+of blows are offered (two Lions in a Desert against three have none, and
+standing still there cost 10% of wins), and a holding plan must beat the rest
+by six points a playout, since the playouts' attacker arrives one creature at
+a time and flatters it. On ten small defences with a muster to wait for
+(1500 battles each way, the deep player with and without): +1.8% +- 0.4 of
+wins and +2.5 +- 0.5 of outcome score; in the Swamp battle this came from
+(Ogre, Troll, Troll with a Troll to muster, against Ogre, Ogre, Troll and an
+Angel) +10% +- 2.5; on the suite of large battles level (+0.2% +- 0.2). It is
+part of `BattleAiConfig::deep()` only (`positions`): the defender's maneuvers
+take up to 2.4 times as long. The GUI's hint says when the plan is to hold,
+and rings the hexes the position can be struck from.
+
 ### 6.3a Battle lab
 
 A mode for setting up arbitrary battles, needed to develop and judge the

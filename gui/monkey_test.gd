@@ -47,7 +47,7 @@ func _process(_delta: float) -> bool:
 			DirAccess.remove_absolute(main._snapshot() + ".behemoth")  # written, and not left among the player's own
 		# Save and load, once in the middle of a battle (after the restarts: a loaded battle has no beginning
 		# to go back to): the game comes back as it was, with what has been seen of each legion.
-		if not saved and int(s["turn"]) >= 45 and s.has("battle") and int(s["actor"]) >= 0 and not main.strikes_held:
+		if not saved and (int(s["turn"]) >= 45 or restarts >= 3) and s.has("battle") and int(s["actor"]) >= 0 and not main.strikes_held:
 			saved = true
 			var path := OS.get_temp_dir().path_join("behemoth_monkey.behemoth")
 			var was := _position() + str(main.seen) + str(main.humans)

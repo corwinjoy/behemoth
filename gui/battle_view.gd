@@ -47,6 +47,7 @@ var battle_round := 0            # the battle's round, 1 to 7; 0: not shown
 var defender_musters: Array = []  # what the defender could muster in round 4 of this battle
 var can_act: Dictionary = {}  # unit id -> true: it still has a move or a strike to make
 var hint_hex := -1    # where the AI would move the selected creature
+var hold_slots: Array = []  # with the AI's plan to hold a position: the hexes it could be struck from
 var hint_unit := -1   # whom it would strike with it
 var strikes: Array = []   # this phase's strikes, for _draw_strikes
 var selected_unit := -1
@@ -372,6 +373,8 @@ func _draw() -> void:
 		draw_polyline(outline, Color(0, 0, 0, 0.5), 1.5, true)
 		if highlight_hexes.has(i):
 			draw_polyline(outline, highlight_hexes[i], 6.0, true)
+		if hold_slots.has(i):
+			draw_arc(_centers[i], _radius * 0.62, 0, TAU, 32, Color(0.95, 0.25, 0.2, 0.85), 3.0, true)
 		if i == hint_hex:
 			var inner := PackedVector2Array()
 			for p in outline:
