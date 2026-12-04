@@ -278,6 +278,11 @@ func _draw() -> void:
 		var nfs := int(_scale * 1.05)
 		var nw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
 		var at: Vector2 = Vector2(_centers[land_index]) + Vector2(-nw / 2.0, -_scale * 0.25)
+		if by_land.has(land_index) or by_land.has(float(land_index)):
+			# A marker stands here: the note goes under it, on a dark plate, not across it.
+			at.y = _centers[land_index].y + m / 2.0 + nfs * 1.05
+			draw_rect(Rect2(at + Vector2(-5.0, -nfs * 0.95), Vector2(nw + 10.0, nfs * 1.3)), Color(0.05, 0.08, 0.12, 0.92))
+			draw_rect(Rect2(at + Vector2(-5.0, -nfs * 0.95), Vector2(nw + 10.0, nfs * 1.3)), Color("7df9ff"), false, 1.5)
 		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, 6, Color.BLACK)
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, Color("7df9ff"))
 	# The muster tree of the land under the mouse, below it.

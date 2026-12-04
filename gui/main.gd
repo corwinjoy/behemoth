@@ -1679,6 +1679,7 @@ func _update_panel() -> void:
 	battle.hint_unit = -1
 	if hint >= 0 and selected_unit >= 0 and actions[hint]["kind"] == "Strike" and int(actions[hint]["unit"]) == selected_unit:
 		battle.hint_unit = int(actions[hint]["target"])
+	var back_here := false  # the selected legion can move round and end in the land it stands in
 	var shown: Array = []
 	if mine and state["stage"] == "Setup":  # no legions yet: show where this player starts
 		var label := int(state["players"][int(state["actor"])]["tower"])
@@ -1703,6 +1704,9 @@ func _update_panel() -> void:
 				if int(a["legion"]) == selected_legion:
 					if kind == "Move":
 						board.highlight[int(a["land"])] = Color("ff3b30") if a["attack"] else Color("fff23a")
+						if int(a["land"]) == _land_of(selected_legion):  # round a circle and back: easy to miss under the marker
+							board.notes[int(a["land"])] = "↺ can end here"
+							back_here = true
 						if a.has("win"):  # hints: the estimated chance of winning the attack
 							# The odds, not advice (the star is the advice): with the Titan in it, also how often the game is lost there.
 							board.notes[int(a["land"])] = "win %d%%" % int(round(100.0 * float(a["win"])))
@@ -1745,7 +1749,8 @@ func _update_panel() -> void:
 				if int(m["legion"]) != int(move_order[0]["legion"]):
 					move_order.append(m)
 		for n in move_order.size():
-			board.hint_moves.append([_land_of(int(move_order[n]["legion"])), int(move_order[n]["land"]), n + 1])
+			if selected_legion < 0:  # with a legion selected its own lands and star are the picture
+				board.hint_moves.append([_land_of(int(move_order[n]["legion"])), int(move_order[n]["land"]), n + 1])
 	if mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0:
 		if not legion_hints.has(selected_legion):
 			var overall: Dictionary = actions[hint]
@@ -1786,6 +1791,8 @@ func _update_panel() -> void:
 		var help := Label.new()
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		help.text = _hint()
+		if back_here:
+			help.text += " This legion can also move round and end in the land it stands in (marked ↺): click that land."
 		help.modulate = Color(1, 1, 1, 0.7)
 		buttons.add_child(help)
 	if mine and focused:
