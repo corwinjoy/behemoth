@@ -48,6 +48,7 @@ const char* const kUsage =
     "  --batch N           play N battles and print the outcome table\n"
     "  --suite FILE        with --batch: play N battles of every scenario in FILE\n"
     "  --formations        print where the defender would best stand to be attacked\n"
+    "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
     "                      players swap sides, same dice seed) and print how much\n"
     "                      better the --attacker player does than the --defender one\n"
@@ -409,6 +410,7 @@ int main(int argc, char** argv) {
     long batch_count = 0;
     std::string scenario;
     bool formations = false;
+    bool positions_trial = false;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto value = [&]() -> std::string {
@@ -456,6 +458,7 @@ int main(int argc, char** argv) {
         else if (arg == "--samples") deep.playouts = std::atoi(value().c_str());
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
         else if (arg == "--formations") formations = true;
+        else if (arg == "--positions-trial") positions_trial = true;
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
@@ -506,6 +509,7 @@ int main(int argc, char** argv) {
         c.seed = seed;
         c.experiment = p.experiment;
         if (p.experiment) c.weights = x_weights;
+        if (positions_trial && !p.experiment) c.positions = false;
         return c;
     };
     if (comparing) {

@@ -626,6 +626,17 @@ part of `BattleAiConfig::deep()` only (`positions`): the defender's maneuvers
 take up to 2.4 times as long. The GUI's hint says when the plan is to hold,
 and rings the hexes the position can be struck from.
 
+By ground (`battle_lab --positions-trial --compare`, 150 battles each way a
+scenario, small defences with a muster): in the Tower the analysis puts the
+defenders on the upper levels, where every blow at them comes up a wall, and
+holding there gains in each of three scenarios (+2.5% +- 1.2, +1.3 +- 0.9,
++1.2 +- 1.1 of wins); in the Mountains with natives defending it finds
+positions with the exchange well in hand (+5 to +11 points a round) but
+holding them changes nothing measurable (-0.2 +- 0.2, -0.5 +- 0.7): the deep
+player already fights from the slopes; in the Tundra one scenario of two has
+no position with the better of the exchange and the other gains in outcome
+score only (+5.8 +- 1.6, wins level).
+
 ### 6.3a Battle lab
 
 A mode for setting up arbitrary battles, needed to develop and judge the
