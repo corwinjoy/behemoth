@@ -188,21 +188,26 @@ func _ready() -> void:
 	panel.add_theme_constant_override("separation", 6)
 	margin.add_child(panel)
 
-	var games := HBoxContainer.new()  # the top row: New game, Save game, Load game
+	# Three rows of controls, each of a kind: a new game and its settings; files and tools;
+	# and, under the scores, what is shown (`options`).
+	var games := HBoxContainer.new()
 	panel.add_child(games)
-	var setup := HBoxContainer.new()
-	panel.add_child(setup)
+	var setup := games
+	var options := HBoxContainer.new()
 	count_box = SpinBox.new()
 	count_box.min_value = 2
 	count_box.max_value = 6
 	count_box.value = 3
 	count_box.suffix = "players"
-	count_box.custom_minimum_size = Vector2(110, 0)
+	count_box.custom_minimum_size = Vector2(100, 0)
 	setup.add_child(count_box)
 	mode_box = OptionButton.new()
 	for item in ["You against the AI", "Watch the AI play", "You play every seat"]:
 		mode_box.add_item(item)
 	mode_box.tooltip_text = "You against the AI: one seat is yours, drawn at random.\nWatch the AI play: every seat is the AI's.\nYou play every seat: all the moves are yours - for trying things out, or for several people at one screen."
+	mode_box.fit_to_longest_item = false  # the row must not widen the panel: the board has the room
+	mode_box.clip_text = true
+	mode_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	setup.add_child(mode_box)
 	var start := Button.new()
 	start.text = "New game"
@@ -213,9 +218,10 @@ func _ready() -> void:
 		else:
 			_ask("Start a new game?", "Start a new game", "Keep playing", "The game in progress (turn %d) will be lost." % int(state["turn"]), _new_game))
 	games.add_child(start)
+	games.move_child(start, 0)
 	start.focus_mode = Control.FOCUS_NONE
 	var lab_button := Button.new()
-	lab_button.text = "Battle simulator"
+	lab_button.text = "Simulator"
 	lab_button.tooltip_text = "Set up any battle and play it or watch it"
 	lab_button.pressed.connect(func() -> void: lab_dialog.popup_centered(Vector2i(1190, 900)))
 	var setup2 := HBoxContainer.new()  # a second row, so that the panel stays narrow and the board wide
@@ -224,14 +230,15 @@ func _ready() -> void:
 	lab_button.focus_mode = Control.FOCUS_NONE
 	_build_lab_dialog()
 	var chart_button := Button.new()
-	chart_button.text = "Muster chart"
-	chart_button.tooltip_text = "Show or hide the muster chart"
+	chart_button.text = "Chart"
+	chart_button.toggle_mode = true
+	chart_button.tooltip_text = "Show or hide the muster chart: what is mustered in each terrain, and from what"
 	chart_button.pressed.connect(func() -> void:
 		chart_wanted = not chart_wanted
 		if chart:
 			chart.visible = chart_wanted
 			chart.position = Vector2(4, 4) if board.visible else Vector2(table.size.x - chart.size.x - 8, 4))
-	setup2.add_child(chart_button)
+	options.add_child(chart_button)
 	chart_button.focus_mode = Control.FOCUS_NONE
 	confirm = ConfirmationDialog.new()
 	confirm.title = "End movement?"
@@ -258,24 +265,24 @@ func _ready() -> void:
 	panel.add_child(stock_note)
 	var stock_button := Button.new()
 	stock_button.text = "Caretaker"
+	stock_button.toggle_mode = true
 	stock_button.tooltip_text = "Show or hide the caretaker's stacks: how many of each creature are left to muster"
 	stock_button.focus_mode = Control.FOCUS_NONE
 	stock_button.pressed.connect(func() -> void:
 		stock_wanted = not stock_wanted
 		_refresh())
-	games.add_child(stock_button)
+	options.add_child(stock_button)
 	open_box = CheckBox.new()
 	open_box.text = "Show all legions' contents"
-	open_box.tooltip_text = "Off: opponents' legions show what they have been seen to hold, and a guess (marked ?) at the rest"
+	open_box.tooltip_text = "Show what every legion holds. Off: opponents' legions show what they have been seen to hold, and a guess (marked ?) at the rest"
 	open_box.button_pressed = false
 	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
-	open_box.text = "Reveal every legion"
-	var options := HBoxContainer.new()
+	open_box.text = "Reveal"
 	panel.add_child(options)
 	options.add_child(open_box)
 	open_box.focus_mode = Control.FOCUS_NONE  # a clicked box would keep the focus, and Space would then untick it
 	var snap := Button.new()
-	snap.text = "Save snapshot"
+	snap.text = "Snapshot"
 	snap.tooltip_text = "Save this position - a picture, the state and the log - to report a questionable move"
 	snap.pressed.connect(_snapshot)
 	setup2.add_child(snap)
@@ -296,7 +303,8 @@ func _ready() -> void:
 		b.tooltip_text = "Save this game to a file, to take it up again later" if saving else "Take up a saved game"
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_pick_file.bind(saving))
-		games.add_child(b)
+		setup2.add_child(b)
+		setup2.move_child(b, 0 if saving else 1)
 	hints_box = CheckBox.new()
 	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
@@ -304,7 +312,7 @@ func _ready() -> void:
 		if game:
 			game.set_hints(on)
 			_refresh())
-	hints_box.text = "AI hints (H)"
+	hints_box.text = "Hints (H)"
 	options.add_child(hints_box)
 	hints_box.focus_mode = Control.FOCUS_NONE
 	panel.add_child(HSeparator.new())
@@ -2013,10 +2021,10 @@ func _label(index: int) -> String:
 
 func _hint() -> String:
 	match String(state["stage"]):
-		"Split": return "Click a legion to split it. Each legion is split on its own; \"End splitting\" ends the phase for all of them, and splits can be undone until then."
-		"Move": return "Click one of your legions, then a land outlined in yellow (move) or red (attack). The creatures shown on a land are what the legion could muster there. Moves can be undone until you end movement; then come battles, then mustering."
-		"Muster": return "Click a legion that moved to muster for it, or press M to muster for all of them; then end mustering."
-		"PickEngagement": return "Several battles are to be fought: choose which comes next. Click a land outlined in red, or a button below."
+		"Split": return "Click a legion to split it. Splits can be undone until you end splitting."
+		"Move": return "Click a legion, then a land ringed yellow (move) or red (attack); the creatures shown on a land are what it could muster there. Undo until you end movement."
+		"Muster": return "Click a legion that moved to muster for it, or press M to muster for all."
+		"PickEngagement": return "Choose the battle to fight next: click a land ringed red, or a button below."
 		"Battle":
 			var extra := ""
 			for x in actions:  # easily missed among the buttons
@@ -2027,7 +2035,7 @@ func _hint() -> String:
 			for u in state["battle"]["units"]:
 				if int(u["hex"]) < 0 and bool(u["attacker"]) == battle.acting_attacker and not state["battle"]["striking"] and int(state["battle"]["round"]) > 1:
 					extra = "Your %s waits beside the field, by the ringed hexes: click it, then a hex outlined in yellow. Left there when the maneuver ends, it is lost. " % u["creature"]
-			return "Click one of your creatures, then a target outlined in red." if state["battle"]["striking"] else extra + "Click one of your creatures, then a hex outlined in yellow. Moves can be undone (Ctrl+Z) until you end the maneuver."
+			return "Click a creature, then a target ringed red." if state["battle"]["striking"] else extra + "Click a creature, then a hex ringed yellow. Undo (Ctrl+Z) until you end the maneuver."
 	return ""
 
 
