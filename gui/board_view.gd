@@ -30,6 +30,7 @@ var recent: Dictionary = {}       # legion id -> creature it mustered in the las
 var hidden_owner := {}            # owners whose legions are shown only as far as known
 var known: Dictionary = {}        # legion id -> Array of creature names known to be in it
 var guess: Dictionary = {}        # legion id -> Array of creature names thought likeliest to be the rest
+var _markers: Dictionary = {}     # legion id -> [owner, number of its marker among the owner's]
 var _polys: Array = []         # per land: PackedVector2Array
 var _centers: Array = []
 var _scale := 16.0
@@ -59,6 +60,32 @@ func _draw_hint_moves(font: Font) -> void:
 		var side := dir.orthogonal() * _scale * 0.7
 		draw_colored_polygon(PackedVector2Array([tip + dir * _scale * 1.0, tip + side, tip - side]), Color("7df9ff"))
 		_draw_order((a + dir * _scale * 1.6 + tip) / 2.0, int(mv[2]), font)
+
+
+# Every legion keeps one marker of its owner's while it lives, and no two of a
+# player's legions share one: a new legion takes the lowest number not in use.
+# ponytail: kept here, not in the saved game - after a load they are dealt afresh.
+func _assign_markers() -> void:
+	var used: Dictionary = {}  # owner -> {number: true}
+	var alive: Dictionary = {}
+	for l in legions:
+		var id := int(l["id"])
+		alive[id] = true
+		if _markers.has(id) and _markers[id][0] != int(l["owner"]):
+			_markers.erase(id)
+		if _markers.has(id):
+			used.get_or_add(int(l["owner"]), {})[_markers[id][1]] = true
+	for id in _markers.keys():
+		if not alive.has(id):
+			_markers.erase(id)
+	for l in legions:
+		if not _markers.has(int(l["id"])):
+			var mine: Dictionary = used.get_or_add(int(l["owner"]), {})
+			var k := 0
+			while mine.has(k):
+				k += 1
+			mine[k] = true
+			_markers[int(l["id"])] = [int(l["owner"]), k]
 
 
 func _ready() -> void:
@@ -227,6 +254,7 @@ func _draw() -> void:
 		draw_rect(Rect2(at + Vector2(-3, -fs * 0.85), Vector2(w + 6, fs * 1.05)), Color(1, 1, 1, 0.55))
 		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.95))
 	# Legions: a marker each, side by side where several share a land.
+	_assign_markers()
 	var by_land: Dictionary = {}
 	for l in legions:
 		if not by_land.has(l["land"]):
@@ -239,7 +267,8 @@ func _draw() -> void:
 			var l: Dictionary = stack[n]
 			var pos: Vector2 = Vector2(_centers[land_index]) + Vector2((n - (stack.size() - 1) / 2.0) * m * 0.8, 0) - Vector2(m, m) / 2.0
 			var rect := Rect2(pos, Vector2(m, m))
-			var tex := _texture("res://assets/markers/%s%02d.png" % [MARKER_SET[int(l["owner"]) % 6], (int(l["id"]) % 12) + 1])
+			var k: int = _markers[int(l["id"])][1]  # past twelve (markers won from a player put out): another set's emblems
+			var tex := _texture("res://assets/markers/%s%02d.png" % [MARKER_SET[(int(l["owner"]) + k / 12) % 6], k % 12 + 1])
 			# A solid counter in the player's colour, its emblem in black on top.
 			draw_rect(rect, PLAYER_COLOR[int(l["owner"]) % 6].lightened(0.15))
 			if tex:
