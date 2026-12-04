@@ -1382,10 +1382,26 @@ player was put out within a round after its Titan attacked, the lookahead
 seeing every legion would not have made that attack in 8 - but the hidden
 player's draws of unseen legions are not biased (72.7 drawn against 72.3
 actual, 5.2 off on average), so that is the noise of single decisions as
-much as belief. Under trial: `belief_draws` (hidden; an attack judged over
-that many draws of the defender): 8 draws, one seat 33.4% against 32.5 and
-31.5, two seats 32.7 and 33.1 against 31.9 - leaning the right way, short of
-the bar.
+much as belief. Adopted: `belief_draws` = 8 (hidden: the planner judges an
+attack over that many draws of what the defender may hold, not the one draw
+the turn is decided on). One seat with it: 33.4% against 32.5 and 31.5, again
+34.0% against 32.0 and 31.7 (+1.8 pooled over 6,000 games, one share +- 0.6);
+two seats with it: 32.7 and 33.1 against 31.9, again 33.2 and 31.4 against
+32.7 (the plain seat 32.3 against 32.6 pooled). Its seats were put out within
+a round after their own Titan's attack in 10.4% of games against 11.8% for the
+plain seats, in every run. About 7% more time.
+
+Nor more caution, measured the same way: the cost of losing one's own Titan
+(`titan`) 3,000 or 6,000 instead of 1,500, 32.3% and 32.6% (plain 33.7/31.6,
+33.8/31.7); `caution` 1.0 or 1.4 instead of 0.7, 32.3% and 31.1% (plain
+33.4/31.7, 34.5/32.0). The death rates did not move either. Nor does it pay
+in self-play to chase a crippled Titan harder - the planner counts a Titan
+kill by its chance squared (`titan_kill` x p^2), which hardly chases an
+uncertain one, and a person does chase it: p^1 32.0% (plain 32.2/33.6);
+`titan_kill` 1,000 33.5% (33.2/31.2); both 31.7% (33.4/33.0); p^1 with 1,500
+30.7% (34.6/32.5). So self-play gives no lever on this: every player is the
+same AI, and what a careful human punishes it does not. Positions from games
+against a person are the way on (`game_sim --explain` on a GUI snapshot).
 
 ### 6.8 Collaboration
 With four or more players, once one runs away with the lead - a Titan
