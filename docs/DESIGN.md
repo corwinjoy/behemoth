@@ -981,6 +981,13 @@ planner as it is, and measures on held-out games how much less the
 top-scored candidate gained than the best one tried. Over 720,000
 decisions from 3,000 hidden lookahead games, the planner as it is had
 0.01325 and the best correction 0.01329; no correction did better.
+Nor did anything nonlinear on the same terms. A small network (two layers
+of 64) scored 0.0145. The same network as a correction on top of the
+planner's score scored 0.0140, and trained to pick each decision's best
+candidate (softmax over the candidates) it scored 0.0148. The
+disagreements are real: 85% of the spread of the gains is more than
+rollout noise, and 5% of candidates beat the planner's choice by two
+standard errors. But what they turn on is not in these terms.
 Within the terms it already weighs, the planner's weighting is as good as
 a linear refit can get. A better policy needs to see more of the board
 than these terms do: a policy output on the standing network, still to do.
