@@ -101,20 +101,22 @@ const ENTRY_HEXES := [[12, 18, 23], [23, 24, 25, 26], [26, 22, 17], [17, 11, 6, 
 
 # Where creatures still waiting come on: their side's entry hexes ringed in
 # its colour, each with an arrow pointing in from outside the field.
-func _draw_entry(side: int, color: Color) -> void:
+func _draw_entry(entry: Array, color: Color, arrows: bool = true) -> void:
 	if _centers.size() < 27:
 		return
 	var middle := Vector2.ZERO
 	for c in _centers:
 		middle += Vector2(c) / _centers.size()
 	var bright := color.lightened(0.25)
-	for h in ENTRY_HEXES[side]:
+	for h in entry:
 		var centre: Vector2 = _centers[h]
 		var ring := PackedVector2Array()
 		for k in 7:
 			ring.append(centre + (_corner(centre, k % 6) - centre) * 0.9)
 		draw_polyline(ring, Color(0, 0, 0, 0.7), 8.0, true)
 		draw_polyline(ring, bright, 5.0, true)
+		if not arrows:
+			continue
 		var out := (centre - middle).normalized()
 		var across := Vector2(-out.y, out.x)
 		var tip := centre + out * _radius * 0.95
@@ -424,8 +426,18 @@ func _draw() -> void:
 			var y := 26.0 if above else size.y - chit - 6.0
 			_draw_unit(row[n], Rect2(Vector2(x, y), Vector2(chit, chit)), font)
 		if not row.is_empty():
-			_draw_entry(attacker_side if side == 0 else (attacker_side + 3) % 6, PLAYER_COLOR[(attacker_owner if side == 0 else defender_owner) % 6])
+			var color: Color = PLAYER_COLOR[(attacker_owner if side == 0 else defender_owner) % 6]
 			var text: String = "%s, to come on by the ringed hexes" % ("Attacker" if side == 0 else "Defender")
+			# A Tower's defender does not come on: in the first round it is set up anywhere inside the walls (rule 10.2).
+			var walled: Array = []
+			for h in hexes.size():
+				if side == 1 and battle_round == 1 and hexes[h]["terrain"] == "Tower":
+					walled.append(h)
+			if walled.is_empty():
+				_draw_entry(ENTRY_HEXES[attacker_side if side == 0 else (attacker_side + 3) % 6], color)
+			else:
+				_draw_entry(walled, color, false)
+				text = "Defender, to be set up on any of the ringed hexes inside the walls"
 			draw_string(font, Vector2(12, 18.0 if above else size.y - chit - 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))
 	_draw_strikes(font)
 	_draw_hover(font)
