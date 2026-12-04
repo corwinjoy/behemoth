@@ -586,6 +586,15 @@ underneath is unchanged: the planner looks one maneuver ahead and its playouts
 have both sides close at once, so neither the cost of waiting to the attacker
 nor the worth of it to the defender shows in them.
 
+Tried for the defender, and not kept: a lean towards keeping to its own edge
+with its creatures side by side (unless the attacker has two or more
+rangestrikers), scored like the attacker's lean. Against the deep attacker
+over the same suite, 3000 battles each way: +0.6 +- 0.7 of outcome score at a
+weight of 12 points per hex, -1.5 +- 1.1 at 40. A blanket preference does not
+pay against an attacker that comes on properly; where to stand so that the
+attacker must arrive one at a time is a matter of the ground, which only a
+search that plays the attacker's reply would find.
+
 ### 6.3a Battle lab
 
 A mode for setting up arbitrary battles, needed to develop and judge the
