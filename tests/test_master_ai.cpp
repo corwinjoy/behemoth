@@ -92,7 +92,7 @@ TEST_CASE("standing network: the C++ forward pass reproduces the trained network
     const unsigned char* reach = kNetCheckReach;
     for (int i = 0; i < 8; ++i) {
         double p[kMaxPlayers];
-        net_standing(positions[i], legions, reach, p, nullptr, kNetCheckStock + i * kCreatureCount);
+        net_standing(positions[i], legions, reach, p);
         for (int k = 0; k < 3; ++k) CHECK(p[k] == doctest::Approx(kNetChecks[i][k]).epsilon(0.002));
         legions += positions[i].legions;
         reach += positions[i].legions * positions[i].legions;
@@ -120,8 +120,8 @@ TEST_CASE("standing network: weights loaded from a file give the built-in networ
     const unsigned char* reach = kNetCheckReach;
     for (int i = 0; i < 8; ++i) {
         double a[kMaxPlayers], b[kMaxPlayers];
-        net_standing(positions[i], legions, reach, a, nullptr, kNetCheckStock + i * kCreatureCount);
-        net_standing(positions[i], legions, reach, b, loaded, kNetCheckStock + i * kCreatureCount);
+        net_standing(positions[i], legions, reach, a);
+        net_standing(positions[i], legions, reach, b, loaded);
         for (int k = 0; k < kMaxPlayers; ++k) CHECK(a[k] == b[k]);
         legions += positions[i].legions;
         reach += positions[i].legions * positions[i].legions;

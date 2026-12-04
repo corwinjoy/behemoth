@@ -3,13 +3,11 @@ and write its weights as C++ tables for ai/standing_net.cpp.
 
     build/release/game_sim --players model+r,model+r,model+r --games 5000 --record-net train/data/att
     train/.venv/bin/python train/standing_net.py train/data/att [more prefixes...] [--layers N] [--check PREFIX]
-        [--epochs N] [--save FILE] [--no-inc] [--stock]
+        [--epochs N] [--save FILE] [--no-inc]
 
 --save also writes the weights to FILE, for `game_sim --net FILE` to set
 against the built-in network (+n players); --no-inc leaves the built-in
-tables (ai/standing_net_generated.inc) as they are. --stock also gives every
-legion the share left of each of the caretaker's stacks (PREFIX.stock, recorded
-by game_sim since the stacks were added; all full where it is missing).
+tables (ai/standing_net_generated.inc) as they are.
 
 Every legion is a token (its creatures, what it could muster where it
 stands, the terrain, Titan power, height). The tokens attend to one another,
@@ -28,7 +26,6 @@ from torch import nn
 
 K, TERRAINS, PLAYERS = 24, 11, 6           # creatures, terrains, most players
 F, G, HIDDEN, D, HEADS, FEED, EDGE = 2 * K + TERRAINS + 2, 3, 64, 48, 4, 96, 4
-STACKS = np.array([18, 6, 18, 25, 10, 28, 18, 21, 18, 25, 18, 6, 10, 28, 21, 25, 28, 10, 6, 28, 12, 21, 6, 18], np.float32)  # kCreatures[].count
 POS = np.dtype([("game", "<u4"), ("turn", "<u2"), ("winner", "u1"), ("players", "u1"), ("mover", "u1"),
                 ("alive", "u1"), ("legions", "<u2"), ("score", "<u2", PLAYERS)])
 LEG = np.dtype([("owner", "u1"), ("terrain", "u1"), ("titan", "u1"), ("counts", "u1", K), ("musters", "u1", K)])
@@ -59,10 +56,9 @@ class Layer(nn.Module):
 
 
 class Net(nn.Module):
-    def __init__(self, layers, f=F):
+    def __init__(self, layers):
         super().__init__()
-        self.f = f
-        self.legion = nn.Sequential(nn.Linear(f, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, D), nn.ReLU())
+        self.legion = nn.Sequential(nn.Linear(F, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, D), nn.ReLU())
         self.layers = nn.ModuleList(Layer() for _ in range(layers))
         self.player = nn.Sequential(nn.Linear(2 * D + G, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, 1))
 
@@ -81,20 +77,15 @@ class Net(nn.Module):
 class Data:
     """Positions on the GPU, handed out as padded batches of consecutive positions."""
 
-    def __init__(self, prefixes, stock=False):
-        pos, leg, reach, stocks = [], [], [], []
+    def __init__(self, prefixes):
+        pos, leg, reach = [], [], []
         for i, prefix in enumerate(prefixes):
             p = np.fromfile(prefix + ".pos", dtype=POS)
             p["game"] += i * 10_000_000          # games of different files stay apart
             pos.append(p)
             leg.append(np.fromfile(prefix + ".leg", dtype=LEG))
             reach.append(np.fromfile(prefix + ".reach", dtype=np.uint8))
-            f = Path(prefix + ".stock")
-            stocks.append(np.fromfile(f, dtype=np.uint8).reshape(-1, K) if f.exists() else np.tile(STACKS.astype(np.uint8), (len(p), 1)))
-            assert len(stocks[-1]) == len(p), prefix + ".stock does not match"
         self.pos, self.leg_np, reach = np.concatenate(pos), np.concatenate(leg), np.concatenate(reach)
-        self.stock_np = np.concatenate(stocks)
-        self.stock = torch.tensor(self.stock_np.astype(np.float32) / STACKS).to(dev) if stock else None
         pos, n = self.pos, len(self.pos)
         counts = pos["legions"].astype(np.int64)
         self.start = np.concatenate([[0], np.cumsum(counts)])
@@ -125,8 +116,7 @@ class Data:
         owner = self.leg["owner"][at].long() * mask
         counts = self.leg["counts"][at].float()
         x = torch.cat([counts, self.leg["musters"][at].float(), nn.functional.one_hot(self.leg["terrain"][at].long(), TERRAINS).float(),
-                       self.leg["titan"][at].float()[:, :, None], counts.sum(2, keepdim=True)]
-                      + ([self.stock[a:b, None, :].expand(-1, N, -1)] if self.stock is not None else []), 2) * mask[:, :, None]
+                       self.leg["titan"][at].float()[:, :, None], counts.sum(2, keepdim=True)], 2) * mask[:, :, None]
         pair = mask[:, :, None] & mask[:, None, :]
         r_at = (self.reach_start_t[a:b, None, None] + i[None, :, None] * n[:, None, None] + i[None, None, :]).clamp(max=len(self.reach) - 1)
         reach = self.reach[r_at].float() / 6 * pair
@@ -164,14 +154,14 @@ def main():
         return args.pop(at)
 
     layers, check, epochs = int(option("--layers", 2)), option("--check", None), int(option("--epochs", 10))
-    save, no_inc, stock = option("--save", None), "--no-inc" in args, "--stock" in args
-    args = [a for a in args if a not in ("--no-inc", "--stock")]
-    data = Data(args, stock)
-    f = F + K if stock else F
+    save, no_inc = option("--save", None), "--no-inc" in args
+    if no_inc:
+        args.remove("--no-inc")
+    data = Data(args)
     train_blocks = [b for b in data.blocks if not data.test[b].all()]
 
     torch.manual_seed(0)
-    net = Net(layers, f).to(dev)
+    net = Net(layers).to(dev)
     opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=1e-3, total_steps=epochs * len(train_blocks))
     rng = np.random.default_rng(0)
@@ -187,7 +177,7 @@ def main():
         print(f"epoch {epoch + 1}: held-out log-loss {data.held_out(net):.4f}", flush=True)
     print(f"knowing nothing: {torch.log(data.alive[torch.tensor(data.test, device=dev)].sum(1).float()).mean().item():.4f}")
     if check:
-        other = Data([check], stock)
+        other = Data([check])
         print(f"log-loss on {check}: {other.held_out(net, everything=True):.4f}")
 
     def table(name, values):
@@ -200,13 +190,13 @@ def main():
         tables = [l1.weight.T, l1.bias, l2.weight, l2.bias] + [stack(lambda l, n=n: getattr(l, n).weight) for n in "qkvo"] + [
             stack(lambda l: l.o.bias), stack(lambda l: l.edge), stack(lambda l: l.a.weight), stack(lambda l: l.a.bias),
             stack(lambda l: l.b.weight), stack(lambda l: l.b.bias), p1.weight, p1.bias, p2.weight, p2.bias]
-        head = np.array([0x4E455431, layers, f, HIDDEN, D, HEADS, FEED, G], dtype="<i4").tobytes()
+        head = np.array([0x4E455431, layers, F, HIDDEN, D, HEADS, FEED, G], dtype="<i4").tobytes()
         Path(save).write_bytes(head + b"".join(t.detach().cpu().float().numpy().astype("<f4").tobytes() for t in tables))
         print(f"weights written to {save}")
     if no_inc:
         return
     out = ("// Generated by train/standing_net.py - do not edit.\n"
-           f"inline constexpr int kNetLegionInputs = {f}, kNetHidden = {HIDDEN}, kNetWidth = {D}, kNetHeads = {HEADS}, "
+           f"inline constexpr int kNetLegionInputs = {F}, kNetHidden = {HIDDEN}, kNetWidth = {D}, kNetHeads = {HEADS}, "
            f"kNetLayers = {layers}, kNetFeed = {FEED}, kNetPlayerInputs = {G};\n"
            + table("kNetW1", l1.weight.T)      # one row of HIDDEN weights per input
            + table("kNetB1", l1.bias) + table("kNetW2", l2.weight) + table("kNetB2", l2.bias)
@@ -223,7 +213,7 @@ def main():
     out += "inline constexpr double kNetChecks[8][3] = {" + ", ".join("{" + ", ".join(f"{v:.6f}" for v in row) + "}" for row in p) + "};\n"
     raw = lambda name: np.fromfile(args[0] + name, dtype=np.uint8)
     for name, blob in (("kNetCheckPositions", data.pos[:8].tobytes()), ("kNetCheckLegions", data.leg_np[:data.start[8]].tobytes()),
-                       ("kNetCheckReach", raw(".reach")[:data.reach_start[8]].tobytes()), ("kNetCheckStock", data.stock_np[:8].tobytes())):
+                       ("kNetCheckReach", raw(".reach")[:data.reach_start[8]].tobytes())):
         out += f"inline constexpr unsigned char {name}[] = {{{', '.join(str(b) for b in blob)}}};\n"
     Path(__file__).resolve().parent.parent.joinpath("ai/standing_net_generated.inc").write_text(out)
 

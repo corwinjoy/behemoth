@@ -1075,6 +1075,28 @@ games 31.9%: no better. `game_sim --net FILE` with players
 marked `+n` sets a network saved by `standing_net.py --save` against the
 built-in one.
 
+*The caretaker's stacks (December 2026).* Stacks do run out in self-play.
+Over 1,000 lookahead games, the share ending with the stack empty was
+Rangers 60%, Cyclops 37%, Gorgons 27%, Gargoyles 25%, Trolls 16% and
+Lions 15%. Three ways of letting the AI see this were measured in both
+line-ups (3,000 games each, ±0.9) and none held; all are removed.
+
+- A muster's worth raised by how far up the muster trees it takes the
+  legion, as far as the stacks allow. Much worse: at weight 0.5 the seat
+  won 26.9% against 35.5%, and at 1.0 it won 14.1%. The piece values
+  already price in that progress, so counting it again overrides them.
+- A muster's worth lowered only by the progress that empty stacks no
+  longer allow, so it scores as before while every stack is full. Level
+  at weights 1 and 2: 32.8 and 31.8 one against two, with the plain seat
+  at 33.5 and 33.2 two against one.
+- The share left of each stack as 24 more inputs to every legion in this
+  network. It was trained beside one without them on the same fresh games
+  (100,000 planner games, and 20,000 lookahead games counted twice).
+  Held-out log-loss was 0.7670 with the stacks and 0.7672 without. Against
+  the built-in network the version with stacks won 31.9% one against two,
+  and the version without won 33.5%. Neither passes the keep rule: 1.6
+  points is below 2 standard errors, and the stacks add nothing.
+
 Still open here: the network is trained to predict the winner of games
 between particular players, so it inherits their habits; it sees every
 legion's contents; and rollouts remain one decision deep - a policy output
