@@ -1475,6 +1475,11 @@ Measured, and dropped as too costly: `attack_battle=2` against plain seats
 31.4% - but a game took about 20 times as long (8,339 s for 1,500 games on
 the whole machine), since every candidate move fights its battles in every
 rollout. The two-against-one run was stopped unfinished.
+Fighting only the battles with a Titan in them (`attack_titans`, December
+2026, removed), with every other battle replayed or drawn as usual, took
+31,508 s for 3,000 games on a third of a loaded machine (plain games: about
+1,700 s) and gained nothing: one seat against two, 3,000
+games, won 32.7% against 32.7% and 32.4%.
 
 **Replayed battles (`sampled_battles`, on).** The same information without
 playing anything: the estimator already plays every battle the planner

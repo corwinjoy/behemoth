@@ -268,8 +268,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             apply(s, actions[k]);
         } else if (s.stage == Stage::Battle) {
             std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
-            if (s.turn == played_turn_ && (played_land_ < 0 || s.legions[s.attacker].land == played_land_) &&
-                (played_land_ >= 0 || !config_.attack_titans || s.legions[s.attacker].count(C::Titan) || s.legions[s.defender].count(C::Titan))) {
+            if (s.turn == played_turn_ && (played_land_ < 0 || s.legions[s.attacker].land == played_land_)) {
                 BattleAiConfig quick;  // as the estimate's (ai/estimator.cpp)
                 quick.strike_depth = 0;
                 quick.maneuver_orderings = 2;
