@@ -47,6 +47,7 @@ struct Seat {
     std::unique_ptr<MasterAi> ai;
     std::mt19937_64 rng;
     std::vector<MoveSample> samples;  // --record-moves
+    std::vector<GameState> states;
 };
 
 std::string describe(const GameState& s, int legion) {
@@ -287,7 +288,8 @@ int main(int argc, char** argv) {
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_battles;  // file: the setup of every battle fought, for battle_gen --setups
     std::string record_flee;  // file: every flee choice met, as raw GameStates, for --flee-eval
-    std::string record_moves;  // file: every lookahead move decision's candidates, their features and gains (TSV)
+    std::string record_moves;  // PREFIX: every lookahead move decision's candidates, their features and gains (.tsv), and
+                               // its position (.pos/.leg/.reach)
     std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
     int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
@@ -355,6 +357,7 @@ int main(int argc, char** argv) {
                 if (key == "sampled_battles") { trial.sampled_battles = v != 0; continue; }
                 if (key == "belief_draws") { trial.belief_draws = static_cast<int>(v); continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
+                if (key == "policy_playouts") { trial.policy_playouts = v != 0; continue; }
                 if (key == "attack_titans") { trial.attack_titans = v != 0; continue; }
                 if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
@@ -409,9 +412,12 @@ int main(int argc, char** argv) {
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
-    std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen(record_moves.c_str(), "w");
+    std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen((record_moves + ".tsv").c_str(), "w");
+    std::FILE* move_pos = moves_file ? std::fopen((record_moves + ".pos").c_str(), "wb") : nullptr;
+    std::FILE* move_leg = moves_file ? std::fopen((record_moves + ".leg").c_str(), "wb") : nullptr;
+    std::FILE* move_reach = moves_file ? std::fopen((record_moves + ".reach").c_str(), "wb") : nullptr;
     if (moves_file) {
-        std::fputs("game\tseat\tdecision\tgain\terror", moves_file);
+        std::fputs("game\tseat\tdecision\tgain\terror\tposition\ttoken\tland", moves_file);
         for (int k = 0; k < kMoveFeatures; ++k) std::fprintf(moves_file, "\tf%d", k);
         std::fputs("\n", moves_file);
     }
@@ -451,7 +457,7 @@ int main(int argc, char** argv) {
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
                 seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
-                if (moves_file) seat.ai->move_samples = &seat.samples;
+                if (moves_file) seat.ai->move_samples = &seat.samples, seat.ai->move_states = &seat.states;
                 seat.rng.seed(config.seed);
             }
             bool any_hidden = false;
@@ -661,16 +667,36 @@ int main(int argc, char** argv) {
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
             }
             if (moves_file) {
+                // Each decision's position goes to PREFIX.pos/.leg/.reach as --record-net writes them, numbered
+                // in the order written; its candidates name it, and the mover's legion by its place there.
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                static long written = 0;
                 std::string text;
-                char buf[64];
-                for (int k = 0; k < n; ++k)
-                    for (const MoveSample& m : seats[static_cast<std::size_t>(k)].samples) {
-                        std::snprintf(buf, sizeof buf, "%ld\t%d\t%d\t%.6g\t%.6g", g, k, m.decision, m.gain, m.error);
+                char buf[96];
+                for (int k = 0; k < n; ++k) {
+                    const Seat& seat = seats[static_cast<std::size_t>(k)];
+                    for (const MoveSample& m : seat.samples) {
+                        const GameState& at = seat.states[static_cast<std::size_t>(m.decision)];
+                        int token = -1;
+                        if (m.legion >= 0) {
+                            token = 0;
+                            for (int i = 0; i < m.legion; ++i) token += at.legions[i].owner >= 0;
+                        }
+                        std::snprintf(buf, sizeof buf, "%ld\t%d\t%d\t%.6g\t%.6g\t%ld\t%d\t%d", g, k, m.decision, m.gain, m.error,
+                                      written + m.decision, token, m.land);
                         text += buf;
                         for (float x : m.f) std::snprintf(buf, sizeof buf, "\t%.6g", x), text += buf;
                         text += '\n';
                     }
-                const std::lock_guard<std::mutex> lock(rows_mutex);
+                    for (const GameState& at : seat.states) {
+                        read_position(at, np);
+                        np.row.game = static_cast<std::uint32_t>(g);
+                        std::fwrite(&np.row, sizeof(PositionRow), 1, move_pos);
+                        std::fwrite(np.legions, sizeof(LegionRow), np.row.legions, move_leg);
+                        std::fwrite(np.reach, 1, static_cast<std::size_t>(np.row.legions * np.row.legions), move_reach);
+                    }
+                    written += static_cast<long>(seat.states.size());
+                }
                 std::fputs(text.c_str(), moves_file);
             }
             if (flee_file && !flee_states.empty()) {
@@ -704,7 +730,7 @@ int main(int argc, char** argv) {
     if (rows) std::fclose(rows);
     if (battles_file) std::fclose(battles_file);
     if (flee_file) std::fclose(flee_file);
-    if (moves_file) std::fclose(moves_file);
+    if (moves_file) std::fclose(moves_file), std::fclose(move_pos), std::fclose(move_leg), std::fclose(move_reach);
     if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();

@@ -46,6 +46,7 @@ struct MoveSample {
     int decision;
     MoveFeatures f;
     float gain, error;
+    std::int8_t legion = -1, land = -1;  // the move; -1 for stopping
 };
 
 // The first decisions of a game. -1 leaves a decision to the opening policy
@@ -87,6 +88,7 @@ struct MasterAiConfig {
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)
     bool sampled_battles = true;   // a battle in a rollout that the estimator has played is settled as one of its playouts ended,
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
+    bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model (under trial)
     bool attack_titans = false;  // with attack_battle: only the battles with a Titan in them are played (under trial)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
@@ -178,6 +180,7 @@ public:
     std::vector<MoveRecord>* move_log = nullptr;
     // If set, every move decision made by rollout appends each candidate's features and gain here.
     std::vector<MoveSample>* move_samples = nullptr;
+    std::vector<GameState>* move_states = nullptr;  // with move_samples: the position of each decision, as decided on
     // At a flee choice (seen whole, not hidden): what standing fighting gains over
     // fleeing by the lookahead, each rollout playing the battle out (by the battle
     // AI, or by the quick players if flee_battle == 1) and going on from what it

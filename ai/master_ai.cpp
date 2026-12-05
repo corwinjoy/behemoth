@@ -305,7 +305,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         plain.hidden = false;  // in its rollouts, the position imagined is the position
-        policy_ = std::make_unique<MasterAi>(plain, std::make_shared<BattleEstimator>(0));
+        policy_ = std::make_unique<MasterAi>(plain, config_.policy_playouts ? estimator_ : std::make_shared<BattleEstimator>(0));
     }
     const std::uint64_t base = rng_();
     // The first is the planner's own choice. Another replaces it only if it
@@ -518,9 +518,10 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
         for (std::size_t c = 0; c < candidates.size() && c < gains.size(); ++c) {
             MoveSample m{decisions_, {}, gains[c].gain, gains[c].error};
             const std::size_t r = planner_stops ? c - 1 : c;  // index into ranked, unless it is stopping
-            if (candidates[c].kind == GameAction::Move) m.f = features[r];
+            if (candidates[c].kind == GameAction::Move) m.f = features[r], m.legion = candidates[c].legion, m.land = candidates[c].land;
             move_samples->push_back(m);
         }
+        if (move_states) move_states->push_back(s);
         ++decisions_;
         return chosen;
     }

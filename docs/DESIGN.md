@@ -981,16 +981,29 @@ planner as it is, and measures on held-out games how much less the
 top-scored candidate gained than the best one tried. Over 720,000
 decisions from 3,000 hidden lookahead games, the planner as it is had
 0.01325 and the best correction 0.01329; no correction did better.
-Nor did anything nonlinear on the same terms. A small network (two layers
+Within the terms it already weighs, the planner's weighting is as good as
+a linear refit can get. Nor did anything nonlinear on the same terms. A small network (two layers
 of 64) scored 0.0145. The same network as a correction on top of the
 planner's score scored 0.0140, and trained to pick each decision's best
 candidate (softmax over the candidates) it scored 0.0148. The
 disagreements are real: 85% of the spread of the gains is more than
 rollout noise, and 5% of candidates beat the planner's choice by two
 standard errors. But what they turn on is not in these terms.
-Within the terms it already weighs, the planner's weighting is as good as
-a linear refit can get. A better policy needs to see more of the board
-than these terms do: a policy output on the standing network, still to do.
+
+A model that sees the board did no better. `--record-moves PREFIX` also
+writes each decision's position (as `--record-net` does) and each
+candidate's legion and destination. `train/move_net.py` scores a candidate
+from the moving legion's token after the standing network's attention
+(trained from scratch with the scorer), an embedding of the land it moves
+to and the planner's terms, on top of the planner's score, trained to pick
+each decision's best candidate. Over 718,000 decisions (3,000 hidden
+lookahead games, one game in five held out), its held-out regret was
+0.0149 to 0.0166 at the sharpest target. With softer targets and a slower
+rate it was 0.0142 to 0.0150. The planner scored 0.0135. Every model
+tried ranks the lookahead's candidates worse than the planner does, so
+nothing was built into the rollouts. With this much data, the
+lookahead's preferences are not learnable from the position: they
+depend on the dice of the rollouts as much as on the board.
 
 The recording turned up a bug, now fixed. An attack whose estimate leaves
 the attacker less than nothing (the Angel it summons is subtracted) had its
