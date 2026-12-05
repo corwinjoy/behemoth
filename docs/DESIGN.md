@@ -1005,6 +1005,25 @@ nothing was built into the rollouts. With this much data, the
 lookahead's preferences are not learnable from the position: they
 depend on the dice of the rollouts as much as on the board.
 
+What did work is a better battle judgment inside the policy. The rollout
+policy normally scores attacks with the fitted battle model, the
+cheaper estimator. With `policy_playouts` it uses the player's own
+playout estimator instead, the one the root uses. At 16 rollouts
+(hidden, horizon 3), with the policy-playout seats marked:
+
+| Line-up | Games | Policy playouts | Plain |
+|---|---|---|---|
+| One against two | 600 | 35.3 | 30.0 / 32.2 |
+| One against two (second seed) | 1,500 | 34.5 | 31.5 / 31.5 |
+| Two against one | 1,500 | 34.1 / 35.4 | 27.9 |
+
+Pooled, the lone seat wins 34.7% over 2,100 games (±1.0), and the lone
+plain seat loses 5.4 points (±1.2). The cost is five to seven times the
+time per game: the policy now runs playouts for every attack it weighs.
+Under `strong()` (128 rollouts, deep battles) a player-turn went from
+0.3 s to 1.6 s on a loaded machine. Whether it still pays there is being
+measured; until then it stays off.
+
 The recording turned up a bug, now fixed. An attack whose estimate leaves
 the attacker less than nothing (the Angel it summons is subtracted) had its
 danger afterwards computed from a negative strength. That divided by zero
