@@ -88,7 +88,8 @@ struct MasterAiConfig {
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)
     bool sampled_battles = true;   // a battle in a rollout that the estimator has played is settled as one of its playouts ended,
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
-    bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model (under trial)
+    bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model; ~5x the time,
+                                   // so only strong() (the GUI) has it (DESIGN 6.4)
     bool attack_titans = false;  // with attack_battle: only the battles with a Titan in them are played (under trial)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
@@ -134,6 +135,9 @@ struct MasterAiConfig {
         // because the drawn outcomes sent small legions and Titans into coin-flip attacks in
         // three positions from games, and the fought ones do not (DESIGN 6.7).
         c.attack_battle = 1;
+        // The rollout policy judges attacks by this player's playouts, not the model: +2.8 one
+        // against two, the lone plain seat -2.6, at about five times the time (DESIGN 6.4).
+        c.policy_playouts = true;
         return c;
     }
 };

@@ -1021,8 +1021,16 @@ Pooled, the lone seat wins 34.7% over 2,100 games (±1.0), and the lone
 plain seat loses 5.4 points (±1.2). The cost is five to seven times the
 time per game: the policy now runs playouts for every attack it weighs.
 Under `strong()` (128 rollouts, deep battles) a player-turn went from
-0.3 s to 1.6 s on a loaded machine. Whether it still pays there is being
-measured; until then it stays off.
+0.3 s to 1.6 s on a heavily loaded machine. It pays there too, every seat
+`strong()`, 1,500 games each (±1.2):
+
+| Line-up | Policy playouts | Plain |
+|---|---|---|
+| One against two | 36.1 | 32.9 / 29.5 |
+| Two against one | 34.0 / 33.5 | 30.7 |
+
+So `strong()`, which the GUI plays, has it on. The library default stays
+off: self-play trials would take five times as long.
 
 The recording turned up a bug, now fixed. An attack whose estimate leaves
 the attacker less than nothing (the Angel it summons is subtracted) had its
