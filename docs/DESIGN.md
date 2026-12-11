@@ -1408,6 +1408,22 @@ still made (+0.09 to +0.12 of standing at the GUI's depth, 2 errors or
 more); an even one no longer is. Not measured in self-play:
 `game_sim --x titan_doubt=2`.
 
+*The estimate's defender may stand back.* The quick players behind a battle
+estimate always come out to fight. In a game from the GUI (turn 18) Angel,
+three Centaurs and a Cyclops were sent at a Titan with six others in the
+Brush on an estimate of 48% to win (58% as the GUI's 12 playouts had it).
+Played by the deep player on both sides the attacker wins 6.5% of 200, the
+defender 18%, and 72% end in a time loss, which costs the attacker its
+legion: the defender has only to keep away. Against the deep defender the
+quick attacker wins 2%; it is the defender's care that matters (the deep
+attacker beats the quick defender 44% to 24%). So the estimate is now also
+played with a defender that stands where it came on (`hold`), and the
+defender takes whichever way leaves it better off (`BattleEstimator`'s
+`may_hold`; on for the GUI, `game_sim --hold-estimate`). Here that gives the
+attacker 0%; in five other attacks tried, lopsided to even, the defender
+prefers to fight and the estimate does not change. Twice the playouts for
+an estimate. Not measured in self-play.
+
 Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
 
 **Fleeing.** The AI stood with a pair of Centaurs against six creatures (a

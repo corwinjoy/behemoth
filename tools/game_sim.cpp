@@ -206,6 +206,13 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
                         i < log.size() ? (std::to_string(static_cast<int>(1000 * log[i].gain)) + " +-" + std::to_string(static_cast<int>(1000 * log[i].error))).c_str() : "-",
                         text(shown[i].second).c_str());
         std::printf("chosen: %s\n", text(chosen).c_str());
+        if (played == 0)  // what the battle estimate makes of each attack
+            for (const auto& [score, a] : shown) {
+                if (a.kind != GameAction::Move || enemy_at(s, a.land, s.mover) < 0) continue;
+                const BattleEstimate b = (*estimator)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value)));
+                std::printf("  estimate: attacker wins %.2f, defender wins %.2f (a time loss among them), mutual %.2f; value left %.1f / %.1f  - %s\n", b.attacker_wins,
+                            b.defender_wins, 1 - b.attacker_wins - b.defender_wins, b.attacker_left, b.defender_left, text(a).c_str());
+            }
         for (std::size_t i = config.candidates; i < ranked.size(); ++i) std::printf("  %7.1f  (not examined)  %s\n", ranked[i].first, text(ranked[i].second).c_str());
         if (played < 2) continue;
         // And legion by legion, as the GUI's hint for a selected legion has it (its player's settings, seeing all).
@@ -338,6 +345,7 @@ int main(int argc, char** argv) {
     bool verbose = false;
     bool differ = false;  // count, by round, the movement decisions the planner with the --x weights makes otherwise
     std::atomic<long> differ_seen[12] = {}, differ_other[12] = {};
+    bool hold_estimate = false;  // battle estimates: the defender may stand back and wait (the GUI's have it)
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
@@ -379,6 +387,7 @@ int main(int argc, char** argv) {
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
         else if (arg == "--at") at = std::atoi(next().c_str());
+        else if (arg == "--hold-estimate") hold_estimate = true;
         else if (arg == "--dump-titan-deaths") dump_titan = next();
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
@@ -443,6 +452,7 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
                                  "                [--explain FILE.behemoth]  (what the lookahead makes of a game saved by the GUI: a snapshot or a saved game)\n"
+                                 "                [--hold-estimate]  (battle estimates in which the defender may stand back and wait, as the GUI's are)\n"
                                  "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
@@ -457,7 +467,7 @@ int main(int argc, char** argv) {
     }
     if (verbose) threads = 1, games = 1;
 
-    const auto estimator = std::make_shared<BattleEstimator>(playouts);
+    const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at);
     const auto model = std::make_shared<BattleEstimator>(0);
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);

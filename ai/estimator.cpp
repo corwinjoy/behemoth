@@ -7,20 +7,38 @@
 
 namespace bh {
 
-BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, std::vector<BattleSample>* samples) {
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, std::vector<BattleSample>* samples, bool may_hold) {
     BattleAiConfig quick;
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
-    return estimate_battle(setup, playouts, seed, quick, samples);
+    BattleEstimate e = estimate_battle(setup, playouts, seed, quick, samples);
+    if (!may_hold) return e;
+    // The quick defender comes out to fight. A defender may also stand back where it came on and
+    // let the attacker come or run out of time (a time loss costs the attacker its legion): the
+    // battle is played that way too, and the defender takes whichever leaves it better off.
+    BattleAiConfig held = quick;
+    held.hold = true;
+    std::vector<BattleSample> held_samples;
+    if (samples) held_samples.reserve(samples->capacity());
+    const BattleEstimate h = estimate_battle(setup, playouts, seed, quick, samples ? &held_samples : nullptr, &held);
+    const auto defender_gain = [](const BattleEstimate& b) {
+        return b.defender_left + b.defender_points - b.attacker_left - b.attacker_points + 200 * (b.attacker_titan_dies - b.defender_titan_dies);
+    };
+    if (defender_gain(h) <= defender_gain(e)) return e;
+    if (samples) *samples = std::move(held_samples);
+    return h;
 }
 
-BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig config, std::vector<BattleSample>* samples) {
+BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint64_t seed, BattleAiConfig config, std::vector<BattleSample>* samples,
+                               const BattleAiConfig* defender_config) {
     BattleEstimate e;
     const bool titan[2] = {std::find(setup.attacker.begin(), setup.attacker.end(), Creature::Titan) != setup.attacker.end(),
                            std::find(setup.defender.begin(), setup.defender.end(), Creature::Titan) != setup.defender.end()};
     for (int k = 0; k < playouts; ++k) {
         config.seed = seed + static_cast<std::uint64_t>(k);
-        BattleAi attacker(config), defender(config);
+        BattleAiConfig other = defender_config ? *defender_config : config;
+        other.seed = config.seed;
+        BattleAi attacker(config), defender(other);
         std::mt19937_64 dice(config.seed ^ 0x9e3779b97f4a7c15ull);
         BattleState s = start_battle(setup);
         while (s.phase != Phase::Over) {
@@ -92,7 +110,7 @@ BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
     }
     Entry entry;
     entry.samples.reserve(kSamples);
-    entry.estimate = estimate_battle(setup, playouts_, std::hash<std::string>{}(key), &entry.samples);
+    entry.estimate = estimate_battle(setup, playouts_, std::hash<std::string>{}(key), &entry.samples, may_hold_);
     const std::lock_guard<std::mutex> lock(mutex_);
     return cache_.emplace(key, std::move(entry)).first->second.estimate;
 }

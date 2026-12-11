@@ -73,7 +73,7 @@ public:
     // The dice, the estimator and an AI for every seat; nothing known or marked.
     void seat(int players, int seed) {
         rng_.seed(static_cast<std::uint64_t>(seed));
-        estimator_ = std::make_shared<bh::BattleEstimator>(12);
+        estimator_ = std::make_shared<bh::BattleEstimator>(12, true);  // the defender may stand back and wait
         ais_.clear();
         for (int p = 0; p < players; ++p) {
             bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
