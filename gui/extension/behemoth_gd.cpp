@@ -57,61 +57,6 @@ std::string legion_text(const bh::GameState& s, int i) {
     return text;
 }
 
-std::string unit_text(const bh::BattleState& b, int u) {
-    const bh::Unit& unit = b.units[u];
-    std::string text = creature_name(static_cast<int>(unit.type));
-    if (unit.hex >= 0) text += std::string(" on ") + bh::kBattleHexLabel[static_cast<std::size_t>(unit.hex)];
-    return text;
-}
-
-std::string action_text(const bh::GameState& s, const bh::GameAction& a) {
-    using A = bh::GameAction;
-    const auto land = [](int l) { return std::to_string(bh::kLands[static_cast<std::size_t>(l)].label); };
-    switch (a.kind) {
-    case A::InitialSplit:
-    case A::Split: {
-        std::string text = a.kind == A::Split ? "Split off" : "Titan with";
-        for (int k = 0; k < a.part_size; ++k) text += std::string(" ") + creature_name(static_cast<int>(a.part[static_cast<std::size_t>(k)]));
-        return text;
-    }
-    case A::DoneSplitting: return "Done splitting";
-    case A::Roll: return "Roll " + std::to_string(a.value);
-    case A::Mulligan: return "Mulligan: roll again";
-    case A::Move: {
-        std::string text = (a.teleport ? "Teleport to " : "Move to ") + land(a.land);
-        if (bh::enemy_at(s, a.land, s.mover) >= 0) text += std::string(", attacking from ") + kSideName[a.value];
-        return text;
-    }
-    case A::DoneMoving: return "Done moving";
-    case A::Engage: return "Resolve the engagement in " + land(a.land);
-    case A::Flee: return "Flee";
-    case A::Concede: return "Concede";
-    case A::Fight: return s.stage == bh::Stage::Flee ? "Stand and fight" : "Fight";
-    case A::Acquire: return std::string("Take an ") + creature_name(a.value);
-    case A::Summon: return std::string("Summon the ") + creature_name(a.value) + " from " + land(s.legions[a.legion].land);
-    case A::Muster: return "Muster " + a_creature(a.value) + " in " + land(s.legions[a.legion].land);
-    case A::Decline: return "Decline";
-    case A::DoneMustering: return "Done mustering";
-    case A::Battle: break;
-    }
-    const bh::BattleState& b = s.battle;
-    const bh::Action& x = a.battle;
-    switch (x.kind) {
-    case bh::Action::Move: return unit_text(b, x.unit) + " to " + bh::kBattleHexLabel[static_cast<std::size_t>(x.target)];
-    case bh::Action::DoneManeuver: return "Done moving";
-    case bh::Action::Strike:
-        return unit_text(b, x.unit) + " strikes " + unit_text(b, x.target) + ": " + std::to_string(x.dice) + " dice, " +
-               std::to_string(x.strike_number) + "+";
-    case bh::Action::DoneStrikes: return "Done striking";
-    case bh::Action::Hits: return std::to_string(x.target) + (x.target == 1 ? " hit" : " hits");
-    case bh::Action::Carry: return "Carry the excess to " + unit_text(b, x.target);
-    case bh::Action::NoCarry: return "No carry";
-    case bh::Action::Summon: return std::string("Summon the ") + creature_name(x.target) + " from " + land(s.legions[a.legion].land);
-    case bh::Action::Reinforce: return "Reinforce with " + a_creature(x.target);
-    }
-    return "?";
-}
-
 }  // namespace
 
 class Behemoth : public RefCounted {
@@ -142,6 +87,7 @@ public:
         mark_.reset();
         tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
+        start_ = bh::to_text(state_), moves_.clear(), start_seen_ = false;
     }
 
     // A battle on its own, for the battle simulator: the two legions are
@@ -193,6 +139,7 @@ public:
         mark_.reset();
         tracker_ = bh::LegionTracker(), guess_ = {};
         started_ = true;
+        start_ = bh::to_text(state_), moves_.clear(), start_seen_ = false;
         return true;
     }
 
@@ -303,7 +250,7 @@ public:
                     x["titan_dies"] = e.attacker_titan_dies;  // 0 for a legion without the Titan
                 }
             }
-            x["text"] = String(action_text(state_, a).c_str());
+            x["text"] = String(bh::action_text(state_, a).c_str());
             const bool battle = a.kind == bh::GameAction::Battle;
             static const char* kinds[] = {"InitialSplit", "Split", "DoneSplitting", "Roll", "Mulligan", "Move", "DoneMoving", "Engage", "Flee",
                                           "Concede", "Fight", "Battle", "Acquire", "Summon", "Muster", "Decline", "DoneMustering"};
@@ -376,6 +323,7 @@ public:
         bh::legal_actions(state_, actions_);
         ERR_FAIL_INDEX(index, static_cast<int>(actions_.size()));
         const bh::GameAction a = actions_[static_cast<std::size_t>(index)];
+        moves_.push_back(bh::action_lines(state_, actions_)[static_cast<std::size_t>(index)]);
         const bh::GameState before = state_;
         bh::apply(state_, a);
         learn(before, a);
@@ -553,17 +501,19 @@ public:
     // it may want to undo, and forgets them all once the dice or another
     // player have been involved.
     void push_undo() {
-        undo_.push_back(state_), undo_known_.push_back(tracker_);
+        undo_.push_back(state_), undo_known_.push_back(tracker_), undo_moves_.push_back(moves_.size());
         for (const auto& ai : ais_) undo_ai_known_.push_back(ai->known());
     }
-    void clear_undo() { undo_.clear(), undo_known_.clear(), undo_ai_known_.clear(); }
+    void clear_undo() { undo_.clear(), undo_known_.clear(), undo_ai_known_.clear(), undo_moves_.clear(); }
     int undo_depth() const { return static_cast<int>(undo_.size()); }
     void undo() {
         ERR_FAIL_COND(undo_.empty());
         state_ = undo_.back();
         tracker_ = undo_known_.back();
+        moves_.resize(undo_moves_.back());
         undo_.pop_back();
         undo_known_.pop_back();
+        undo_moves_.pop_back();
         for (std::size_t p = ais_.size(); p-- > 0;) {  // pushed in seat order
             ais_[p]->set_known(undo_ai_known_.back());
             undo_ai_known_.pop_back();
@@ -575,7 +525,7 @@ public:
     // begins; restart_battle goes back to it, whatever has happened since.
     // The dice are not rewound: the battle goes differently.
     void mark_battle() {
-        mark_ = Mark{state_, tracker_, {}};
+        mark_ = Mark{state_, tracker_, {}, moves_.size()};
         for (const auto& ai : ais_) mark_->ai_known.push_back(ai->known());
     }
     bool has_battle_mark() const { return mark_.has_value(); }
@@ -583,6 +533,7 @@ public:
         ERR_FAIL_COND(!mark_);
         state_ = mark_->state;
         tracker_ = mark_->known;
+        moves_.resize(mark_->moves);
         for (std::size_t p = 0; p < ais_.size(); ++p) ais_[p]->set_known(mark_->ai_known[p]);
         clear_undo();
         battle_plan_key_ = ~0ull;
@@ -689,61 +640,57 @@ public:
     }
 
     // A game to take up again, as text (engine/state_text.h, docs/SAVE_FORMAT.md): the
-    // position, then what has been seen of every legion by the onlooker and by each
-    // seat's AI. ponytail: that knowledge is the trackers as they lie in memory, in
-    // hex - for this build only; a file without it (or with another build's) is
-    // loaded with every legion seen. The dice are not kept.
-    String save_game() const {
-        std::string text = bh::to_text(state_);
-        text += "# What each player has seen of the others' legions (an onlooker first). Not for editing:\n"
-                "# delete these lines and every legion counts as seen.\n";
-        std::vector<bh::LegionTracker> known{tracker_};
-        for (const auto& ai : ais_) known.push_back(ai->known());
-        for (const bh::LegionTracker& k : known) {
-            text += "knowledge ";
-            const auto* bytes = reinterpret_cast<const unsigned char*>(&k);
-            for (std::size_t i = 0; i < sizeof k; ++i) text += "0123456789abcdef"[bytes[i] >> 4], text += "0123456789abcdef"[bytes[i] & 15];
-            text += "\n";
-        }
-        return String(text.c_str());
-    }
-    // Empty if the game was loaded; otherwise what is wrong with the text.
+    // position, then the game record - the position it began from and every action
+    // since. What each seat has seen of the others' legions is not written: playing
+    // the record over gives it back. The dice to come are not kept.
+    String save_game() const { return String((bh::to_text(state_) + bh::record_text(start_, moves_, start_seen_)).c_str()); }
+    // Empty if the game was loaded; otherwise what is wrong with the text. A position
+    // without a record, or one that its record does not lead to (it was edited by hand:
+    // a scenario), is taken up as it stands, every legion seen, and a record begins there.
     String load_game(const String& text, int seed) {
-        static_assert(std::is_trivially_copyable_v<bh::LegionTracker>);
         const std::string all = text.utf8().get_data();
         bh::GameState s;
         const std::string error = bh::from_text(all, s);
         if (!error.empty()) return String(error.c_str());
-        std::vector<bh::LegionTracker> known;
-        std::istringstream lines(all);
-        for (std::string line; std::getline(lines, line) && line != "log";) {
-            if (line.rfind("knowledge ", 0) != 0) continue;
-            while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back()))) line.pop_back();
-            const std::string hex = line.substr(10);
-            bh::LegionTracker k;
-            if (hex.size() != 2 * sizeof k || hex.find_first_not_of("0123456789abcdef") != std::string::npos) continue;
-            auto* bytes = reinterpret_cast<unsigned char*>(&k);
-            const auto digit = [](char c) { return c <= '9' ? c - '0' : c - 'a' + 10; };
-            for (std::size_t i = 0; i < sizeof k; ++i) bytes[i] = static_cast<unsigned char>(digit(hex[2 * i]) << 4 | digit(hex[2 * i + 1]));
-            known.push_back(k);
-        }
-        const std::size_t n = static_cast<std::size_t>(s.player_count);
-        state_ = s;
-        seat(s.player_count, seed);
-        if (known.size() == n + 1) {
-            tracker_ = known[0];
-            for (std::size_t p = 0; p < n; ++p) ais_[p]->set_known(known[p + 1]);
-        } else {
-            tracker_.reveal_all(s);
-            for (std::size_t p = 0; p < n; ++p) {
-                bh::LegionTracker k(static_cast<int>(p));
-                k.reveal_all(s);
-                ais_[p]->set_known(k);
+        std::string start;
+        std::vector<std::string> moves;
+        bool seen = false, played = false;
+        if (bh::read_record(all, start, moves, seen) && bh::from_text(start, state_).empty() && state_.player_count == s.player_count) {
+            seat(s.player_count, seed);
+            if (seen) reveal_all();
+            played = true;
+            for (const std::string& line : moves) {
+                bh::GameAction a;
+                if (!bh::find_action(state_, line, a)) {
+                    played = false;
+                    break;
+                }
+                const bh::GameState before = state_;
+                bh::apply(state_, a);
+                tracker_.observe(before, a, state_);
+                for (auto& ai : ais_) ai->observe(before, a, state_);
             }
+            played = played && bh::to_text(state_) == bh::to_text(s);
+            if (played) start_ = start, moves_ = moves, start_seen_ = seen;
+        }
+        if (!played) {
+            state_ = s;
+            seat(s.player_count, seed);
+            reveal_all();
+            start_seen_ = true;
         }
         estimate();
         return String();
     }
+    void reveal_all() {
+        tracker_.reveal_all(state_);
+        for (std::size_t p = 0; p < ais_.size(); ++p) {
+            bh::LegionTracker k(static_cast<int>(p));
+            k.reveal_all(state_);
+            ais_[p]->set_known(k);
+        }
+    }
+    int record_length() const { return static_cast<int>(moves_.size()); }
 
     String legion_summary(int legion) const { return String(legion_text(state_, legion).c_str()); }
 
@@ -765,6 +712,7 @@ protected:
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
         ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);
+        ClassDB::bind_method(D_METHOD("record_length"), &Behemoth::record_length);
         ClassDB::bind_method(D_METHOD("undo"), &Behemoth::undo);
         ClassDB::bind_method(D_METHOD("mark_battle"), &Behemoth::mark_battle);
         ClassDB::bind_method(D_METHOD("has_battle_mark"), &Behemoth::has_battle_mark);
@@ -795,7 +743,13 @@ private:
         bh::GameState state;
         bh::LegionTracker known;
         std::vector<bh::LegionTracker> ai_known;
+        std::size_t moves;  // of the record
     };
+    // The game record (engine/state_text.h): where the game began and every action since.
+    std::string start_;
+    std::vector<std::string> moves_;
+    std::vector<std::size_t> undo_moves_;
+    bool start_seen_ = false;  // it began with every legion seen (a position taken up without a record)
     std::optional<Mark> mark_;  // the start of the last battle marked
     std::vector<bh::GameAction> actions_;
     std::mt19937_64 rng_;

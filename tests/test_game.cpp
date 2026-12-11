@@ -1,4 +1,5 @@
 // The whole game (RULES.md sections 2-7 and 9).
+#include <sstream>
 #include <doctest/doctest.h>
 
 #include <algorithm>
@@ -7,6 +8,7 @@
 
 #include "engine/game.h"
 #include "engine/state_text.h"
+#include "ai/legion_info.h"
 #include "ai/master_ai.h"
 
 using namespace bh;
@@ -408,6 +410,160 @@ TEST_CASE("a game written by hand: what is left out follows from the rest, and m
     CHECK(from_text("behemoth 1\nplayer Red tower=600\n", s).find("two players") != std::string::npos);
     CHECK(from_text("game turn=3\n", s).find("behemoth 1") != std::string::npos);
     CHECK(from_text("behemoth 1\nplayer Red tower=600\nplayer Blue tower=400\nlegion Red 999: Titan\n", s).find("not a land") != std::string::npos);
+}
+
+TEST_CASE("a game record plays over to the same position") {
+    std::mt19937_64 rng(11);
+    GameState s = new_game({600, 400, 200});
+    const std::string start = to_text(s);
+    std::vector<std::string> moves;
+    std::vector<GameAction> actions;
+    for (int i = 0; i < 3000 && s.stage != Stage::Over; ++i) {  // any legal action, the dice likewise
+        legal_actions(s, actions);
+        const std::size_t k = rng() % actions.size();
+        const GameAction a = actions[k];
+        moves.push_back(action_lines(s, actions)[k]);
+        apply(s, a);
+    }
+    std::string start_read;
+    std::vector<std::string> read;
+    bool seen = true;
+    const std::string file = to_text(s) + record_text(start, moves, false) + "humans none\nlog\nrecord\n";
+    REQUIRE(read_record(file, start_read, read, seen));
+    CHECK((start_read == start && read.size() == moves.size() && !seen));
+    GameState again, end;
+    REQUIRE(from_text(start_read, again) == "");
+    for (const std::string& line : read) {
+        GameAction a;
+        CAPTURE(line);
+        REQUIRE(find_action(again, line, a));
+        apply(again, a);
+    }
+    CHECK(to_text(again) == to_text(s));
+    REQUIRE(from_text(file, end) == "");  // the record is passed over when the position is read
+    CHECK(to_text(end) == to_text(s));
+}
+
+TEST_CASE("a player takes the others' unseen lords to be in their tallest legions") {
+    // A game from the GUI, by its record, to Green's move in turn 12. Red has split a pair off each of
+    // its legions; Green has seen neither lord. They are in the six and the five, not in the pairs.
+    const char* moves = R"(
+Red: Titan with Centaur Centaur Gargoyle
+Blue: Titan with Centaur Centaur Gargoyle
+Green: Titan with Centaur Centaur Gargoyle
+dice: Roll 2
+Red: Mulligan: roll again
+dice: Roll 3
+Red 600 (Centaur Centaur Gargoyle Titan): Move to 134
+Red 600 (Angel Gargoyle Ogre Ogre): Move to 36
+Red: Done moving
+Red: Muster a Troll in 36
+Red: Muster a Gargoyle in 134
+Red: Done mustering
+dice: Roll 4
+Blue 300 (Centaur Centaur Gargoyle Titan): Move to 20
+Blue 300 (Angel Gargoyle Ogre Ogre): Move to 112
+Blue: Done moving
+Blue: Muster a Troll in 112
+Blue: Muster a Lion in 20
+Blue: Done mustering
+dice: Roll 1
+Green 200 (Angel Gargoyle Ogre Ogre): Move to 108
+Green 200 (Centaur Centaur Gargoyle Titan): Move to 6
+Green: Done moving
+Green: Muster a Troll in 108
+Green: Muster a Lion in 6
+Green: Done mustering
+Red: Done splitting
+dice: Roll 6
+Red 134 (Centaur Centaur Gargoyle Gargoyle Titan): Move to 38
+Red 36 (Angel Gargoyle Ogre Ogre Troll): Move to 42
+Red: Done moving
+Red: Muster a Cyclops in 38
+Red: Muster a Troll in 42
+Red: Done mustering
+Blue: Done splitting
+dice: Roll 2
+Blue 20 (Centaur Centaur Gargoyle Lion Titan): Move to 24
+Blue 112 (Angel Gargoyle Ogre Ogre Troll): Move to 110
+Blue: Done moving
+Blue: Muster a Gargoyle in 24
+Blue: Done mustering
+Green: Done splitting
+dice: Roll 1
+Green 6 (Centaur Centaur Gargoyle Lion Titan): Move to 200
+Green: Done moving
+Green: Muster a Warlock in 200
+Green: Done mustering
+Red: Done splitting
+dice: Roll 6
+Red 38 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan): Move to 38
+Red 42 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 42
+Red: Done moving
+Red: Muster a Cyclops in 38
+Red: Muster a Troll in 42
+Red: Done mustering
+Blue: Done splitting
+dice: Roll 4
+Blue 110 (Angel Gargoyle Ogre Ogre Troll): Move to 14
+Blue 24 (Centaur Centaur Gargoyle Gargoyle Lion Titan): Move to 120
+Blue: Done moving
+Blue: Muster a Cyclops in 120
+Blue: Muster a Troll in 14
+Blue: Done mustering
+Green: Done splitting
+dice: Roll 3
+Green 200 (Centaur Centaur Gargoyle Lion Titan Warlock): Move to 106
+Green: Done moving
+Green: Muster a Gargoyle in 106
+Green: Done mustering
+Red 42 (Angel Gargoyle Ogre Ogre Troll Troll Troll): Split off Ogre Ogre
+Red 38 (Centaur Centaur Cyclops Cyclops Gargoyle Gargoyle Titan): Split off Gargoyle Gargoyle
+Red: Done splitting
+dice: Roll 6
+Red 38 (Gargoyle Gargoyle): Move to 132
+Red 42 (Angel Gargoyle Troll Troll Troll): Move to 6
+Red 38 (Centaur Centaur Cyclops Cyclops Titan): Move to 38
+Red: Done moving
+Red: Muster a Gorgon in 38
+Red: Done mustering
+Blue 120 (Centaur Centaur Cyclops Gargoyle Gargoyle Lion Titan): Split off Gargoyle Gargoyle
+Blue: Done splitting
+dice: Roll 1
+Blue 120 (Centaur Centaur Cyclops Lion Titan): Move to 119
+Blue 120 (Gargoyle Gargoyle): Move to 19
+Blue 14 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 9
+Blue: Done moving
+Blue: Muster a Cyclops in 19
+Blue: Muster a Lion in 119
+Blue: Muster an Ogre in 9
+Blue: Done mustering
+Green 106 (Centaur Centaur Gargoyle Gargoyle Lion Titan Warlock): Split off Centaur Centaur
+Green: Done splitting
+dice: Roll 5
+Green 106 (Centaur Centaur): Move to 101
+Green 108 (Angel Gargoyle Ogre Ogre Troll): Move to 13
+)";
+    GameState s = new_game({600, 300, 200});
+    LegionTracker green(2);
+    std::istringstream lines(moves);
+    for (std::string line; std::getline(lines, line);) {
+        if (line.empty()) continue;
+        GameAction a;
+        CAPTURE(line);
+        REQUIRE(find_action(s, line, a));
+        const GameState before = s;
+        apply(s, a);
+        green.observe(before, a, s);
+    }
+    std::mt19937_64 rng(3);
+    for (int d = 0; d < 50; ++d) {
+        const GameState b = green.sample(s, rng);
+        int lords = 0;
+        for (int i = 0; i < kMaxLegions; ++i)
+            if (b.legions[i].owner == 0 && b.legions[i].height() >= 5) lords += b.legions[i].count(C::Titan) + b.legions[i].count(C::Angel);
+        CHECK(lords == 2);
+    }
 }
 
 TEST_CASE("the lookahead player flees a hopeless defence, and stands in an even one") {

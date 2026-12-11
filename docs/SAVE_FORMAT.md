@@ -63,12 +63,58 @@ says otherwise; `engagement` and `shown` lines refer to legions by slot. The
 `battle` and `unit` lines appear only with `stage=Battle`. Between engagements
 the `engagement` line is what was left of the last one; it can be deleted.
 
-After the game come the lines of the window that saved it:
+## The game record
 
-- `knowledge <hex>`: what an onlooker and each player have seen of the
-  others' legions. This is the one part not meant for people, and it is tied
-  to the build that wrote it. Delete the lines (or load the file in another
-  build) and every legion counts as seen.
+After the position comes the game record: the position the game began from
+and every action since, the dice among them, one to a line.
+
+```
+record
+behemoth 1
+game turn=1 stage=Setup mover=Red
+player Red tower=600 score=0 turns=0
+player Blue tower=300 score=0 turns=0
+moves
+1. Red: Titan with Centaur Centaur Gargoyle
+2. Blue: Titan with Centaur Gargoyle Gargoyle
+3. dice: Roll 3
+4. Red 600 (Centaur Centaur Gargoyle Titan): Move to 134
+5. Red 600 (Angel Gargoyle Ogre Ogre): Move to 36
+6. Red: Done moving
+7. Red: Muster a Gargoyle in 134
+...
+end record
+```
+
+Each line names who acts (`dice` for a roll), for a legion's split or move
+the land it stands on and what is in it, and then the action as the log has
+it. The numbers are for people and may be left out; a line that could mean
+two actions alike (two Ogres still to enter a battle) ends ` #2` for the
+second. `record seen` in place of `record` says the game began with every
+legion seen by all: a position taken up without a record.
+
+Loading plays the record over from its start, which also gives back what
+each player had seen of the others' legions (nothing else in the file says
+that). If the record does not lead to the position above it - the position
+was edited by hand, to make a scenario - the position is taken as it stands,
+every legion counts as seen, and a new record begins there. A file with no
+record loads the same way, so a scenario needs only the position.
+
+To look at any point of a recorded game:
+
+```
+build/release/game_sim --explain game.behemoth --at 95
+```
+
+plays the first 95 moves and shows the position, what the GUI's player would
+do there seeing only what its player had seen, what it takes the other
+legions to be, and what the lookahead makes of the moves seeing everything.
+If a move of the record cannot be made, the moves that can be are listed, so
+a record can be written or continued by hand. To keep a position as a test
+case, save the file (or its first lines: the record up to that move).
+
+After the record come the lines of the window that saved it:
+
 - `humans ...`: who is played by a person.
 - `shown <slot> <creature> turn=<n> <what it showed>`: musters seen, for the
   "Mustered this round" list.

@@ -1,6 +1,8 @@
 #include "engine/state_text.h"
 
+#include <cctype>
 #include <cstdlib>
+#include <cstring>
 #include <map>
 #include <sstream>
 #include <vector>
@@ -27,6 +29,10 @@ int find_name(const char* const (&names)[N], std::string_view word) {
 std::size_t at(int i) { return static_cast<std::size_t>(i); }
 const char* creature(int c) { return kCreatures[at(c)].name; }
 
+const char* const kFromSide[] = {"", "the right", "", "below", "", "the left"};
+// "a Troll", "an Ogre".
+std::string a_creature(int c) { return std::string(std::strchr("AEIOU", creature(c)[0]) ? "an " : "a ") + creature(c); }
+
 // What the caretaker holds if nothing has gone astray: all there is, less what stands on the board.
 Counts stock_left(const GameState& s) {
     Counts stock = full_stock();
@@ -45,7 +51,122 @@ int legions_of(const GameState& s, int player) {
 // Turns a player has completed before player-turn `turn`, if nobody has missed one.
 int turns_before(int turn, int player, int players) { return turn - 2 >= player ? (turn - 2 - player) / players + 1 : 0; }
 
+std::string unit_text(const BattleState& b, int u) {
+    const Unit& unit = b.units[u];
+    std::string text = creature(static_cast<int>(unit.type));
+    if (unit.hex >= 0) text += std::string(" on ") + kBattleHexLabel[static_cast<std::size_t>(unit.hex)];
+    return text;
+}
+
 }  // namespace
+
+std::string action_text(const GameState& s, const GameAction& a) {
+    using A = GameAction;
+    const auto land = [](int l) { return std::to_string(kLands[static_cast<std::size_t>(l)].label); };
+    switch (a.kind) {
+    case A::InitialSplit:
+    case A::Split: {
+        std::string text = a.kind == A::Split ? "Split off" : "Titan with";
+        for (int k = 0; k < a.part_size; ++k) text += std::string(" ") + creature(static_cast<int>(a.part[static_cast<std::size_t>(k)]));
+        return text;
+    }
+    case A::DoneSplitting: return "Done splitting";
+    case A::Roll: return "Roll " + std::to_string(a.value);
+    case A::Mulligan: return "Mulligan: roll again";
+    case A::Move: {
+        std::string text = (a.teleport ? "Teleport to " : "Move to ") + land(a.land);
+        if (enemy_at(s, a.land, s.mover) >= 0) text += std::string(", attacking from ") + kFromSide[a.value];
+        return text;
+    }
+    case A::DoneMoving: return "Done moving";
+    case A::Engage: return "Resolve the engagement in " + land(a.land);
+    case A::Flee: return "Flee";
+    case A::Concede: return "Concede";
+    case A::Fight: return s.stage == Stage::Flee ? "Stand and fight" : "Fight";
+    case A::Acquire: return std::string("Take an ") + creature(a.value);
+    case A::Summon: return std::string("Summon the ") + creature(a.value) + " from " + land(s.legions[a.legion].land);
+    case A::Muster: return "Muster " + a_creature(a.value) + " in " + land(s.legions[a.legion].land);
+    case A::Decline: return "Decline";
+    case A::DoneMustering: return "Done mustering";
+    case A::Battle: break;
+    }
+    const BattleState& b = s.battle;
+    const Action& x = a.battle;
+    switch (x.kind) {
+    case Action::Move: return unit_text(b, x.unit) + " to " + kBattleHexLabel[static_cast<std::size_t>(x.target)];
+    case Action::DoneManeuver: return "Done moving";
+    case Action::Strike:
+        return unit_text(b, x.unit) + " strikes " + unit_text(b, x.target) + ": " + std::to_string(x.dice) + " dice, " +
+               std::to_string(x.strike_number) + "+";
+    case Action::DoneStrikes: return "Done striking";
+    case Action::Hits: return std::to_string(x.target) + (x.target == 1 ? " hit" : " hits");
+    case Action::Carry: return "Carry the excess to " + unit_text(b, x.target);
+    case Action::NoCarry: return "No carry";
+    case Action::Summon: return std::string("Summon the ") + creature(x.target) + " from " + land(s.legions[a.legion].land);
+    case Action::Reinforce: return "Reinforce with " + a_creature(x.target);
+    }
+    return "?";
+}
+
+
+std::vector<std::string> action_lines(const GameState& s, const std::vector<GameAction>& actions) {
+    const int actor = to_act(s);
+    std::vector<std::string> lines;
+    std::map<std::string, int> times;
+    for (const GameAction& a : actions) {
+        std::string line = actor < 0 ? "dice" : kPlayerName[at(actor)];
+        // The legion, for what could be said of several: where it stands and what is in it.
+        if (a.kind == GameAction::Split || a.kind == GameAction::Move) {
+            line += " " + std::to_string(kLands[s.legions[a.legion].land].label) + " (";
+            for (int c = 0, n = 0; c < kCreatureCount; ++c)
+                for (int k = 0; k < s.legions[a.legion].creatures[at(c)]; ++k) line += (n++ ? " " : "") + std::string(creature(c));
+            line += ")";
+        }
+        line += ": " + action_text(s, a);
+        // Still the same (two legions alike on one land, two Ogres yet to enter the battle): the second, the third.
+        const int k = ++times[line];
+        lines.push_back(k > 1 ? line + " #" + std::to_string(k) : line);
+    }
+    return lines;
+}
+
+bool find_action(const GameState& s, std::string_view line, GameAction& out) {
+    while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back()))) line.remove_suffix(1);
+    std::size_t i = 0;  // past the number: "812. "
+    while (i < line.size() && std::isspace(static_cast<unsigned char>(line[i]))) ++i;
+    std::size_t d = i;
+    while (d < line.size() && std::isdigit(static_cast<unsigned char>(line[d]))) ++d;
+    if (d > i && d + 1 < line.size() && line[d] == '.' && line[d + 1] == ' ') i = d + 2;
+    line.remove_prefix(i);
+    std::vector<GameAction> actions;
+    legal_actions(s, actions);
+    const std::vector<std::string> lines = action_lines(s, actions);
+    for (std::size_t k = 0; k < actions.size(); ++k)
+        if (lines[k] == line) return out = actions[k], true;
+    return false;
+}
+
+std::string record_text(const std::string& start, const std::vector<std::string>& moves, bool seen) {
+    std::string text = std::string("record") + (seen ? " seen" : "") + "\n" + start + "moves\n";
+    for (std::size_t i = 0; i < moves.size(); ++i) text += std::to_string(i + 1) + ". " + moves[i] + "\n";
+    return text + "end record\n";
+}
+
+bool read_record(std::string_view text, std::string& start, std::vector<std::string>& moves, bool& seen) {
+    std::istringstream lines{std::string(text)};
+    int part = 0;  // 1: the start, 2: the moves
+    start.clear(), moves.clear();
+    for (std::string line; std::getline(lines, line);) {
+        while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back()))) line.pop_back();
+        if (part == 0 && line == "log") return false;
+        if (part == 0 && (line == "record" || line == "record seen")) part = 1, seen = line != "record";
+        else if (part == 1 && line == "moves") part = 2;
+        else if (part == 1) start += line + "\n";
+        else if (part == 2 && line == "end record") return true;
+        else if (part == 2 && !line.empty() && line[0] != '#') moves.push_back(line);
+    }
+    return false;
+}
 
 std::string to_text(const GameState& s) {
     std::ostringstream out;
@@ -175,6 +296,7 @@ std::string from_text(std::string_view text, GameState& out) {
         return true;
     };
 
+    bool skipping = false;
     std::istringstream lines{std::string(text)};
     for (std::string line; error.empty() && std::getline(lines, line);) {
         ++line_number;
@@ -184,6 +306,11 @@ std::string from_text(std::string_view text, GameState& out) {
         if (words.empty() || words[0][0] == '#') continue;
         const std::string& kind = words[0];
         if (kind == "log") break;  // the rest is the window's
+        if (kind == "record") skipping = true;  // how the game came here: read_record
+        if (skipping) {
+            skipping = !(words.size() == 2 && words[1] == "record" && kind == "end");
+            continue;
+        }
         if (kind == "knowledge" || kind == "humans" || kind == "shown") continue;  // likewise
         if (!headed) {
             if (kind != "behemoth" || words.size() != 2 || words[1] != "1") fail("the first line must be 'behemoth 1'");

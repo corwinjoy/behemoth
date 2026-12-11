@@ -1384,6 +1384,17 @@ this tracker has them - what has been seen, and for the rest the creatures
 most often there over 48 draws with trust 0.8 and habit 2, marked as guesses.
 The players themselves still draw with neither (`sample`'s defaults).
 
+*Lords go with the bulk.* Every draw places a player's unseen Titan and Angels
+in its tallest legions without one. Before, any hidden legion was as likely
+to hold one as another, a pair as likely as a stack of six: in a game from
+the GUI (three players, turn 12) the draws had Red's Titan in a pair with a
+Centaur and its Angel in a pair with a Troll, so the stack of five that
+really held the Angel and three Trolls looked like Ogres and Trolls alone,
+or like the Titan lightly kept, and Green's Titan legion went in. Replayed
+from the game's record (`game_sim --explain FILE --at N`, docs/SAVE_FORMAT.md)
+with lords in the tallest legions, the draws are right and the move is
+declined. Not measured in self-play.
+
 Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
 
 **Fleeing.** The AI stood with a pair of Centaurs against six creatures (a

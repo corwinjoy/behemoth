@@ -71,9 +71,10 @@ void print_turn(const GameState& s) {
 // What the lookahead player makes of a position saved by the GUI: in the
 // movement phase every candidate move with the planner's score and how its
 // rollouts came out against the planner's own choice; otherwise its choice.
-int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon) {
+int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at) {
     // A game as text (engine/state_text.h: a snapshot or a saved game), or an old snapshot: the state as it lay in memory.
     GameState s;
+    std::vector<LegionTracker> known;  // from a game record: what each player has seen
     std::string bytes;
     if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
         char buffer[4096];
@@ -84,6 +85,42 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         const std::string error = from_text(bytes, s);
         if (!error.empty()) {
             std::fprintf(stderr, "game_sim: %s: %s\n", path.c_str(), error.c_str());
+            return 2;
+        }
+        // With a game record: the game played over, to the end or through move `at`, each player seeing what it saw.
+        std::string start;
+        std::vector<std::string> moves;
+        bool seen = false;
+        GameState r;
+        if (read_record(bytes, start, moves, seen) && from_text(start, r).empty()) {
+            for (int p = 0; p < r.player_count; ++p) {
+                known.emplace_back(p);
+                if (seen) known.back().reveal_all(r);
+            }
+            const std::size_t upto = at >= 0 ? std::min(moves.size(), static_cast<std::size_t>(at)) : moves.size();
+            for (std::size_t i = 0; i < upto; ++i) {
+                GameAction a;
+                if (!find_action(r, moves[i], a)) {
+                    std::fprintf(stderr, "game_sim: %s: move %d of the record cannot be made: %s\n", path.c_str(), static_cast<int>(i + 1), moves[i].c_str());
+                    std::vector<GameAction> legal;
+                    legal_actions(r, legal);
+                    for (const std::string& line : action_lines(r, legal)) std::fprintf(stderr, "  possible there: %s\n", line.c_str());
+                    return 2;
+                }
+                const GameState before = r;
+                apply(r, a);
+                for (LegionTracker& k : known) k.observe(before, a, r);
+            }
+            if (at < 0 && to_text(r) != to_text(s)) {
+                std::printf("(the record does not lead to the position in the file - edited by hand? The position is taken as it stands, every legion seen.)\n");
+                known.clear();
+            } else {
+                s = r;
+                std::printf("after %d of the record's %d moves:\n", static_cast<int>(upto), static_cast<int>(moves.size()));
+                for (std::size_t i = upto > 5 ? upto - 5 : 0; i < upto; ++i) std::printf("  %s\n", moves[i].c_str());
+            }
+        } else if (at >= 0) {
+            std::fprintf(stderr, "game_sim: %s has no game record to play over (--at)\n", path.c_str());
             return 2;
         }
     } else if (bytes.size() == sizeof s) {
@@ -118,8 +155,31 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
             for (int k = 0; k < a.part_size; ++k) part += std::string(" ") + info(a.part[static_cast<std::size_t>(k)]).name;
             return part + " from " + describe(s, a.legion);
         }
-        return "action kind " + std::to_string(a.kind) + " legion " + std::to_string(a.legion) + " value " + std::to_string(a.value);
+        return action_text(s, a);
     };
+    if (!known.empty()) {
+        // What the GUI's player does here, seeing what a player sees; and what it takes the others' legions to be.
+        const LegionTracker& k = known[static_cast<std::size_t>(actor)];
+        std::printf("\nthe GUI's player, seeing only what %s has seen:\n", kPlayerName[actor]);
+        for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+            MasterAiConfig c = MasterAiConfig::strong();
+            c.hidden = true, c.me = actor, c.seed = c.battle.seed = seed;
+            MasterAi ai(c, estimator);
+            ai.set_known(k);
+            std::printf("  seed %d chooses: %s\n", static_cast<int>(seed), text(ai.choose(s)).c_str());
+        }
+        std::printf("  the others' legions as it may take them to be (4 draws; * where not what is there):\n");
+        std::mt19937_64 rng(1);
+        for (int d = 0; d < 4; ++d) {
+            const GameState b = k.sample(s, rng);
+            std::string line;
+            for (int i = 0; i < kMaxLegions; ++i)
+                if (b.legions[i].owner >= 0 && b.legions[i].owner != actor)
+                    line += "  " + describe(b, i) + (b.legions[i].creatures != s.legions[i].creatures ? "*" : "");
+            std::printf("   %s\n", line.c_str());
+        }
+        std::printf("\nseeing every legion:\n");
+    }
     MasterAiConfig config;
     config.rollouts = rollouts;
     if (horizon > 0) config.horizon = horizon;
@@ -278,6 +338,7 @@ int main(int argc, char** argv) {
     bool verbose = false;
     bool differ = false;  // count, by round, the movement decisions the planner with the --x weights makes otherwise
     std::atomic<long> differ_seen[12] = {}, differ_other[12] = {};
+    int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
@@ -317,6 +378,7 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
+        else if (arg == "--at") at = std::atoi(next().c_str());
         else if (arg == "--dump-titan-deaths") dump_titan = next();
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
@@ -381,6 +443,7 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "usage: game_sim [--players ai,model,ai+x,random,...] [--games N] [--turns LIMIT]\n"
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
                                  "                [--explain FILE.behemoth]  (what the lookahead makes of a game saved by the GUI: a snapshot or a saved game)\n"
+                                 "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
                                  "                [--net FILE]  (the network +n players judge by)\n");
@@ -395,7 +458,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts);
-    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon);
+    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at);
     const auto model = std::make_shared<BattleEstimator>(0);
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));

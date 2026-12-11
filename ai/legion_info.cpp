@@ -381,6 +381,14 @@ GameState LegionTracker::draw(const GameState& actual, std::mt19937_64& rng, dou
                 for (int d = 0; d < kCreatureCount; ++d) lord |= is_lord(d) && fill[at(i)][at(d)] > 0;
                 if (!lord) lordless.push_back(i);
             }
+            // A lord goes with the bulk: to the tallest legion without one. Nobody splits a Titan or an
+            // Angel off into a pair, and counting those as likely made thin legions look worth attacking
+            // and strong ones look weak (a Titan sent against an Angel and three Trolls, DESIGN 6.7).
+            if (is_lord(c) && !lordless.empty()) {
+                int top = 0;
+                for (int i : lordless) top = std::max(top, actual.legions[i].height());
+                std::erase_if(lordless, [&](int i) { return actual.legions[i].height() < top; });
+            }
             const std::vector<int>& from = is_lord(c) && !lordless.empty() ? lordless : fits;
             if (from.empty()) continue;
             const int i = from[rng() % from.size()];
