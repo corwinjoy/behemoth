@@ -200,7 +200,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         std::vector<MoveRecord> log;
         planner.move_log = &log;
         const GameAction chosen = planner.choose(s);
-        std::printf("planner's score, rollout gain over the first in thousandths of standing (+- error), move:\n");
+        std::printf("planner's score, rollout gain in thousandths of standing (+- error) over the one at 0 +-0 (the planner's choice; with titan_doubt, never the Titan's own attack), move:\n");
         for (std::size_t i = 0; i < shown.size(); ++i)
             std::printf("  %7.1f  %s  %s\n", shown[i].first,
                         i < log.size() ? (std::to_string(static_cast<int>(1000 * log[i].gain)) + " +-" + std::to_string(static_cast<int>(1000 * log[i].error))).c_str() : "-",
@@ -410,7 +410,7 @@ int main(int argc, char** argv) {
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
                 double* field = key == "points" ? &trial.points : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
+                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
                 if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
                 if (key == "bold") { trial.bold = v; continue; }

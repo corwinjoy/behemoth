@@ -287,19 +287,32 @@ double MasterAi::judge(const GameState& s, int player) const {
     return config_.net ? net_standing(s, player, config_.net_weights) : standing(s, player);
 }
 
+// With three or more players still in, the mover's Titan legion moving onto an enemy: winning
+// leaves it thin among two others, so it is to be made only when it is surely worth it (titan_doubt).
+bool MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
+    if (config_.titan_doubt <= 0 || s.stage != Stage::Move || a.kind != GameAction::Move) return false;
+    int alive = 0;
+    for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
+    return alive >= 3 && s.legions[a.legion].count(Creature::Titan) && enemy_at(s, a.land, s.mover) >= 0;
+}
+
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
     if (candidates.size() == 1) return candidates.front();
     std::vector<GameState> afters(candidates.size(), s);
     for (std::size_t c = 0; c < candidates.size(); ++c) apply(afters[c], candidates[c]);
     const bool attacks = s.stage == Stage::Move && config_.attack_battle > 0;
     if (attacks) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
-    const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr);
+    std::vector<char> wary;
+    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a));
+    const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr, &wary);
     if (attacks) played_turn_ = -1;
     return candidates[best];
 }
 
 // Which of the positions `me` could bring about is best, by rollouts.
-std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains) {
+// `wary` marks the positions that come of the Titan's own legion attacking (titan_doubt): the
+// first of the others is then what the rest are measured against, and those must beat it surely.
+std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains, const std::vector<char>* wary) {
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
@@ -345,9 +358,12 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         }
         return n;
     };
-    run(afters.front(), planner, [](int) { return false; });
-    if (gains) gains->push_back({0, 0});
-    std::size_t best = 0;
+    std::size_t first = 0;
+    if (wary)
+        while (first + 1 < afters.size() && (*wary)[first]) ++first;
+    if (wary && (*wary)[first]) first = 0;  // nothing but such attacks
+    run(afters[first], planner, [](int) { return false; });
+    std::size_t best = first;
     double best_gain = 0;
     // Mean gain over the planner's choice in the first k rollouts, and its standard error.
     const auto gain = [&](int k) {
@@ -359,7 +375,12 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         const double mean = sum / k;
         return std::pair{mean, std::sqrt(std::max(0.0, squares / k - mean * mean) / k)};
     };
-    for (std::size_t c = 1; c < afters.size(); ++c) {
+    for (std::size_t c = 0; c < afters.size(); ++c) {
+        if (c == first) {
+            if (gains) gains->push_back({0, 0});
+            continue;
+        }
+        const double doubt = wary && (*wary)[c] ? config_.titan_doubt : config_.doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
@@ -368,7 +389,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         });
         const auto [mean, error] = gain(ran);
         if (gains) gains->push_back({static_cast<float>(mean), static_cast<float>(error)});
-        if (ran == n && mean - config_.doubt * error > best_gain) best_gain = mean - config_.doubt * error, best = c;
+        if (ran == n && mean - doubt * error > best_gain) best_gain = mean - doubt * error, best = c;
     }
     return best;
 }
@@ -421,15 +442,17 @@ bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& ou
     GameState stay = s;
     stay.legions[legion].moved = stay.legions[legion].mustered = true;
     std::vector<GameState> afters;
-    if (!planner_moves) afters.push_back(stay);
+    std::vector<char> wary;
+    if (!planner_moves) afters.push_back(stay), wary.push_back(false);
     for (const auto& r : ranked) {
         afters.push_back(s);
         apply(afters.back(), r.second);
+        wary.push_back(titan_attack(s, r.second));
     }
-    if (planner_moves) afters.push_back(stay);
+    if (planner_moves) afters.push_back(stay), wary.push_back(false);
     // As in best_by_rollout: the battles of this turn are fought, if moves are judged that way.
     if (config_.attack_battle > 0) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
-    const std::size_t best = best_position(afters, s.mover);
+    const std::size_t best = best_position(afters, s.mover, nullptr, &wary);
     played_turn_ = -1;
     const std::size_t first_move = planner_moves ? 0 : 1;
     if (best < first_move || best - first_move >= ranked.size()) return false;

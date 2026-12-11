@@ -105,6 +105,9 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
+    double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
+                               // planner's choice to be beaten; it must beat the best other move by this many standard
+                               // errors (winning still leaves the Titan thin among two others). Not yet measured
     Opening opening;           // forced first decisions; -1: the policy's
     bool hidden = false;       // sees only what the rules show of other legions (observe() must see every action)
     int me = -1;               // the player it plays, when hidden
@@ -137,6 +140,8 @@ struct MasterAiConfig {
         // The rollout policy judges attacks by this player's playouts, not the model: +2.8 one
         // against two, the lone plain seat -2.6, at about five times the time (DESIGN 6.4).
         c.policy_playouts = true;
+        // The Titan's legion attacks only when the lookahead is sure of it (not yet measured in self-play).
+        c.titan_doubt = 2;
         return c;
     }
 };
@@ -202,7 +207,8 @@ private:
     double judge(const GameState& s, int player) const;
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     // `gains`, if given, gets each position's mean gain over the first and its standard error.
-    std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr);
+    std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr, const std::vector<char>* wary = nullptr);
+    bool titan_attack(const GameState& s, const GameAction& a) const;
     // Plays on until after player-turn `last`; the mover's standing then.
     double rollout(GameState s, int me, std::uint64_t seed, int last);
     Stakes stakes(const GameState& s) const;

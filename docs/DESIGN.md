@@ -1395,6 +1395,19 @@ from the game's record (`game_sim --explain FILE --at N`, docs/SAVE_FORMAT.md)
 with lords in the tallest legions, the draws are right and the move is
 declined. Not measured in self-play.
 
+*The Titan's legion attacks only when it is surely worth it* (`titan_doubt`,
+2 for the GUI's player, 0 elsewhere). The lookahead measures every candidate
+against the planner's own choice, which another must beat by `doubt`
+standard errors - so an attack the planner proposed stood unless staying was
+clearly better. With three or more players in, an attack by the Titan's own
+legion is now never that choice: it is measured against the best other move
+and must beat it by `titan_doubt` standard errors, because winning still
+leaves the Titan's legion thin, slow to muster and open to the others. In
+the game above, were Red's Titan really in the stack of five, the attack is
+still made (+0.09 to +0.12 of standing at the GUI's depth, 2 errors or
+more); an even one no longer is. Not measured in self-play:
+`game_sim --x titan_doubt=2`.
+
 Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
 
 **Fleeing.** The AI stood with a pair of Centaurs against six creatures (a
