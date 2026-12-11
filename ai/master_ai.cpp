@@ -161,9 +161,11 @@ bool replay_battle(GameState& s, BattleEstimator& estimator, std::mt19937_64& rn
 // Fights the battle that has just begun, both sides by `config`: what is
 // left is what a battle leaves - these creatures and not those, the Angel
 // that was summoned now in the remnant, the points.
-void play_battle(GameState& s, std::mt19937_64& rng, BattleAiConfig config) {
+void play_battle(GameState& s, std::mt19937_64& rng, BattleAiConfig config, bool defender_holds = false) {
     config.seed = rng();
-    BattleAi attacker(config), defender(config);
+    BattleAiConfig held = config;
+    held.hold = defender_holds;  // stands back where it came on (ai/estimator.h)
+    BattleAi attacker(config), defender(held);
     std::vector<GameAction> actions;
     while (s.stage == Stage::Battle) {
         legal_actions(s, actions);
@@ -272,7 +274,9 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
                 BattleAiConfig quick;  // as the estimate's (ai/estimator.cpp)
                 quick.strike_depth = 0;
                 quick.maneuver_orderings = 2;
-                play_battle(s, rng, played_by_ == 2 ? config_.flee_player : quick);
+                // The quick defender stands back and waits where the estimate found that the better way for it.
+                const bool holds = played_by_ != 2 && estimator_->holds(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)));
+                play_battle(s, rng, played_by_ == 2 ? config_.flee_player : quick, holds);
             } else if (!config_.sampled_battles || !replay_battle(s, *estimator_, rng)) {
                 sample_battle(s, rng);
             }

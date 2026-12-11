@@ -121,6 +121,7 @@ var hints_box: CheckBox        # show what the AI would do
 var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the AI would move it to
 var battle_hold: Dictionary = {}   # the AI's plan for this maneuver, if it is to hold a position: "slots", "engaged"
 var hint := -1                 # the action the AI would take here, or -1
+var hint_pending := false      # it is still being worked out (game.hint_start)
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
 var offer_dialog: AcceptDialog     # a reinforcement or an Angel to be had: asked once, as the maneuver begins
 var offer_key := ""                # the maneuver it was last asked in
@@ -922,6 +923,12 @@ func _human_to_act() -> bool:
 
 
 func _process(delta: float) -> void:
+	if hint_pending and game != null:
+		var answer: int = game.hint_poll()
+		if answer != -2:
+			hint_pending = false
+			hint = answer
+			_update_panel()
 	if game == null or state.is_empty() or strikes_held or state["stage"] == "Over" or _human_lost() or (lab and not state.has("battle")):
 		return
 	var actor := int(state["actor"])
@@ -1613,6 +1620,7 @@ func _refresh() -> void:
 	actions = game.actions()
 	# What the AI would do in the player's place (the lookahead's choice: a moment's thought).
 	hint = -1
+	hint_pending = false
 	legion_hints.clear()
 	move_order = null
 	battle_moves = {}
@@ -1624,6 +1632,11 @@ func _refresh() -> void:
 			hint = int(plan["next"])
 			battle_moves = plan["moves"]
 			battle_hold = plan if plan["hold"] else {}
+		elif state["stage"] == "Move":
+			# The lookahead over every legion's moves takes seconds: it thinks on a thread of its
+			# own while the roll and the moves are shown, and _process puts its answer up.
+			game.hint_start()
+			hint_pending = true
 		else:
 			hint = game.ai_choice()
 	var in_battle := state.has("battle")
@@ -1896,6 +1909,11 @@ func _update_panel() -> void:
 			own.text = "AI suggests for this legion: leave it where it is."
 		own.text += _order_text()
 		buttons.add_child(own)
+	elif mine and hint_pending:
+		var thinking := Label.new()
+		thinking.modulate = Color("7df9ff")
+		thinking.text = "The AI is thinking about a suggestion..."
+		buttons.add_child(thinking)
 	elif mine and hint >= 0:
 		var a: Dictionary = actions[hint]
 		var advice := Label.new()

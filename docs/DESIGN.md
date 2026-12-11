@@ -1422,7 +1422,15 @@ defender takes whichever way leaves it better off (`BattleEstimator`'s
 `may_hold`; on for the GUI, `game_sim --hold-estimate`). Here that gives the
 attacker 0%; in five other attacks tried, lopsided to even, the defender
 prefers to fight and the estimate does not change. Twice the playouts for
-an estimate. Not measured in self-play.
+an estimate (none where the attacker wins under 10% or over 95% as it is).
+The battles a lookahead fights out for the turn in hand (`attack_battle`,
+`flee_battle` 1) follow the estimate: where it found standing back the
+better way, their quick defender stands back too. Not measured in self-play.
+
+For the GUI an estimate's playouts are shared among all the cores (the same
+answer), and the movement hint is worked out on a thread of its own: the
+roll and the moves show at once and the suggestion follows (from a cold
+cache 1.9 s in the position above, where it had blocked the window for 6.9).
 
 Not yet: any play that values keeping things hidden; the GUI's AI players still see every legion.
 

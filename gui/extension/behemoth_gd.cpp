@@ -9,6 +9,8 @@
 //   game.ai_choice()  -> the index the AI would pick
 //   game.chance_choice() -> a dice outcome, sampled
 #include <optional>
+#include <atomic>
+#include <thread>
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -73,7 +75,8 @@ public:
     // The dice, the estimator and an AI for every seat; nothing known or marked.
     void seat(int players, int seed) {
         rng_.seed(static_cast<std::uint64_t>(seed));
-        estimator_ = std::make_shared<bh::BattleEstimator>(12, true);  // the defender may stand back and wait
+        seed_ = static_cast<std::uint64_t>(seed);
+        estimator_ = std::make_shared<bh::BattleEstimator>(12, true, static_cast<int>(std::max(1u, std::thread::hardware_concurrency())));  // the defender may stand back and wait; playouts on every core
         ais_.clear();
         for (int p = 0; p < players; ++p) {
             bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
@@ -587,6 +590,34 @@ public:
         return 0;
     }
 
+    // The same choice worked out on a thread of its own, so that the window does not wait for it:
+    // by a player of its own with what the seat's AI knows, on a copy of the position, sharing only
+    // the estimator (which is thread-safe). hint_poll: -2 while it thinks, then the action's index.
+    // ponytail: a hint no longer wanted is thought through to the end all the same (no way to stop
+    // a lookahead); a stop flag in MasterAi if the wasted cores ever matter.
+    void hint_start() {
+        const int actor = bh::to_act(state_);
+        ERR_FAIL_COND(actor < 0);
+        auto job = std::make_shared<std::atomic<int>>(-2);
+        hint_job_ = job;
+        bh::MasterAiConfig config = bh::MasterAiConfig::strong();
+        config.seed = config.battle.seed = seed_ * 100 + static_cast<std::uint64_t>(actor);
+        config.hidden = true;
+        config.me = actor;
+        std::thread([job, s = state_, config, known = ais_[static_cast<std::size_t>(actor)]->known(), estimator = estimator_] {
+            bh::MasterAi ai(config, estimator);
+            ai.set_known(known);
+            std::vector<bh::GameAction> actions;
+            bh::legal_actions(s, actions);
+            const bh::GameAction pick = ai.choose(s);
+            int index = 0;
+            for (std::size_t i = 0; i < actions.size(); ++i)
+                if (actions[i] == pick) index = static_cast<int>(i);
+            job->store(index);
+        }).detach();
+    }
+    int hint_poll() const { return hint_job_ ? hint_job_->load() : -1; }
+
     int chance_choice() {
         bh::legal_actions(state_, actions_);
         double u = bh::uniform01(rng_);
@@ -721,6 +752,8 @@ protected:
         ClassDB::bind_method(D_METHOD("creatures"), &Behemoth::creatures);
         ClassDB::bind_method(D_METHOD("ai_choice"), &Behemoth::ai_choice);
         ClassDB::bind_method(D_METHOD("chance_choice"), &Behemoth::chance_choice);
+        ClassDB::bind_method(D_METHOD("hint_start"), &Behemoth::hint_start);
+        ClassDB::bind_method(D_METHOD("hint_poll"), &Behemoth::hint_poll);
         ClassDB::bind_method(D_METHOD("lands"), &Behemoth::lands);
         ClassDB::bind_method(D_METHOD("battle_hexes", "terrain"), &Behemoth::battle_hexes);
         ClassDB::bind_method(D_METHOD("legion_summary", "legion"), &Behemoth::legion_summary);
@@ -750,6 +783,8 @@ private:
     std::vector<std::string> moves_;
     std::vector<std::size_t> undo_moves_;
     bool start_seen_ = false;  // it began with every legion seen (a position taken up without a record)
+    std::shared_ptr<std::atomic<int>> hint_job_;  // hint_start's answer
+    std::uint64_t seed_ = 1;
     std::optional<Mark> mark_;  // the start of the last battle marked
     std::vector<bh::GameAction> actions_;
     std::mt19937_64 rng_;
