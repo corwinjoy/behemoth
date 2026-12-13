@@ -1,0 +1,24 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 499: Red rolls 4.
+# played (-32 +- 15 thousandths of standing over the lookahead's turn, 128 rollouts): 141: Cyclops Gorgon Gorgon Gorgon Gorgon Titan -> 1 Plains; 31: Gargoyle Gorgon Gorgon Lion Lion Ranger -> 127 Brush; 127: Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon -> 123 Brush; 101: Troll Troll Troll -> 3 Brush (attacks 3: Angel Angel Minotaur Ranger Titan); 107: Cyclops Cyclops -> 103 Marsh; 124: Cyclops Cyclops Cyclops -> 120 Brush; 133: Cyclops Cyclops -> 129 Plains; 7: Troll Troll -> 11 Woods
+# lookahead: 141: Cyclops Gorgon Gorgon Gorgon Gorgon Titan -> 137 Brush; 31: Gargoyle Gorgon Gorgon Lion Lion Ranger -> 127 Brush; 127: Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon -> 29 Plains; 101: Troll Troll Troll -> 3 Brush (attacks 3: Angel Angel Minotaur Ranger Titan); 25: Centaur Centaur Centaur -> 121 Swamp; 107: Cyclops Cyclops -> 103 Marsh; 124: Cyclops Cyclops Cyclops -> 120 Brush; 133: Cyclops Cyclops -> 129 Plains; 7: Troll Troll -> 11 Woods
+game turn=27 stage=Move mover=Red roll=4
+player Red tower=500 score=66 turns=13 mulligan_used
+player Blue tower=300 score=144 turns=13
+legion Red 141: Cyclops Gorgon Gorgon Gorgon Gorgon Titan
+legion Red 31: Gargoyle Gorgon Gorgon Lion Lion Ranger entered=Bottom
+legion Blue 3: Angel Angel Minotaur Ranger Titan entered=Bottom
+legion Blue 112: Guardian Ranger Troll Troll Troll Wyvern
+legion Red 127: Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon
+legion Blue 30: Centaur Centaur Centaur Guardian Lion Warbear
+legion Blue 15: Dragon Minotaur Minotaur Ogre Troll
+legion Red 101: Troll Troll Troll slot=8
+legion Blue 35: Lion Lion Lion Ranger Ranger Ranger
+legion Blue 20: Guardian Ranger Ranger Ranger Ranger
+legion Red 25: Centaur Centaur Centaur
+legion Red 107: Cyclops Cyclops slot=13
+legion Red 124: Cyclops Cyclops Cyclops
+legion Red 133: Cyclops Cyclops
+legion Red 7: Troll Troll
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=15 Dragon=17 Gargoyle=11 Giant=18 Gorgon=14 Griffon=18 Guardian=3 Hydra=10 Lion=22 Minotaur=17 Ogre=20 Ranger=16 Serpent=10 Titan=4 Troll=19 Unicorn=11 Warbear=20 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=3 acquire_next=2 acquire_last=1 battle_units=13

@@ -1,0 +1,25 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 308: Blue rolls 1.
+# played (-70 +- 11 thousandths of standing over the lookahead's turn, 128 rollouts): 36: Minotaur Minotaur Ranger Ranger Ranger Titan -> 37 Hills; 17: Angel Troll Troll Troll Wyvern -> 300 Tower; 129: Centaur Centaur Centaur Lion -> 500 Tower; 3000: Dragon Minotaur Minotaur Ogre Troll -> 15 Plains; 34: Lion Lion Ranger Ranger Ranger -> 35 Desert; 15: Guardian Ranger Ranger Ranger -> 16 Woods; 30: Ogre Ogre -> 31 Brush
+# lookahead: 36: Minotaur Minotaur Ranger Ranger Ranger Titan -> 37 Hills; 17: Angel Troll Troll Troll Wyvern -> 300 Tower; 129: Centaur Centaur Centaur Lion -> 500 Tower; 3000: Dragon Minotaur Minotaur Ogre Troll -> 15 Plains; 34: Lion Lion Ranger Ranger Ranger -> 600 Tower; 15: Guardian Ranger Ranger Ranger -> 16 Woods; 30: Ogre Ogre -> 35 Desert
+game turn=24 stage=Move mover=Blue roll=1
+player Red tower=500 score=54 turns=12 mulligan_used
+player Blue tower=300 score=12 turns=11
+legion Red 103: Cyclops Gorgon Gorgon Gorgon Titan Troll Troll
+legion Red 28: Gargoyle Gorgon Lion Lion Ranger
+legion Blue 36: Minotaur Minotaur Ranger Ranger Ranger Titan
+legion Blue 17: Angel Troll Troll Troll Wyvern
+legion Red 131: Gargoyle Gargoyle Gargoyle Gorgon Gorgon
+legion Blue 129: Centaur Centaur Centaur Lion
+legion Blue 3000: Dragon Minotaur Minotaur Ogre Troll
+legion Red 3: Angel Cyclops Cyclops Cyclops Gorgon Gorgon
+legion Red 105: Troll Troll Troll
+legion Blue 34: Lion Lion Ranger Ranger Ranger
+legion Blue 15: Guardian Ranger Ranger Ranger
+legion Red 21: Centaur Centaur
+legion Blue 30: Ogre Ogre
+legion Red 107: Cyclops Cyclops
+legion Red 26: Cyclops Cyclops Cyclops
+legion Red 137: Cyclops Cyclops
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=20 Colossus=10 Cyclops=16 Dragon=17 Gargoyle=11 Giant=18 Gorgon=17 Griffon=18 Guardian=5 Hydra=10 Lion=23 Minotaur=17 Ogre=20 Ranger=18 Serpent=10 Titan=4 Troll=19 Unicorn=12 Warbear=21 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=1 acquire_next=1 battle_units=6

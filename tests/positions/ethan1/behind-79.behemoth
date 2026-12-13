@@ -1,0 +1,15 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 79: Blue rolls 2.
+# played (-64 +- 11 thousandths of standing over the lookahead's turn, 128 rollouts): 22: Gargoyle Gargoyle Lion Lion Titan -> 3000 Mountains; 14: Angel Gargoyle Troll Troll Troll -> 10 Brush; 300: Ogre Ogre Ogre -> 18 Hills
+# lookahead: 22: Gargoyle Gargoyle Lion Lion Titan -> 24 Brush; 14: Angel Gargoyle Troll Troll Troll -> 10 Brush; 300: Ogre Ogre Ogre -> 18 Hills
+game turn=10 stage=Move mover=Blue roll=2
+player Red tower=500 score=0 turns=5 mulligan_used
+player Blue tower=300 score=0 turns=4
+legion Red 126: Cyclops Ogre Ogre Titan Troll Troll
+legion Red 114: Angel Centaur Centaur Cyclops Lion
+legion Blue 22: Gargoyle Gargoyle Lion Lion Titan
+legion Blue 14: Angel Gargoyle Troll Troll Troll
+legion Red 34: Gargoyle Gargoyle
+legion Blue 16: Centaur Centaur Centaur
+legion Blue 300: Ogre Ogre Ogre
+legion Red 109: Cyclops Gargoyle Gargoyle

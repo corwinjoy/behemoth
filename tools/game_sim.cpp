@@ -265,6 +265,111 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
     return 0;
 }
 
+// A recorded game gone over, movement phase by movement phase: what the player did with the roll
+// (all its legions' moves together), what the one-turn planner and the lookahead player would
+// have done, and how the three positions compare by `rollouts` paired rollouts (everything seen;
+// the turn's battles fought by quick players). A turn where what was played and what the AI plays
+// differ by two standard errors is written to `out`, if given, as a position to open or --explain:
+// where the played turn is ahead the AI failed to find it; where it is behind, either the player
+// erred or the AI misjudges, which is for a person to say.
+int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, const std::string& out, int at) {
+    std::string bytes, start;
+    if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
+        char buffer[4096];
+        for (std::size_t n; (n = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, n);
+        std::fclose(f);
+    }
+    std::vector<std::string> moves;
+    bool seen = false;
+    GameState r;
+    if (!read_record(bytes, start, moves, seen) || !from_text(start, r).empty()) {
+        std::fprintf(stderr, "game_sim: %s has no game record to go over\n", path.c_str());
+        return 2;
+    }
+    std::string humans = "none";
+    if (const std::size_t at = bytes.find("\nhumans "); at != std::string::npos) humans = bytes.substr(at + 8, bytes.find('\n', at + 1) - at - 8);
+    std::printf("%s: %d moves, played by a person: %s. Gains in thousandths of standing over the lookahead's turn, +- standard error (%d rollouts, %d turns ahead).\n",
+                path.c_str(), static_cast<int>(moves.size()), humans.c_str(), rollouts, horizon);
+    // What a turn did: every legion of the mover's that is somewhere else.
+    const auto turn_text = [](const GameState& before, const GameState& after) {
+        std::string text;
+        for (int i = 0; i < kMaxLegions; ++i) {
+            const Legion& l = before.legions[i];
+            if (l.owner != before.mover || (after.legions[i].owner == l.owner && after.legions[i].land == l.land)) continue;
+            const int to = after.legions[i].land;
+            text += (text.empty() ? "" : "; ") + describe(before, i) + " -> " + std::to_string(kLands[to].label) + " " + kTerrainName[static_cast<std::size_t>(kLands[to].terrain)];
+            if (const int foe = enemy_at(before, to, before.mover); foe >= 0) text += " (attacks " + describe(before, foe) + ")";
+        }
+        return text.empty() ? std::string("nothing moves") : text;
+    };
+    const auto moving = [](const GameState& s, int mover) { return s.stage == Stage::Move && to_act(s) == mover; };
+    struct Sum {
+        int turns = 0, same = 0, ahead = 0, behind = 0;
+        double gain = 0;
+    } sums[kMaxPlayers];
+    int written = 0;
+    for (std::size_t i = 0; i < moves.size();) {
+        if (!moving(r, r.mover) || r.players[r.mover].turns == 0) {  // not a movement phase, or the opening
+            GameAction a;
+            if (!find_action(r, moves[i], a)) {
+                std::fprintf(stderr, "game_sim: move %d of the record cannot be made: %s\n", static_cast<int>(i + 1), moves[i].c_str());
+                return 2;
+            }
+            apply(r, a), ++i;
+            continue;
+        }
+        const GameState before = r;
+        const std::size_t first = i;
+        for (GameAction a; i < moves.size() && moving(r, before.mover) && find_action(r, moves[i], a); ++i) apply(r, a);
+        if (r.stage == Stage::Move) continue;  // the record ends in the phase, or the roll was made again
+        MasterAiConfig config;
+        config.rollouts = rollouts, config.horizon = horizon, config.attack_battle = 1;
+        config.seed = 1000 + first;
+        MasterAiConfig plain = config;
+        plain.rollouts = 0;
+        std::vector<GameState> afters;  // the lookahead's turn, the turn played, the planner's
+        for (const MasterAiConfig& c : {config, plain}) {
+            MasterAi ai(c, estimator);
+            GameState s = before;
+            while (moving(s, before.mover)) apply(s, ai.choose(s));
+            afters.push_back(s);
+        }
+        afters.insert(afters.begin() + 1, r);
+        const bool same = turn_text(before, afters[0]) == turn_text(before, afters[1]);
+        const std::vector<MoveRecord> gains = MasterAi(config, estimator).compare(afters, before.mover);
+        const MoveRecord played = gains[1];
+        const int verdict = same ? 0 : played.gain > 2 * played.error ? 1 : played.gain < -2 * played.error ? -1 : 0;
+        Sum& sum = sums[before.mover];
+        ++sum.turns, sum.same += same, sum.ahead += verdict > 0, sum.behind += verdict < 0, sum.gain += same ? 0 : played.gain;
+        std::printf("\nmove %d, turn %d, %s rolls %d%s\n", static_cast<int>(first), before.turn, kPlayerName[before.mover], before.roll,
+                    same ? "  (the lookahead plays the same)" : verdict > 0 ? "  ** PLAYED AHEAD **" : verdict < 0 ? "  ** PLAYED BEHIND **" : "");
+        std::printf("  played     %+5.0f +-%3.0f  %s\n", 1000 * played.gain, 1000 * played.error, turn_text(before, afters[1]).c_str());
+        std::printf("  lookahead      0       %s\n", turn_text(before, afters[0]).c_str());
+        std::printf("  planner    %+5.0f +-%3.0f  %s\n", 1000 * gains[2].gain, 1000 * gains[2].error, turn_text(before, afters[2]).c_str());
+        if ((verdict != 0 || static_cast<int>(first) == at) && !out.empty()) {
+            std::string text = to_text(before);
+            char note[160];
+            std::snprintf(note, sizeof note, "%+.0f +- %.0f thousandths of standing over the lookahead's turn, %d rollouts", 1000 * played.gain, 1000 * played.error, rollouts);
+            const std::string notes = std::string("# ") + path + ", move " + std::to_string(first) + ": " + kPlayerName[before.mover] + " rolls " + std::to_string(before.roll) +
+                                      ".\n# played (" + note + "): " + turn_text(before, afters[1]) + "\n# lookahead: " + turn_text(before, afters[0]) + "\n";
+            text.insert(text.find('\n') + 1, notes);
+            const std::string name = out + "/" + (verdict > 0 ? "ahead" : verdict < 0 ? "behind" : "level") + "-" + std::to_string(first) + ".behemoth";
+            if (std::FILE* f = std::fopen(name.c_str(), "w")) {
+                std::fputs(text.c_str(), f);
+                std::fclose(f);
+                ++written;
+            }
+        }
+        std::fflush(stdout);
+    }
+    std::printf("\nplayer: movement phases, the lookahead plays the same, played ahead by 2 errors, behind by 2 errors, mean gain where different\n");
+    for (int p = 0; p < r.player_count; ++p)
+        std::printf("  %-6s %3d %3d %3d %3d  %+.1f\n", kPlayerName[p], sums[p].turns, sums[p].same, sums[p].ahead, sums[p].behind,
+                    1000 * sums[p].gain / std::max(1, sums[p].turns - sums[p].same));
+    if (!out.empty()) std::printf("%d positions written to %s\n", written, out.c_str());
+    return 0;
+}
+
 // Flee choices recorded by --record-flee, each judged by `reference` paired
 // rollouts that fight the battle out with the battle AI and play on
 // (fight_gain): the expected gain in standing from standing rather than
@@ -357,6 +462,7 @@ int main(int argc, char** argv) {
     bool hold_estimate = false;  // battle estimates: the defender may stand back and wait (the GUI's have it)
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
+    std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
     std::string record;  // file for the standing model's training rows
@@ -395,6 +501,8 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
+        else if (arg == "--review") review = next();
+        else if (arg == "--review-out") review_out = next();
         else if (arg == "--at") at = std::atoi(next().c_str());
         else if (arg == "--hold-estimate") hold_estimate = true;
         else if (arg == "--dump-titan-deaths") dump_titan = next();
@@ -463,6 +571,9 @@ int main(int argc, char** argv) {
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
                                  "                [--explain FILE.behemoth]  (what the lookahead makes of a game saved by the GUI: a snapshot or a saved game)\n"
                                  "                [--hold-estimate]  (battle estimates in which the defender may stand back and wait, as the GUI's are)\n"
+                                 "                [--review FILE.behemoth [--review-out DIR]]  (a saved game gone over: each movement phase as played, as the lookahead\n"
+                                 "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
+                                 "                    by two standard errors, and the one at move --at, written to DIR as positions)\n"
                                  "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
@@ -478,6 +589,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
+    if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at);
     const auto model = std::make_shared<BattleEstimator>(0);
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);

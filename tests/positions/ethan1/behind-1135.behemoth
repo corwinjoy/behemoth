@@ -1,0 +1,25 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 1135: Blue rolls 3.
+# played (-271 +- 20 thousandths of standing over the lookahead's turn, 128 rollouts): 141: Angel Minotaur Minotaur Titan Unicorn -> 42 Swamp; 137: Guardian Ranger Ranger Ranger Wyvern -> 134 Brush; 2: Troll Troll Troll -> 9 Hills; 117: Ogre Troll -> 20 Plains; 138: Centaur Centaur Centaur Lion -> 41 Marsh; 100: Ranger Ranger Ranger Ranger Ranger -> 1 Plains; 100: Ranger Ranger -> 141 Brush; 15: Lion Lion Lion Minotaur Ranger -> 5000 Mountains
+# lookahead: 141: Angel Minotaur Minotaur Titan Unicorn -> 42 Swamp; 2: Troll Troll Troll -> 9 Hills; 117: Dragon Dragon Minotaur Minotaur Unicorn -> 20 Plains; 138: Centaur Centaur Centaur Lion -> 135 Jungle; 100: Ranger Ranger -> 1 Plains; 15: Lion Lion Lion Minotaur Ranger -> 5000 Mountains
+game turn=38 stage=Move mover=Blue roll=3
+player Red tower=500 score=219 turns=19 mulligan_used
+player Blue tower=300 score=386 turns=18
+legion Red 33: Cyclops Cyclops Gorgon Gorgon Gorgon Titan
+legion Red 113: Gorgon Gorgon Gorgon Gorgon Gorgon Ranger
+legion Blue 141: Angel Minotaur Minotaur Titan Unicorn
+legion Blue 137: Guardian Ranger Ranger Ranger Wyvern
+legion Blue 2: Troll Troll Troll
+legion Blue 117: Ogre Troll
+legion Blue 117: Dragon Dragon Minotaur Minotaur Unicorn entered=Bottom
+legion Red 38: Lion Lion Lion Ranger
+legion Blue 138: Centaur Centaur Centaur Lion
+legion Blue 100: Ranger Ranger Ranger Ranger Ranger
+legion Blue 100: Ranger Ranger
+legion Blue 15: Lion Lion Lion Minotaur Ranger
+legion Red 130: Gorgon Gorgon Gorgon
+legion Red 106: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon Guardian slot=14
+legion Red 127: Angel Cyclops Cyclops Gorgon Gorgon entered=Left
+legion Red 6: Ranger Ranger Ranger Troll Troll
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=19 Colossus=10 Cyclops=14 Dragon=16 Gargoyle=10 Giant=18 Gorgon=2 Griffon=18 Guardian=4 Hydra=10 Lion=18 Minotaur=14 Ogre=20 Ranger=4 Serpent=10 Titan=4 Troll=19 Unicorn=9 Warbear=19 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=1 acquire_next=3 acquire_last=2 battle_units=11

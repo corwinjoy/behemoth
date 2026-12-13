@@ -1,0 +1,23 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 1279: Blue rolls 3.
+# played (-69 +- 10 thousandths of standing over the lookahead's turn, 128 rollouts): 42: Angel Minotaur Minotaur Titan Unicorn -> 39 Woods; 20: Ogre Troll -> 121 Swamp; 117: Dragon Dragon Minotaur Minotaur Unicorn -> 20 Plains; 141: Ranger Ranger -> 138 Plains; 5000: Lion Lion Lion Minotaur Minotaur Ranger -> 31 Brush
+# lookahead: 42: Angel Minotaur Minotaur Titan Unicorn -> 39 Woods; 20: Ogre Troll -> 25 Woods; 117: Dragon Dragon Minotaur Minotaur Unicorn -> 20 Plains; 141: Ranger Ranger -> 138 Plains
+game turn=40 stage=Move mover=Blue roll=3
+player Red tower=500 score=361 turns=20 mulligan_used
+player Blue tower=300 score=386 turns=19
+legion Red 134: Angel Titan entered=Bottom
+legion Red 110: Gorgon Gorgon Gorgon Gorgon Gorgon Ranger Ranger
+legion Blue 42: Angel Minotaur Minotaur Titan Unicorn
+legion Blue 20: Ogre Troll slot=5
+legion Blue 117: Dragon Dragon Minotaur Minotaur Unicorn entered=Bottom
+legion Red 41: Lion Lion Lion Ranger Ranger entered=Right
+legion Blue 1: Ranger Ranger Ranger Ranger Ranger Ranger slot=9
+legion Blue 141: Ranger Ranger
+legion Blue 5000: Lion Lion Lion Minotaur Minotaur Ranger
+legion Red 127: Gorgon Gorgon Gorgon Gorgon
+legion Red 106: Cyclops Cyclops
+legion Red 7: Behemoth Cyclops Gorgon Gorgon Guardian
+legion Red 28: Cyclops Cyclops Gorgon Gorgon
+legion Red 9: Ranger Ranger Ranger Troll Troll entered=Left
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=19 Colossus=10 Cyclops=14 Dragon=16 Gargoyle=10 Giant=18 Gorgon=1 Griffon=18 Guardian=5 Hydra=10 Lion=18 Minotaur=13 Ogre=20 Ranger=1 Serpent=10 Titan=4 Troll=19 Unicorn=9 Warbear=19 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=15 acquire_next=4 acquire_last=3 battle_units=11

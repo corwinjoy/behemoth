@@ -1,0 +1,20 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 229: Blue rolls 5.
+# played (-71 +- 15 thousandths of standing over the lookahead's turn, 128 rollouts): 120: Minotaur Ogre Ogre Ogre Troll -> 23 Hills; 34: Lion Lion -> 133 Plains; 14: Guardian Ranger -> 13 Marsh
+# lookahead: 34: Minotaur Minotaur Ranger Ranger Titan -> 39 Woods; 14: Angel Troll Troll Troll Wyvern -> 13 Marsh; 27: Centaur Centaur Centaur -> 34 Plains; 120: Minotaur Ogre Ogre Ogre Troll -> 116 Brush (attacks 116: Troll Troll); 34: Lion Lion -> 133 Plains
+game turn=18 stage=Move mover=Blue roll=5
+player Red tower=500 score=54 turns=9 mulligan_used
+player Blue tower=300 score=12 turns=8
+legion Red 114: Cyclops Cyclops Cyclops Gorgon Titan Troll
+legion Red 17: Centaur Centaur Cyclops Cyclops Gorgon Lion Lion
+legion Blue 34: Minotaur Minotaur Ranger Ranger Titan
+legion Blue 14: Angel Troll Troll Troll Wyvern
+legion Red 40: Cyclops Cyclops Gargoyle Gargoyle Gargoyle
+legion Blue 27: Centaur Centaur Centaur
+legion Blue 120: Minotaur Ogre Ogre Ogre Troll entered=Left
+legion Red 104: Angel Cyclops Cyclops Cyclops
+legion Red 116: Troll Troll
+legion Blue 34: Lion Lion
+legion Blue 14: Guardian Ranger
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=20 Colossus=10 Cyclops=17 Dragon=18 Gargoyle=12 Giant=18 Gorgon=23 Griffon=18 Guardian=5 Hydra=10 Lion=24 Minotaur=18 Ogre=20 Ranger=25 Serpent=10 Titan=4 Troll=21 Unicorn=12 Warbear=21 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=1 acquire_next=1 battle_units=6

@@ -1,0 +1,26 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 1150: Red rolls 3.
+# played (-46 +- 19 thousandths of standing over the lookahead's turn, 128 rollouts): 33: Cyclops Cyclops Gorgon Gorgon Gorgon Titan -> 134 Brush (attacks 134: Guardian Ranger Ranger Ranger Wyvern); 113: Gorgon Gorgon Gorgon Gorgon Gorgon Ranger -> 110 Plains; 38: Lion Lion Lion Ranger -> 41 Marsh (attacks 41: Centaur Centaur Centaur Lion); 130: Gorgon Gorgon Gorgon -> 127 Brush; 106: Behemoth Cyclops Gorgon Gorgon Guardian -> 7 Desert; 127: Angel Cyclops Cyclops Gorgon Gorgon -> 28 Swamp; 6: Ranger Ranger Ranger Troll Troll -> 9 Hills (attacks 9: Troll Troll Troll)
+# lookahead: 33: Cyclops Cyclops Gorgon Gorgon Gorgon Titan -> 134 Brush (attacks 134: Guardian Ranger Ranger Ranger Wyvern); 113: Gorgon Gorgon Gorgon Gorgon Gorgon Ranger -> 110 Plains; 38: Lion Lion Lion Ranger -> 41 Marsh (attacks 41: Centaur Centaur Centaur Lion); 130: Gorgon Gorgon Gorgon -> 127 Brush; 106: Behemoth Cyclops Gorgon Gorgon Guardian -> 103 Marsh; 127: Angel Cyclops Cyclops Gorgon Gorgon -> 124 Plains; 6: Ranger Ranger Ranger Troll Troll -> 9 Hills (attacks 9: Troll Troll Troll)
+game turn=39 stage=Move mover=Red roll=3
+player Red tower=500 score=219 turns=19 mulligan_used
+player Blue tower=300 score=386 turns=19
+legion Red 33: Cyclops Cyclops Gorgon Gorgon Gorgon Titan
+legion Red 113: Gorgon Gorgon Gorgon Gorgon Gorgon Ranger
+legion Blue 42: Angel Minotaur Minotaur Titan Unicorn
+legion Blue 134: Guardian Ranger Ranger Ranger Wyvern
+legion Blue 9: Troll Troll Troll
+legion Blue 20: Ogre Troll
+legion Blue 117: Dragon Dragon Minotaur Minotaur Unicorn entered=Bottom
+legion Red 38: Lion Lion Lion Ranger
+legion Blue 41: Centaur Centaur Centaur Lion
+legion Blue 1: Ranger Ranger Ranger Ranger Ranger Ranger
+legion Blue 141: Ranger Ranger
+legion Blue 5000: Lion Lion Lion Minotaur Minotaur Ranger
+legion Red 130: Gorgon Gorgon Gorgon
+legion Red 106: Cyclops Cyclops
+legion Red 106: Behemoth Cyclops Gorgon Gorgon Guardian
+legion Red 127: Angel Cyclops Cyclops Gorgon Gorgon entered=Left
+legion Red 6: Ranger Ranger Ranger Troll Troll
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=19 Colossus=10 Cyclops=14 Dragon=16 Gargoyle=10 Giant=18 Gorgon=2 Griffon=18 Guardian=4 Hydra=10 Lion=18 Minotaur=13 Ogre=20 Ranger=3 Serpent=10 Titan=4 Troll=19 Unicorn=9 Warbear=19 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=1 acquire_next=3 acquire_last=2 battle_units=11

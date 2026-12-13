@@ -1,0 +1,132 @@
+# Experiments
+
+Where trials of the AI are planned and recorded, so that nothing is tried
+twice and the next thing to try is always written down.
+
+| File | Is |
+|---|---|
+| [PLAN.md](PLAN.md) | What we are trying to fix, the queue of experiments in order, and which machine each is for |
+| `Ennn-name.md` | One experiment: question, change, commands, results, verdict |
+| this file | How to run and record one; the ledger of everything tried |
+
+Background: [../AI.md](../AI.md) (how the AI works),
+[../MASTERBOARD_RESEARCH.md](../MASTERBOARD_RESEARCH.md) (literature),
+[../DESIGN.md](../DESIGN.md) §6 (the notebook up to December 2026; its
+trials are indexed at the bottom of this file and stay where they are).
+
+## Running one
+
+1. **Write the file first** (`Ennn-name.md`, next free number, template
+   below) with the question and what result would mean what. Add its row
+   to the ledger as *planned*.
+2. **Put the change behind a config field**, off by default, settable
+   with `game_sim --x name=value`.
+3. **Small run here** (the laptop, 16 threads): enough to see that it
+   works and whether it is hopeless. `model+r` seats at 16 rollouts take
+   about 4 processor-seconds a game: 3,000 games in a quarter of an hour,
+   one seat's share ± 0.9.
+
+       tools/trial.sh E002-joint "joint=2" 3000
+
+4. **Big run on the other machine** when the small one is not clearly
+   negative: the real players (`ai+r+h`, hidden, playout estimates),
+   more games, both line-ups, and `--strong` if it is meant for the GUI.
+   The experiment file lists the exact commands under *Big run*; results
+   come back as the `runs/*.log` lines pasted into the file.
+5. **Position suites** as well as self-play, for anything about plans:
+   self-play opponents are the same AI and do not punish what a person
+   does (DESIGN §6.7). `tests/positions/` holds positions from games
+   against people; `game_sim --review GAME` makes more.
+6. **Verdict** in the file and the ledger: *kept* (on by default),
+   *kept off* (works, too slow or unproven: stays as an option),
+   *dropped* (code removed; the commit that had it is named),
+   *open* (inconclusive: say what would settle it).
+
+The keep rule: its seat ahead by two standard errors alone, and the plain
+seat behind when alone. A change that is level in self-play may still be
+kept if it fixes positions in the suite and costs nothing; say so.
+
+### Template
+
+```
+# Ennn — title
+Status: planned | running | kept | kept off | dropped | open      Date:
+
+## Question
+One or two sentences, and the weakness (PLAN.md) it is aimed at.
+
+## Change
+What the code does differently; the config field; the commit.
+
+## Expectation
+What result would mean keep, drop, or look further.
+
+## Small run
+Command, then the result lines, then one sentence.
+
+## Big run
+Commands for the other machine. Results when they come back.
+
+## Verdict
+```
+
+## Ledger
+
+### This series
+
+| # | Experiment | Status | Result |
+|---|---|---|---|
+| [E001](E001-review-ethan1.md) | A human's game gone over turn by turn against the AI's choices (`game_sim --review`) | done | The AI marks the winner's play 64 thousandths a turn below its own; found a bait, a Titan attack that lost the game (planner's top move, +272) and a hunt it would not make. 18 positions |
+| [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly | planned | |
+
+### Before this series (in DESIGN.md)
+
+Share of games is the trial seat's, three players, level 33.3 unless said.
+
+| Topic | Tried | Outcome | Where |
+|---|---|---|---|
+| Lookahead | Paired doubt threshold (1 standard error) | kept: 41 → 64% against planners | §6.4 |
+| | Common random numbers by turn and land | kept: 46 → 51% | §6.4 |
+| | 12 candidates instead of 6 | kept: +2.9 from 12 rollouts up | §6.4 |
+| | Horizon 4, 6, 9 | 4 pays from 64 rollouts (`strong()`); 6 and 9 never | §6.4 |
+| | 128 rollouts for `strong()` | kept: +5 over 64; 256 no better | §6.4 |
+| | Racing (stop hopeless candidates early) | kept: 1.3x faster, level | §6.4 |
+| | Splits chosen by rollout | dropped: 41.5 against 43.0 | §6.4 |
+| Rollout policy | Learned move scorer as the policy | dropped: −1.9 (stronger alone, worse in rollouts) | §6.4 |
+| | Network as one-ply move judge | dropped: 8.8% | §6.4 |
+| | Moves drawn by softmax | dropped: −4.0 | §6.4 |
+| | Other split rules (six-high, shed three, at five, never) | dropped: all far behind | §6.4 |
+| | Refit of the planner's weights to the lookahead (linear, network, with the board) | dropped: none ranks better than the planner | §6.4 |
+| | Playout battle estimates inside the policy (`policy_playouts`) | kept off (on in `strong()`): +2.8, 5x the time | §6.4 |
+| Battles in games | Deep battle player for real battles | kept in `strong()`: +36 | §6.4 |
+| | Light player (4 playouts x 12) | kept as default: +27 for 1.4x | §6.4 |
+| | `healthy` = 0 | kept: +2.8 to +4.4 | §6.2 |
+| | `threat` 0 or 0.2 | unconfirmed (trial was a hybrid) | §6.2 |
+| | Titan danger and exposure terms in battle | kept: attackers' wins on a defending Titan 41 → 18% | §6.2 |
+| Planner weights | Coordinate search of the five weights | flat; only `caution` 0.7 kept (+1) | §6.5 |
+| | Titan-loss cost 750 to 6,000; `caution` 0.35 to 1.4 | level | §6.7, §6.9 |
+| | `titan_kill` by p instead of p², or 1,000 | level | §6.7 |
+| | Early boldness, early peace (`bold_*`, `peace_*`) | level or worse; kept off | §6.9 |
+| | Ganging up on the leader (`gang`) | dropped: the lookahead already does it | §6.8 |
+| Judge | Linear standing instead of share of worth | kept: 57 → 64% | §6.5 |
+| | Summed-legion network | level with linear; superseded | §6.5 |
+| | Attention network with reach biases | kept: 36 → 50% head to head | §6.5 |
+| | One round of self-improvement; later retrains | first retrain +2 to +4; the last gained nothing | §6.5 |
+| | Caretaker stacks as planner terms or network inputs | dropped: worse or level | §6.5 |
+| Openings | Split, mulligan, first-turn 6 by two million games | kept: 36.1% against the old opening | §6.6 |
+| Hidden play | A draw per rollout (`redraw`) | kept: +1.5 | §6.7 |
+| | Split habits in the draws (`habit`, `trust`) | dropped for play (better guesses, no better play); GUI uses them | §6.7 |
+| | Lords drawn into the tallest legions | kept; not measured in self-play | §6.7 |
+| | Attacks judged over 8 draws (`belief_draws`) | kept: +1.8 | §6.7 |
+| | `titan_doubt` 2 | kept off (on in `strong()`); not measured | §6.7 |
+| Battles in rollouts | Replay the estimator's own playouts (`sampled_battles`) | kept: +3.5 | §6.7 |
+| | Fight this turn's battles in rollouts (`attack_battle`) | 2: +4 but 20x the time, dropped; 1: on in `strong()`, not measured | §6.7 |
+| | Fight only Titan battles; estimate later battles too | dropped: level | §6.7 |
+| | Defender may stand back in estimates (`may_hold`) | on for the GUI; not measured | §6.7 |
+| Fleeing | Lookahead fights the battle at a flee choice (`flee_battle` 1, 2) | kept off (2 on in `strong()`): passes; gives up a sixth of the formula's loss | §6.7 |
+| | Replay a hopeless defence before standing (`flee_playouts`) | dropped | §6.7 |
+| Titan safety | Exposure by the battle model (`danger`) | dropped: level | §6.7 |
+| | Exposure of the remnant after an attack (`remnant_risk`) | dropped: level in self-play (see PLAN: retry on human positions) | §6.7 |
+| | Other battles drawn like played ones (`fuzzy_battles`) | dropped: +1 at most | §6.7 |
+| Speed | Reach once per decision, transposed network, and the rest | kept: 284 → 69 ms a player-turn | §6.4 |
+| | GPU or batching for the network | not worth it at this size | §6.4 |

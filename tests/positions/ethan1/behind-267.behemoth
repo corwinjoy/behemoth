@@ -1,0 +1,23 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 267: Red rolls 4.
+# played (-36 +- 16 thousandths of standing over the lookahead's turn, 128 rollouts): 113: Cyclops Gorgon Gorgon Titan Troll -> 109 Brush; 300: Cyclops Cyclops Gargoyle Gorgon Lion Lion -> 20 Plains; 141: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Gorgon -> 137 Brush; 103: Angel Cyclops Cyclops Cyclops -> 141 Brush; 115: Troll Troll -> 111 Swamp; 17: Centaur Centaur -> 21 Desert
+# lookahead: 113: Cyclops Gorgon Gorgon Titan Troll -> 109 Brush; 300: Cyclops Cyclops Gargoyle Gorgon Lion Lion -> 14 Swamp (attacks 14: Angel Troll Troll Troll Wyvern); 141: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Gorgon -> 137 Brush; 103: Angel Cyclops Cyclops Cyclops -> 141 Brush; 115: Troll Troll -> 111 Swamp; 17: Centaur Centaur -> 21 Desert
+game turn=21 stage=Move mover=Red roll=4
+player Red tower=500 score=54 turns=10 mulligan_used
+player Blue tower=300 score=12 turns=10
+legion Red 113: Cyclops Gorgon Gorgon Titan Troll
+legion Red 300: Cyclops Cyclops Gargoyle Gorgon Lion Lion
+legion Blue 36: Minotaur Minotaur Ranger Ranger Ranger Titan
+legion Blue 14: Angel Troll Troll Troll Wyvern
+legion Red 141: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Gorgon
+legion Blue 129: Centaur Centaur Centaur Lion
+legion Blue 29: Minotaur Minotaur Ogre Troll
+legion Red 103: Angel Cyclops Cyclops Cyclops
+legion Red 115: Troll Troll
+legion Blue 131: Lion Lion Ranger Ranger
+legion Blue 15: Guardian Ranger Ranger Ranger
+legion Red 17: Centaur Centaur
+legion Blue 23: Ogre Ogre
+legion Red 113: Cyclops Cyclops
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=20 Colossus=10 Cyclops=17 Dragon=18 Gargoyle=11 Giant=18 Gorgon=21 Griffon=18 Guardian=5 Hydra=10 Lion=23 Minotaur=17 Ogre=20 Ranger=20 Serpent=10 Titan=4 Troll=21 Unicorn=12 Warbear=21 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=1 acquire_next=1 battle_units=6

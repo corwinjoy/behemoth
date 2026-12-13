@@ -197,6 +197,10 @@ public:
     // AI, or by the quick players if flee_battle == 1) and going on from what it
     // leaves; with the standard error of the paired mean. For measuring flee rules.
     MoveRecord fight_gain(const GameState& s);
+    // For reviewing a game (game_sim --review): how `me` stands after each of these positions by this
+    // player's rollouts, as the gain over the first and the standard error of the paired mean. Every
+    // position gets every rollout. With attack_battle, the battles of the turn in hand are fought.
+    std::vector<MoveRecord> compare(const std::vector<GameState>& afters, int me);
     // The planner's formula: flee if half the legion's points given up costs less
     // than the estimated fight.
     bool should_flee(const GameState& s);

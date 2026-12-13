@@ -493,6 +493,16 @@ Stakes MasterAi::stakes(const GameState& s) const {
     return k;
 }
 
+std::vector<MoveRecord> MasterAi::compare(const std::vector<GameState>& afters, int me) {
+    std::vector<MoveRecord> gains;
+    const double race = config_.race;
+    config_.race = 0;
+    if (config_.attack_battle > 0) played_turn_ = afters.front().turn, played_land_ = -1, played_by_ = config_.attack_battle;
+    best_position(afters, me, &gains);
+    played_turn_ = -1, config_.race = race;
+    return gains;
+}
+
 MoveRecord MasterAi::fight_gain(const GameState& s) {
     const auto find = [&](GameAction::Kind kind) {
         std::vector<GameAction> actions;

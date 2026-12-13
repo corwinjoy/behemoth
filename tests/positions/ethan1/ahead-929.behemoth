@@ -1,0 +1,22 @@
+behemoth 1
+# tests/games/Ethan1.behemoth, move 929: Red rolls 6.
+# played (+9 +- 4 thousandths of standing over the lookahead's turn, 128 rollouts): 140: Cyclops Gorgon Gorgon Gorgon Gorgon Titan -> 134 Brush; 123: Angel Gargoyle Gorgon Gorgon Gorgon Ranger -> 117 Marsh; 28: Lion Lion -> 34 Plains; 114: Behemoth Cyclops Cyclops Cyclops Gorgon -> 108 Marsh; 10: Ranger Troll Troll -> 104 Jungle
+# lookahead: 140: Cyclops Gorgon Gorgon Gorgon Gorgon Titan -> 134 Brush; 123: Angel Gargoyle Gorgon Gorgon Gorgon Ranger -> 117 Marsh; 114: Behemoth Cyclops Cyclops Cyclops Gorgon -> 108 Marsh; 10: Ranger Troll Troll -> 104 Jungle
+game turn=33 stage=Move mover=Red roll=6
+player Red tower=500 score=114 turns=16 mulligan_used
+player Blue tower=300 score=372 turns=16
+legion Red 140: Cyclops Gorgon Gorgon Gorgon Gorgon Titan
+legion Red 123: Angel Gargoyle Gorgon Gorgon Gorgon Ranger entered=Right
+legion Blue 4: Angel Minotaur Minotaur Titan Unicorn
+legion Blue 101: Guardian Ranger Ranger Troll Troll Troll Wyvern
+legion Blue 133: Guardian Lion Lion Warbear Warbear slot=5
+legion Blue 9: Dragon Dragon Minotaur Minotaur Ogre Troll entered=Left
+legion Red 28: Lion Lion
+legion Blue 39: Centaur Centaur Centaur
+legion Blue 36: Ranger Ranger Ranger Ranger Ranger Ranger
+legion Blue 3000: Lion Lion Lion Minotaur slot=11
+legion Red 114: Behemoth Cyclops Cyclops Cyclops Gorgon slot=14
+legion Red 31: Cyclops Cyclops Gorgon
+legion Red 10: Ranger Troll Troll
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=19 Colossus=10 Cyclops=15 Dragon=16 Gargoyle=11 Giant=18 Gorgon=9 Griffon=18 Guardian=4 Hydra=10 Lion=21 Minotaur=14 Ogre=20 Ranger=11 Serpent=10 Titan=4 Troll=19 Unicorn=10 Warbear=19 Warlock=6 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=4 acquire_last=3 battle_units=8
