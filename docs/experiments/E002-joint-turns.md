@@ -160,6 +160,17 @@ under one standard error); the lone plain seat is 2.9 behind a third,
 2.8 standard errors. Changes per decision: one legion's move 0.46, a
 legion held 0.24, two legions' moves 0.17.
 
+**Item 5** — not run yet: put off to the end of the queue at the user's
+word (13 December), to be run after items 6 to 11 with whatever settings
+they favour. The command works as written. A 192-game probe of its first
+line-up (run directly, not through `tools/trial.sh`, so not in the
+results log) took 3,365 s on 192 threads, about 18 s of wall time a game
+by throughput, and estimated 10.4 million battle line-ups; its shares
+(+x 37.5, plain 28.6 / 31.8) are ± 3.4 a seat and show nothing. The full
+run was started and stopped by hand 57 minutes into its first line-up;
+[results/E002-big-strong.log](results/E002-big-strong.log) has only its
+heading. At the probe's rate the item is 8 to 10 hours here.
+
 ## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
