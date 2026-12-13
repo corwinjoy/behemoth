@@ -31,7 +31,7 @@ for path in files:
 
     def turns(options, player="ai+r"):
         run = sim[:2] + [",".join([player] * len(seats))] + sim[3:]
-        shown = subprocess.run(run + ["--show-turn", "--games", str(SAMPLES)] + options + OPTS, capture_output=True, text=True).stdout
+        shown = subprocess.run(run + ["--show-turn", "--games", str(SAMPLES)] + OPTS + options, capture_output=True, text=True).stdout
         return collections.Counter(re.findall(r"^turn: (.*)$", shown, re.M))
 
     def share(first):
