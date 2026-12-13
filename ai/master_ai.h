@@ -101,6 +101,15 @@ struct MasterAiConfig {
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
+    int joint = 0;             // > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002). Its
+                               // candidates are whole turns: the planner's, and the planner's with one legion made to take
+                               // another of its best moves or to stay (1); from 2, also with two legions made to, which
+                               // is where a move that is only good together with another can be found
+    int joint_rounds = 1;      // the turn chosen is then the one to beat, with one or two more legions changed, so many times
+    int joint_top = 0;         // > 0: pairs are tried only among the moves of this many legions, the most important first
+    int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
+                               // dice, against the planner's turn - the many are only screened, so that the best of
+                               // sixty lucky ones is not taken for a good one
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
@@ -204,8 +213,23 @@ public:
     // The planner's formula: flee if half the legion's points given up costs less
     // than the estimated fight.
     bool should_flee(const GameState& s);
+    // With joint: whole-turn decisions made, and how many chose a turn that differs from the planner's
+    // in one legion's move, in a legion left standing, in two legions' moves.
+    long joint_counts[4] = {};
 
 private:
+    // A whole movement phase: the moves in order, DoneMoving last, and the position after it.
+    struct Turn {
+        std::vector<GameAction> actions;
+        GameState end;
+        int kind = 0;       // 0 the planner's, 1 one legion's move forced, 2 a legion held, 3 two moves forced
+        bool wary = false;  // the Titan's own legion attacks in it (titan_doubt)
+    };
+    bool complete_turn(const GameState& s, const std::vector<GameAction>& forced, std::uint32_t held, Turn& out);
+    GameAction choose_turn(const GameState& s, const std::vector<GameAction>& actions);
+    std::vector<GameAction> turn_plan_;  // the rest of the turn decided on, and the turn it is for
+    int plan_turn_ = -1;
+
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
     GameAction choose_first_move(const GameState& s, std::vector<GameAction> actions);
     Opening opening_for(const GameState& s, int player) const;

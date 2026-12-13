@@ -7,6 +7,8 @@ twice and the next thing to try is always written down.
 |---|---|
 | [PLAN.md](PLAN.md) | What we are trying to fix, the queue of experiments in order, and which machine each is for |
 | `Ennn-name.md` | One experiment: question, change, commands, results, verdict |
+| `results/` | The raw result lines of every trial (`tools/trial.sh` appends them) |
+| [BIG_MACHINE.md](BIG_MACHINE.md) | Instructions and the queue for the number-crunching machine |
 | this file | How to run and record one; the ledger of everything tried |
 
 Background: [../AI.md](../AI.md) (how the AI works),
@@ -26,13 +28,13 @@ trials are indexed at the bottom of this file and stay where they are).
    about 4 processor-seconds a game: 3,000 games in a quarter of an hour,
    one seat's share ± 0.9.
 
-       tools/trial.sh E002-joint "joint=2" 3000
+       tools/trial.sh E002-joint "joint=2" 3000      # appends to results/E002-joint.log
 
 4. **Big run on the other machine** when the small one is not clearly
    negative: the real players (`ai+r+h`, hidden, playout estimates),
    more games, both line-ups, and `--strong` if it is meant for the GUI.
    The experiment file lists the exact commands under *Big run*; results
-   come back as the `runs/*.log` lines pasted into the file.
+   come back in `results/` and under *Big run* in the file ([BIG_MACHINE.md](BIG_MACHINE.md)).
 5. **Position suites** as well as self-play, for anything about plans:
    self-play opponents are the same AI and do not punish what a person
    does (design/history §6.7). `tests/positions/` holds positions from games
@@ -77,7 +79,7 @@ Commands for the other machine. Results when they come back.
 | # | Experiment | Status | Result |
 |---|---|---|---|
 | [E001](E001-review-ethan1.md) | A human's game gone over turn by turn against the AI's choices (`game_sim --review`) | done | The AI marks the winner's play 64 thousandths a turn below its own; found a bait, a Titan attack that lost the game (planner's top move, +272) and a hunt it would not make. 18 positions |
-| [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly | planned | |
+| [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly; rounds; pairs among the most important legions only | running | one-change form level (31.4 against 32.4 / 33.3); the rest running here and queued for the big machine |
 
 ### Before this series (in docs/design/history/, by section)
 

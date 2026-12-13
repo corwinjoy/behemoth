@@ -272,7 +272,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
 // differ by two standard errors is written to `out`, if given, as a position to open or --explain:
 // where the played turn is ahead the AI failed to find it; where it is behind, either the player
 // erred or the AI misjudges, which is for a person to say.
-int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, const std::string& out, int at) {
+int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, const std::string& out, int at, const MasterAiConfig& trial) {
     std::string bytes, start;
     if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
         char buffer[4096];
@@ -327,8 +327,10 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
         config.seed = 1000 + first;
         MasterAiConfig plain = config;
         plain.rollouts = 0;
+        MasterAiConfig tried = trial;  // the lookahead player under trial (--x); judged by the plain one's rollouts
+        tried.rollouts = rollouts, tried.horizon = horizon, tried.attack_battle = 1, tried.seed = config.seed;
         std::vector<GameState> afters;  // the lookahead's turn, the turn played, the planner's
-        for (const MasterAiConfig& c : {config, plain}) {
+        for (const MasterAiConfig& c : {tried, plain}) {
             MasterAi ai(c, estimator);
             GameState s = before;
             while (moving(s, before.mover)) apply(s, ai.choose(s));
@@ -552,6 +554,10 @@ int main(int argc, char** argv) {
                 if (key == "peace") { trial.peace = v; continue; }
                 if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }
                 if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
+                if (key == "joint") { trial.joint = static_cast<int>(v); continue; }
+                if (key == "joint_finalists") { trial.joint_finalists = static_cast<int>(v); continue; }
+                if (key == "joint_rounds") { trial.joint_rounds = static_cast<int>(v); continue; }
+                if (key == "joint_top") { trial.joint_top = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
                 if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
@@ -573,7 +579,7 @@ int main(int argc, char** argv) {
                                  "                [--hold-estimate]  (battle estimates in which the defender may stand back and wait, as the GUI's are)\n"
                                  "                [--review FILE.behemoth [--review-out DIR]]  (a saved game gone over: each movement phase as played, as the lookahead\n"
                                  "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
-                                 "                    by two standard errors, and the one at move --at, written to DIR as positions)\n"
+                                 "                    by two standard errors, and the one at move --at, written to DIR as positions; --x sets the lookahead player)\n"
                                  "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
@@ -589,12 +595,13 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
-    if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at);
+    if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at);
     const auto model = std::make_shared<BattleEstimator>(0);
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
+    std::atomic<long> joint[4] = {};  // MasterAi::joint_counts, over every seat
     // By entry of --players: games in which that player was put out (its Titan killed), the
     // player-turns that took in total, and games in which it was the first out.
     std::vector<std::atomic<long>> out(static_cast<std::size_t>(n)), out_turns(static_cast<std::size_t>(n)), first_out(static_cast<std::size_t>(n));
@@ -835,6 +842,8 @@ int main(int argc, char** argv) {
                         if (!s.players[p].alive && !first[static_cast<std::size_t>(p)].died) first[static_cast<std::size_t>(p)].died = s.turn;
             }
             turns += s.turn;
+            for (const Seat& seat : seats)
+                for (int k = 0; seat.ai && k < 4; ++k) joint[k] += seat.ai->joint_counts[k];
             if (opening_file && s.stage == Stage::Over && s.winner >= 0) {
                 int tower_bits = 0;
                 for (int p = 0; p < n; ++p) tower_bits |= 1 << (kLands[s.players[p].tower].label / 100);
@@ -941,6 +950,10 @@ int main(int argc, char** argv) {
         std::printf("  %-8s put out in its Titan's own attack %5.1f%%, within a round after one %5.1f%% (of games)\n", types[static_cast<std::size_t>(k)].c_str(),
                     100.0 * static_cast<double>(out_attacking[static_cast<std::size_t>(k)]) / static_cast<double>(games),
                     100.0 * static_cast<double>(out_after[static_cast<std::size_t>(k)]) / static_cast<double>(games));
+    if (joint[0] > 0)
+        std::printf("  whole-turn decisions %ld; changes per decision: one legion's move %.2f, a legion held %.2f, two legions' moves %.2f\n", joint[0].load(),
+                    static_cast<double>(joint[1]) / static_cast<double>(joint[0]), static_cast<double>(joint[2]) / static_cast<double>(joint[0]),
+                    static_cast<double>(joint[3]) / static_cast<double>(joint[0]));
     std::printf("  draws %.1f%%, unfinished after %d turns %.1f%%\n", 100.0 * static_cast<double>(draws) / static_cast<double>(games),
                 turn_limit, 100.0 * static_cast<double>(unfinished) / static_cast<double>(games));
     return 0;

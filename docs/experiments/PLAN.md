@@ -78,9 +78,6 @@ enough (`# verdict: human right - ...`). The saved game itself goes in
 
 ## Big-machine runs
 
-Whatever is waiting for the other machine is listed here with its
-command; move the result into the experiment's file when it is back.
-
-| Experiment | Command | Status |
-|---|---|---|
-| | | |
+The queue, and the rules for whoever runs it, are in
+[BIG_MACHINE.md](BIG_MACHINE.md). Results come back in each experiment's
+file under *Big run* and as raw lines in `results/`.

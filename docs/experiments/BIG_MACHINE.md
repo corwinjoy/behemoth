@@ -1,0 +1,121 @@
+# Instructions for the big machine
+
+For Claude (or a person) on the number-crunching machine. The laptop does
+the coding and small runs; this machine runs the long trials and reports
+back through git. Read [README.md](README.md) (how experiments are
+recorded) and [PLAN.md](PLAN.md) (what they are for) first: ten minutes.
+
+## Rules
+
+1. **Run and record; do not change the AI.** No edits under `ai/`,
+   `engine/`, `tools/*.cpp` or `gui/`. If a run exposes a bug (a crash, a
+   game that does not end, a number that cannot be right), stop that run,
+   write what happened into the experiment's file under *Big run*, and go
+   on to the next item. Fixes are made on the laptop.
+2. **Results go in two places**: the raw lines, which `tools/trial.sh`
+   appends to `docs/experiments/results/NAME.log` by itself; and a short
+   table under *Big run* in the experiment's `Ennn-*.md`, with one
+   sentence saying what it shows. Do not write a verdict or change the
+   ledger's status: that is decided with the laptop's results beside
+   yours.
+3. **Report numbers as they are**, with the standard error. With G games
+   one seat's share is ± 47/√G points (0.9 at 3,000, 0.6 at 6,000). A
+   difference under two standard errors is "level", not "slightly
+   ahead".
+4. **Commit after each finished item**, small and often, so nothing is
+   lost and the laptop can see progress:
+
+       git pull --rebase
+       git add docs/experiments
+       git commit -m "E002 big run: <what ran>, <the headline number>"
+       git push
+
+   Pushing to `main` is fine. If the rebase conflicts, keep both sides'
+   text (the laptop edits the same experiment files) and never discard
+   the laptop's lines. Check `git config user.name` and `user.email` are
+   set before the first commit; if not, ask the user rather than guess.
+5. **Do not start anything not in the queue below** without asking. If
+   the queue is empty, say so and stop.
+
+## Setting up
+
+    git clone git@github.com:corwinjoy/behemoth.git && cd behemoth     # or: git pull
+    cmake --preset release && cmake --build --preset release -j
+    ctest --preset release                                             # must pass before any trial
+
+Needs CMake 3.24+, a C++20 compiler and git. The GUI and Python are not
+needed for trials. Then check the speed, and note it in your first commit
+message (threads, and seconds for this):
+
+    nproc
+    build/release/game_sim --players model+r+x,model+r,model+r --games 200 --x joint=2
+
+On the laptop (16 threads) that is about 80 seconds. `game_sim` uses every
+core by itself (`--threads N` to limit it), so run **one trial at a
+time**. For long runs use `tmux` or `nohup`, so a dropped connection does
+not kill them.
+
+## How a trial is run
+
+    tools/trial.sh NAME "settings" [GAMES] [BASE] [more game_sim options]
+
+plays one seat with the settings (+x) against two without, then two with
+against one without, and appends the result lines to
+`docs/experiments/results/NAME.log`. `BASE` is the kind of player in
+every seat:
+
+| BASE | Is | Processor time a game (16 rollouts) |
+|---|---|---|
+| `model+r` | lookahead, battles estimated by the fitted model | about 4 s |
+| `ai+r` | lookahead, battles estimated by playouts | several times that |
+| `ai+r+h` | the same, seeing only what the rules show: the real player | the same |
+
+Options after BASE go to `game_sim` for every seat (`--rollouts 64
+--horizon 4`, `--strong`).
+
+What "passes" (CONTRIBUTING.md): the lone +x seat ahead of a third by two
+standard errors, and the lone plain seat behind a third in the other
+line-up.
+
+## Queue
+
+Take them in order. Each line is one `tools/trial.sh` call, both
+line-ups. Times are guesses for 16 threads; scale by your core count.
+
+### E002 — whole-turn candidates ([E002-joint-turns.md](E002-joint-turns.md))
+
+The settings: `joint=2` whole turns with pairs of moves; `joint_rounds=3`
+the best turn found becomes the one to beat, three times; `joint_top=4`
+pairs only among the four most important legions.
+
+| # | Command | Why | Time |
+|---|---|---|---|
+| 1 | `tools/trial.sh E002-big-model "joint=2,joint_rounds=3,joint_top=4" 6000` | The laptop's small run again with twice the games: is there anything at all | 1 h |
+| 2 | `tools/trial.sh E002-big-hidden "joint=2,joint_rounds=3,joint_top=4" 3000 ai+r+h` | The real player: hidden, playout estimates | 3-5 h |
+| 3 | `tools/trial.sh E002-big-hidden-plain "joint=2,joint_rounds=3" 3000 ai+r+h` | Without the legion ranking, to see what the ranking is worth | 3-5 h |
+| 4 | `tools/trial.sh E002-big-64 "joint=2,joint_rounds=3,joint_top=4" 2000 ai+r+h --rollouts 64 --horizon 4` | More rollouts: the screening stage uses half of them, so it should be the more reliable here | 8-12 h |
+| 5 | `tools/trial.sh E002-big-strong "joint=2,joint_rounds=3,joint_top=4" 1000 ai+r+h --strong --rollouts 128 --horizon 4` | The GUI's player. Slow (deep battles): run last, and stop it if a game takes over two minutes of wall time on average | a day |
+
+If item 1 has the +x seat **behind** by two standard errors in both
+line-ups, skip 2 to 5, record that, and stop: the laptop will change the
+search first.
+
+### Review of the human game under each setting (minutes each)
+
+    for x in joint=0 joint=2,joint_rounds=3 joint=2,joint_rounds=3,joint_top=4; do
+        echo "== $x"; build/release/game_sim --review tests/games/Ethan1.behemoth --rollouts 256 --horizon 4 --x $x | tail -4
+    done | tee docs/experiments/results/E002-review-256.log
+
+The last lines give, for each player, how the turns actually played
+compare with the AI's. Put the three small tables in E002's file. A
+setting is better at finding good turns the nearer the "mean gain where
+different" is to what a person would call fair; more *ahead* turns for
+Blue means the setting is missing turns the person found.
+
+## When something is unclear
+
+Ask the user. Do not guess at what a number means or fill a table with
+an estimate. If a command in the queue fails as written (an option
+renamed since this was written), `build/release/game_sim --help` and the
+top of `tools/game_sim.cpp` list the options: fix the command, say in
+the experiment file what you ran instead, and carry on.

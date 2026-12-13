@@ -537,7 +537,171 @@ bool MasterAi::should_flee(const GameState& s) {
     return flee > fight;
 }
 
+// Plays the movement phase from `s` to its end: the `forced` moves first (each a legion and a land;
+// false if one cannot be made), then the planner's own, one at a time while any gains, the legions
+// in `held` (a bit each) and the forced ones left where they are.
+bool MasterAi::complete_turn(const GameState& s, const std::vector<GameAction>& forced, std::uint32_t held, Turn& out) {
+    out.end = s;
+    out.actions.clear();
+    out.wary = false;
+    std::vector<GameAction> actions;
+    std::vector<std::pair<double, GameAction>> ranked;
+    const int me = s.mover;
+    const auto make = [&](const GameAction& a) {
+        out.wary = out.wary || titan_attack(out.end, a);
+        out.actions.push_back(a);
+        apply(out.end, a);
+    };
+    for (const GameAction& f : forced) {
+        legal_actions(out.end, actions);
+        ranked.clear();
+        rank_moves(out.end, actions, ranked);  // of the ways to make it (the side to attack from), the planner's best
+        const auto it = std::find_if(ranked.begin(), ranked.end(), [&](const auto& r) { return r.second.legion == f.legion && r.second.land == f.land; });
+        if (it == ranked.end()) return false;
+        held |= 1u << f.legion;
+        make(it->second);
+    }
+    while (out.end.stage == Stage::Move && to_act(out.end) == me) {
+        legal_actions(out.end, actions);
+        ranked.clear();
+        rank_moves(out.end, actions, ranked);
+        const auto done = std::find_if(actions.begin(), actions.end(), [](const GameAction& a) { return a.kind == GameAction::DoneMoving; });
+        const auto free = std::find_if(ranked.begin(), ranked.end(), [&](const auto& r) { return !(held >> r.second.legion & 1); });
+        if (free != ranked.end() && (free->first > 0 || done == actions.end())) make(free->second);
+        else if (done != actions.end()) make(*done);
+        else if (!ranked.empty()) make(ranked.front().second);  // something must move, and only held legions can
+        else make(actions.front());
+    }
+    return true;
+}
+
+// The lookahead over whole turns (MasterAiConfig::joint). The turn decided on is kept and played
+// out move by move as choose() is asked again.
+GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameAction>& actions) {
+    const auto same = [](const GameAction& a, const GameAction& b) {
+        return a.kind == b.kind && a.legion == b.legion && a.land == b.land && a.value == b.value && a.teleport == b.teleport;
+    };
+    if (plan_turn_ == s.turn && !turn_plan_.empty()) {
+        const GameAction next = turn_plan_.front();
+        for (const GameAction& a : actions)
+            if (same(a, next)) {
+                turn_plan_.erase(turn_plan_.begin());
+                return a;
+            }
+    }
+    // Round by round: the turn in hand (at first the planner's), and that turn with one more legion
+    // made to take another move or to stay - or two more. The best that beats it surely becomes the
+    // turn in hand; when none does, that is the turn.
+    std::vector<std::pair<double, GameAction>> ranked;
+    rank_moves(s, actions, ranked);
+    // With joint_top: the legions that matter most - the Titan's, then by worth and by what they are
+    // on the way to mustering - are the ones whose moves are tried in pairs, each with its best three
+    // moves whatever the planner makes of them; a pair of Ogres is not worth the rollouts.
+    std::vector<GameAction> paired;
+    if (config_.joint_top > 0) {
+        std::vector<std::pair<double, int>> order;
+        for (int i = 0; i < kMaxLegions; ++i)
+            if (const Legion& l = s.legions[i]; l.owner == s.mover)
+                order.push_back({-(worth(s, l) + (l.height() < kMaxLegion ? ladder(l) : 0) + (l.count(C::Titan) ? 1000 : 0)), i});
+        std::sort(order.begin(), order.end());
+        if (order.size() > static_cast<std::size_t>(config_.joint_top)) order.resize(static_cast<std::size_t>(config_.joint_top));
+        for (const auto& [importance, legion] : order) {
+            int taken = 0;
+            for (const auto& r : ranked)
+                if (r.second.legion == legion && taken < 3) paired.push_back(r.second), ++taken;
+        }
+    }
+    if (ranked.size() > static_cast<std::size_t>(config_.candidates)) ranked.resize(static_cast<std::size_t>(config_.candidates));
+    if (config_.joint_top == 0)
+        for (const auto& r : ranked) paired.push_back(r.second);
+    struct Made {
+        std::vector<GameAction> forced;
+        std::uint32_t held = 0;
+    };
+    Made made;
+    Turn chosen;
+    complete_turn(s, {}, 0, chosen);
+    const int me = to_act(s);
+    if (config_.attack_battle > 0) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
+    for (int round = 0; round < config_.joint_rounds; ++round) {
+        std::vector<Turn> turns{chosen};
+        std::vector<Made> how{made};
+        // No two candidates that leave the legions in the same places.
+        const auto add = [&](std::vector<GameAction> forced, std::uint32_t held, int kind) {
+            Turn t;
+            Made m = made;
+            m.forced.insert(m.forced.end(), forced.begin(), forced.end());
+            m.held |= held;
+            if (!complete_turn(s, m.forced, m.held, t)) return false;
+            t.kind = kind;
+            for (const Turn& u : turns) {
+                bool differs = false;
+                for (int i = 0; i < kMaxLegions && !differs; ++i) differs = u.end.legions[i].land != t.end.legions[i].land || u.end.legions[i].entry_side != t.end.legions[i].entry_side;
+                if (!differs) return true;
+            }
+            turns.push_back(std::move(t));
+            how.push_back(std::move(m));
+            return true;
+        };
+        std::uint32_t fixed = made.held;
+        for (const GameAction& f : made.forced) fixed |= 1u << f.legion;
+        const auto open = [&](const GameAction& a) { return !(fixed >> a.legion & 1); };
+        for (const auto& r : ranked)
+            if (open(r.second)) add({r.second}, 0, 1);
+        std::uint32_t moving = 0;
+        for (const GameAction& a : chosen.actions)
+            if (a.kind == GameAction::Move && open(a)) add({}, 1u << a.legion, 2), moving |= 1u << a.legion;
+        if (round == 0) add({}, moving, 2);  // nothing moves
+        if (config_.joint_top > 0)
+            for (const GameAction& a : paired)
+                if (open(a)) add({a}, 0, 1);
+        if (config_.joint >= 2)
+            for (std::size_t i = 0; i < paired.size(); ++i)
+                for (std::size_t j = i + 1; j < paired.size(); ++j)
+                    if (open(paired[i]) && open(paired[j]) && paired[i].legion != paired[j].legion && !add({paired[i], paired[j]}, 0, 3))
+                        add({paired[j], paired[i]}, 0, 3);  // the second may have to make room for the first
+        if (turns.size() < 2) break;
+        std::vector<GameState> afters;
+        for (const Turn& t : turns) afters.push_back(t.end);
+        // Screened on half the rollouts; the best few then on all of them, with other dice.
+        std::vector<std::size_t> finalists;
+        if (turns.size() > static_cast<std::size_t>(config_.joint_finalists) + 1) {
+            std::vector<MoveRecord> gains;
+            const int rollouts = config_.rollouts;
+            config_.rollouts = std::max(2, rollouts / 2);
+            best_position(afters, me, &gains);
+            config_.rollouts = rollouts;
+            for (std::size_t c = 1; c < turns.size(); ++c)
+                if (gains[c].gain > 0) finalists.push_back(c);
+            std::stable_sort(finalists.begin(), finalists.end(), [&](std::size_t a, std::size_t b) { return gains[a].gain > gains[b].gain; });
+            if (finalists.size() > static_cast<std::size_t>(config_.joint_finalists)) finalists.resize(static_cast<std::size_t>(config_.joint_finalists));
+        } else {
+            for (std::size_t c = 1; c < turns.size(); ++c) finalists.push_back(c);
+        }
+        if (finalists.empty()) break;
+        std::vector<GameState> last{afters[0]};
+        std::vector<char> wary{turns[0].wary};
+        for (std::size_t c : finalists) last.push_back(afters[c]), wary.push_back(turns[c].wary);
+        const std::size_t won = best_position(last, me, nullptr, &wary);
+        if (won == 0) break;
+        chosen = turns[finalists[won - 1]];
+        made = how[finalists[won - 1]];
+        ++joint_counts[chosen.kind];
+    }
+    played_turn_ = -1;
+    ++joint_counts[0];
+    turn_plan_ = chosen.actions;
+    plan_turn_ = s.turn;
+    const GameAction first = turn_plan_.front();
+    turn_plan_.erase(turn_plan_.begin());
+    for (const GameAction& a : actions)
+        if (same(a, first)) return a;
+    turn_plan_.clear();  // cannot happen: the plan was made of this position's legal moves
+    return actions.front();
+}
+
 GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameAction>& actions) {
+    if (config_.rollouts > 0 && config_.joint > 0 && !move_samples && !move_log && s.players[s.mover].turns > 0) return choose_turn(s, actions);
     std::vector<std::pair<double, GameAction>> ranked;
     std::vector<MoveFeatures> features;
     rank_moves(s, actions, ranked, move_samples && config_.rollouts > 0 ? &features : nullptr);

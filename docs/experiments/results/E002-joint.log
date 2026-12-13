@@ -1,0 +1,7 @@
+# 2026-12-12T18:12:53-08:00  ee2cde8+dirty
+== --x joint=1  model+r+x,model+r,model+r  3000 games  
+3000 games, 1580 s, mean length 64 player-turns, 0 battle line-ups estimated
+  model+r+x wins  31.4%   put out  68.6% (at player-turn 53 on average), first out  31.9%
+  model+r  wins  32.4%   put out  67.6% (at player-turn 51 on average), first out  35.8%
+  model+r  wins  33.3%   put out  66.7% (at player-turn 52 on average), first out  32.4%
+== --x joint=1  model+r+x,model+r+x,model+r  3000 games  
