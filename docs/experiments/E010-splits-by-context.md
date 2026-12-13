@@ -54,5 +54,27 @@ for each half within a roll or two).
 ## Big run
 Queued in [BIG_MACHINE.md](BIG_MACHINE.md).
 
+Big machine, 13 December (192 threads, binary built from caa0929):
+`tools/trial.sh E010-splits "$x" 6000 ai+r+h` for each setting; 6,000
+games a line-up, ± 0.6 a seat; 2 to 3% of games are drawn. Raw lines:
+[results/E010-splits.log](results/E010-splits.log), after the laptop's
+1,000-game runs in the same file.
+
+| Setting | Lone +x | Its two plain rivals | The pair of +x | Lone plain |
+|---|---|---|---|---|
+| `split_safe=0.02` | 31.6 | 33.6 / 32.5 | 31.4 / 31.8 | 34.1 |
+| `split_safe=0.1` | 31.7 | 33.4 / 32.7 | 32.8 / 31.9 | 33.0 |
+| `split_safe=0.3` | 31.1 | 34.3 / 31.9 | 32.3 / 31.7 | 34.0 |
+| `split_safe=0.02,split_six=1` | 28.3 | 34.2 / 35.0 | 30.4 / 28.9 | 38.4 |
+| `split_safe=0.1,split_six=1` | 27.5 | 35.0 / 35.1 | 29.6 / 29.0 | 38.6 |
+| `split_safe=0.3,split_six=1` | 26.9 | 36.1 / 34.5 | 28.9 / 29.1 | 40.0 |
+
+No setting is level or better. With `split_safe` alone the lone +x seat
+is behind a third by 1.6 to 2.2 (about three standard errors; one and a
+half to two and a half from an even share of about 32.5), and the lone
+plain seat is over a third in two of the three. With `split_six=1` added
+the +x seat is behind by 5 to 6.4 and the lone plain seat ahead by 5 to
+6.7, at every `split_safe`.
+
 ## Verdict
 None yet.

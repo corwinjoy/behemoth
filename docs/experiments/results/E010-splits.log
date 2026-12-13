@@ -20,3 +20,69 @@
   ai+r+x   wins  27.8%   put out  72.2% (at player-turn 49 on average), first out  34.7%
   ai+r+x   wins  31.8%   put out  68.2% (at player-turn 48 on average), first out  34.6%
   ai+r     wins  37.6%   put out  62.4% (at player-turn 48 on average), first out  30.7%
+# 2026-12-13T16:03:10+00:00  c7f6237  192 threads
+== --x split_safe=0.02  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 270 s, mean length 58 player-turns, 1022025 battle line-ups estimated
+  ai+r+h+x wins  31.6%   put out  68.4% (at player-turn 49 on average), first out  33.6%
+  ai+r+h   wins  33.6%   put out  66.3% (at player-turn 49 on average), first out  32.0%
+  ai+r+h   wins  32.5%   put out  67.5% (at player-turn 49 on average), first out  34.4%
+== --x split_safe=0.02  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 269 s, mean length 58 player-turns, 1016840 battle line-ups estimated
+  ai+r+h+x wins  31.4%   put out  68.6% (at player-turn 49 on average), first out  33.9%
+  ai+r+h+x wins  31.8%   put out  68.2% (at player-turn 49 on average), first out  33.6%
+  ai+r+h   wins  34.1%   put out  65.9% (at player-turn 49 on average), first out  32.5%
+# 2026-12-13T16:12:10+00:00  c7f6237+dirty  192 threads
+== --x split_safe=0.1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 287 s, mean length 59 player-turns, 1038974 battle line-ups estimated
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 50 on average), first out  34.4%
+  ai+r+h   wins  33.4%   put out  66.6% (at player-turn 50 on average), first out  32.1%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 49 on average), first out  33.5%
+== --x split_safe=0.1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 274 s, mean length 59 player-turns, 1031752 battle line-ups estimated
+  ai+r+h+x wins  32.8%   put out  67.2% (at player-turn 50 on average), first out  32.8%
+  ai+r+h+x wins  31.9%   put out  68.2% (at player-turn 50 on average), first out  34.0%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 50 on average), first out  33.3%
+# 2026-12-13T16:21:33+00:00  c7f6237+dirty  192 threads
+== --x split_safe=0.3  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 276 s, mean length 58 player-turns, 1024074 battle line-ups estimated
+  ai+r+h+x wins  31.1%   put out  68.9% (at player-turn 49 on average), first out  34.2%
+  ai+r+h   wins  34.3%   put out  65.7% (at player-turn 49 on average), first out  31.7%
+  ai+r+h   wins  31.9%   put out  68.2% (at player-turn 49 on average), first out  34.1%
+== --x split_safe=0.3  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 266 s, mean length 58 player-turns, 1015289 battle line-ups estimated
+  ai+r+h+x wins  32.3%   put out  67.7% (at player-turn 49 on average), first out  33.1%
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 49 on average), first out  33.8%
+  ai+r+h   wins  34.0%   put out  66.0% (at player-turn 49 on average), first out  33.1%
+# 2026-12-13T16:30:37+00:00  c7f6237+dirty  192 threads
+== --x split_safe=0.02,split_six=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 290 s, mean length 58 player-turns, 1044506 battle line-ups estimated
+  ai+r+h+x wins  28.3%   put out  71.7% (at player-turn 49 on average), first out  36.7%
+  ai+r+h   wins  34.2%   put out  65.8% (at player-turn 49 on average), first out  31.6%
+  ai+r+h   wins  35.0%   put out  65.0% (at player-turn 49 on average), first out  31.8%
+== --x split_safe=0.02,split_six=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 308 s, mean length 58 player-turns, 1055319 battle line-ups estimated
+  ai+r+h+x wins  30.4%   put out  69.6% (at player-turn 48 on average), first out  35.5%
+  ai+r+h+x wins  28.9%   put out  71.1% (at player-turn 49 on average), first out  35.0%
+  ai+r+h   wins  38.4%   put out  61.6% (at player-turn 49 on average), first out  29.4%
+# 2026-12-13T16:40:36+00:00  c7f6237+dirty  192 threads
+== --x split_safe=0.1,split_six=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 284 s, mean length 58 player-turns, 1015712 battle line-ups estimated
+  ai+r+h+x wins  27.5%   put out  72.5% (at player-turn 49 on average), first out  36.5%
+  ai+r+h   wins  35.0%   put out  65.0% (at player-turn 48 on average), first out  31.7%
+  ai+r+h   wins  35.1%   put out  64.9% (at player-turn 49 on average), first out  31.9%
+== --x split_safe=0.1,split_six=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 294 s, mean length 58 player-turns, 1045806 battle line-ups estimated
+  ai+r+h+x wins  29.6%   put out  70.4% (at player-turn 49 on average), first out  35.4%
+  ai+r+h+x wins  29.0%   put out  71.0% (at player-turn 49 on average), first out  35.0%
+  ai+r+h   wins  38.6%   put out  61.4% (at player-turn 49 on average), first out  29.6%
+# 2026-12-13T16:50:16+00:00  c7f6237+dirty  192 threads
+== --x split_safe=0.3,split_six=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 287 s, mean length 58 player-turns, 1030912 battle line-ups estimated
+  ai+r+h+x wins  26.9%   put out  73.1% (at player-turn 48 on average), first out  38.3%
+  ai+r+h   wins  36.1%   put out  63.9% (at player-turn 49 on average), first out  30.1%
+  ai+r+h   wins  34.5%   put out  65.5% (at player-turn 49 on average), first out  31.6%
+== --x split_safe=0.3,split_six=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 299 s, mean length 58 player-turns, 1054305 battle line-ups estimated
+  ai+r+h+x wins  28.9%   put out  71.1% (at player-turn 49 on average), first out  35.0%
+  ai+r+h+x wins  29.1%   put out  71.0% (at player-turn 49 on average), first out  35.0%
+  ai+r+h   wins  40.0%   put out  60.0% (at player-turn 49 on average), first out  30.0%
