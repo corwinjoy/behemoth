@@ -190,11 +190,27 @@ Three of a kind shed from a seven, and a six splitting, only where neither
 half is in danger. Both lost badly as blanket rules; the question is
 whether any setting is level or better.
 
+### E011 — `decisive` with the hunt, in whole games
+
+```sh
+for x in decisive=1,hunt=0.5 decisive=1,hunt=1; do
+  echo "== $x, ai+r+x against ai+r, 20000 two-player games"
+  build/release/game_sim --players ai+r+x,ai+r --x $x --games 20000 | grep -E "games,|wins"
+  echo "== $x, three players"; tools/trial.sh E011-decisive-hunt-3p "$x" 6000 ai+r+h
+done | tee docs/experiments/results/E011-decisive-hunt.log
+```
+
+This replaces item 16 (rebuild first: `decisive` now also weighs both
+Titans in exposure and in the hunt). It scores 95% on the five benchmark
+positions against 65% for the standard player; level in 2,000 two-player
+games on the laptop.
+
 ### E012 — positions mined from self-play ([E012-mined-positions.md](E012-mined-positions.md))
 
 ```sh
 mkdir -p /tmp/mine && build/release/game_sim --players ai+r,ai+r,ai+r --games 2000 --seed 12 --mine /tmp/mine | grep games,
 ls /tmp/mine/*.behemoth | xargs -P 12 -n 40 tools/mine.py 2000 tests/positions/mined > /dev/null   # 12 at once, 16 threads each
+ls /tmp/mine/*.behemoth | MINE_SHALLOW=ai xargs -P 12 -n 40 tools/mine.py 2000 tests/positions/mined-planner > /dev/null   # the planner against the lookahead
 ```
 
 Each game stops at one movement phase of rounds 11 to 15. `tools/mine.py`

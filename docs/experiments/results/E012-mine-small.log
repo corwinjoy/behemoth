@@ -1,0 +1,27 @@
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g0         Red    the same turn
+g12        Red     46.3   50.0    +3.7 +- 4.1
+g13        Red     99.0   99.3    +0.3 +- 0.7
+g15        Red    the same turn
+g16        Blue   the same turn
+g17        Green  the same turn
+g18        Red    the same turn
+g19        Blue   the same turn
+g1         Blue   the same turn
+g20        Green  the same turn
+g21        Blue   the same turn
+g22        Blue    79.3   76.7    -2.6 +- 3.4
+g23        Green  the same turn
+g24        Red    the same turn
+g25        Blue   the same turn
+g26        Green   47.3   45.0    -2.3 +- 4.1
+g27        Red    the same turn
+g29        Green   23.0   27.3    +4.3 +- 3.5
+g30        Red    the same turn
+g31        Blue   the same turn
+g3         Red    the same turn
+g4         Blue   the same turn
+g6         Blue    99.7   98.7    -1.0 +- 0.7
+g7         Blue   the same turn
+g8         Green  the same turn
+g9         Blue   the same turn

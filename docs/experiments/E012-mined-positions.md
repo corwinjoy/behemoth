@@ -28,7 +28,17 @@ turn. A gap the other way is a position where more search does harm: a
 fault in the rollouts or the judge.
 
 ## Small run
-See [results/E012-mine-small.log](results/E012-mine-small.log).
+[results/E012-mine-small.log](results/E012-mine-small.log): 26 positions,
+300 games a side. The shallow and the deep player made the same turn at
+20; the six that differed were all within five points. **No finds:** more
+search seldom changes the turn, and when it does the turns are about as
+good. The pairing has a low yield; at the big machine's scale it may
+still find a few.
+
+A second pairing, `MINE_SHALLOW=ai`: the planner alone against the
+standard lookahead. 578 was such a case (the planner right, the
+lookahead overruling it).
+[results/E012-mine-planner.log](results/E012-mine-planner.log).
 
 ## Big run
 Queued in [BIG_MACHINE.md](BIG_MACHINE.md): 2,000 games mined, 2,000

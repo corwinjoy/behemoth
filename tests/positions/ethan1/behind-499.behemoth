@@ -1,4 +1,7 @@
 behemoth 1
+# verdict: the AI in the game right, the standard lookahead wrong. Red wins 25.1% after the turn in the record and 14.5% after
+#   the lookahead's own (2,500 games a side, 64 rollouts); the Titan's legion's move alone carries it: to 1, 25.3%; to 137, 14.7% (600 games each)
+# avoid: Red 141 \(Cyclops Gorgon Gorgon Gorgon Gorgon Titan\): Move to 137$
 # tests/games/Ethan1.behemoth, move 499: Red rolls 4.
 # played (-32 +- 15 thousandths of standing over the lookahead's turn, 128 rollouts): 141: Cyclops Gorgon Gorgon Gorgon Gorgon Titan -> 1 Plains; 31: Gargoyle Gorgon Gorgon Lion Lion Ranger -> 127 Brush; 127: Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon -> 123 Brush; 101: Troll Troll Troll -> 3 Brush (attacks 3: Angel Angel Minotaur Ranger Titan); 107: Cyclops Cyclops -> 103 Marsh; 124: Cyclops Cyclops Cyclops -> 120 Brush; 133: Cyclops Cyclops -> 129 Plains; 7: Troll Troll -> 11 Woods
 # lookahead: 141: Cyclops Gorgon Gorgon Gorgon Gorgon Titan -> 137 Brush; 31: Gargoyle Gorgon Gorgon Lion Lion Ranger -> 127 Brush; 127: Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon -> 29 Plains; 101: Troll Troll Troll -> 3 Brush (attacks 3: Angel Angel Minotaur Ranger Titan); 25: Centaur Centaur Centaur -> 121 Swamp; 107: Cyclops Cyclops -> 103 Marsh; 124: Cyclops Cyclops Cyclops -> 120 Brush; 133: Cyclops Cyclops -> 129 Plains; 7: Troll Troll -> 11 Woods

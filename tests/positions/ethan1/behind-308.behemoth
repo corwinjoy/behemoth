@@ -1,4 +1,7 @@
 behemoth 1
+# verdict: the AI right, by less (second tier). Blue wins 52.7% after the turn played and 60.6% after the lookahead's (2,500 games a side,
+#   64 rollouts); the Lions and Rangers alone: to the Tower at 600 (a Guardian for three Rangers) 63.3%, to the Desert at 35 57.7% (600 games each)
+# want: Blue 34 \(Lion Lion Ranger Ranger Ranger\): Move to 600$
 # tests/games/Ethan1.behemoth, move 308: Blue rolls 1.
 # played (-70 +- 11 thousandths of standing over the lookahead's turn, 128 rollouts): 36: Minotaur Minotaur Ranger Ranger Ranger Titan -> 37 Hills; 17: Angel Troll Troll Troll Wyvern -> 300 Tower; 129: Centaur Centaur Centaur Lion -> 500 Tower; 3000: Dragon Minotaur Minotaur Ogre Troll -> 15 Plains; 34: Lion Lion Ranger Ranger Ranger -> 35 Desert; 15: Guardian Ranger Ranger Ranger -> 16 Woods; 30: Ogre Ogre -> 31 Brush
 # lookahead: 36: Minotaur Minotaur Ranger Ranger Ranger Titan -> 37 Hills; 17: Angel Troll Troll Troll Wyvern -> 300 Tower; 129: Centaur Centaur Centaur Lion -> 500 Tower; 3000: Dragon Minotaur Minotaur Ogre Troll -> 15 Plains; 34: Lion Lion Ranger Ranger Ranger -> 600 Tower; 15: Guardian Ranger Ranger Ranger -> 16 Woods; 30: Ogre Ogre -> 35 Desert

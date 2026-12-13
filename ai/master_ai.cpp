@@ -828,10 +828,19 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const auto is_early = [&](int rounds, double limit) {
         return s.player_count >= 3 && (s.turn <= rounds * s.player_count || strongest < limit);
     };
+    // With two players left (decisive): my standing now, asked for once and only if a Titan may die.
+    int alive = 0;
+    for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
+    const bool two_left = alive == 2;
+    double standing_now = -1;
+    const auto held = [&] { return standing_now < 0 ? standing_now = judge(s, me) : standing_now; };
+    // ... and so are both Titans weighed, wherever one is put at risk or stood near: mine by what I hold, theirs by what I lack.
+    const auto my_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * held() : config_.titan; };
+    const auto their_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * (1 - held()) : config_.titan_kill; };
     // Exposure before the weight of caution.
     const auto risk = [&](const Legion& l, double strength, double value, int land) {
         return (is_early(config_.bold_rounds, config_.bold_worth) ? config_.bold : 1.0) *
-               exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
+               exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth);
     };
     // The hunt: what standing in `land` is worth for the rolls that would carry a legion of this
     // strength from there onto an enemy Titan's legion it would beat.
@@ -845,7 +854,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
             // The prize: a Titan, or (prospect) what a legion with room would grow into.
-            const double prize = t.count(C::Titan) ? config_.titan_kill : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
+            const double prize = t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
             if (prize <= 0 || t.land == land) continue;
             const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
             if (win < 0.5) continue;
@@ -865,12 +874,6 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     };
     std::vector<Scored> scored;
     double stay_risk[kMaxLegions];
-    // With two players left (decisive): my standing now, asked for once and only if a Titan may die.
-    int alive = 0;
-    for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
-    const bool two_left = alive == 2;
-    double standing_now = -1;
-    const auto held = [&] { return standing_now < 0 ? standing_now = judge(s, me) : standing_now; };
     // Hidden: an attack is judged against several draws of what the defender may hold, not
     // only the one this turn is decided on - one weak draw sent Titans into battles they lose.
     std::vector<GameState> draws;

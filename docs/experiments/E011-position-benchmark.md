@@ -115,6 +115,43 @@ standard errors ahead). The +x seat is always the first to move and no
 run has the seats the other way round or both plain, so what the first
 seat is worth by itself is not known from these.
 
+(The seats do take turns at the players from game to game in games from the start, so the first move is shared.)
+
+## Second use: 499 and 308 labelled; the hunt comes back
+The 64-rollout pass ([results/E011-positions-64.log](results/E011-positions-64.log))
+showed the same gaps at the three positions (578 +52.6, 342 −15.4, 1135
+−13.9) and at two more, which were then isolated (600 games each):
+
+- **499** (Red, the GUI's AI, right; the standard lookahead wrong): the
+  Titan's legion (Cyclops, four Gorgons, Titan) to land 1, toward Blue's
+  weaker Titan legion, 25.3%; to 137, away, 14.7%. The planner scores the
+  approach −94.9 for its exposure and the retreat +27. Labelled `avoid`.
+- **308** (the AI right, second tier): Lions and Rangers to the Tower for
+  a Guardian 63.3%, to the Desert 57.7%. Labelled `want`.
+
+499 is what `hunt` was written for, so it is not superseded. `decisive`
+was also made of a piece: with two players left both Titans are weighed
+by standing wherever one is put at risk (exposure) or stood near (the
+hunt's prize), not in the attack alone.
+
+| `bench.py`, 16 turns | 1135 | 308 | 342 | 499 | 578 | all five |
+|---|---|---|---|---|---|---|
+| `ai+r` | 100 | 100 | 94 | 6 | 25 | 65% |
+| `hunt=2` | 100 | 100 | 94 | 50 | 25 | 74% |
+| `decisive=1` | 100 | 100 | 100 | 12 | 100 | 82% |
+| `decisive=1,hunt=0.5` (and `hunt=1`) | 100 | 100 | 100 | 75 | 100 | 95% |
+
+Played out with `decisive=1,hunt=0.5`: at 499 Red wins 27.0% (600 games;
+plain 14.5%). Two-player games from the start, 2,000: 48.1 against 49.2
+(± 1.1), level. The big machine's 20,000 games (above) put the earlier `decisive=1`
+two to three points *behind* at 16 rollouts and level at 64, and the
+laptop's 2,000 with the hunt added do not contradict that. So the pair
+mends two positions worth 45 and 10 points and yet does not win more
+games, perhaps fewer: either the positions are rare, or the same weights
+cost elsewhere what they gain there. Not kept. Next: find where it
+loses (mine two-player positions where the `decisive` player's turn
+differs from the plain one's and is worse).
+
 ## Limits
 - Every legion is seen in these games.
 - "Right" means right between two `ai+r` players. Stronger players for

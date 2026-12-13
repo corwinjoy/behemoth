@@ -15,3 +15,11 @@
 == 1135: only the bait forced
   ai+r     wins  34.0%   put out  66.0% (at player-turn 58 on average), first out  66.0%
   ai+r     wins  62.6%   put out  37.4% (at player-turn 59 on average), first out  34.0%
+# 2026-12-13T05:03:19-08:00 decisive now weighs both Titans in exposure and the hunt too (uncommitted build after ed6e97c)
+== 499 played out, Red ai+r+x decisive=1,hunt=0.5 against ai+r, 600 games (plain: Red 14.5%)
+  ai+r+x   wins  27.0%   put out  73.0% (at player-turn 40 on average), first out  73.0%
+  ai+r     wins  70.2%   put out  29.8% (at player-turn 39 on average), first out  27.0%
+== whole two-player games, ai+r+x decisive=1,hunt=0.5 against ai+r, 2000 games
+2000 games, 1448 s, mean length 29 player-turns, 55954 battle line-ups estimated
+  ai+r+x   wins  48.1%   put out  51.9% (at player-turn 29 on average), first out  50.8%
+  ai+r     wins  49.2%   put out  50.8% (at player-turn 28 on average), first out  49.2%

@@ -9,10 +9,12 @@ with both turns in its notes.
 
     build/release/game_sim --players ai+r,ai+r,ai+r --games 200 --mine DIR
     tools/mine.py GAMES OUT POSITION.behemoth ...
+    MINE_SHALLOW=ai tools/mine.py ...   (the shallow player is the planner alone: where the lookahead overrules it)
 """
 import collections, math, os, re, subprocess, sys
 
-SHALLOW, DEEP, SAMPLES, WIDE = [], ["--rollouts", "64", "--horizon", "4"], 4, 8.0
+PLANNER = os.environ.get("MINE_SHALLOW") == "ai"  # then the deep player is the standard lookahead
+SHALLOW, DEEP, SAMPLES, WIDE = [], [] if PLANNER else ["--rollouts", "64", "--horizon", "4"], 4, 8.0
 games, out, files = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
 os.makedirs(out, exist_ok=True)
 print(f"position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; {games} games each", flush=True)
@@ -22,8 +24,9 @@ for path in files:
     seats = re.findall(r"^player (\w+)", text, re.M)
     sim = ["build/release/game_sim", "--players", ",".join(["ai+r"] * len(seats)), "--from", path]
 
-    def turns(options):
-        shown = subprocess.run(sim + ["--show-turn", "--games", str(SAMPLES)] + options, capture_output=True, text=True).stdout
+    def turns(options, player="ai+r"):
+        run = sim[:2] + [",".join([player] * len(seats))] + sim[3:]
+        shown = subprocess.run(run + ["--show-turn", "--games", str(SAMPLES)] + options, capture_output=True, text=True).stdout
         return collections.Counter(re.findall(r"^turn: (.*)$", shown, re.M))
 
     def share(first):
@@ -33,7 +36,7 @@ for path in files:
             sys.exit(f"{path}: {shown.stderr or shown.stdout}")
         return float(wins[seats.index(mover)])
 
-    shallow, deep = turns(SHALLOW), turns(DEEP)
+    shallow, deep = turns(SHALLOW, "ai" if PLANNER else "ai+r"), turns(DEEP)
     name = os.path.basename(path).removesuffix(".behemoth")
     if not shallow or not deep:
         sys.exit(f"{path}: no turn shown")
