@@ -464,6 +464,7 @@ int main(int argc, char** argv) {
     bool hold_estimate = false;  // battle estimates: the defender may stand back and wait (the GUI's have it)
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
+    std::string from, first_moves;  // --from: every game starts at this position; --first: after these moves of it ("a; b")
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
@@ -505,6 +506,8 @@ int main(int argc, char** argv) {
         else if (arg == "--explain") explain = next();
         else if (arg == "--review") review = next();
         else if (arg == "--review-out") review_out = next();
+        else if (arg == "--from") from = next();
+        else if (arg == "--first") first_moves = next();
         else if (arg == "--at") at = std::atoi(next().c_str());
         else if (arg == "--hold-estimate") hold_estimate = true;
         else if (arg == "--dump-titan-deaths") dump_titan = next();
@@ -538,7 +541,7 @@ int main(int argc, char** argv) {
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
                 double* field = key == "points" ? &trial.points : key == "line" ? &trial.line : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
+                                : key == "hunt" ? &trial.hunt : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
                 if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
                 if (key == "bold") { trial.bold = v; continue; }
@@ -558,6 +561,7 @@ int main(int argc, char** argv) {
                 if (key == "joint_finalists") { trial.joint_finalists = static_cast<int>(v); continue; }
                 if (key == "joint_rounds") { trial.joint_rounds = static_cast<int>(v); continue; }
                 if (key == "joint_top") { trial.joint_top = static_cast<int>(v); continue; }
+                if (key == "titan_keeps") { trial.titan_keeps = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
                 if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
@@ -580,7 +584,8 @@ int main(int argc, char** argv) {
                                  "                [--review FILE.behemoth [--review-out DIR]]  (a saved game gone over: each movement phase as played, as the lookahead\n"
                                  "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
                                  "                    by two standard errors, and the one at move --at, written to DIR as positions; --x sets the lookahead player)\n"
-                                 "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
+                                 "                [--from FILE.behemoth [--first \"MOVE; MOVE\"]]  (every game starts at this position, after these moves of it)\n"
+                "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
                                  "                [--net FILE]  (the network +n players judge by)\n");
@@ -669,6 +674,34 @@ int main(int argc, char** argv) {
             for (std::size_t i = towers.size(); i > 1; --i) std::swap(towers[i - 1], towers[dice() % i]);
             towers.resize(static_cast<std::size_t>(n));
             GameState s = new_game(towers);
+            if (!from.empty()) {  // every legion seen: no record of who saw what comes with a position
+                std::string bytes;
+                if (std::FILE* f = std::fopen(from.c_str(), "rb")) {
+                    char buffer[4096];
+                    for (std::size_t got; (got = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, got);
+                    std::fclose(f);
+                }
+                const std::string error = from_text(bytes, s);
+                if (!error.empty() || s.player_count != n) {
+                    std::fprintf(stderr, "game_sim: --from %s: %s\n", from.c_str(), error.empty() ? "not as many players as --players" : error.c_str());
+                    std::exit(2);
+                }
+                for (std::size_t at = 0; at < first_moves.size();) {
+                    const std::size_t end = std::min(first_moves.find(';', at), first_moves.size());
+                    std::string line = first_moves.substr(at, end - at);
+                    line.erase(0, line.find_first_not_of(' '));
+                    at = end + 1;
+                    GameAction a;
+                    if (!find_action(s, line, a)) {
+                        std::fprintf(stderr, "game_sim: --first: cannot be made here: %s\n", line.c_str());
+                        std::vector<GameAction> legal;
+                        legal_actions(s, legal);
+                        for (const std::string& l : action_lines(s, legal)) std::fprintf(stderr, "  possible: %s\n", l.c_str());
+                        std::exit(2);
+                    }
+                    apply(s, a);
+                }
+            }
             std::vector<GameAction> actions;
             // What each player did on its first turn.
             struct First {

@@ -79,6 +79,7 @@ Commands for the other machine. Results when they come back.
 | # | Experiment | Status | Result |
 |---|---|---|---|
 | [E001](E001-review-ethan1.md) | A human's game gone over turn by turn against the AI's choices (`game_sim --review`) | done | The AI marks the winner's play 64 thousandths a turn below its own; found a bait, a Titan attack that lost the game (planner's top move, +272) and a hunt it would not make. 18 positions |
+| [E003](E003-remnant-and-hunt.md) | The remnant after a win and the hunt for it: games played out from positions (`game_sim --from`); `titan_keeps`, `hunt` | running | between two AIs the Titan's attack on the bait costs nothing (48.5 against 49.8 held) because the AI does not finish a crippled Titan (52% from a won position); a one-legion hunt term does nothing; the Angel summoned out of the Titan's legion is the mistake to mend first |
 | [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly; rounds; pairs among the most important legions only | running | one-change form level (31.4 against 32.4 / 33.3); the rest running here and queued for the big machine |
 
 ### Before this series (in docs/design/history/, by section)

@@ -74,6 +74,10 @@ struct MasterAiConfig {
     double line = 28;          // should_flee: worth of a score passing a hundred, on top of its points - an Angel (24) and a point of Titan power (4)
     double titan = 1500;       // cost of losing one's own Titan: the game
     double titan_kill = 400;   // worth of killing another player's
+    int titan_keeps = 0;       // > 0 (E003): an Angel is not summoned out of the Titan's own legion if that leaves it fewer
+                               // creatures than this, and from another legion that has one by preference
+    double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
+                               // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
     int bold_rounds = 0;       // with three or more players: for this many rounds from the start, exposure

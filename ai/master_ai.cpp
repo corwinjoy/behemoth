@@ -833,6 +833,29 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         return (is_early(config_.bold_rounds, config_.bold_worth) ? config_.bold : 1.0) *
                exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? config_.titan : 0), land, enemy_worth);
     };
+    // The hunt: what standing in `land` is worth for the rolls that would carry a legion of this
+    // strength from there onto an enemy Titan's legion it would beat.
+    // ponytail: the Titan is taken to stay where it is; where it can flee to is E005's.
+    const LandMask foes = occupied(s, me);
+    std::int8_t onto[kMaxLegions][kLandCount];
+    for (int n = 0; n < enemy_count; ++n) std::fill(onto[enemies[n]], onto[enemies[n]] + kLandCount, std::int8_t{-1});
+    const auto hunt = [&](double strength, int land) {
+        double credit = 0;
+        if (config_.hunt <= 0) return credit;
+        for (int n = 0; n < enemy_count; ++n) {
+            const Legion& t = s.legions[enemies[n]];
+            if (!t.count(C::Titan) || t.land == land) continue;
+            const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
+            if (win < 0.5) continue;
+            std::int8_t& rolls = onto[enemies[n]][land];
+            if (rolls < 0) {
+                rolls = 0;
+                for (int roll = 1; roll <= 6; ++roll) rolls = static_cast<std::int8_t>(rolls + lands_entered(land, roll, foes)[idx(t.land)]);
+            }
+            credit += config_.hunt * config_.titan_kill * rolls / 6.0 * win * win;
+        }
+        return credit;
+    };
     struct Scored {
         double value;
         GameAction a;
@@ -859,7 +882,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay_risk[a.legion] = risk(l, mine, mine, l.land);
-            stay[a.legion] = -config_.caution * stay_risk[a.legion];
+            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -872,7 +895,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         double value;
         if (foe < 0) {
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
-            value = recruit_worth - config_.caution * f[2];
+            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -1063,9 +1086,29 @@ GameAction MasterAi::choose(const GameState& actual) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
             battle_.set_stakes(stakes(s));
         }
-        const Action b = battle_.choose(s.battle);
+        if (config_.titan_keeps <= 0) {
+            const Action b = battle_.choose(s.battle);
+            for (const GameAction& a : actions)
+                if (a.battle == b) return a;
+            break;
+        }
+        // The Titan's legion gives up its Angel only if it stays this high, and last of the legions that could.
+        // ponytail: the estimates of the attack still count on the Angel (battle_setup); to mend if this is kept.
+        const auto gives = [&](const GameAction& a) {
+            const Legion& d = s.legions[a.legion];
+            return a.battle.kind != Action::Summon || !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
+        };
+        BattleState shown = s.battle;
+        for (const C type : {C::Angel, C::Archangel}) {
+            bool any = false;
+            for (const GameAction& a : actions) any = any || (a.battle.kind == Action::Summon && a.battle.target == static_cast<int>(type) && gives(a));
+            if (!any) (type == C::Angel ? shown.summon_angel : shown.summon_archangel) = false;
+        }
+        const Action b = battle_.choose(shown);
+        const GameAction* chosen = nullptr;
         for (const GameAction& a : actions)
-            if (a.battle == b) return a;
+            if (a.battle == b && gives(a) && (!chosen || s.legions[chosen->legion].count(C::Titan))) chosen = &a;
+        if (chosen) return *chosen;
         break;
     }
     case Stage::Acquire:
