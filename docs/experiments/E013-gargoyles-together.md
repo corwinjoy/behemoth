@@ -1,6 +1,6 @@
 # E013 — One player keeps the Gargoyles together
 
-Status: big run in (13 December); the hidden-player run still to come.
+Status: done (13 December), both big runs in; not adopted.
 
 ## Question (the user's theory)
 With four or more players, perhaps three, if everyone else splits the
@@ -45,5 +45,18 @@ forced seat's share of wins (± 0.3):
   better. Worth a second look once the planner values territory.
 
 ## Verdict
-Not adopted: no adaptive split for the last player. The hidden-player
-run (`ai+r+h`) is still queued as a check.
+Not adopted: no adaptive split for the last player.
+
+## Hidden-player check
+[results/E013-gargoyles-big-hidden.log](results/E013-gargoyles-big-hidden.log):
+`ai+r+h`, 6,000 games a run (± 0.6). The forced seat's share of wins:
+
+| Players | Gargoyles split (control) | Both with the Angel | Both with the Titan |
+|---|---|---|---|
+| 3 | 33.4 | 27.4 | 29.1 |
+| 4 | 24.1 | 20.6 | 22.4 |
+| 5 | 19.4 | 16.0 | 17.7 |
+| 6 | 16.0 | 13.3 | 14.6 |
+
+The same picture with the stronger player: behind at every count, with
+the Angel by more than with the Titan.
