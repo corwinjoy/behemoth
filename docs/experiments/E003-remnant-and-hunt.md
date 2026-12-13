@@ -69,6 +69,18 @@ off the record (moves 1150 to 1425):
   Not yet done: the estimate of an attack still counts on the Angel.
 - `hunt`: as above. Kept in the code for E005/E007 to build on; no
   evidence for it alone.
+- `prospect` (0: off; added on the user's word, 13 December): the hunt
+  is not for Titans only. Early and in the middle of a game the legions
+  to go after are the short or weak ones with a strong muster ahead of
+  them - Warbears, Minotaurs, Behemoths on the way - before they muster
+  up. With `prospect` an enemy legion with room counts, to its attacker,
+  for its creatures and also for `prospect` times its ladder (what it is
+  on the way to mustering: the measure the standing network already
+  uses); and with `hunt` as well, such a legion is a prize to stand a
+  roll away from, as a Titan is. Not done: aiming at those creatures
+  *on the battlefield* in a battle that will not be won outright (the
+  battle AI's stakes know the legion's worth, not which creature is the
+  recruiter) - a battle-AI experiment of its own.
 
 ## Small run
 The three tables above. `titan_keeps=4` runs (48 games, to see that it

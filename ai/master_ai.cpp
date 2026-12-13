@@ -844,7 +844,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         if (config_.hunt <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
-            if (!t.count(C::Titan) || t.land == land) continue;
+            // The prize: a Titan, or (prospect) what a legion with room would grow into.
+            const double prize = t.count(C::Titan) ? config_.titan_kill : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
+            if (prize <= 0 || t.land == land) continue;
             const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
             if (win < 0.5) continue;
             std::int8_t& rolls = onto[enemies[n]][land];
@@ -852,7 +854,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 rolls = 0;
                 for (int roll = 1; roll <= 6; ++roll) rolls = static_cast<std::int8_t>(rolls + lands_entered(land, roll, foes)[idx(t.land)]);
             }
-            credit += config_.hunt * config_.titan_kill * rolls / 6.0 * win * win;
+            credit += config_.hunt * prize * rolls / 6.0 * win * win;
         }
         return credit;
     };
@@ -905,9 +907,11 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 const BattleEstimate e = (*estimator_)(setup);
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
+                // A short legion with a muster ahead of it is worth more dead than its creatures are.
+                const double growth = d.height() < kMaxLegion ? config_.prospect * ladder(d) : 0;
                 if (flees) {
                     const double r = risk(l, mine, mine, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - config_.caution * r;
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + growth + recruit_worth - config_.caution * r;
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
@@ -916,7 +920,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                     const double kept = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion));
                     value = kept + config_.points * (e.attacker_points - e.defender_points) +
                             config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies;
-                    value += e.attacker_wins * (recruit_worth - config_.caution * r);
+                    value += e.attacker_wins * (recruit_worth - config_.caution * r + growth);
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;

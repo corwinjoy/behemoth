@@ -50,7 +50,7 @@ the other machine.
 | E002 | Whole-turn candidates: one decision per movement phase; besides the planner's turn and single changes to it, pairs of moves on different legions | W1 | `joint` in `MasterAiConfig` | here, then big |
 | E003 | The remnant after a win: what the attacker is left with (from the playouts the estimator kept), set against each enemy legion that can reach the land, the Titan's remnant above all; judged on `ethan1/behind-1150`, where the planner's top move lost the game, not only in self-play, where `remnant_risk` was level | W2 | positions from E001 | here |
 | E004 | Screening credit: a move scored by the change in exposure of all the mover's legions | W1 | a `Reach` that can be asked "with this land occupied" | here |
-| E005 | Follow-up and enemy mobility terms: chance a beatable enemy is still in our reach next turn; an enemy Titan's safe rolls | W4 | | here |
+| E005 | Follow-up and enemy mobility terms: chance a beatable enemy is still in our reach next turn; an enemy Titan's safe rolls. The prey is not Titans only: short or weak legions with a strong muster ahead (Warbears, Minotaurs, Behemoths on the way), to be caught before they muster up (`prospect`, begun in E003); and those creatures aimed at on the battlefield | W4 | | here |
 | E006 | Position terms in the planner: rolls with a move, lands in reach, mean best recruit over the six rolls from the destination ("muster potential"), Tower and inner ring | W3 | | here |
 | E007 | Plan generators as whole-turn candidates: trap, screen, hold together | W1, W4 | E002 | here, then big |
 | E008 | Sequential Halving over candidates in place of a fixed count with racing | cost of E002/E007 | E002 | big |

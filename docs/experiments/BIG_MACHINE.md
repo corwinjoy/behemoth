@@ -134,6 +134,7 @@ need the code of 13 December.
 |---|---|---|
 | 12 | `for k in 3 4 5; do tools/trial.sh E003-keeps "titan_keeps=$k" 6000 ai+r+h; done` | The Titan's legion keeps its Angel unless it stays this high |
 | 13 | `for h in 0.25 1; do tools/trial.sh E003-hunt "hunt=$h" 6000 ai+r+h; done` | The hunt term in whole games (level from one position on the laptop) |
+| 13b | `for p in 0.5 1 2; do tools/trial.sh E003-prospect "prospect=$p" 6000 ai+r+h; done; tools/trial.sh E003-prospect-hunt "prospect=1,hunt=0.5" 6000 ai+r+h` | Enemy legions with a muster ahead of them as targets: in the value of an attack, then also as something to close on |
 | 14 | `for p in 1150 1279; do build/release/game_sim --players ai+r,ai+r --from tests/positions/ethan1/behind-$p.behemoth --games 10000 --rollouts 64 --horizon 4; done 2>&1 \| grep -E "games,\|wins" \| tee docs/experiments/results/E003-positions-64.log` | The two positions played out by stronger players: is Red (first seat) still even at 1150, and does Blue (second seat) finish the Titan at 1279 with more rollouts |
 | 15 | the same as 14 with `--strong --rollouts 128 --horizon 4 --games 1000` in place of `--rollouts 64 --horizon 4 --games 10000`, to `E003-positions-strong.log` | The GUI's player in the same two positions; hours: run it with item 5 at the end |
 

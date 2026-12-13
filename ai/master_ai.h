@@ -76,6 +76,8 @@ struct MasterAiConfig {
     double titan_kill = 400;   // worth of killing another player's
     int titan_keeps = 0;       // > 0 (E003): an Angel is not summoned out of the Titan's own legion if that leaves it fewer
                                // creatures than this, and from another legion that has one by preference
+    double prospect = 0;       // > 0 (E003): worth, to its attacker, of what an enemy legion with room is on the way to
+                               // mustering (its ladder: three Centaurs are a Warbear waiting), times this
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
