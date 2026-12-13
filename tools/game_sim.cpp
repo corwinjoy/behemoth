@@ -71,7 +71,7 @@ void print_turn(const GameState& s) {
 // What the lookahead player makes of a position saved by the GUI: in the
 // movement phase every candidate move with the planner's score and how its
 // rollouts came out against the planner's own choice; otherwise its choice.
-int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at) {
+int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at, const MasterAiConfig& trial) {
     // A game as text (engine/state_text.h: a snapshot or a saved game), or an old snapshot: the state as it lay in memory.
     GameState s;
     std::vector<LegionTracker> known;  // from a game record: what each player has seen
@@ -180,7 +180,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         }
         std::printf("\nseeing every legion:\n");
     }
-    MasterAiConfig config;
+    MasterAiConfig config = trial;  // --x settings, else the defaults
     config.rollouts = rollouts;
     if (horizon > 0) config.horizon = horizon;
     std::vector<GameAction> actions;
@@ -607,7 +607,7 @@ int main(int argc, char** argv) {
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
-    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at);
+    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial);
     const auto model = std::make_shared<BattleEstimator>(0);
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));

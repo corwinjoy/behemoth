@@ -321,6 +321,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         plain.hidden = false;  // in its rollouts, the position imagined is the position
+        plain.imagined = true;
         if (config_.policy_decisive >= 0) plain.decisive = config_.policy_decisive;  // the players imagined alone, or the root alone
         policy_ = std::make_unique<MasterAi>(plain, config_.policy_playouts ? estimator_ : std::make_shared<BattleEstimator>(0));
     }
@@ -930,7 +931,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                     const double kept = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion));
                     value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
-                                 ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies - held() * e.attacker_titan_dies)
+                                 ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
                     value += e.attacker_wins * (recruit_worth - config_.caution * r + growth);
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;

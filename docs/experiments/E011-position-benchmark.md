@@ -196,6 +196,30 @@ plain score squares it, so a long shot at the enemy Titan by a small
 legion (here 25%, which the rollouts mark −59) tops the planner's list
 and becomes the turn the others must beat.
 
+### Explained and partly mended
+`--explain` now takes `--x`. With the root's `decisive` the list at g14
+is headed by a four-creature legion's attack on Blue's Titan in its
+Tower (57.5; attacker wins 25%), which the rollouts put 37 thousandths
+below every other move: it becomes the turn the rest must surely beat,
+and the rest of the turn is built on it. The root's score now squares
+the chance of the kill, as the plain score does; the rollout policy's
+keeps it at its chance (squared there, 578 falls back to 38%, since the
+imagined opponent must take a 56% battle as the real one does).
+
+| `bench.py`, 16 turns | all five | 499 | 578 | g14: turns of one to three legions, of 16 |
+|---|---|---|---|---|
+| `ai+r` | 65% | 6 | 25 | 0 |
+| root only, with the hunt (`decisive=1,policy_decisive=0,hunt=0.5`) | 84% | 94 | 25 | 0 |
+| policy only (`policy_decisive=1`) | 82% | 12 | 100 | 2 |
+| both (`decisive=1,hunt=0.5`) | 95% | 75 | 100 | 6 |
+
+The root's half no longer turns passive. The policy's half still does
+at times: the imagined trailing player throws everything at the
+leader's Titan, so the leader sits still. That is right about a player
+who plays so and wrong about the standard one, which is what a trial
+against the standard player punishes. The three whole-game trials in the
+big machine's queue are of this build.
+
 ## Limits
 - Every legion is seen in these games.
 - "Right" means right between two `ai+r` players. Stronger players for
