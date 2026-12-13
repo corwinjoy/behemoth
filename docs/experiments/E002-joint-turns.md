@@ -193,6 +193,22 @@ sits first and the lone plain third: a run with every seat plain would
 show whether the seats are even. Changes per decision: one legion's move
 0.39, a legion held 0.21, two legions' moves 0.14.
 
+**Item 7** — `tools/trial.sh E002-confirm-64 "joint=2,joint_rounds=3,joint_top=4" 8000 ai+r+h --rollouts 64 --horizon 4 --seed 2`
+(item 4 again, four times the games, other dice; ± 0.53 a seat). Raw
+lines: [results/E002-confirm-64.log](results/E002-confirm-64.log).
+
+| Line-up | +x | plain |
+|---|---|---|
+| one +x against two plain, 8,000 games | 33.5 | 32.6 / 31.6 |
+| two +x against one plain, 8,000 games | 33.8 / 32.9 | 30.7 |
+
+As item 6: the lone plain seat is behind a third by 2.6, five standard
+errors (item 4 had 2.9); the lone +x seat is 0.2 over a third, level.
+Draws are 2.3 to 2.6% here too. The second seat is not the lowest in
+this run (32.6 against the third's 31.6), which goes against the seat
+pattern noted under item 6. Changes per decision: one legion's move
+0.46, a legion held 0.25, two legions' moves 0.16.
+
 ## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
