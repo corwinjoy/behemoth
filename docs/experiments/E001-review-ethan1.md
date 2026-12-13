@@ -32,8 +32,7 @@ Full output: [E001-review.txt](E001-review.txt) (1 minute 48 seconds).
 
 **The AI thinks the player who beat it played badly.** By its own
 rollouts the person's turn was worse than its own in 11 of 17 turns that
-differed, by 6 points of standing on average, and its estimate of Blue's
-standing was low to the end. Since Blue won without needing luck, most of
+differed, by 6 points of standing on average. Since Blue won without needing luck, most of
 those eleven are the judge's errors, not the person's. (Some of the −16
 for Red against itself is the comparison's own bias: the lookahead's turn
 was chosen by the same kind of rollouts that then judge it.)
@@ -84,7 +83,7 @@ two cheapest), **two at six high** (Ogre Ogre off Angel, Gargoyle, Ogre
 times a seven shed three of a kind** - Centaur ×3, Lion ×3, Troll ×3 -
 leaving a four that fights (four Rangers; Guardian, Ranger ×2, Wyvern)
 and a three that musters on its own. The AI's rule cannot do either.
-DESIGN §6.4 measured "split at six" and "shed three from seven" as
+design/history §6.4 measured "split at six" and "shed three from seven" as
 blanket rules and both lost badly; what the person does is conditional:
 room to grow, nothing near that beats the halves, and a three that is its
 own recruiter. That is E010.

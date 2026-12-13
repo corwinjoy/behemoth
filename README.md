@@ -100,7 +100,9 @@ AI plays. Python needs `numpy`, `scikit-learn` and, for the networks,
 | [gui/README.md](gui/README.md) | Installing, building and using the GUI |
 | [docs/AI.md](docs/AI.md) | How the AI plays: the algorithms and where they are |
 | [docs/MASTERBOARD_RESEARCH.md](docs/MASTERBOARD_RESEARCH.md) | Research and plan for multi-legion strategy |
-| [docs/DESIGN.md](docs/DESIGN.md) | Design, plan, and every experiment with its numbers |
+| [docs/design/](docs/design/README.md) | The design as built, section by section |
+| [docs/design/history/](docs/design/history/README.md) | How each part came about: every trial up to December 2026 with its numbers |
+| [docs/experiments/](docs/experiments/README.md) | The research plan and the record of trials since |
 | [docs/rules/RULES.md](docs/rules/RULES.md) | The rules as implemented |
 | [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md) | Saved games and snapshots |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute and how AI changes are measured |

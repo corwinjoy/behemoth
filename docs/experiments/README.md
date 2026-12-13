@@ -11,7 +11,7 @@ twice and the next thing to try is always written down.
 
 Background: [../AI.md](../AI.md) (how the AI works),
 [../MASTERBOARD_RESEARCH.md](../MASTERBOARD_RESEARCH.md) (literature),
-[../DESIGN.md](../DESIGN.md) §6 (the notebook up to December 2026; its
+[../design/history/](../design/history/README.md) (the notebook up to December 2026; its
 trials are indexed at the bottom of this file and stay where they are).
 
 ## Running one
@@ -35,7 +35,7 @@ trials are indexed at the bottom of this file and stay where they are).
    come back as the `runs/*.log` lines pasted into the file.
 5. **Position suites** as well as self-play, for anything about plans:
    self-play opponents are the same AI and do not punish what a person
-   does (DESIGN §6.7). `tests/positions/` holds positions from games
+   does (design/history §6.7). `tests/positions/` holds positions from games
    against people; `game_sim --review GAME` makes more.
 6. **Verdict** in the file and the ledger: *kept* (on by default),
    *kept off* (works, too slow or unproven: stays as an option),
@@ -79,7 +79,7 @@ Commands for the other machine. Results when they come back.
 | [E001](E001-review-ethan1.md) | A human's game gone over turn by turn against the AI's choices (`game_sim --review`) | done | The AI marks the winner's play 64 thousandths a turn below its own; found a bait, a Titan attack that lost the game (planner's top move, +272) and a hunt it would not make. 18 positions |
 | [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly | planned | |
 
-### Before this series (in DESIGN.md)
+### Before this series (in docs/design/history/, by section)
 
 Share of games is the trial seat's, three players, level 33.3 unless said.
 

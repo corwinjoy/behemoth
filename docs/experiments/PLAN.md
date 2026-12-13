@@ -17,7 +17,7 @@ badly. The symptoms, as seen in play:
 | W5 | Splits and musters by recipe | Outside the lookahead |
 
 Self-play cannot see most of this: every seat is the same AI, and what a
-careful person punishes it does not (DESIGN §6.7). So there are **two
+careful person punishes it does not (design/history §6.7). So there are **two
 measures** throughout:
 
 - **Self-play** (`tools/trial.sh`): a change must not lose, and should
@@ -55,7 +55,7 @@ the other machine.
 | E007 | Plan generators as whole-turn candidates: trap, screen, hold together | W1, W4 | E002 | here, then big |
 | E008 | Sequential Halving over candidates in place of a fixed count with racing | cost of E002/E007 | E002 | big |
 | E009 | The same position quantities as inputs to the network; retrain on games of the players that came out of E002 to E007 | W3 | 100,000+ games | big |
-| E010 | Splits by context instead of by recipe: at six high, or three of a kind off a seven, when there is room, nothing near beats either half, and the part split off is its own recruiter (what the person did in E001; the blanket rules lost in DESIGN §6.4) | W5 | a safety measure (E004's) | here |
+| E010 | Splits by context instead of by recipe: at six high, or three of a kind off a seven, when there is room, nothing near beats either half, and the part split off is its own recruiter (what the person did in E001; the blanket rules lost in design/history §6.4) | W5 | a safety measure (E004's) | here |
 
 E001 found W2 deciding a game, so E003 may go before E002's big run.
 Each gets its file when it starts. An experiment that changes what is

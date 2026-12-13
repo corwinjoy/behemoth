@@ -27,7 +27,7 @@ anything you time or measure. The GUI has its own build: see
 | `tests/` | doctest, one file per area; `tests/scenarios/` are battle suites |
 | `gui/` | Godot project; `gui/extension/` wraps engine and AI as one class |
 | `train/` | PyTorch/scikit-learn fitting; writes the `*_generated.inc` tables |
-| `docs/` | [DESIGN.md](docs/DESIGN.md) (design and every measurement), [AI.md](docs/AI.md) (how the AI plays), [rules/RULES.md](docs/rules/RULES.md), [SAVE_FORMAT.md](docs/SAVE_FORMAT.md) |
+| `docs/` | [design/](docs/design/README.md) (the design as built; `history/` has every earlier measurement), [experiments/](docs/experiments/README.md) (the plan and the record of trials), [AI.md](docs/AI.md) (how the AI plays), [rules/RULES.md](docs/rules/RULES.md), [SAVE_FORMAT.md](docs/SAVE_FORMAT.md) |
 
 Read `docs/AI.md` before changing the AI and `docs/rules/RULES.md` before
 changing the rules.
@@ -64,7 +64,7 @@ changing the rules.
 ## Changing the AI
 
 Playing strength is decided by games, not by argument. The rule used
-throughout `docs/DESIGN.md`:
+throughout `docs/design/history/` and `docs/experiments/`:
 
 1. Put the change behind a `MasterAiConfig` / `BattleAiConfig` field, off
    by default, so `game_sim --x name=value` (players marked `+x`) or
@@ -78,12 +78,13 @@ throughout `docs/DESIGN.md`:
 3. Keep it only if its seat is ahead by two standard errors alone and the
    plain seat is behind when alone. 3,000 three-player games give a
    standard error of about 0.9 points on one seat's share.
-4. Write the result into `DESIGN.md` §6, with the command, the number of
-   games and the error, whether it was kept or not. Negative results are
-   kept there on purpose: they are why the next idea is not tried twice.
-   Code for a change that did not hold is removed.
+4. Write it up as an experiment in `docs/experiments/` (its README has
+   the template and the ledger), with the command, the number of games
+   and the error, whether it was kept or not. Negative results are kept
+   on purpose: they are why the next idea is not tried twice. Code for a
+   change that did not hold is removed.
 
-A battle-AI change that wins battles can still lose games (`DESIGN.md`
+A battle-AI change that wins battles can still lose games (`design/history`
 §6.2): confirm it in `game_sim` before adopting it. For a single position,
 `game_sim --explain FILE --at N` on a saved game shows what the AI saw and
 how it scored each move.

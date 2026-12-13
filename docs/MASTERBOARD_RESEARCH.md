@@ -27,7 +27,7 @@ the code, and is marked as such.
 | 7 | **With hidden information, deeper trees add little over flat sampling at the root**, and more determinized rollouts plateau; a learned value is what moved the ceiling. | the same Sequential Halving paper; Schmid et al. 2021 | medium |
 | 8 | In Catan (4 players, dice), a move prior from *local* features added to the search helped (60%). Thin evidence. | Cazenave et al. | low |
 
-Findings 5 and 7 agree with what `DESIGN.md` §6.4 measured: depth buys
+Findings 5 and 7 agree with what `design/history` §6.4 measured: depth buys
 noise, the judge matters, the rollout policy should be left alone.
 Finding 8 is outranked by our own result that no learned scorer predicts
 the lookahead's preferences.

@@ -1,9 +1,9 @@
 # How the AI plays — a developer's guide
 
 What runs when the AI is asked for a move, where the code is, and what it
-does not do. `DESIGN.md` §6 is the lab notebook (every trial and its
+does not do. `design/history` §6 is the lab notebook (every trial and its
 numbers); this is the map. Section numbers below (§6.4 and so on) point
-into `DESIGN.md`. What to do about the weaknesses in §8 is in
+into `design/README.md` and its `history/` files. What to do about the weaknesses in §8 is in
 `MASTERBOARD_RESEARCH.md`.
 
 ## 1. The pieces
@@ -207,7 +207,7 @@ AI values *keeping* something hidden or finding something out (§6.7).
 
 ## 7. Measuring a change
 
-The rule throughout `DESIGN.md`: a change is kept only if it wins in whole
+The rule throughout the design history and `experiments/`: a change is kept only if it wins in whole
 games, by two standard errors, both as one seat against two and as two
 against one.
 
