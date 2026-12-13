@@ -228,7 +228,9 @@ the lone +x seat is level (the highest, 34.0, is 1.2 standard errors
 over a third) and the lone plain seat is behind a third by 1.5 to 2.6
 (two and a half to over four standard errors), and no two rows differ by
 two standard errors of a difference (0.85). At 2 hardly any pairs are
-chosen (0.04 a decision) and the result is the same. (13 December; not a verdict)
+chosen (0.04 a decision) and the result is the same.
+
+## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
 
