@@ -1,0 +1,9 @@
+20000 games, 463 s, mean length 29 player-turns, 510853 battle line-ups estimated
+  ai+r+x   wins  47.7%   put out  52.3% (at player-turn 29 on average), first out  50.9%
+  ai+r     wins  49.7%   put out  50.3% (at player-turn 29 on average), first out  49.1%
+20000 games, 555 s, mean length 30 player-turns, 997582 battle line-ups estimated
+  ai+r+h+x wins  47.3%   put out  52.7% (at player-turn 30 on average), first out  51.2%
+  ai+r+h   wins  50.3%   put out  49.7% (at player-turn 30 on average), first out  48.8%
+8000 games, 893 s, mean length 29 player-turns, 226267 battle line-ups estimated
+  ai+r+x   wins  49.6%   put out  50.4% (at player-turn 29 on average), first out  49.1%
+  ai+r     wins  47.9%   put out  52.1% (at player-turn 30 on average), first out  50.9%

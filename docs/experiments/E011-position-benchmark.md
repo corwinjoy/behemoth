@@ -95,6 +95,26 @@ two-player games it is level so far, a little under: the big machine has
 the trial ([BIG_MACHINE.md](BIG_MACHINE.md), item 16).
 Raw lines: [results/E011-decisive.log](results/E011-decisive.log).
 
+**Big machine, item 16** (13 December; 192 threads, binary built from
+49e12d7). Two-player games from the start, `decisive=1` in the first
+seat only. Raw lines:
+[results/E011-decisive-2p.log](results/E011-decisive-2p.log). The queue's
+"the same with `ai+r+h+x,ai+r+h` and with `--rollouts 64 --horizon 4`
+(8,000 games)" was read as two further runs, the second with `ai+r`
+seats.
+
+| Players | Games | `decisive=1` | plain | +x − plain |
+|---|---|---|---|---|
+| `ai+r+x,ai+r` | 20,000 | 47.7 | 49.7 | −2.0 ± 0.7 |
+| `ai+r+h+x,ai+r+h` | 20,000 | 47.3 | 50.3 | −3.0 ± 0.7 |
+| `ai+r+x,ai+r`, 64 rollouts, four turns | 8,000 | 49.6 | 47.9 | +1.7 ± 1.1 |
+
+At 16 rollouts the `decisive` seat is behind, by nearly three standard
+errors seen and over four hidden; at 64 rollouts it is level (1.5
+standard errors ahead). The +x seat is always the first to move and no
+run has the seats the other way round or both plain, so what the first
+seat is worth by itself is not known from these.
+
 ## Limits
 - Every legion is seen in these games.
 - "Right" means right between two `ai+r` players. Stronger players for
