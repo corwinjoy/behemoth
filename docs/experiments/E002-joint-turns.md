@@ -249,7 +249,9 @@ The lone plain seat's share falls with every round added: 34.0, 32.2,
 standard errors of a difference. With one round the +x seats are the
 ones behind (the pair 31.9 / 31.6, each over two standard errors under a
 third; the lone +x 32.2, just under two). The lone +x seat is level from
-two rounds on and does not rise further (33.8, 33.8, 33.6). (13 December; not a verdict)
+two rounds on and does not rise further (33.8, 33.8, 33.6).
+
+## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
 
