@@ -1,0 +1,33 @@
+# 2026-12-13T15:04:16+00:00  3cf9b34  192 threads
+== --x prospect=0.5  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 270 s, mean length 58 player-turns, 1023187 battle line-ups estimated
+  ai+r+h+x wins  32.7%   put out  67.3% (at player-turn 49 on average), first out  32.6%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 49 on average), first out  33.0%
+  ai+r+h   wins  31.9%   put out  68.1% (at player-turn 49 on average), first out  34.4%
+== --x prospect=0.5  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 279 s, mean length 59 player-turns, 1028556 battle line-ups estimated
+  ai+r+h+x wins  32.8%   put out  67.2% (at player-turn 49 on average), first out  33.3%
+  ai+r+h+x wins  31.6%   put out  68.4% (at player-turn 50 on average), first out  33.7%
+  ai+r+h   wins  33.3%   put out  66.7% (at player-turn 50 on average), first out  33.0%
+# 2026-12-13T15:13:27+00:00  3cf9b34  192 threads
+== --x prospect=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 273 s, mean length 58 player-turns, 1023120 battle line-ups estimated
+  ai+r+h+x wins  32.7%   put out  67.3% (at player-turn 49 on average), first out  33.6%
+  ai+r+h   wins  32.6%   put out  67.4% (at player-turn 49 on average), first out  33.2%
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 49 on average), first out  33.1%
+== --x prospect=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 277 s, mean length 58 player-turns, 998482 battle line-ups estimated
+  ai+r+h+x wins  33.0%   put out  67.0% (at player-turn 49 on average), first out  32.8%
+  ai+r+h+x wins  32.0%   put out  68.0% (at player-turn 49 on average), first out  33.4%
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 49 on average), first out  33.8%
+# 2026-12-13T15:22:39+00:00  3cf9b34  192 threads
+== --x prospect=2  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 276 s, mean length 58 player-turns, 1016421 battle line-ups estimated
+  ai+r+h+x wins  31.5%   put out  68.5% (at player-turn 49 on average), first out  33.3%
+  ai+r+h   wins  32.2%   put out  67.8% (at player-turn 49 on average), first out  33.6%
+  ai+r+h   wins  34.0%   put out  66.0% (at player-turn 49 on average), first out  33.1%
+== --x prospect=2  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 264 s, mean length 58 player-turns, 990175 battle line-ups estimated
+  ai+r+h+x wins  32.1%   put out  67.9% (at player-turn 49 on average), first out  33.2%
+  ai+r+h+x wins  32.6%   put out  67.4% (at player-turn 49 on average), first out  32.6%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 49 on average), first out  34.1%

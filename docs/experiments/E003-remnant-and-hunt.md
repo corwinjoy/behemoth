@@ -136,6 +136,23 @@ stopped run), and the lone plain seat is 32.0 and 33.2, the first 2.2
 standard errors under a third but under one from an even share of about
 32.5 once draws are counted.
 
+**Item 13b** — `for p in 0.5 1 2; do tools/trial.sh E003-prospect "prospect=$p" 6000 ai+r+h; done; tools/trial.sh E003-prospect-hunt "prospect=1,hunt=0.5" 6000 ai+r+h`
+(binary built from caa0929). Raw lines:
+[results/E003-prospect.log](results/E003-prospect.log),
+[results/E003-prospect-hunt.log](results/E003-prospect-hunt.log).
+
+| Setting | Lone +x | Its two plain rivals | The pair of +x | Lone plain |
+|---|---|---|---|---|
+| `prospect=0.5` | 32.7 | 33.0 / 31.9 | 32.8 / 31.6 | 33.3 |
+| `prospect=1` | 32.7 | 32.6 / 32.3 | 33.0 / 32.0 | 32.3 |
+| `prospect=2` | 31.5 | 32.2 / 34.0 | 32.1 / 32.6 | 32.7 |
+| `prospect=1,hunt=0.5` | 31.6 | 33.2 / 32.7 | 33.4 / 30.7 | 33.6 |
+
+No setting is ahead anywhere. At 0.5 and 1 both line-ups are level. At 2
+and with the hunt added the lone +x seat is behind a third by 1.8 and
+1.7, about three standard errors (a little under two from an even share
+of about 32.5 once draws are counted), and the lone plain seat is level.
+
 ## Verdict
 (none yet)
 
