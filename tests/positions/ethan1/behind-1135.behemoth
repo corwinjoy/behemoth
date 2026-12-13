@@ -1,4 +1,6 @@
 behemoth 1
+# verdict: the AI right, as far as two AIs can show: played out (5,000 games a side, ai+r) 62.7% after the turn played, 73.9% after the AI's own; the bait alone gives 63% (500 games). It won the game against the GUI's AI, which took it.
+# avoid: Blue 137 \(Guardian Ranger Ranger Ranger Wyvern\): Move to 134$
 # tests/games/Ethan1.behemoth, move 1135: Blue rolls 3.
 # played (-271 +- 20 thousandths of standing over the lookahead's turn, 128 rollouts): 141: Angel Minotaur Minotaur Titan Unicorn -> 42 Swamp; 137: Guardian Ranger Ranger Ranger Wyvern -> 134 Brush; 2: Troll Troll Troll -> 9 Hills; 117: Ogre Troll -> 20 Plains; 138: Centaur Centaur Centaur Lion -> 41 Marsh; 100: Ranger Ranger Ranger Ranger Ranger -> 1 Plains; 100: Ranger Ranger -> 141 Brush; 15: Lion Lion Lion Minotaur Ranger -> 5000 Mountains
 # lookahead: 141: Angel Minotaur Minotaur Titan Unicorn -> 42 Swamp; 2: Troll Troll Troll -> 9 Hills; 117: Dragon Dragon Minotaur Minotaur Unicorn -> 20 Plains; 138: Centaur Centaur Centaur Lion -> 135 Jungle; 100: Ranger Ranger -> 1 Plains; 15: Lion Lion Lion Minotaur Ranger -> 5000 Mountains

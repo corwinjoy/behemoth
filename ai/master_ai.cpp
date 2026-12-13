@@ -865,6 +865,12 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     };
     std::vector<Scored> scored;
     double stay_risk[kMaxLegions];
+    // With two players left (decisive): my standing now, asked for once and only if a Titan may die.
+    int alive = 0;
+    for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
+    const bool two_left = alive == 2;
+    double standing_now = -1;
+    const auto held = [&] { return standing_now < 0 ? standing_now = judge(s, me) : standing_now; };
     // Hidden: an attack is judged against several draws of what the defender may hold, not
     // only the one this turn is decided on - one weak draw sent Titans into battles they lose.
     std::vector<GameState> draws;
@@ -918,8 +924,10 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
                     const double r = left > 0 ? risk(l, left, left, a.land) : 0;
                     const double kept = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion));
-                    value = kept + config_.points * (e.attacker_points - e.defender_points) +
-                            config_.enemy_loss * (theirs - e.defender_left) + config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies;
+                    value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
+                            (two_left && config_.decisive > 0
+                                 ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies - held() * e.attacker_titan_dies)
+                                 : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
                     value += e.attacker_wins * (recruit_worth - config_.caution * r + growth);
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;

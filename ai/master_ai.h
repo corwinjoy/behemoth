@@ -78,6 +78,9 @@ struct MasterAiConfig {
                                // creatures than this, and from another legion that has one by preference
     double prospect = 0;       // > 0 (E003): worth, to its attacker, of what an enemy legion with room is on the way to
                                // mustering (its ladder: three Centaurs are a Warbear waiting), times this
+    double decisive = 0;       // > 0 (E011), with two players left: a Titan's death is the game, so an attack is worth this times
+                               // titan times (chance it kills theirs x what I have yet to win - chance mine dies x what I hold):
+                               // the player behind takes an even battle between the Titans, the player ahead does not
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion

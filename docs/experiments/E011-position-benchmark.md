@@ -1,0 +1,104 @@
+# E011 — A benchmark of positions
+
+Status: running (13 December). A measure, not a change to the AI.
+
+## Why
+A trial by whole games takes thousands of games to see two points of win
+share, and says nothing about *where* the play went wrong. A position
+where one turn is known to be far better than another answers in
+seconds, and points at the cause.
+
+## How a position gets in
+1. **Find** a movement phase where two turns differ: a person's turn
+   against the AI's (`game_sim --review GAME --review-out DIR`, E001), or
+   a shallow player's against a deep one's (E012).
+2. **Verify** by playing the game out from the position after each turn,
+   thousands of times (`tools/position_study.py`; `game_sim --from FILE
+   --first "MOVES"` by hand). Only a gap of several points, many standard
+   errors, counts: the rollouts' own mark was wrong in sign at three of
+   the eight positions below where the gap is real.
+3. **Isolate** the move that carries the gap: that move forced and
+   nothing else (`--first`), or that legion held (`moved mustered` on its
+   line in a copy).
+4. **Label** the file: `# verdict:` with the numbers, and `# want:` /
+   `# avoid:` lines, regular expressions for the move as a game record
+   writes it.
+
+## Using it
+
+    tools/bench.py [SAMPLES] [--player ai+r+x --x name=value] -- tests/positions/*/*.behemoth
+
+has the player make each labelled position's movement phase SAMPLES (16)
+times and prints the share of turns with every `want` and no `avoid`.
+About a minute for the three positions here. It says whether a player
+does what was found right, not whether that wins games: a change that
+passes here still goes to a trial by games before it is kept.
+
+## The Ethan1 positions, played out
+5,000 games a side on the big machine, `ai+r` in every seat
+([results/E011-positions-5000.log](results/E011-positions-5000.log)).
+"Played" is the mover's share of wins after the turn in the record; "own"
+after the turn `ai+r` makes itself. The review's mark is what the
+lookahead's rollouts (128, four turns) made of the played turn, in
+thousandths of standing.
+
+| Position | Mover | Played | Own | Gap | Review's mark | |
+|---|---|---|---|---|---|---|
+| behind-578 | Blue (person) | 87.2 | 40.6 | **+46.6** | −209 | benchmark |
+| behind-342 | Blue (person) | 40.9 | 58.0 | **−17.1** | −193 | benchmark |
+| behind-1135 | Blue (person) | 62.7 | 73.9 | **−11.2** | −271 | benchmark |
+| behind-499 | Red (the GUI's AI) | 22.3 | 13.7 | +8.6 | −32 | second tier |
+| behind-308 | Blue (person) | 53.2 | 60.6 | −7.4 | −70 | second tier |
+| ahead-119 | Blue (person) | 63.3 | 67.3 | −4.0 | +17 | |
+| behind-944 | Blue (person) | 81.3 | 78.0 | +3.3 | | |
+| behind-1279 | Blue (person) | 82.5 | 85.7 | −3.2 | −69 | |
+| the other ten | | | | within ± 2.1 | | noise, by the user's word |
+
+**578: the person right, by 47 points; one move.** Blue's Titan legion
+(Angel Angel Minotaur Titan) stands two lands from Red's (Cyclops, four
+Gorgons, Titan), which reaches it on five rolls of six; the battle is
+estimated 56 to 44 for Red. The person moved it away. That move alone
+gives Blue 86%; the legion held, 41%. The planner ranks the move first
+by far (+497) and **the lookahead overrules it**, ending the movement
+in three turns of four: in its rollouts Red is played by the planner,
+which counts its own Titan's death at 1,500 and the enemy's at 400, so
+the imagined Red never attacks and staying looks free. The real Red,
+behind, attacks at once (8 games of 12 traced).
+
+**342: the AI right.** The person's Titan legion attacked Angel, three
+Cyclops and two Gorgons; that attack alone gives Blue 40% against 58%.
+
+**1135, the bait: the AI right, as far as two AIs can show.** The bait
+alone gives Blue 63% against 74%. It won the game it was played in
+because the GUI's AI took it and then made two more mistakes (E003).
+Kept as an `avoid`, with that caution: a benchmark made by AI playouts
+teaches what beats this AI's play, not a person's.
+
+## First use: `decisive` (off by default)
+With two players left a Titan's death is the game. The planner then
+values an attack by `decisive` x `titan` x (the chance it kills their
+Titan x what I have yet to win − the chance mine dies x what I hold),
+with the network's standing for "what I hold", in place of the fixed 400
+and 1,500. The player behind takes an even battle between the Titans;
+the player ahead does not, and - since the rollouts play the opponent by
+the same planner - expects the one behind to.
+
+| | plain | `decisive=1` |
+|---|---|---|
+| `bench.py`, 578: Titan legion moved away (16 turns) | 25% | 100% (also at 0.5) |
+| `bench.py`, all three positions | 73% (100, 94, 25) | 100% |
+| 578 played out, Blue's wins (500 games; held 41, moved 86) | 40.6 | 84.8 |
+| Two-player games from the start, 1,000 (± 1.6) | 49.9 | 47.3 |
+
+Found, tried and checked on the position inside an hour. In whole
+two-player games it is level so far, a little under: the big machine has
+the trial ([BIG_MACHINE.md](BIG_MACHINE.md), item 16).
+Raw lines: [results/E011-decisive.log](results/E011-decisive.log).
+
+## Limits
+- Every legion is seen in these games.
+- "Right" means right between two `ai+r` players. Stronger players for
+  the playouts (the 64-rollout pass in the big machine's queue) are the
+  check on the labels.
+- Three positions from one two-player game. E012 is for more, and for
+  games of three.

@@ -1,4 +1,6 @@
 behemoth 1
+# verdict: the AI right. Played out (5,000 games a side, ai+r): 40.9% after the turn played, 58.0% after the AI's own; the Titan legion's attack alone gives 40% (500 games).
+# avoid: Blue 37 \(.*Titan.*\): Move to 3, attacking
 # tests/games/Ethan1.behemoth, move 342: Blue rolls 4.
 # played (-193 +- 40 thousandths of standing over the lookahead's turn, 128 rollouts): 37: Minotaur Minotaur Ranger Ranger Ranger Titan Unicorn -> 3 Brush (attacks 3: Angel Cyclops Cyclops Cyclops Gorgon Gorgon); 300: Angel Guardian Troll Troll Troll Wyvern -> 112 Marsh; 500: Centaur Centaur Centaur Guardian Lion -> 30 Woods; 16: Guardian Ranger Ranger Ranger -> 20 Plains
 # lookahead: 37: Minotaur Minotaur Ranger Ranger Ranger Titan Unicorn -> 41 Marsh; 300: Angel Guardian Troll Troll Troll Wyvern -> 112 Marsh; 500: Centaur Centaur Centaur Guardian Lion -> 30 Woods; 15: Dragon Minotaur Minotaur Ogre Troll -> 6000 Tundra; 35: Lion Lion Lion Ranger Ranger Ranger -> 39 Woods; 16: Guardian Ranger Ranger Ranger -> 20 Plains

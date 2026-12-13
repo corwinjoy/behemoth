@@ -79,6 +79,7 @@ Commands for the other machine. Results when they come back.
 | # | Experiment | Status | Result |
 |---|---|---|---|
 | [E001](E001-review-ethan1.md) | A human's game gone over turn by turn against the AI's choices (`game_sim --review`) | done | The AI marks the winner's play 64 thousandths a turn below its own; found a bait, a Titan attack that lost the game (planner's top move, +272) and a hunt it would not make. 18 positions |
+| [E011](E011-position-benchmark.md) | A benchmark of positions verified by playing them out (`tools/position_study.py`, `tools/bench.py`); first use: `decisive` | running | three positions from Ethan1 with gaps of 47, 17 and 11 points; at 578 the lookahead overrules the planner and leaves a thin Titan legion in reach; `decisive=1` mends it there (25% to 100%; 41% to 85% played out), level in whole two-player games so far |
 | [E003](E003-remnant-and-hunt.md) | The remnant after a win and the hunt for it: games played out from positions (`game_sim --from`); `titan_keeps`, `hunt`, `prospect` | running | at the bait, attacking (Red wins 32%) beats holding (25%) between two AIs; but the win that left Titan and Angel is a 12% position: the spread of what a win leaves is the thing to charge for. First numbers withdrawn (a fault in `--from`) |
 | [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly; rounds; pairs among the most important legions only | running | one-change form level (31.4 against 32.4 / 33.3); the rest running here and queued for the big machine |
 

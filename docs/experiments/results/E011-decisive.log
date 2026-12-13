@@ -1,0 +1,17 @@
+# 2026-12-13T01:55:41-08:00 decisive=1; first line Red, second Blue unless said
+== 578, Blue with decisive=1
+  ai+r     wins  14.4%   put out  85.6% (at player-turn 36 on average), first out  85.6%
+  ai+r+x   wins  84.8%   put out  15.2% (at player-turn 44 on average), first out  14.4%
+== 578, both with decisive=1
+  ai+r+x   wins  13.4%   put out  86.6% (at player-turn 36 on average), first out  86.6%
+  ai+r+x   wins  85.4%   put out  14.6% (at player-turn 40 on average), first out  13.4%
+== two-player games from the start, ai+r+x against ai+r (seats take turns)
+1000 games, 482 s, mean length 29 player-turns, 28821 battle line-ups estimated
+  ai+r+x   wins  47.3%   put out  52.7% (at player-turn 28 on average), first out  51.1%
+  ai+r     wins  49.9%   put out  50.1% (at player-turn 29 on average), first out  48.9%
+== 342: only the Titan's attack forced; then the AI's own
+  ai+r     wins  58.4%   put out  41.6% (at player-turn 42 on average), first out  41.6%
+  ai+r     wins  40.0%   put out  60.0% (at player-turn 30 on average), first out  58.4%
+== 1135: only the bait forced
+  ai+r     wins  34.0%   put out  66.0% (at player-turn 58 on average), first out  66.0%
+  ai+r     wins  62.6%   put out  37.4% (at player-turn 59 on average), first out  34.0%

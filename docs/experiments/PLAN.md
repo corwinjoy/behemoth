@@ -56,6 +56,8 @@ the other machine.
 | E008 | Sequential Halving over candidates in place of a fixed count with racing | cost of E002/E007 | E002 | big |
 | E009 | The same position quantities as inputs to the network; retrain on games of the players that came out of E002 to E007 | W3 | 100,000+ games | big |
 | E010 | Splits by context instead of by recipe: at six high, or three of a kind off a seven, when there is room, nothing near beats either half, and the part split off is its own recruiter (what the person did in E001; the blanket rules lost in design/history §6.4) | W5 | a safety measure (E004's) | here |
+| E011 | A benchmark of positions, each verified by playing it out after either turn; `tools/bench.py` scores a player on them in a minute | measure | `--from`, `position_study.py` | here and big |
+| E012 | More positions, found by the AI itself (the user's idea): three-player games played to the middle (10 to 15 rounds); at each movement phase a shallow player's turn and a deep one's; where they differ, both played out; the wide gaps are the tricky positions, and go into the benchmark | measure | E011; `--review` on self-play records | big |
 
 E001 found W2 deciding a game, so E003 may go before E002's big run.
 Each gets its file when it starts. An experiment that changes what is

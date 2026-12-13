@@ -1,4 +1,6 @@
 behemoth 1
+# verdict: the person right. Played out (5,000 games a side, ai+r): 87.2% after the turn played, 40.6% after the AI's own; the Titan legion's move alone gives 86%, held 41%. Red's Titan legion reaches land 3 on five rolls of six.
+# want: Blue 3 \(Angel Angel Minotaur Titan\): Move to (8|140)$
 # tests/games/Ethan1.behemoth, move 578: Blue rolls 5.
 # played (-209 +- 18 thousandths of standing over the lookahead's turn, 128 rollouts): 3: Angel Angel Minotaur Titan -> 8 Marsh; 112: Guardian Ranger Troll Troll Troll Wyvern -> 107 Desert; 30: Centaur Centaur Centaur Guardian Lion Warbear -> 39 Woods; 15: Dragon Minotaur Minotaur Ogre Troll -> 1000 Mountains; 35: Lion Lion Lion Ranger Ranger Ranger -> 34 Plains; 20: Guardian Ranger Ranger Ranger Ranger -> 25 Woods (attacks 25: Centaur Centaur Centaur)
 # lookahead: 15: Dragon Minotaur Minotaur Ogre Troll -> 1000 Mountains
