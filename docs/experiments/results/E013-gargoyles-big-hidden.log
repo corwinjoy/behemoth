@@ -1,0 +1,78 @@
+== 3 players, --o-splits 0,5, ai+r+h, 6000 games
+6000 games, 266 s, mean length 58 player-turns, 1012540 battle line-ups estimated
+  ai+r+h+o wins  33.4%   put out  66.6% (at player-turn 49 on average), first out  32.4%
+  ai+r+h   wins  32.4%   put out  67.7% (at player-turn 49 on average), first out  33.4%
+  ai+r+h   wins  31.7%   put out  68.3% (at player-turn 49 on average), first out  34.2%
+== 3 players, --o-splits 1,4, ai+r+h, 6000 games
+6000 games, 253 s, mean length 57 player-turns, 954336 battle line-ups estimated
+  ai+r+h+o wins  27.4%   put out  72.5% (at player-turn 48 on average), first out  36.1%
+  ai+r+h   wins  36.0%   put out  64.0% (at player-turn 47 on average), first out  32.1%
+  ai+r+h   wins  34.4%   put out  65.6% (at player-turn 48 on average), first out  31.7%
+== 3 players, --o-splits 2,3, ai+r+h, 6000 games
+6000 games, 260 s, mean length 58 player-turns, 1002825 battle line-ups estimated
+  ai+r+h+o wins  29.1%   put out  70.9% (at player-turn 50 on average), first out  34.0%
+  ai+r+h   wins  34.5%   put out  65.5% (at player-turn 49 on average), first out  32.9%
+  ai+r+h   wins  33.7%   put out  66.3% (at player-turn 48 on average), first out  33.1%
+== 4 players, --o-splits 0,5, ai+r+h, 6000 games
+6000 games, 349 s, mean length 81 player-turns, 1560330 battle line-ups estimated
+  ai+r+h+o wins  24.1%   put out  76.0% (at player-turn 63 on average), first out  25.4%
+  ai+r+h   wins  24.2%   put out  75.8% (at player-turn 63 on average), first out  24.9%
+  ai+r+h   wins  24.1%   put out  75.9% (at player-turn 64 on average), first out  25.0%
+  ai+r+h   wins  24.8%   put out  75.2% (at player-turn 63 on average), first out  24.8%
+== 4 players, --o-splits 1,4, ai+r+h, 6000 games
+6000 games, 330 s, mean length 80 player-turns, 1499752 battle line-ups estimated
+  ai+r+h+o wins  20.6%   put out  79.4% (at player-turn 61 on average), first out  27.4%
+  ai+r+h   wins  26.5%   put out  73.5% (at player-turn 63 on average), first out  22.9%
+  ai+r+h   wins  25.6%   put out  74.3% (at player-turn 63 on average), first out  24.4%
+  ai+r+h   wins  24.7%   put out  75.3% (at player-turn 62 on average), first out  25.3%
+== 4 players, --o-splits 2,3, ai+r+h, 6000 games
+6000 games, 341 s, mean length 82 player-turns, 1532528 battle line-ups estimated
+  ai+r+h+o wins  22.4%   put out  77.7% (at player-turn 64 on average), first out  24.9%
+  ai+r+h   wins  25.3%   put out  74.7% (at player-turn 65 on average), first out  24.1%
+  ai+r+h   wins  25.7%   put out  74.3% (at player-turn 64 on average), first out  25.5%
+  ai+r+h   wins  24.3%   put out  75.7% (at player-turn 64 on average), first out  25.5%
+== 5 players, --o-splits 0,5, ai+r+h, 6000 games
+6000 games, 403 s, mean length 103 player-turns, 1987194 battle line-ups estimated
+  ai+r+h+o wins  19.4%   put out  80.6% (at player-turn 76 on average), first out  19.1%
+  ai+r+h   wins  20.1%   put out  79.9% (at player-turn 75 on average), first out  19.5%
+  ai+r+h   wins  19.3%   put out  80.7% (at player-turn 75 on average), first out  20.4%
+  ai+r+h   wins  19.0%   put out  81.0% (at player-turn 76 on average), first out  19.8%
+  ai+r+h   wins  19.3%   put out  80.7% (at player-turn 75 on average), first out  21.2%
+== 5 players, --o-splits 1,4, ai+r+h, 6000 games
+6000 games, 387 s, mean length 101 player-turns, 1927878 battle line-ups estimated
+  ai+r+h+o wins  16.0%   put out  84.0% (at player-turn 72 on average), first out  22.1%
+  ai+r+h   wins  20.9%   put out  79.1% (at player-turn 74 on average), first out  19.6%
+  ai+r+h   wins  20.6%   put out  79.5% (at player-turn 74 on average), first out  19.7%
+  ai+r+h   wins  20.2%   put out  79.8% (at player-turn 74 on average), first out  18.9%
+  ai+r+h   wins  19.5%   put out  80.5% (at player-turn 73 on average), first out  19.7%
+== 5 players, --o-splits 2,3, ai+r+h, 6000 games
+6000 games, 405 s, mean length 103 player-turns, 1980473 battle line-ups estimated
+  ai+r+h+o wins  17.7%   put out  82.3% (at player-turn 77 on average), first out  20.0%
+  ai+r+h   wins  19.1%   put out  80.8% (at player-turn 75 on average), first out  20.4%
+  ai+r+h   wins  19.6%   put out  80.4% (at player-turn 75 on average), first out  20.4%
+  ai+r+h   wins  21.1%   put out  78.8% (at player-turn 76 on average), first out  19.2%
+  ai+r+h   wins  19.1%   put out  80.9% (at player-turn 76 on average), first out  20.0%
+== 6 players, --o-splits 0,5, ai+r+h, 6000 games
+6000 games, 452 s, mean length 122 player-turns, 2226347 battle line-ups estimated
+  ai+r+h+o wins  16.0%   put out  84.0% (at player-turn 84 on average), first out  16.6%
+  ai+r+h   wins  16.4%   put out  83.6% (at player-turn 82 on average), first out  17.8%
+  ai+r+h   wins  16.6%   put out  83.3% (at player-turn 84 on average), first out  15.8%
+  ai+r+h   wins  16.3%   put out  83.7% (at player-turn 84 on average), first out  16.1%
+  ai+r+h   wins  16.2%   put out  83.8% (at player-turn 84 on average), first out  17.4%
+  ai+r+h   wins  15.3%   put out  84.7% (at player-turn 84 on average), first out  16.4%
+== 6 players, --o-splits 1,4, ai+r+h, 6000 games
+6000 games, 425 s, mean length 119 player-turns, 2182410 battle line-ups estimated
+  ai+r+h+o wins  13.3%   put out  86.7% (at player-turn 79 on average), first out  18.6%
+  ai+r+h   wins  16.1%   put out  83.9% (at player-turn 82 on average), first out  16.4%
+  ai+r+h   wins  17.6%   put out  82.4% (at player-turn 82 on average), first out  15.5%
+  ai+r+h   wins  17.0%   put out  83.0% (at player-turn 82 on average), first out  16.0%
+  ai+r+h   wins  17.0%   put out  83.0% (at player-turn 81 on average), first out  17.2%
+  ai+r+h   wins  15.8%   put out  84.2% (at player-turn 83 on average), first out  16.4%
+== 6 players, --o-splits 2,3, ai+r+h, 6000 games
+6000 games, 435 s, mean length 121 player-turns, 2209913 battle line-ups estimated
+  ai+r+h+o wins  14.6%   put out  85.4% (at player-turn 85 on average), first out  16.1%
+  ai+r+h   wins  16.1%   put out  83.8% (at player-turn 83 on average), first out  16.5%
+  ai+r+h   wins  16.6%   put out  83.3% (at player-turn 83 on average), first out  16.7%
+  ai+r+h   wins  16.6%   put out  83.4% (at player-turn 83 on average), first out  16.9%
+  ai+r+h   wins  16.1%   put out  83.9% (at player-turn 83 on average), first out  17.4%
+  ai+r+h   wins  16.5%   put out  83.5% (at player-turn 83 on average), first out  16.5%
