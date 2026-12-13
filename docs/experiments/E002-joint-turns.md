@@ -111,4 +111,18 @@ stop rule (+x behind in both) does not apply, so the queue goes on.
 Changes per whole-turn decision: one legion's move 0.41, a legion held
 0.23, two legions' moves 0.15.
 
+**Item 2** — `tools/trial.sh E002-big-hidden "joint=2,joint_rounds=3,joint_top=4" 3000 ai+r+h`
+(hidden, playout estimates, 16 rollouts; ± 0.9 a seat). Raw lines:
+[results/E002-big-hidden.log](results/E002-big-hidden.log).
+
+| Line-up | +x | plain |
+|---|---|---|
+| one +x against two plain, 3,000 games | 33.2 | 31.4 / 33.2 |
+| two +x against one plain, 3,000 games | 34.5 / 33.6 | 29.6 |
+
+The lone +x seat is level (33.2); the lone plain seat is behind a third
+by 3.7 points, about four standard errors. So one half of the keep rule
+is met and the other is not. Changes per decision: one legion's move
+0.40, a legion held 0.21, two legions' moves 0.14.
+
 ## Verdict
