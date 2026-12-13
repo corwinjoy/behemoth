@@ -214,6 +214,8 @@ First, verify the laptop's eight finds (their two noted turns played out again):
 tools/mine.py 3000 /tmp/verified tests/positions/mined-planner/*.behemoth | tee docs/experiments/results/E012-verify-planner.log
 ```
 
+The same for `tests/positions/mined-decisive/*.behemoth`, to `E012-verify-decisive.log`.
+
 Then mine at scale. The planner-against-lookahead pairing (the second
 `xargs` line) is the one that finds things; run it first, and the
 64-rollout pairing only if there is time.

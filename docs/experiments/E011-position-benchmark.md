@@ -176,6 +176,26 @@ Two separate faults, then:
 Whole games decide which half costs the two to three points; queued for
 the big machine as three trials.
 
+## Where `decisive` loses: a first look
+34 two-player midgame positions, the standard player's turn against the
+one with `decisive=1,hunt=0.5`, 400 games a side
+([results/E012-mine-decisive.log](results/E012-mine-decisive.log)): the
+same turn at 21; of the 13 that differ, the setting's turn is worse at
+three (−12.5, −7.0, −6.3), better at three (+8.0, +7.8, +4.5), level at
+seven. About even, with one clear loss kept as
+`tests/positions/mined-decisive/g14`: Red leads with 83% and the
+standard player moves five legions (an attack it wins 69% of the time, a
+muster for the Titan's legion); with the setting it teleports one legion
+and ends the movement. At that position, turns of one or two legions
+(16 samples each): standard 0, `hunt` alone 0, the policy's half alone 1
+in 8, the root's half alone 6. So it is the **root's** half that turns
+passive when ahead, not the hunt. Not yet explained: `--explain` does not
+take `--x`, which is the next thing to mend. One suspect: the root's
+`decisive` values a Titan's death in proportion to its chance where the
+plain score squares it, so a long shot at the enemy Titan by a small
+legion (here 25%, which the rollouts mark −59) tops the planner's list
+and becomes the turn the others must beat.
+
 ## Limits
 - Every legion is seen in these games.
 - "Right" means right between two `ai+r` players. Stronger players for
