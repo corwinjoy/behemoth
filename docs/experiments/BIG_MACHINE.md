@@ -108,7 +108,6 @@ games in two and a half minutes:
 | 9 | `for r in 1 2 5; do tools/trial.sh E002-rounds "joint=2,joint_rounds=$r,joint_top=4" 6000 ai+r+h; done` | How many rounds |
 | 10 | `tools/trial.sh E002-nopairs "joint=1,joint_rounds=3,joint_top=4" 6000 ai+r+h` | Are the pairs worth anything, or is it the ranked single moves and the holds |
 | 11 | `for f in 2 8; do tools/trial.sh E002-finalists "joint=2,joint_rounds=3,joint_top=4,joint_finalists=$f" 6000 ai+r+h; done` | The second stage's width |
-| 12 | `tools/trial.sh E002-4p "joint=2,joint_rounds=3,joint_top=4" 6000 ai+r+h --players-note` | **Skip**: `trial.sh` is three-player only; listed so that nobody tries it |
 
 For 8 to 11, one table per item in E002's file (setting, lone +x, lone
 plain, the pair's two shares), and one sentence. A loop appends all its
