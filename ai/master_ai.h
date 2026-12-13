@@ -103,6 +103,9 @@ struct MasterAiConfig {
     bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model; ~5x the time,
                                    // so only strong() (the GUI) has it (DESIGN 6.4)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
+    double split_safe = 0;     // > 0 (E010): a seven may shed three of a kind, where neither half would expect to lose more than
+                               // this share of its worth to enemies in reach; with split_six > 0 a six may split likewise
+    double split_six = 0;
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock

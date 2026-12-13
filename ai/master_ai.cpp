@@ -967,22 +967,50 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
+    // split_safe (E010): where no enemy in reach threatens either half, a seven may also shed three of a
+    // kind (a recruiter of its own) and, with split_six, a six may split. The Titan's legion never does.
+    // ponytail: "safe" is the exposure where the legion stands now, before either half moves; the lands
+    // the halves can reach would be the truer test.
+    Reach reach(s);
+    double enemy_worth[kMaxLegions] = {};
+    int enemies[kMaxLegions], enemy_count = 0;
+    if (config_.split_safe > 0)
+        for (int i = 0; i < kMaxLegions; ++i)
+            if (s.legions[i].owner >= 0 && s.legions[i].owner != s.mover) enemy_worth[i] = worth(s, s.legions[i]), enemies[enemy_count++] = i;
+    const auto safe = [&](const Legion& half, int land) {
+        const double value = worth(s, half);
+        return exposure(s, reach, enemies, enemy_count, value, value, land, enemy_worth) <= config_.split_safe * value;
+    };
     for (const GameAction& a : actions) {
-        if (a.kind != GameAction::Split || a.part_size != 2 || s.legions[a.legion].height() < kMaxLegion) continue;
-        if (a.part[0] == C::Titan || a.part[1] == C::Titan) continue;
+        if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
+        if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
+        Legion rest = l, part{};
+        for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
+        const bool triple = a.part_size == 3 && a.part[0] == a.part[1] && a.part[1] == a.part[2];
+        const bool rule = a.part_size == 2 && l.height() == kMaxLegion;
+        if (!rule) {
+            const bool shape = (l.height() == kMaxLegion && triple) || (config_.split_six > 0 && l.height() == kMaxLegion - 1 && (a.part_size == 2 || triple));
+            if (config_.split_safe <= 0 || !shape || l.count(C::Titan) || !safe(rest, l.land) || !safe(part, l.land)) continue;
+        }
+        // A triple pays for two creatures as a pair does: what it is weighed by is what the halves muster.
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
             if (a.part[0] != a.part[1] && l.count(a.part[idx(k)]) == 2) score -= 10;  // breaks up a pair
         // What the two legions could then muster beyond the first rank, over all the terrains:
         // three Centaurs keep the Warbear, a lone one left behind musters only more Centaurs.
-        if (const double w = config_.split_recruits; w > 0) {
-            Legion rest = l, part{};
-            for (int k = 0; k < 2; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
+        if (const double w = config_.split_recruits; w > 0)
             for (int t = 0; t < kTerrainCount; ++t)
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
+        // Three of a kind split off whole stay a recruiter (three Lions a Griffon's); a pair shed from them does not.
+        // ponytail: credited with the best creature the three can muster anywhere; tune if the trial is close.
+        if (triple) {
+            double top = 0;
+            for (int t = 0; t < kTerrainCount; ++t)
+                if (const int r = best_recruit(s, part, static_cast<Terrain>(t)); r >= 0) top = std::max(top, worth(r, 0));
+            score += top;
         }
         if (score > best_score) best_score = score, best = &a;
     }

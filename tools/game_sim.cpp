@@ -465,6 +465,7 @@ int main(int argc, char** argv) {
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
     bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
+    std::string mine;  // --mine DIR: each game stops at one movement phase of rounds 11 to 15, written there as a position
     std::string from, first_moves;  // --from: every game starts at this position; --first: after these moves of it ("a; b")
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
@@ -508,6 +509,7 @@ int main(int argc, char** argv) {
         else if (arg == "--review") review = next();
         else if (arg == "--review-out") review_out = next();
         else if (arg == "--from") from = next();
+        else if (arg == "--mine") mine = next();
         else if (arg == "--first") first_moves = next();
         else if (arg == "--show-turn") show_turn = true;
         else if (arg == "--at") at = std::atoi(next().c_str());
@@ -543,7 +545,7 @@ int main(int argc, char** argv) {
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
                 double* field = key == "points" ? &trial.points : key == "line" ? &trial.line : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "hunt" ? &trial.hunt : key == "decisive" ? &trial.decisive : key == "prospect" ? &trial.prospect : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
+                                : key == "split_safe" ? &trial.split_safe : key == "split_six" ? &trial.split_six : key == "hunt" ? &trial.hunt : key == "decisive" ? &trial.decisive : key == "prospect" ? &trial.prospect : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
                 if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
                 if (key == "bold") { trial.bold = v; continue; }
@@ -587,6 +589,7 @@ int main(int argc, char** argv) {
                                  "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
                                  "                    by two standard errors, and the one at move --at, written to DIR as positions; --x sets the lookahead player)\n"
                                  "                [--from FILE.behemoth [--first \"MOVE; MOVE\"]]  (every game starts at this position, after these moves of it)\n"
+                "                [--mine DIR]  (each game stops at a movement phase of rounds 11 to 15 and is written to DIR as a position)\n"
                 "                [--show-turn]  (with --from: each game is the movement phase in hand alone, printed as a game record has it)\n"
                 "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
@@ -808,6 +811,12 @@ int main(int argc, char** argv) {
                         for (Seat& other : seats) other.ai->observe(before, actions[k], s);  // dice in battle kill
                     } else {
                         apply(s, actions[k]);
+                    }
+                    // ponytail: one position a game, at a turn fixed by the game's number; draw it if the spread matters
+                    if (!mine.empty() && s.stage == Stage::Move && s.turn == 10 * n + 1 + static_cast<int>(g % (5 * n))) {
+                        if (std::FILE* f = std::fopen((mine + "/g" + std::to_string(g) + ".behemoth").c_str(), "w"))
+                            std::fputs(to_text(s).c_str(), f), std::fclose(f);
+                        break;
                     }
                     continue;
                 }

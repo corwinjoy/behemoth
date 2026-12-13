@@ -178,6 +178,33 @@ Then the same loop with `ai+r+h+o` and `ai+r+h` in place of `model+r+o` and
 `E013-gargoyles-big-hidden.log`. Splits: 0, 5 gargoyles split; 1, 4 both with
 the Angel; 2, 3 both with the Titan.
 
+### E010 — splits by context ([E010-splits-by-context.md](E010-splits-by-context.md))
+
+```sh
+for x in split_safe=0.02 split_safe=0.1 split_safe=0.3 split_safe=0.02,split_six=1 split_safe=0.1,split_six=1 split_safe=0.3,split_six=1; do
+  tools/trial.sh E010-splits "$x" 6000 ai+r+h
+done
+```
+
+Three of a kind shed from a seven, and a six splitting, only where neither
+half is in danger. Both lost badly as blanket rules; the question is
+whether any setting is level or better.
+
+### E012 — positions mined from self-play ([E012-mined-positions.md](E012-mined-positions.md))
+
+```sh
+mkdir -p /tmp/mine && build/release/game_sim --players ai+r,ai+r,ai+r --games 2000 --seed 12 --mine /tmp/mine | grep games,
+ls /tmp/mine/*.behemoth | xargs -P 12 -n 40 tools/mine.py 2000 tests/positions/mined > /dev/null   # 12 at once, 16 threads each
+```
+
+Each game stops at one movement phase of rounds 11 to 15. `tools/mine.py`
+has a shallow and a deep player make the turn; where they differ both are
+played out (2,000 games a side), and the positions with a gap of 8 points
+or more are copied to `tests/positions/mined/` with both turns and the
+shares in their notes. Commit that directory. (`xargs -P` runs several
+at once; if `game_sim` already uses every thread, lower `-P` or pass
+nothing and wait.)
+
 ### Review of the human game under each setting (minutes each)
 
     for x in joint=0 joint=2,joint_rounds=3 joint=2,joint_rounds=3,joint_top=4; do
