@@ -1,0 +1,6 @@
+10000 games, 731 s, mean length 59 player-turns, 583645 battle line-ups estimated
+  ai+r     wins  32.5%   put out  67.5% (at player-turn 59 on average), first out  67.5%
+  ai+r     wins  63.5%   put out  36.5% (at player-turn 61 on average), first out  32.5%
+10000 games, 483 s, mean length 52 player-turns, 272430 battle line-ups estimated
+  ai+r     wins  15.6%   put out  84.4% (at player-turn 52 on average), first out  84.4%
+  ai+r     wins  82.2%   put out  17.8% (at player-turn 56 on average), first out  15.6%

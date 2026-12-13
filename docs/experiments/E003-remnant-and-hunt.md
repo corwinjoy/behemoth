@@ -153,6 +153,21 @@ and with the hunt added the lone +x seat is behind a third by 1.8 and
 1.7, about three standard errors (a little under two from an even share
 of about 32.5 once draws are counted), and the lone plain seat is level.
 
+**Item 14** — the two positions played out by `ai+r,ai+r` at 64
+rollouts and four turns ahead, 10,000 games each, on the mended `--from`
+(binary built from caa0929; 20 minutes for the two). Raw lines:
+[results/E003-positions-64.log](results/E003-positions-64.log). The
+16-rollout column is the laptop's, from findings 1 and 2 above.
+
+| Position | Red wins, 64 rollouts | Blue wins, 64 rollouts | Red / Blue at 16 rollouts |
+|---|---|---|---|
+| `behind-1150` (Red to move, the AI choosing) | 32.5 ± 0.5 | 63.5 | 31.7 / 64.1 |
+| `behind-1279` (after the win; Blue to finish) | 15.6 ± 0.4 | 82.2 | 12.3 / 85.6 |
+
+At 1150 the stronger players give the same as the weaker: Red about 32%.
+At 1279 Red wins 15.6% against 12.3%: Blue finishes the Titan a little
+less often with more rollouts, not more.
+
 ## Verdict
 (none yet)
 
