@@ -73,6 +73,21 @@ every seat:
 Options after BASE go to `game_sim` for every seat (`--rollouts 64
 --horizon 4`, `--strong`).
 
+**Trials stop early** (from 13 December). The games are played in four
+parts with seeds 1 to 4, and after each the deciding seat (the lone +x,
+then the lone plain) is checked against an even share of 32.5:
+
+- *behind*: the +x side is worse by 3 standard errors. The line-up
+  stops, and if it is the first, the second is not played.
+- *level*: its share and 2 standard errors either way lie within 1 point
+  of even. Only runs of about 9,000 games or more can stop this way.
+
+The log says `stopped early: behind` or `level` and gives the share over
+the games played; report that, with the number of games. `TRIAL_CHUNKS=1`
+(or a `--seed` of your own) plays the old way, in one part;
+`TRIAL_BAND=2` widens what counts as level. A run that is ahead is never
+stopped.
+
 What "passes" (CONTRIBUTING.md): the lone +x seat ahead of a third by two
 standard errors, and the lone plain seat behind a third in the other
 line-up.
