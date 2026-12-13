@@ -125,4 +125,19 @@ by 3.7 points, about four standard errors. So one half of the keep rule
 is met and the other is not. Changes per decision: one legion's move
 0.40, a legion held 0.21, two legions' moves 0.14.
 
+**Item 3** — `tools/trial.sh E002-big-hidden-plain "joint=2,joint_rounds=3" 3000 ai+r+h`
+(item 2 without `joint_top`; ± 0.9 a seat). Raw lines:
+[results/E002-big-hidden-plain.log](results/E002-big-hidden-plain.log).
+
+| Line-up | +x | plain |
+|---|---|---|
+| one +x against two plain, 3,000 games | 33.2 | 31.3 / 33.6 |
+| two +x against one plain, 3,000 games | 32.0 / 32.5 | 32.7 |
+
+Level in both line-ups. Beside item 2, the lone +x seat is the same
+(33.2 both) and the lone plain seat is 32.7 here against 29.6 with the
+ranking: a difference of 3.1, about two and a half standard errors of a
+difference (1.2). Changes per decision: one legion's move 0.27, a legion
+held 0.21, two legions' moves 0.22.
+
 ## Verdict
