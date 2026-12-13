@@ -1678,6 +1678,7 @@ func _refresh() -> void:
 		battle.defender_owner = int(b["defender_owner"])
 		battle.attacker_side = int(b["attacker_side"])
 		battle.battle_round = int(b["round"])
+		battle.battle_phase = "%s's %s" % ["attacker" if b["attacker_turn"] else "defender", "strikes" if b["striking"] else "maneuver"]
 		battle.defender_musters = Array(b["musters"])
 	_update_panel()
 	if lab and not in_battle and not strikes_held and not result_shown:

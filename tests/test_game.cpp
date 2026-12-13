@@ -311,6 +311,17 @@ TEST_CASE("a battle inside the game: survivors, points and the summoned angel ar
     check_invariants(s);
 }
 
+TEST_CASE("a defender seven high may still be reinforced once it has lost a creature") {
+    GameState s = started(2);
+    clear_board(s);
+    const int a = place(s, 0, 1, {C::Titan, C::Serpent});
+    const int d = place(s, 1, 2, {C::Angel, C::Cyclops, C::Cyclops, C::Ogre, C::Ogre, C::Troll, C::Troll});
+    s.legions[d].land = s.legions[d].start_land = static_cast<std::uint8_t>(find_land(106));  // Brush
+    CHECK((battle_setup(s, a, d, EntrySide::Bottom).reinforcements & creature_bit(C::Cyclops)) != 0);
+    s.legions[d].mustered = true;
+    CHECK(battle_setup(s, a, d, EntrySide::Bottom).reinforcements == 0);
+}
+
 TEST_CASE("random games keep their books straight") {
     const char* env = std::getenv("BEHEMOTH_FUZZ_GAMES");
     const int games = env ? std::atoi(env) : 20;
@@ -566,6 +577,52 @@ Green 108 (Angel Gargoyle Ogre Ogre Troll): Move to 13
     }
 }
 
+TEST_CASE("which battle first: the Angel to the one with most at stake, else the lesser ones, a hundred's first") {
+    GameState s = started(2);
+    clear_board(s);
+    // The Titan's legion comes first in the list: the first battle offered is its own.
+    const int titan = place(s, 0, 1, {C::Titan, C::Serpent, C::Serpent});
+    const int small = place(s, 0, 30, {C::Serpent, C::Serpent});
+    const int large = place(s, 0, 40, {C::Serpent, C::Serpent, C::Serpent});
+    const int foes[] = {place(s, 1, 2, {C::Ogre, C::Ogre}), place(s, 1, 31, {C::Ogre}), place(s, 1, 41, {C::Troll, C::Troll, C::Troll, C::Troll})};
+    place(s, 1, 120, {C::Titan});
+    const int mine[] = {titan, small, large};
+    for (int k = 0; k < 3; ++k) {
+        s.legions[mine[k]].land = s.legions[foes[k]].land;
+        s.legions[mine[k]].moved = true;
+        s.legions[mine[k]].entry_side = 3;
+    }
+    s.stage = Stage::PickEngagement;
+    const auto first_fought = [&] { return MasterAi(MasterAiConfig{}, std::make_shared<BattleEstimator>(0)).choose(s).land; };
+    // No Angel to summon, and no hundred in reach: the least at stake first, the Titan's last.
+    CHECK(first_fought() == s.legions[small].land);
+    // The four Trolls' 64 points would pass 100, and that is an Angel: they come first.
+    s.players[0].score = 50;
+    CHECK(first_fought() == s.legions[large].land);
+    // With an Angel to summon, it goes where the most is at stake, and that battle is fought now.
+    place(s, 0, 100, {C::Angel, C::Centaur});
+    CHECK(first_fought() == s.legions[titan].land);
+}
+
+TEST_CASE("the flee formula counts the hundreds the attacker's score would pass") {
+    GameState s = started(2);
+    clear_board(s);
+    const int a = place(s, 0, 127, {C::Cyclops, C::Cyclops, C::Gargoyle, C::Gorgon, C::Gorgon});  // Brush: all at home
+    place(s, 0, 100, {C::Titan});
+    const int d = place(s, 1, 127, {C::Guardian, C::Lion, C::Lion, C::Lion, C::Warbear, C::Warbear});  // worth 105
+    place(s, 1, 400, {C::Titan});
+    s.attacker = static_cast<std::int8_t>(a), s.defender = static_cast<std::int8_t>(d);
+    s.legions[a].entry_side = static_cast<std::uint8_t>(EntrySide::Left);
+    const auto flees = [&](int score, double line) {
+        s.players[0].score = score;
+        MasterAiConfig c;
+        c.line = line;
+        return MasterAi(c, std::make_shared<BattleEstimator>(12)).should_flee(s);
+    };
+    CHECK(flees(114, 1000));                 // 219 by a fight, 166 by a flight: the flight keeps it under 200
+    CHECK(flees(150, 1000) == flees(150, 0));  // 255 or 202: the line is passed either way
+}
+
 TEST_CASE("the lookahead player flees a hopeless defence, and stands in an even one") {
     for (const bool hopeless : {true, false}) {
         GameState s = started(3);
@@ -591,6 +648,9 @@ TEST_CASE("the lookahead player flees a hopeless defence, and stands in an even 
             c.rollouts = 8, c.seed = static_cast<std::uint64_t>(seed);
             MasterAi ai(c, std::make_shared<BattleEstimator>(12));
             CHECK((ai.choose(s).kind == GameAction::Flee) == hopeless);
+            // With the lookahead deciding (the GUI's player): a defence without a chance is still fled.
+            c.flee_battle = 2;
+            if (hopeless) CHECK(MasterAi(c, std::make_shared<BattleEstimator>(12)).choose(s).kind == GameAction::Flee);
         }
     }
 }

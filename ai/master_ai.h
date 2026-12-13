@@ -71,6 +71,7 @@ struct MasterAiConfig {
     BattleAiConfig battle = BattleAiConfig::light();
     std::uint64_t seed = 1;
     double points = 0.5;       // worth of a point scored, in creature value
+    double line = 28;          // should_flee: worth of a score passing a hundred, on top of its points - an Angel (24) and a point of Titan power (4)
     double titan = 1500;       // cost of losing one's own Titan: the game
     double titan_kill = 400;   // worth of killing another player's
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
@@ -83,6 +84,8 @@ struct MasterAiConfig {
                                // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a
                                // sixth of the formula's expected loss (DESIGN 6.7), but stands in the test's hopeless defence, so for
                                // now only strong() (the GUI) has it
+    double hopeless = 0;       // with flee_battle: a flee by the formula stands, unasked of the lookahead, if the defender wins at most
+                               // this share of six battles played by flee_player (< 0: the lookahead always decides)
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)

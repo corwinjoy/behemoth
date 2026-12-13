@@ -44,6 +44,7 @@ var hover_hex := -1
 var acting_attacker := true   # whose creatures are being moved or are striking now
 var striking := false
 var battle_round := 0            # the battle's round, 1 to 7; 0: not shown
+var battle_phase := ""          # whose phase of the round it is: "defender's maneuver", "attacker's strikes"
 var defender_musters: Array = []  # what the defender could muster in round 4 of this battle
 var can_act: Dictionary = {}  # unit id -> true: it still has a move or a strike to make
 var hint_hex := -1    # where the AI would move the selected creature
@@ -185,7 +186,7 @@ func _draw_rounds(font: Font) -> void:
 			draw_rect(r, Color("7df9ff"), false, 2.0)
 		var ink := Color("1d1710") if n == battle_round else Color(1, 1, 1, 0.3 if n < battle_round else 0.9)
 		draw_string(font, r.position + Vector2(0, 22), str(n), HORIZONTAL_ALIGNMENT_CENTER, box, 18, ink)
-	var note := "Round %d of 7. " % battle_round
+	var note := "Round %d of 7, %s. " % [battle_round, battle_phase]
 	if battle_round <= 4 and defender_musters.is_empty():
 		note += "The defender has nothing to muster on this ground."
 	elif battle_round < 4:

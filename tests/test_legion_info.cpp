@@ -63,6 +63,16 @@ TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
                 if (s.stage == Stage::Split) ++legions_seen, legions_exact += onlooker.exact(i);
             }
             if (s.stage == Stage::Split) {
+                // However little is known, a draw gives every player one Titan.
+                for (const LegionTracker* t : {&onlooker, &player0}) {
+                    const GameState d = t->sample(s, draw);
+                    for (int p = 0; p < s.player_count; ++p) {
+                        int titans = 0;
+                        for (const Legion& l : d.legions)
+                            if (l.owner == p) titans += l.count(Creature::Titan);
+                        if (s.players[p].alive) CHECK(titans == 1);
+                    }
+                }
                 const GameState b = player0.sample(s, draw);
                 for (int i = 0; i < kMaxLegions; ++i) {
                     const Legion& l = s.legions[i];

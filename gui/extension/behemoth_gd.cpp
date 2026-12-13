@@ -353,8 +353,17 @@ public:
                 if (state_.legions[i].owner >= 0)
                     for (int c = 0; c < bh::kCreatureCount; ++c) seen[at(i)][at(c)] += drawn.legions[i].creatures[at(c)];
         }
+        // A player's Titan is guessed in one legion only: the one it was drawn in most often.
+        const std::size_t titan = at(static_cast<int>(bh::Creature::Titan));
+        std::array<int, bh::kMaxPlayers> titan_in;
+        titan_in.fill(-1);
+        for (int i = 0; i < bh::kMaxLegions; ++i) {
+            const int p = state_.legions[i].owner;
+            if (p >= 0 && (titan_in[at(p)] < 0 || seen[at(i)][titan] > seen[at(titan_in[at(p)])][titan])) titan_in[at(p)] = i;
+        }
         for (int i = 0; i < bh::kMaxLegions; ++i) {
             if (state_.legions[i].owner < 0) continue;
+            if (titan_in[at(state_.legions[i].owner)] != i) seen[at(i)][titan] = -1000000;
             bh::Counts& g = guess_[at(i)];
             g = tracker_.least(i);
             int room = state_.legions[i].height();
@@ -362,7 +371,7 @@ public:
             for (; room > 0; --room) {  // the creature furthest short of its average, one at a time
                 int best = -1;
                 for (int c = 0; c < bh::kCreatureCount; ++c)
-                    if (g[at(c)] < tracker_.most(i)[at(c)] && (best < 0 || seen[at(i)][at(c)] - kDraws * g[at(c)] > seen[at(i)][at(best)] - kDraws * g[at(best)]))
+                    if (g[at(c)] < tracker_.most(i)[at(c)] && seen[at(i)][at(c)] > -1000000 && (best < 0 || seen[at(i)][at(c)] - kDraws * g[at(c)] > seen[at(i)][at(best)] - kDraws * g[at(best)]))
                         best = c;
                 if (best < 0) break;
                 ++g[at(best)];

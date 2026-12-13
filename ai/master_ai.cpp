@@ -504,7 +504,7 @@ MoveRecord MasterAi::fight_gain(const GameState& s) {
     std::vector<GameState> afters(2, s);
     apply(afters[0], find(GameAction::Fight));
     apply(afters[1], find(GameAction::Flee));
-    played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land;
+    played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
     std::vector<MoveRecord> gains;
     best_position(afters, to_act(s), &gains);
     played_turn_ = played_land_ = -1;
@@ -514,9 +514,16 @@ MoveRecord MasterAi::fight_gain(const GameState& s) {
 bool MasterAi::should_flee(const GameState& s) {
     const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
     const BattleEstimate e = (*estimator_)(setup);
-    const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) +
-                         config_.enemy_loss * (legion_value(s, s.attacker) - e.attacker_left);
-    const double flee = -config_.points * legion_value(s, s.defender) / 2.0;
+    // Every hundred a score passes is an Angel and a point of Titan power, over and above the points:
+    // a flee that keeps the attacker short of the next hundred is worth more than one that does not.
+    const auto lines = [&](int legion, int points) {
+        const int score = s.players[s.legions[legion].owner].score;
+        return config_.line * ((score + points) / 100 - score / 100);
+    };
+    const int mine = legion_value(s, s.defender), theirs = legion_value(s, s.attacker);
+    const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + config_.enemy_loss * (theirs - e.attacker_left) +
+                         e.defender_wins * lines(s.defender, theirs) - e.attacker_wins * lines(s.attacker, mine);
+    const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2);
     return flee > fight;
 }
 
@@ -816,6 +823,38 @@ GameAction MasterAi::choose(const GameState& actual) {
     }
     case Stage::Split: return choose_split(s, actions);
     case Stage::Move: return s.players[s.mover].turns == 0 ? choose_first_move(s, actions) : choose_move(s, actions);
+    case Stage::PickEngagement: {
+        // One Angel may be summoned in a turn, and it belongs in the battle with the most at stake:
+        // what the legion stands to lose, and the Titan's before any other. If one can be summoned
+        // there now, that battle is fought now. If not, the lesser battles come first - one whose
+        // points should take the score past the next hundred before the rest, for the Angel that
+        // brings (and the Titan's power) - and the choice is made again after each.
+        struct Battle {
+            const GameAction* action;
+            double stake;
+            bool summons, makes_angel;
+        };
+        std::vector<Battle> battles;
+        const int score = s.players[s.mover].score;
+        for (const GameAction& a : actions) {
+            const int legion = legion_at(s, a.land, s.mover);
+            const Legion& l = s.legions[legion];
+            const BattleSetup setup = battle_setup(s, legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(l.entry_side));
+            const BattleEstimate e = (*estimator_)(setup);
+            const bool room = l.height() < kMaxLegion;
+            battles.push_back({&a, legion_value(s, legion) - e.attacker_left + config_.titan * l.count(C::Titan),
+                               room && (setup.summon_angel || setup.summon_archangel),
+                               room && (score + static_cast<int>(e.attacker_points)) / 100 > score / 100});
+        }
+        const auto by_stake = [](const Battle& x, const Battle& y) { return x.stake < y.stake; };
+        const auto most = std::max_element(battles.begin(), battles.end(), by_stake);
+        if (most->summons || battles.size() == 1) return *most->action;
+        battles.erase(most);
+        std::stable_sort(battles.begin(), battles.end(), by_stake);
+        for (const Battle& x : battles)
+            if (x.makes_angel) return *x.action;
+        return *battles.front().action;
+    }
     case Stage::Flee:
         // A battle the planner would flee is fled: its estimate comes from playing the battle,
         // while the rollouts draw from the outcome model, whose coarse classes overstate what a
@@ -824,6 +863,14 @@ GameAction MasterAi::choose(const GameState& actual) {
             // The lookahead decides, from what the battle would leave: every rollout fights it out and
             // plays on. The planner's own choice goes first and so wins ties.
             const bool flee = should_flee(s);
+            // A defence without a chance is fled, and the lookahead is not asked: what it judges by hardly
+            // sees the points (12 of them 1.5 thousandths of standing, DESIGN 6.7), so the full points
+            // instead of half look free, and they are not - they are the attacker's next Angel and its
+            // Titan's power. Whether there is a chance is the battle player's to say, not the quick one's.
+            if (flee && config_.hopeless >= 0) {
+                const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
+                if (estimate_battle(setup, 6, config_.seed, config_.flee_player).defender_wins <= config_.hopeless) return *find(GameAction::Flee);
+            }
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
             const int rollouts = config_.rollouts;
             if (config_.flee_rollouts > 0) config_.rollouts = config_.flee_rollouts;

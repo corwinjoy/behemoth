@@ -374,7 +374,9 @@ BattleSetup battle_setup(const GameState& s, int attacker, int defender, EntrySi
     setup.defender_score = s.players[d.owner].score;
     setup.summon_angel = !s.summoned && any_donor(s, C::Angel, attacker);
     setup.summon_archangel = !s.summoned && any_donor(s, C::Archangel, attacker);
-    setup.reinforcements = muster_choices(s, defender);
+    // Not muster_choices: a legion seven high now may have room by round 4,
+    // and the battle itself asks for room among the living.
+    setup.reinforcements = d.mustered ? 0 : muster_options(d.creatures, land_of(d).terrain, s.stock);
     return setup;
 }
 

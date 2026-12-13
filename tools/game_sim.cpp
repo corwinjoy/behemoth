@@ -245,6 +245,15 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
             std::printf("careful  (seed %d): attacker wins %.2f; value left %.1f / %.1f\n", static_cast<int>(seed), b.attacker_wins, b.attacker_left, b.defender_left);
         }
     }
+    // What standing gains over fleeing by the lookahead, in thousandths of standing (MasterAi::fight_gain).
+    if (s.stage == Stage::Flee)
+        for (int played = 1; played <= 2; ++played) {
+            MasterAiConfig judge = config;
+            judge.rollouts = 128, judge.flee_battle = played, judge.hidden = false;
+            const MoveRecord g = MasterAi(judge, estimator).fight_gain(s);
+            std::printf("standing gains %+.1f +- %.1f thousandths over fleeing (128 rollouts, battle played %s)\n", 1000 * g.gain, 1000 * g.error,
+                        played == 1 ? "quickly" : "by the battle AI");
+        }
     // At a flee choice also with the battle played out in the lookahead: by quick players, by the battle AI.
     for (int played = 0; played <= (s.stage == Stage::Flee ? 2 : 0); ++played)
         for (std::uint64_t seed = 1; seed <= 5; ++seed) {
@@ -418,7 +427,7 @@ int main(int argc, char** argv) {
                 const std::size_t eq = item.find('=');
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
-                double* field = key == "points" ? &trial.points : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
+                double* field = key == "points" ? &trial.points : key == "line" ? &trial.line : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
                                 : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
                 if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
@@ -428,6 +437,7 @@ int main(int argc, char** argv) {
                 if (key == "sampled_battles") { trial.sampled_battles = v != 0; continue; }
                 if (key == "belief_draws") { trial.belief_draws = static_cast<int>(v); continue; }
                 if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
+                if (key == "hopeless") { trial.hopeless = v; continue; }
                 if (key == "policy_playouts") { trial.policy_playouts = v != 0; continue; }
                 if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
                 if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }

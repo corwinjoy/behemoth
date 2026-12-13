@@ -118,6 +118,16 @@ void LegionTracker::tighten(const GameState& s) {
                 most_[at(i)][at(c)] = static_cast<std::uint8_t>(std::max(a, std::min(b, h - (lo - a))));
             }
         }
+        // A player has one Titan, whatever else is known of its total: no legion holds two (two
+        // parts that might each have had it, joined again), and once it is seen, no other holds it.
+        for (int p = 0; p < s.player_count; ++p) {
+            const std::size_t titan = at(static_cast<int>(C::Titan));
+            int seen = -1;
+            for (int i = 0; i < kMaxLegions; ++i)
+                if (s.legions[i].owner == p && least_[at(i)][titan]) seen = i;
+            for (int i = 0; i < kMaxLegions; ++i)
+                if (s.legions[i].owner == p) most_[at(i)][titan] = seen < 0 ? std::min<std::uint8_t>(most_[at(i)][titan], 1) : i == seen;
+        }
         // A player's pooled legions hold exactly its total.
         for (int p = 0; p < s.player_count; ++p) {
             if (!total_known_[at(p)]) continue;
@@ -346,6 +356,8 @@ GameState LegionTracker::draw(const GameState& actual, std::mt19937_64& rng, dou
             for (int i : hidden)
                 for (int c = 0; c < kCreatureCount; ++c)
                     for (int k = least_[at(i)][at(c)]; k < most_[at(i)][at(c)]; ++k) pool.push_back(c);
+            // Each legion that might hold the Titan put one in: there is one.
+            if (std::erase(pool, static_cast<int>(C::Titan))) pool.push_back(static_cast<int>(C::Titan));
         }
         // Guesses believed, where they fit what is known and what is left.
         if (trust > 0) {
@@ -372,6 +384,7 @@ GameState LegionTracker::draw(const GameState& actual, std::mt19937_64& rng, dou
         }
         std::shuffle(pool.begin(), pool.end(), rng);
         std::stable_partition(pool.begin(), pool.end(), is_lord);  // lords first, one to a legion where it can
+        std::stable_partition(pool.begin(), pool.end(), [](int c) { return c == static_cast<int>(C::Titan); });  // and the Titan before the Angels: it must be somewhere
         for (int c : pool) {
             std::vector<int> fits, lordless;
             for (int i : hidden) {
