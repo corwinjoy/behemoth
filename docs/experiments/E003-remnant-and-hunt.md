@@ -120,6 +120,22 @@ the hunt term superseded. Only the first line-up of `hunt=0.25` finished
 against 32.5 / 31.9, level. The pair's line-up and `hunt=1` were not
 run. Raw lines: [results/E003-hunt.log](results/E003-hunt.log).
 
+**Item 13, in full** — `for h in 0.25 1; do tools/trial.sh E003-hunt "hunt=$h" 6000 ai+r+h; done`,
+run again from the start after the laptop asked for it to decide the
+term (same log, after the stop note; the heading `6a059e4+dirty` is the
+log itself being written and an unpushed results commit: the binary is
+49e12d7's).
+
+| `hunt` | Lone +x | Its two plain rivals | The pair of +x | Lone plain |
+|---|---|---|---|---|
+| 0.25 | 33.2 | 32.7 / 32.1 | 32.3 / 33.3 | 32.0 |
+| 1 | 33.2 | 31.9 / 32.5 | 32.6 / 31.8 | 33.2 |
+
+Level at both settings: the lone +x seat is 33.2 in each (33.5 in the
+stopped run), and the lone plain seat is 32.0 and 33.2, the first 2.2
+standard errors under a third but under one from an even share of about
+32.5 once draws are counted.
+
 ## Verdict
 (none yet)
 
