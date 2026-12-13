@@ -12,11 +12,13 @@ with both turns in its notes.
     MINE_SHALLOW=ai tools/mine.py ...   (the shallow player is the planner alone: where the lookahead overrules it)
     tools/mine.py 3000 OUT2 OUT/*.behemoth  (positions found before: their two noted turns played out again, to verify)
     MINE_X=decisive=1 tools/mine.py ... (the "deep" player is the standard one with these --x settings: where a setting changes the turn)
+    MINE_OPTS="--strong --rollouts 128 --horizon 4" MINE_X=... (both players make their turns with these game_sim options; the playouts stay ai+r)
 """
 import collections, math, os, re, subprocess, sys
 
 PLANNER = os.environ.get("MINE_SHALLOW") == "ai"  # then the deep player is the standard lookahead
 TRIAL = os.environ.get("MINE_X")
+OPTS = os.environ.get("MINE_OPTS", "").split()
 SHALLOW, DEEP, SAMPLES, WIDE = [], ["--x", TRIAL] if TRIAL else [] if PLANNER else ["--rollouts", "64", "--horizon", "4"], 4, 8.0
 games, out, files = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
 os.makedirs(out, exist_ok=True)
@@ -29,7 +31,7 @@ for path in files:
 
     def turns(options, player="ai+r"):
         run = sim[:2] + [",".join([player] * len(seats))] + sim[3:]
-        shown = subprocess.run(run + ["--show-turn", "--games", str(SAMPLES)] + options, capture_output=True, text=True).stdout
+        shown = subprocess.run(run + ["--show-turn", "--games", str(SAMPLES)] + options + OPTS, capture_output=True, text=True).stdout
         return collections.Counter(re.findall(r"^turn: (.*)$", shown, re.M))
 
     def share(first):
