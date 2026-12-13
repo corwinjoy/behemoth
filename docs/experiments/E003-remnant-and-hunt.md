@@ -114,6 +114,12 @@ errors at each setting (31.9, 31.7, 31.5), the more the higher the
 setting; against an even share of about 32.5 once draws are counted,
 those are under two.
 
+**Item 13** — stopped by hand part way (13 December): the user thinks
+the hunt term superseded. Only the first line-up of `hunt=0.25` finished
+(`tools/trial.sh E003-hunt "hunt=0.25" 6000 ai+r+h`): lone +x 33.5
+against 32.5 / 31.9, level. The pair's line-up and `hunt=1` were not
+run. Raw lines: [results/E003-hunt.log](results/E003-hunt.log).
+
 ## Verdict
 (none yet)
 

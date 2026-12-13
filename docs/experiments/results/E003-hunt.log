@@ -1,0 +1,8 @@
+# 2026-12-13T11:59:02+00:00  e684863  192 threads
+== --x hunt=0.25  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 287 s, mean length 58 player-turns, 1013671 battle line-ups estimated
+  ai+r+h+x wins  33.5%   put out  66.5% (at player-turn 49 on average), first out  33.1%
+  ai+r+h   wins  32.5%   put out  67.5% (at player-turn 49 on average), first out  33.3%
+  ai+r+h   wins  31.9%   put out  68.1% (at player-turn 49 on average), first out  33.6%
+== --x hunt=0.25  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+# stopped by hand at 2026-12-13T12:07:02+00:00 during the second line-up of hunt=0.25; hunt=1 not run: the hunt term is thought superseded (the user, 13 December)
