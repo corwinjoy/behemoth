@@ -1,0 +1,33 @@
+# 2026-12-13T11:31:18+00:00  e684863  192 threads
+== --x titan_keeps=3  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 283 s, mean length 58 player-turns, 1044993 battle line-ups estimated
+  ai+r+h+x wins  33.2%   put out  66.8% (at player-turn 49 on average), first out  33.0%
+  ai+r+h   wins  31.7%   put out  68.3% (at player-turn 50 on average), first out  32.5%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 49 on average), first out  34.5%
+== --x titan_keeps=3  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 267 s, mean length 58 player-turns, 1035251 battle line-ups estimated
+  ai+r+h+x wins  31.9%   put out  68.1% (at player-turn 49 on average), first out  33.1%
+  ai+r+h+x wins  32.4%   put out  67.6% (at player-turn 49 on average), first out  33.4%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 49 on average), first out  33.5%
+# 2026-12-13T11:40:30+00:00  e684863  192 threads
+== --x titan_keeps=4  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 275 s, mean length 59 player-turns, 1048251 battle line-ups estimated
+  ai+r+h+x wins  32.9%   put out  67.1% (at player-turn 49 on average), first out  33.0%
+  ai+r+h   wins  31.7%   put out  68.3% (at player-turn 50 on average), first out  32.6%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 49 on average), first out  34.4%
+== --x titan_keeps=4  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 277 s, mean length 59 player-turns, 1061916 battle line-ups estimated
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 50 on average), first out  33.3%
+  ai+r+h+x wins  32.2%   put out  67.8% (at player-turn 49 on average), first out  33.4%
+  ai+r+h   wins  33.4%   put out  66.6% (at player-turn 50 on average), first out  33.3%
+# 2026-12-13T11:49:44+00:00  e684863  192 threads
+== --x titan_keeps=5  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 269 s, mean length 59 player-turns, 1051103 battle line-ups estimated
+  ai+r+h+x wins  33.0%   put out  67.0% (at player-turn 50 on average), first out  32.5%
+  ai+r+h   wins  32.2%   put out  67.8% (at player-turn 50 on average), first out  32.7%
+  ai+r+h   wins  32.4%   put out  67.6% (at player-turn 50 on average), first out  34.8%
+== --x titan_keeps=5  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 277 s, mean length 60 player-turns, 1075843 battle line-ups estimated
+  ai+r+h+x wins  31.5%   put out  68.5% (at player-turn 50 on average), first out  33.5%
+  ai+r+h+x wins  32.2%   put out  67.8% (at player-turn 50 on average), first out  33.7%
+  ai+r+h   wins  33.9%   put out  66.1% (at player-turn 50 on average), first out  32.8%

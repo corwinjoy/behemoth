@@ -95,7 +95,24 @@ queue.
 ## Big run
 [BIG_MACHINE.md](BIG_MACHINE.md), items 12 to 15. Results go here:
 
-(none yet)
+Big machine: 192 threads, binary built from 49e12d7. Shares are of games
+won (2 to 3% are drawn); 6,000 games a line-up, ± 0.6 a seat.
+
+**Item 12** — `for k in 3 4 5; do tools/trial.sh E003-keeps "titan_keeps=$k" 6000 ai+r+h; done`.
+Raw lines: [results/E003-keeps.log](results/E003-keeps.log).
+
+| `titan_keeps` | Lone +x | Its two plain rivals | The pair of +x | Lone plain |
+|---|---|---|---|---|
+| 3 | 33.2 | 31.7 / 32.7 | 31.9 / 32.4 | 33.0 |
+| 4 | 32.9 | 31.7 / 33.0 | 31.7 / 32.2 | 33.4 |
+| 5 | 33.0 | 32.2 / 32.4 | 31.5 / 32.2 | 33.9 |
+
+The lone +x seat is level at every setting, and so is the lone plain
+seat (the highest, 33.9 at 5, is one standard error over a third). In
+the pair, the first +x seat is under a third by more than two standard
+errors at each setting (31.9, 31.7, 31.5), the more the higher the
+setting; against an even share of about 32.5 once draws are counted,
+those are under two.
 
 ## Verdict
 (none yet)
