@@ -140,4 +140,18 @@ ranking: a difference of 3.1, about two and a half standard errors of a
 difference (1.2). Changes per decision: one legion's move 0.27, a legion
 held 0.21, two legions' moves 0.22.
 
+**Item 4** — `tools/trial.sh E002-big-64 "joint=2,joint_rounds=3,joint_top=4" 2000 ai+r+h --rollouts 64 --horizon 4`
+(± 1.05 a seat). Raw lines:
+[results/E002-big-64.log](results/E002-big-64.log).
+
+| Line-up | +x | plain |
+|---|---|---|
+| one +x against two plain, 2,000 games | 34.2 | 30.2 / 32.6 |
+| two +x against one plain, 2,000 games | 34.5 / 33.1 | 30.4 |
+
+The same shape as item 2: the lone +x seat is level (0.9 over a third,
+under one standard error); the lone plain seat is 2.9 behind a third,
+2.8 standard errors. Changes per decision: one legion's move 0.46, a
+legion held 0.24, two legions' moves 0.17.
+
 ## Verdict
