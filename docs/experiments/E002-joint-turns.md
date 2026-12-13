@@ -171,6 +171,28 @@ run was started and stopped by hand 57 minutes into its first line-up;
 [results/E002-big-strong.log](results/E002-big-strong.log) has only its
 heading. At the probe's rate the item is 8 to 10 hours here.
 
+**Item 6** — `tools/trial.sh E002-confirm "joint=2,joint_rounds=3,joint_top=4" 12000 ai+r+h --seed 2`
+(item 2 again, four times the games, other dice; ± 0.43 a seat). Raw
+lines: [results/E002-confirm.log](results/E002-confirm.log).
+
+| Line-up | +x | plain |
+|---|---|---|
+| one +x against two plain, 12,000 games | 33.8 | 31.3 / 32.5 |
+| two +x against one plain, 12,000 games | 33.4 / 32.9 | 31.3 |
+
+The lone plain seat is behind a third by 2.0, between four and five
+standard errors (item 2 had 3.7 behind); the lone +x seat is 0.5 over a
+third, about one standard error: level by the rule as written. Two
+things to weigh on the laptop side, not settled here. The shares sum to
+97.6 (2.4% of games drawn), so an even seat's share is nearer 32.5 than
+33.3: against that the lone +x seat is 1.3 over (three standard errors)
+and the lone plain seat 1.2 under. And the second seat has been the
+lowest in every one-against-two run with these players (31.4, 31.3 in
+item 3 without the ranking, 30.2, 31.3 here), while the lone +x always
+sits first and the lone plain third: a run with every seat plain would
+show whether the seats are even. Changes per decision: one legion's move
+0.39, a legion held 0.21, two legions' moves 0.14.
+
 ## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
