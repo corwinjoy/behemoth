@@ -151,6 +151,33 @@ For 8 to 13, one table per item in E002's file (setting, lone +x, lone
 plain, the pair's two shares), and one sentence. A loop appends all its
 settings to the same results file: that is intended.
 
+### E013 — one player keeps the Gargoyles together against a field that splits them
+
+The user's theory: with four or more players (perhaps three), if everyone else
+splits the Gargoyles, keeping both in one legion and mustering round the edge
+may beat fighting for the centre. The opening study drew every player's split
+at random, so it never measured this. One seat (`+o`) is forced to the splits
+named; the others play the policy's split. Mulligan and 6 are the policy's
+(`--o-mulligans 22` with three players, `14` with more). The first line of
+each run is the forced seat; level is 100 / players. Splits `0,5` are the
+control and should come out level.
+
+```sh
+for n in 3 4 5 6; do
+  rest=$(printf ',model+r%.0s' $(seq 2 $n)); m=$([ $n = 3 ] && echo 22 || echo 14)
+  for s in 0,5 1,4 2,3; do
+    echo "== $n players, --o-splits $s, model+r --rollouts 4, 20000 games"
+    build/release/game_sim --players model+r+o$rest --o-splits $s --o-six 9 --o-mulligans $m \
+        --rollouts 4 --games 20000 --seed 131 | grep -E "games,|wins"
+  done
+done | tee docs/experiments/results/E013-gargoyles-big.log
+```
+
+Then the same loop with `ai+r+h+o` and `ai+r+h` in place of `model+r+o` and
+`model+r`, without `--rollouts 4`, 6,000 games, to
+`E013-gargoyles-big-hidden.log`. Splits: 0, 5 gargoyles split; 1, 4 both with
+the Angel; 2, 3 both with the Titan.
+
 ### Review of the human game under each setting (minutes each)
 
     for x in joint=0 joint=2,joint_rounds=3 joint=2,joint_rounds=3,joint_top=4; do
