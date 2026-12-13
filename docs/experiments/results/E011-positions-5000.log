@@ -1,0 +1,19 @@
+position            mover  played   ai's own   played - ai's (+- error), in points of the mover's share of wins; 5000 games each
+ahead-119           Blue    63.3     67.3      -4.0 +- 1.0  **
+ahead-253           Blue    51.9     49.8      +2.1 +- 1.0  **
+ahead-929           Red     22.3     22.1      +0.2 +- 0.8
+behind-1135         Blue    62.7     73.9     -11.2 +- 0.9  **
+behind-1150         Red     31.1     31.4      -0.3 +- 0.9
+behind-1279         Blue    82.5     85.7      -3.2 +- 0.7  **
+behind-1396         Blue    83.5     84.3      -0.8 +- 0.7
+behind-1407         Red      8.1      8.2      -0.1 +- 0.5
+behind-229          Blue    46.2     48.2      -2.0 +- 1.0  **
+behind-267          Red     44.2     42.1      +2.1 +- 1.0  **
+behind-308          Blue    53.2     60.6      -7.4 +- 1.0  **
+behind-342          Blue    40.9     58.0     -17.1 +- 1.0  **
+behind-499          Red     22.3     13.7      +8.6 +- 0.8  **
+behind-578          Blue    87.2     40.6     +46.6 +- 0.8  **
+behind-79           Blue    51.9     53.4      -1.5 +- 1.0
+behind-867          Blue    81.7     82.6      -0.9 +- 0.8
+behind-944          Blue    81.3     78.0      +3.3 +- 0.8  **
+behind-977          Blue    72.7     71.4      +1.3 +- 0.9
