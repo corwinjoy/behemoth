@@ -20,44 +20,40 @@ or two, and costs minutes.
 
 ## Findings
 
-> **Correction, 13 December.** Findings 1 to 3 below were measured with a
-> fault in `--from`: the seats took turns at the players from game to
-> game, as they should only in games from the start, so each line mixed
-> Red's games with Blue's and everything came out near even. **Their
-> numbers mean nothing** and are being measured again (fixed in the
-> commit after a1e5e8a; a position with Red cut down to its Titan's
-> legion now gives Red 0% and Blue 99%). Finding 4, read off the game
-> record, stands.
+(Measured again on 13 December after a fault in `--from` was mended: the
+first numbers written here mixed the two sides' wins and are withdrawn.
+Raw lines: [results/E003-positions.log](results/E003-positions.log);
+1,000 games each, `ai+r` in both seats, ± 1.5 at a third, ± 1.1 at 85.)
 
-**1. Between two AIs the attack costs nothing.** From
-`tests/positions/ethan1/behind-1150` (Red to move, roll 3), Red's share
-of 2,000 games (± 1.1), `ai+r` in both seats:
+**1. Between two AIs the attack on the bait is better than holding.**
+From `tests/positions/ethan1/behind-1150` (Red to move, roll 3):
 
 | Red's Titan legion | Red wins | Blue wins |
 |---|---|---|
-| attacks the bait (`--first "Red 33 (Cyclops Cyclops Gorgon Gorgon Gorgon Titan): Move to 134, attacking from below"`) | 48.5 | 47.6 |
-| is held (`moved mustered`) | 49.8 | 48.0 |
-| as the AI chooses | 49.4 | 46.4 |
+| attacks the bait (`--first "Red 33 (Cyclops Cyclops Gorgon Gorgon Gorgon Titan): Move to 134, attacking from below"`) | 32.4 | 64.1 |
+| is held (`moved mustered`) | 24.7 | 73.4 |
+| as the AI chooses (it attacks) | 31.7 | 64.1 |
 
-Level. So no self-play trial can find fault with it, which is why
-`remnant_risk` came out level before (design/history §6.4). (The network
-gives Red 0.27 here; between two AIs it is an even game. One of the two
-is wrong about Blue's lead, and the next finding says which.)
+Red is losing either way (the network's 0.27 for it is about right),
+and holding is 7.7 points worse (± 2.0). So by the AI's own play the
+attack was not the mistake; what it cost shows only in the next finding.
+Whether a person as Blue makes the attack worse than these numbers say
+is not something these games can tell.
 
-**2. The AI does not finish a crippled Titan.** From
-`ethan1/behind-1279` - Red's Titan legion is Titan and Angel, Blue's
-Titan legion (five strong) and a Dragon legion two turns off - Blue, to
-move, wins 52.1% of 1,000 games (± 1.6) between two AIs. The person won
-it in three turns.
+**2. The win left Red far worse off than the attack promised.** From
+`ethan1/behind-1279` - the attack won, Red's Titan legion is Titan and
+Angel - Blue wins 85.6% and Red 12.3%. The AI does finish it, most of
+the time. So Red went from about 32% before the attack to 12% after
+winning it. The estimate had said 81% to win with 51 points of value
+left; either Titan-and-Angel is the bad end of what "a win" covers, or
+the estimate flatters the attack. **This is the thing to look at next**:
+the spread of what is left after a win, not its mean (W2 as first
+stated), judged by playing out each kind of remnant.
 
-**3. A planner term for it does nothing.** `hunt` (off by default):
-credit, in `titan_kill`s, for standing where the legion's next roll may
-carry it onto an enemy Titan's legion it would beat. Blue with it, from
-the same position, 1,000 games each: 47.9% at `hunt=0.5`, 49.6% at
-`hunt=1`, against 52.1% without. In the games looked at Blue's Titan
-legion does walk after the Titan, and the Titan walks away: one legion
-following is a chase, not a trap. Catching it takes the lands it can
-flee to being covered - several legions, and so E005 and E007.
+**3. Neither change under trial moves that position.** Blue with
+`hunt=0.5` wins 84.1%, with `hunt=1` 85.0%, with `titan_keeps=4` 84.6%;
+Red with `titan_keeps=4` wins 12.3% (plain: Blue 85.6, Red 12.3). The
+position is past saving, and Blue needs no help to win it.
 
 **4. What the person's hunt needed was three mistakes by the AI**, read
 off the record (moves 1150 to 1425):
@@ -105,9 +101,12 @@ queue.
 (none yet)
 
 ## What this changes in the plan
-- Self-play cannot see W2 until something hunts. The order becomes:
-  mistakes of the Titan's own keeping that need no hunter (`titan_keeps`,
-  then the Titan's legion staying out of reach two turns ahead when it is
-  thin); then the trap (E005, E007); only then the remnant as a term.
-- Played-out positions (`--from`) are the measure for these, with the
-  person's games as the source of positions.
+- Played-out positions (`--from`) do tell positions apart (12% to 32% to
+  a lone-Titan check at 0%), so they can carry the benchmark (E011).
+- The attack on the bait is not, by itself, the lesson: holding was
+  worse. The lesson is what a "won" battle can leave. Next here: at
+  1150, play the battle many times, sort the wins by what the Titan's
+  legion keeps, and play each kind out; then make the planner charge an
+  attack by its Titan for the bad remnants in proportion.
+- `titan_keeps` and `hunt`/`prospect` still need whole-game trials (big
+  machine, items 12 to 13b); one lost position cannot judge them.

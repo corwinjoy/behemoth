@@ -1,0 +1,33 @@
+# 2026-12-13T00:40:24-08:00 55c61fe; first line Red, second Blue
+== 1150, Red's Titan attacks the bait
+1000 games, 478 s, mean length 60 player-turns, 68254 battle line-ups estimated
+  ai+r     wins  32.4%   put out  67.6% (at player-turn 60 on average), first out  67.6%
+  ai+r     wins  64.1%   put out  35.9% (at player-turn 63 on average), first out  32.4%
+== 1150, Red's Titan legion held
+1000 games, 328 s, mean length 51 player-turns, 39315 battle line-ups estimated
+  ai+r     wins  24.7%   put out  75.3% (at player-turn 50 on average), first out  75.3%
+  ai+r     wins  73.4%   put out  26.6% (at player-turn 53 on average), first out  24.7%
+== 1150, as the AI chooses
+1000 games, 499 s, mean length 61 player-turns, 70012 battle line-ups estimated
+  ai+r     wins  31.7%   put out  68.3% (at player-turn 60 on average), first out  68.3%
+  ai+r     wins  64.1%   put out  35.9% (at player-turn 63 on average), first out  31.7%
+== 1279, as the AI chooses
+1000 games, 270 s, mean length 52 player-turns, 34276 battle line-ups estimated
+  ai+r     wins  12.3%   put out  87.7% (at player-turn 52 on average), first out  87.7%
+  ai+r     wins  85.6%   put out  14.4% (at player-turn 57 on average), first out  12.3%
+== 1279, Blue with hunt=0.5
+1000 games, 283 s, mean length 51 player-turns, 31482 battle line-ups estimated
+  ai+r     wins  13.2%   put out  86.8% (at player-turn 51 on average), first out  86.8%
+  ai+r+x   wins  84.1%   put out  15.9% (at player-turn 55 on average), first out  13.2%
+== 1279, Blue with hunt=1
+1000 games, 285 s, mean length 51 player-turns, 30843 battle line-ups estimated
+  ai+r     wins  13.1%   put out  86.9% (at player-turn 51 on average), first out  86.9%
+  ai+r+x   wins  85.0%   put out  15.0% (at player-turn 56 on average), first out  13.1%
+== 1279, Blue with titan_keeps=4
+1000 games, 277 s, mean length 53 player-turns, 35899 battle line-ups estimated
+  ai+r     wins  13.6%   put out  86.4% (at player-turn 52 on average), first out  86.4%
+  ai+r+x   wins  84.6%   put out  15.4% (at player-turn 58 on average), first out  13.6%
+== 1279, Red with titan_keeps=4
+1000 games, 293 s, mean length 53 player-turns, 37932 battle line-ups estimated
+  ai+r+x   wins  12.3%   put out  87.7% (at player-turn 53 on average), first out  87.7%
+  ai+r     wins  84.8%   put out  15.2% (at player-turn 59 on average), first out  12.3%
