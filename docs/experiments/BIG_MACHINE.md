@@ -207,6 +207,16 @@ games on the laptop.
 
 ### E012 — positions mined from self-play ([E012-mined-positions.md](E012-mined-positions.md))
 
+First, verify the laptop's eight finds (their two noted turns played out again):
+
+```sh
+tools/mine.py 3000 /tmp/verified tests/positions/mined-planner/*.behemoth | tee docs/experiments/results/E012-verify-planner.log
+```
+
+Then mine at scale. The planner-against-lookahead pairing (the second
+`xargs` line) is the one that finds things; run it first, and the
+64-rollout pairing only if there is time.
+
 ```sh
 mkdir -p /tmp/mine && build/release/game_sim --players ai+r,ai+r,ai+r --games 2000 --seed 12 --mine /tmp/mine | grep games,
 ls /tmp/mine/*.behemoth | xargs -P 12 -n 40 tools/mine.py 2000 tests/positions/mined > /dev/null   # 12 at once, 16 threads each

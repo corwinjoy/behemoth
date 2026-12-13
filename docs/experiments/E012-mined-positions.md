@@ -40,6 +40,25 @@ standard lookahead. 578 was such a case (the planner right, the
 lookahead overruling it).
 [results/E012-mine-planner.log](results/E012-mine-planner.log).
 
+**Eight finds from 42 positions** (300 games a side; kept in
+`tests/positions/mined-planner/`, not yet verified):
+
+| Position | Mover | After the planner's turn | After the lookahead's | What differs |
+|---|---|---|---|---|
+| g43 | Red | 31.3 | 56.0 | the planner moves a Titan legion of Angel and Titan; the lookahead leaves it and moves others |
+| g5 | Green | 21.7 | 33.7 | the lookahead attacks a Tower with three Rangers and drops two other moves |
+| g36 | Red | 24.7 | 34.3 | the lookahead leaves one legion where it is |
+| g1 | Blue | 65.0 | 73.3 | the lookahead moves four more legions |
+| g2 | Green | 47.3 | 55.7 | the lookahead moves the Titan's legion too, and one legion elsewhere |
+| g19 | Green | 43.0 | 28.7 | **lookahead worse:** Titan's legion to 39 instead of 41 |
+| g40 | Red | 42.3 | 29.3 | **lookahead worse:** it ends the movement after two legions; the planner moves six |
+| g0 | Red | 32.7 | 21.7 | **lookahead worse:** it adds an attack by two Gargoyles |
+
+This pairing finds things: about one position in five. In three of the
+eight the lookahead overrules a better planner turn, as at 578, and in
+g40 by ending the movement early, the same fault. Expect two or so of
+the eight to be chance; the big machine verifies at 3,000 games.
+
 ## Big run
 Queued in [BIG_MACHINE.md](BIG_MACHINE.md): 2,000 games mined, 2,000
 games a side.

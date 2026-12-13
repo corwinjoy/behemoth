@@ -1,1 +1,9 @@
-position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+# planner alone (ai) against the standard lookahead (ai+r); 42 three-player positions, 300 games a side; 8 with a gap of 8 points or more (the table itself was lost to a rebase; these lines are from the positions' notes)
+g0: Red wins 32.7% after the shallow turn, 21.7% after the deep one (300 games each)
+g2: Green wins 47.3% after the shallow turn, 55.7% after the deep one (300 games each)
+g40: Red wins 42.3% after the shallow turn, 29.3% after the deep one (300 games each)
+g36: Red wins 24.7% after the shallow turn, 34.3% after the deep one (300 games each)
+g1: Blue wins 65.0% after the shallow turn, 73.3% after the deep one (300 games each)
+g43: Red wins 31.3% after the shallow turn, 56.0% after the deep one (300 games each)
+g19: Green wins 43.0% after the shallow turn, 28.7% after the deep one (300 games each)
+g5: Green wins 21.7% after the shallow turn, 33.7% after the deep one (300 games each)

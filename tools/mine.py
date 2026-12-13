@@ -10,11 +10,14 @@ with both turns in its notes.
     build/release/game_sim --players ai+r,ai+r,ai+r --games 200 --mine DIR
     tools/mine.py GAMES OUT POSITION.behemoth ...
     MINE_SHALLOW=ai tools/mine.py ...   (the shallow player is the planner alone: where the lookahead overrules it)
+    tools/mine.py 3000 OUT2 OUT/*.behemoth  (positions found before: their two noted turns played out again, to verify)
+    MINE_X=decisive=1 tools/mine.py ... (the "deep" player is the standard one with these --x settings: where a setting changes the turn)
 """
 import collections, math, os, re, subprocess, sys
 
 PLANNER = os.environ.get("MINE_SHALLOW") == "ai"  # then the deep player is the standard lookahead
-SHALLOW, DEEP, SAMPLES, WIDE = [], [] if PLANNER else ["--rollouts", "64", "--horizon", "4"], 4, 8.0
+TRIAL = os.environ.get("MINE_X")
+SHALLOW, DEEP, SAMPLES, WIDE = [], ["--x", TRIAL] if TRIAL else [] if PLANNER else ["--rollouts", "64", "--horizon", "4"], 4, 8.0
 games, out, files = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
 os.makedirs(out, exist_ok=True)
 print(f"position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; {games} games each", flush=True)
@@ -36,12 +39,17 @@ for path in files:
             sys.exit(f"{path}: {shown.stderr or shown.stdout}")
         return float(wins[seats.index(mover)])
 
-    shallow, deep = turns(SHALLOW, "ai" if PLANNER else "ai+r"), turns(DEEP)
+    noted = re.search(r"^# shallow: (.*)\n# deep: (.*)\n", text, re.M)  # found before: the same two turns, played out again
+    if noted:
+        text = re.sub(r"^# (mined|shallow|deep).*\n", "", text, flags=re.M)
+        shallow, deep = collections.Counter([noted.group(1)]), collections.Counter([noted.group(2)])
+    else:
+        shallow, deep = turns(SHALLOW, "ai" if PLANNER else "ai+r"), turns(DEEP, "ai+r+x" if TRIAL else "ai+r")
     name = os.path.basename(path).removesuffix(".behemoth")
     if not shallow or not deep:
         sys.exit(f"{path}: no turn shown")
     a, b = shallow.most_common(1)[0][0], deep.most_common(1)[0][0]
-    if a in deep or b in shallow or not a or not b:
+    if not noted and (a in deep or b in shallow or not a or not b):
         print(f"{name:<10} {mover:<6} the same turn", flush=True)
         continue
     sa, sb = share(a), share(b)

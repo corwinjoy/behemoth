@@ -1,0 +1,27 @@
+# mined (E012): Red wins 42.3% after the shallow turn, 29.3% after the deep one (300 games each)
+# shallow: Red 140 (Cyclops Cyclops): Move to 137; Red 3000 (Lion Lion Minotaur): Move to 17; Red 108 (Ogre Ogre Ogre Ranger Ranger Troll): Move to 105; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 28; Red 5000 (Gargoyle Minotaur Minotaur Ranger Ranger Ranger): Move to 31; Red 40 (Cyclops Gorgon Gorgon Gorgon Gorgon): Move to 139; Red: Done moving
+# deep: Red 140 (Cyclops Cyclops): Move to 137; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34; Red: Done moving
+behemoth 1
+game turn=41 stage=Move mover=Red roll=3
+player Red tower=500 score=261 turns=15 markers=17 mulligan_used
+player Blue tower=200 score=57 turns=10 markers=0 dead mulligan_used
+player Green tower=100 score=132 turns=15 mulligan_used
+legion Red 18: Titan Unicorn Unicorn Unicorn Unicorn
+legion Red 108: Ogre Ogre Ogre Ranger Ranger Troll
+legion Green 120: Guardian Ranger Ranger Ranger Ranger
+legion Green 22: Gorgon Ranger Ranger Ranger Ranger Titan slot=4
+legion Green 119: Gorgon Gorgon Guardian Ranger Ranger Ranger Ranger
+legion Red 40: Cyclops Gorgon Gorgon Gorgon Gorgon entered=Bottom
+legion Red 3000: Lion Lion Minotaur
+legion Green 25: Centaur Centaur Centaur
+legion Green 1: Angel Guardian Guardian Ogre Troll
+legion Red 5000: Gargoyle Minotaur Minotaur Ranger Ranger Ranger
+legion Green 26: Cyclops Cyclops Cyclops
+legion Green 117: Cyclops Cyclops
+legion Green 136: Angel Gargoyle Gargoyle Ranger Ranger Troll Troll entered=Bottom
+legion Green 3: Ogre Ogre Troll
+legion Red 140: Cyclops Cyclops
+legion Red 31: Ranger Ranger Ranger Troll Troll Troll slot=17
+legion Green 4: Lion Lion Minotaur Minotaur slot=19
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=15 Colossus=10 Cyclops=11 Dragon=18 Gargoyle=6 Giant=18 Gorgon=17 Griffon=18 Guardian=2 Hydra=10 Lion=17 Minotaur=14 Ogre=17 Ranger=4 Serpent=10 Titan=3 Troll=15 Unicorn=8 Warbear=20 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red donor=9 acquire_next=2 acquire_last=1 battle_units=7

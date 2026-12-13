@@ -1,0 +1,23 @@
+# mined (E012): Red wins 24.7% after the shallow turn, 34.3% after the deep one (300 games each)
+# shallow: Red 104 (Minotaur Ranger Ranger Ranger Ranger): Move to 101, attacking from the left; Red 120 (Cyclops Cyclops Ogre Ogre Troll Troll): Move to 23; Red: Done moving
+# deep: Red 104 (Minotaur Ranger Ranger Ranger Ranger): Move to 101, attacking from the left; Red: Done moving
+behemoth 1
+game turn=37 stage=Move mover=Red roll=5
+player Red tower=500 score=117 turns=12 mulligan_used
+player Blue tower=300 score=12 turns=12 mulligan_used
+player Green tower=100 score=48 turns=12 mulligan_used
+legion Red 123: Angel Cyclops Cyclops Titan
+legion Blue 137: Cyclops Gargoyle Gargoyle
+legion Blue 101: Cyclops Gorgon Ranger Ranger Ranger Titan
+legion Green 27: Ogre Ogre Ranger Ranger Ranger Troll Troll
+legion Green 117: Cyclops Ranger Ranger Ranger Ranger Titan
+legion Red 36: Lion Lion
+legion Red 120: Cyclops Cyclops Ogre Ogre Troll Troll
+legion Red 104: Minotaur Ranger Ranger Ranger Ranger
+legion Green 115: Ranger Ranger Troll Troll
+legion Blue 6: Centaur Centaur Lion
+legion Green 17: Cyclops Gargoyle Gargoyle
+legion Red 105: Centaur Centaur
+legion Blue 5: Cyclops Cyclops Cyclops
+stock Angel=17 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=13 Dragon=18 Gargoyle=5 Giant=18 Gorgon=24 Griffon=18 Guardian=6 Hydra=10 Lion=20 Minotaur=20 Ogre=18 Ranger=12 Serpent=10 Titan=3 Troll=19 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=2 acquire_last=1 battle_units=8
