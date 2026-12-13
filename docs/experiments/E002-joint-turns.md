@@ -230,7 +230,26 @@ over a third) and the lone plain seat is behind a third by 1.5 to 2.6
 two standard errors of a difference (0.85). At 2 hardly any pairs are
 chosen (0.04 a decision) and the result is the same.
 
-## Reading so far (13 December; not a verdict)
+**Item 9** — `for r in 1 2 5; do tools/trial.sh E002-rounds "joint=2,joint_rounds=$r,joint_top=4" 6000 ai+r+h; done`
+(how many rounds; 6,000 games a line-up, ± 0.6 a seat). Raw lines:
+[results/E002-rounds.log](results/E002-rounds.log). All three ran on the
+binary built from 8307bb9; the log's headings for 2 and 5 name a464e40
+because the laptop's E003 commit was pulled while the loop ran (the
+binary was rebuilt only after it). The row for 3 is item 6.
+
+| `joint_rounds` | Lone +x | Lone plain | The pair of +x | Changes a decision (one move / held / pair) |
+|---|---|---|---|---|
+| 1 | 32.2 | 34.0 | 31.9 / 31.6 | 0.28 / 0.14 / 0.13 |
+| 2 | 33.8 | 32.2 | 33.5 / 31.8 | 0.37 / 0.19 / 0.14 |
+| 3 (item 6, 12,000, ± 0.43) | 33.8 | 31.3 | 33.4 / 32.9 | 0.39 / 0.21 / 0.14 |
+| 5 | 33.6 | 30.1 | 34.7 / 32.9 | 0.40 / 0.21 / 0.14 |
+
+The lone plain seat's share falls with every round added: 34.0, 32.2,
+31.3, 30.1. One round against five is 3.9 apart, four and a half
+standard errors of a difference. With one round the +x seats are the
+ones behind (the pair 31.9 / 31.6, each over two standard errors under a
+third; the lone +x 32.2, just under two). The lone +x seat is level from
+two rounds on and does not rise further (33.8, 33.8, 33.6). (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
 
