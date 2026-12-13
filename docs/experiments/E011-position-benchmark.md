@@ -152,6 +152,30 @@ cost elsewhere what they gain there. Not kept. Next: find where it
 loses (mine two-player positions where the `decisive` player's turn
 differs from the plain one's and is worse).
 
+## Third use: which half of `decisive` does what
+`policy_decisive` sets `decisive` for the rollout policy (the players
+imagined in the lookahead) apart from the root's own scoring.
+
+| `bench.py`, 16 turns | 1135 | 308 | 342 | 499 | 578 | all five |
+|---|---|---|---|---|---|---|
+| root only (`decisive=1,policy_decisive=0`) | 100 | 100 | 94 | 6 | 25 | 65% |
+| policy only (`policy_decisive=1`) | 100 | 100 | 100 | 12 | 100 | 82% |
+| root only, with `hunt=0.5` | 100 | 100 | 100 | 94 | 25 | 84% |
+| policy only, with `hunt=0.5` | 100 | 100 | 100 | 6 | 100 | 81% |
+| both, with `hunt=0.5` | 100 | 100 | 100 | 75 | 100 | 95% |
+
+Two separate faults, then:
+
+- **578 is the imagined opponent's.** The rollout policy never sends its
+  Titan's legion into an even Titan battle, so the lookahead sees no
+  danger in staying. Only the policy's `decisive` mends it.
+- **499 is the root's.** The planner must want to stand near a Titan it
+  can beat and weigh its own risk by what it has to lose: root `decisive`
+  with the hunt, and the plain policy does best (94%).
+
+Whole games decide which half costs the two to three points; queued for
+the big machine as three trials.
+
 ## Limits
 - Every legion is seen in these games.
 - "Right" means right between two `ai+r` players. Stronger players for

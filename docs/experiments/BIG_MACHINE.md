@@ -193,13 +193,14 @@ whether any setting is level or better.
 ### E011 — `decisive` with the hunt, in whole games
 
 ```sh
-for x in decisive=1,hunt=0.5 decisive=1,hunt=1; do
+for x in policy_decisive=1 decisive=1,policy_decisive=0,hunt=0.5 decisive=1,hunt=0.5; do
   echo "== $x, ai+r+x against ai+r, 20000 two-player games"
   build/release/game_sim --players ai+r+x,ai+r --x $x --games 20000 | grep -E "games,|wins"
   echo "== $x, three players"; tools/trial.sh E011-decisive-hunt-3p "$x" 6000 ai+r+h
 done | tee docs/experiments/results/E011-decisive-hunt.log
 ```
 
+The three are: the rollout policy's half alone (mends 578), the root's half with the hunt alone (mends 499), and both.
 This replaces item 16 (rebuild first: `decisive` now also weighs both
 Titans in exposure and in the hunt). It scores 95% on the five benchmark
 positions against 65% for the standard player; level in 2,000 two-player

@@ -321,6 +321,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
         plain.hidden = false;  // in its rollouts, the position imagined is the position
+        if (config_.policy_decisive >= 0) plain.decisive = config_.policy_decisive;  // the players imagined alone, or the root alone
         policy_ = std::make_unique<MasterAi>(plain, config_.policy_playouts ? estimator_ : std::make_shared<BattleEstimator>(0));
     }
     const std::uint64_t base = rng_();
