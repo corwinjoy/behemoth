@@ -5,3 +5,14 @@
   model+r  wins  32.4%   put out  67.6% (at player-turn 51 on average), first out  35.8%
   model+r  wins  33.3%   put out  66.7% (at player-turn 52 on average), first out  32.4%
 == --x joint=1  model+r+x,model+r+x,model+r  3000 games  
+3000 games, 1269 s, mean length 68 player-turns, 0 battle line-ups estimated
+  model+r+x wins  31.1%   put out  68.8% (at player-turn 56 on average), first out  33.2%
+  model+r+x wins  30.5%   put out  69.4% (at player-turn 56 on average), first out  33.2%
+  model+r  wins  35.8%   put out  64.2% (at player-turn 53 on average), first out  33.6%
+== --x joint=2  model+r+x,model+r,model+r  3000 games  
+3000 games, 1558 s, mean length 63 player-turns, 0 battle line-ups estimated
+  model+r+x wins  31.5%   put out  68.5% (at player-turn 52 on average), first out  32.0%
+  model+r  wins  31.7%   put out  68.3% (at player-turn 51 on average), first out  35.1%
+  model+r  wins  33.9%   put out  66.1% (at player-turn 50 on average), first out  32.9%
+  whole-turn decisions 61292; changes per decision: one legion's move 0.21, a legion held 0.14, two legions' moves 0.22
+# (the two-against-one run of joint=2 and the queued rounds and ranking runs were stopped: the big machine does them in minutes)

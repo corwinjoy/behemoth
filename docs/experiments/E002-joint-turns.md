@@ -65,12 +65,18 @@ processor-seconds for joint 1 and 2, against 428).
 
 Raw lines: [results/E002-joint.log](results/E002-joint.log). So far:
 
-| Setting | Line-up | +x | plain |
+| Setting | Line-up (3,000 games, ± 0.9) | +x | plain |
 |---|---|---|---|
-| `joint=1` | one against two, 3,000 games | 31.4 | 32.4 / 33.3 |
+| `joint=1` | one against two | 31.4 | 32.4 / 33.3 |
+| `joint=1` | two against one | 31.1 / 30.5 | 35.8 |
+| `joint=2` | one against two | 31.5 | 31.7 / 33.9 |
 
-Level or a little behind (± 0.9), as expected of the one-change form.
-The rest are running.
+One round is **worse** than the move-by-move lookahead: with `joint=1`
+the lone plain seat wins 35.8, 2.7 standard errors over a third, and
+pairs alone (`joint=2`) do not mend it. A turn that may differ from the
+planner's in one or two legions is a narrower search than the one it
+replaces. The remaining laptop runs were stopped when the big machine
+turned out to do 6,000 games in two and a half minutes.
 
 On the human game (`game_sim --review tests/games/Ethan1.behemoth
 --rollouts 128 --horizon 4 --x joint=N`; the turns played against the
@@ -153,5 +159,34 @@ The same shape as item 2: the lone +x seat is level (0.9 over a third,
 under one standard error); the lone plain seat is 2.9 behind a third,
 2.8 standard errors. Changes per decision: one legion's move 0.46, a
 legion held 0.24, two legions' moves 0.17.
+
+## Reading so far (13 December; not a verdict)
+
+With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
+
+| Players | Lone +x | Its two plain rivals | Two +x | Lone plain |
+|---|---|---|---|---|
+| `model+r`, 6,000 | 33.4 | 31.7 / 32.5 | 32.5 / 32.8 | 32.4 |
+| `ai+r+h`, 3,000 | 33.2 | 31.4 / 33.2 | 34.5 / 33.6 | **29.6** |
+| `ai+r+h`, 64 rollouts, 4 turns, 2,000 | 34.2 | 30.2 / 32.6 | 34.5 / 33.1 | **30.4** |
+| `ai+r+h`, no ranking, 3,000 | 33.2 | 31.3 / 33.6 | 32.0 / 32.5 | 32.7 |
+
+- Rounds repair the one-round form: nothing here is behind.
+- With the real (hidden, playout) players the whole-turn seats average
+  33.9 over the two rows and the plain seats 31.2: about +2.6 a seat.
+  But the gain shows as the plain seat losing when it is alone (29.6,
+  30.4: four and nearly three standard errors under a third), not as the
+  +x seat winning when it is alone (33.2, 34.2: level). Half the keep
+  rule. Why the lone seat does not gain is not understood: one guess is
+  that the two plain seats' losses to each other stay what they were.
+- The ranking of legions is what does it: without `joint_top` the same
+  runs are level throughout. It also spends the search differently (0.40
+  single changes and 0.14 pairs a decision, against 0.27 and 0.22).
+- With the fitted model for battles (`model+r`) there is nothing: the
+  gain needs battle estimates worth planning around.
+
+Not yet enough to turn on. Next (BIG_MACHINE.md, items 6 on): the same
+again with four times the games and another seed, and each part taken
+out in turn.
 
 ## Verdict

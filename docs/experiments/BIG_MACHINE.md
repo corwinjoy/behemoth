@@ -96,9 +96,23 @@ pairs only among the four most important legions.
 | 4 | `tools/trial.sh E002-big-64 "joint=2,joint_rounds=3,joint_top=4" 2000 ai+r+h --rollouts 64 --horizon 4` | More rollouts: the screening stage uses half of them, so it should be the more reliable here | 8-12 h |
 | 5 | `tools/trial.sh E002-big-strong "joint=2,joint_rounds=3,joint_top=4" 1000 ai+r+h --strong --rollouts 128 --horizon 4` | The GUI's player. Slow (deep battles): run last, and stop it if a game takes over two minutes of wall time on average | a day |
 
-If item 1 has the +x seat **behind** by two standard errors in both
-line-ups, skip 2 to 5, record that, and stop: the laptop will change the
-search first.
+Items 1 to 4 are done (13 December; results in E002's file). Item 5 is
+still to run. Then, now that this machine is known to do 3,000 hidden
+games in two and a half minutes:
+
+| # | Command | Why |
+|---|---|---|
+| 6 | `tools/trial.sh E002-confirm "joint=2,joint_rounds=3,joint_top=4" 12000 ai+r+h --seed 2` | Item 2 again, four times the games, other dice: is +2.6 a seat real, and does the lone +x seat gain or only the lone plain seat lose |
+| 7 | `tools/trial.sh E002-confirm-64 "joint=2,joint_rounds=3,joint_top=4" 8000 ai+r+h --rollouts 64 --horizon 4 --seed 2` | Item 4 likewise |
+| 8 | `for t in 2 3 6 8; do tools/trial.sh E002-top "joint=2,joint_rounds=3,joint_top=$t" 6000 ai+r+h; done` | How many legions to rank in |
+| 9 | `for r in 1 2 5; do tools/trial.sh E002-rounds "joint=2,joint_rounds=$r,joint_top=4" 6000 ai+r+h; done` | How many rounds |
+| 10 | `tools/trial.sh E002-nopairs "joint=1,joint_rounds=3,joint_top=4" 6000 ai+r+h` | Are the pairs worth anything, or is it the ranked single moves and the holds |
+| 11 | `for f in 2 8; do tools/trial.sh E002-finalists "joint=2,joint_rounds=3,joint_top=4,joint_finalists=$f" 6000 ai+r+h; done` | The second stage's width |
+| 12 | `tools/trial.sh E002-4p "joint=2,joint_rounds=3,joint_top=4" 6000 ai+r+h --players-note` | **Skip**: `trial.sh` is three-player only; listed so that nobody tries it |
+
+For 8 to 11, one table per item in E002's file (setting, lone +x, lone
+plain, the pair's two shares), and one sentence. A loop appends all its
+settings to the same results file: that is intended.
 
 ### Review of the human game under each setting (minutes each)
 
