@@ -201,6 +201,24 @@ These ran on the build before 700726f changed `decisive` at the root
 (that commit arrived while they were running); they are run again on
 that build below.
 
+**The same three again, on the build of 700726f** (binary built from
+652c939; same commands, same logs, after a marker line):
+
+| Setting | Two players: +x / plain | Lone +x | Its two plain rivals | The pair of +x | Lone plain |
+|---|---|---|---|---|---|
+| `policy_decisive=1` | 47.5 / 50.1 | 32.4 | 33.0 / 32.6 | 32.0 / 33.1 | 32.6 |
+| `decisive=1,policy_decisive=0,hunt=0.5` | 48.7 / 48.3 | 34.0 | 31.3 / 32.4 | 32.3 / 33.0 | 31.7 |
+| `decisive=1,hunt=0.5` | 48.6 / 48.7 | 33.5 | 31.6 / 32.9 | 33.5 / 32.1 | 32.0 |
+
+Much as before. The policy's half alone is behind with two players by
+the same 2.6 and level with three. The root's half with the hunt is
+level with two players; with three the lone +x seat is 34.0 (33.9
+before), a little over one standard error above a third (two and a half
+above an even share of about 32.5), and the lone plain seat 31.7, 2.7
+standard errors under a third. Both together are level with two players
+and, with three, the lone +x 33.5 and the lone plain seat 32.0 (31.0
+before), 2.2 standard errors under a third.
+
 ## Where `decisive` loses: a first look
 34 two-player midgame positions, the standard player's turn against the
 one with `decisive=1,hunt=0.5`, 400 games a side

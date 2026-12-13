@@ -46,3 +46,52 @@
   ai+r+h+x wins  33.9%   put out  66.1% (at player-turn 48 on average), first out  32.3%
   ai+r+h+x wins  32.3%   put out  67.7% (at player-turn 49 on average), first out  33.3%
   ai+r+h   wins  31.0%   put out  69.0% (at player-turn 49 on average), first out  34.4%
+# again on the build of 652c939 (decisive at the root changed in 700726f); the lines above are 4c6cb41's
+== policy_decisive=1, ai+r+x against ai+r, 20000 two-player games
+20000 games, 641 s, mean length 31 player-turns, 564926 battle line-ups estimated
+  ai+r+x   wins  47.5%   put out  52.5% (at player-turn 31 on average), first out  51.3%
+  ai+r     wins  50.1%   put out  49.9% (at player-turn 31 on average), first out  48.7%
+== policy_decisive=1, three players
+# 2026-12-13T18:19:29+00:00  652c939+dirty  192 threads
+== --x policy_decisive=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 343 s, mean length 58 player-turns, 1030632 battle line-ups estimated
+  ai+r+h+x wins  32.4%   put out  67.6% (at player-turn 50 on average), first out  33.0%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 49 on average), first out  33.2%
+  ai+r+h   wins  32.6%   put out  67.4% (at player-turn 49 on average), first out  33.9%
+== --x policy_decisive=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 411 s, mean length 59 player-turns, 1059302 battle line-ups estimated
+  ai+r+h+x wins  32.0%   put out  68.0% (at player-turn 50 on average), first out  32.8%
+  ai+r+h+x wins  33.1%   put out  66.9% (at player-turn 50 on average), first out  33.5%
+  ai+r+h   wins  32.6%   put out  67.4% (at player-turn 49 on average), first out  33.7%
+== decisive=1,policy_decisive=0,hunt=0.5, ai+r+x against ai+r, 20000 two-player games
+20000 games, 348 s, mean length 29 player-turns, 505714 battle line-ups estimated
+  ai+r+x   wins  48.7%   put out  51.3% (at player-turn 29 on average), first out  49.8%
+  ai+r     wins  48.3%   put out  51.7% (at player-turn 29 on average), first out  50.2%
+== decisive=1,policy_decisive=0,hunt=0.5, three players
+# 2026-12-13T18:37:52+00:00  652c939+dirty  192 threads
+== --x decisive=1,policy_decisive=0,hunt=0.5  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 286 s, mean length 57 player-turns, 996977 battle line-ups estimated
+  ai+r+h+x wins  34.0%   put out  66.0% (at player-turn 48 on average), first out  33.2%
+  ai+r+h   wins  31.3%   put out  68.7% (at player-turn 49 on average), first out  33.6%
+  ai+r+h   wins  32.4%   put out  67.6% (at player-turn 49 on average), first out  33.2%
+== --x decisive=1,policy_decisive=0,hunt=0.5  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 302 s, mean length 57 player-turns, 992390 battle line-ups estimated
+  ai+r+h+x wins  32.3%   put out  67.7% (at player-turn 49 on average), first out  32.2%
+  ai+r+h+x wins  33.0%   put out  67.0% (at player-turn 49 on average), first out  33.1%
+  ai+r+h   wins  31.7%   put out  68.3% (at player-turn 48 on average), first out  34.7%
+== decisive=1,hunt=0.5, ai+r+x against ai+r, 20000 two-player games
+20000 games, 790 s, mean length 30 player-turns, 543579 battle line-ups estimated
+  ai+r+x   wins  48.6%   put out  51.4% (at player-turn 30 on average), first out  50.0%
+  ai+r     wins  48.7%   put out  51.3% (at player-turn 30 on average), first out  50.0%
+== decisive=1,hunt=0.5, three players
+# 2026-12-13T19:00:53+00:00  652c939+dirty  192 threads
+== --x decisive=1,hunt=0.5  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+6000 games, 418 s, mean length 58 player-turns, 1006247 battle line-ups estimated
+  ai+r+h+x wins  33.5%   put out  66.5% (at player-turn 49 on average), first out  32.9%
+  ai+r+h   wins  31.6%   put out  68.5% (at player-turn 49 on average), first out  33.8%
+  ai+r+h   wins  32.9%   put out  67.1% (at player-turn 49 on average), first out  33.3%
+== --x decisive=1,hunt=0.5  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+6000 games, 520 s, mean length 58 player-turns, 998410 battle line-ups estimated
+  ai+r+h+x wins  33.5%   put out  66.5% (at player-turn 49 on average), first out  32.3%
+  ai+r+h+x wins  32.1%   put out  67.8% (at player-turn 49 on average), first out  33.4%
+  ai+r+h   wins  32.0%   put out  68.0% (at player-turn 49 on average), first out  34.2%
