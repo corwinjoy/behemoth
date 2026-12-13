@@ -1,78 +1,114 @@
-A modern implementation of the Titan board game.
+# Behemoth
 
-## Build
+A modern implementation of the Titan board game: a rules engine, AI
+opponents and a desktop GUI.
 
-    cmake --preset dev        # Debug + sanitizers; or: release
-    cmake --build --preset dev
-    ctest --preset dev
+- **Engine** (`engine/`): the full game for 2 to 6 players, in
+  dependency-free C++20.
+- **AI** (`ai/`): a battle player, and a masterboard player that looks
+  ahead by rollouts judged by a small neural network.
+- **GUI** (`gui/`): a Godot 4 front end with the masterboard, battles, a
+  battle simulator and AI hints.
 
-Needs CMake 3.24+ and a C++20 compiler (GCC, Clang or MSVC).
+## Play
 
-## Battle lab
+On Linux, from a fresh clone:
 
-Set up any battle and watch it, play it, or run it many times:
+    ./build.sh      # builds everything; downloads Godot into gui/.tools if you have none
+    ./run.sh        # starts the game
+
+On Windows, or to do it by hand: [gui/README.md](gui/README.md).
+
+## Build and test
+
+    cmake --preset release        # or: dev (Debug + sanitizers)
+    cmake --build --preset release
+    ctest --preset release
+
+Needs CMake 3.24+ and a C++20 compiler (GCC, Clang or MSVC). This builds
+the libraries, the tests and the command-line tools below into
+`build/release/`.
+
+## Command-line tools
+
+Each prints its options with `--help`.
+
+**`battle_lab`** sets up one battle to watch, play, or run many times. A
+scenario is `<terrain> <left|bottom|right> A[score]: creatures | D[score]:
+creatures | options`; players are `human`, `random`, `fast` or `deep`.
 
     build/release/battle_lab "mountains bottom A[300]: titan lion lion minotaur | D: troll troll ranger | summon=angel reinforce=troll"
     build/release/battle_lab --attacker human "tower bottom A: ogre ogre lion | D: centaur gargoyle"
     build/release/battle_lab --batch 100000 "plains left A: lion lion | D: troll ranger"
 
-A scenario is `<terrain> <left|bottom|right> A[score]: creatures | D[score]: creatures | options`;
-the score sets Titan power. Players are `human`, `random`, `fast` (one-ply AI) or `deep`
-(AI that judges its placements by playing the battle out); `--help` for the rest.
+**`game_sim`** plays whole games between AI players and reports who wins.
 
-To measure a change to the AI, play two versions against each other, every battle both
-ways round on the same dice:
+    build/release/game_sim --players ai,ai,ai --games 1 --verbose        # watch one game
+    build/release/game_sim --players model+r,model,model --games 600     # lookahead against the one-turn planner
+    build/release/game_sim --explain saves/game.behemoth --at 40         # what the AI saw and thought at move 40
 
+| Player | Is |
+|---|---|
+| `random` | moves at random |
+| `ai` | the one-turn planner, battles estimated by playouts |
+| `model` | the same with the fitted battle model: much faster |
+| `+r` | adds lookahead by rollouts |
+| `+h` | sees only what the rules show of other legions |
+| `+x` | has the change under trial (`--x name=value`) |
+
+**`battle_gen`** plays recorded battles many times to make training data
+(below); **`legion_sim`** musters legions without fighting, for sampling
+match-ups (`--help` on each, and DESIGN.md §6.3).
+
+## Changing the AI
+
+To measure a change, play it against the current player (the full rule is
+in [CONTRIBUTING.md](CONTRIBUTING.md)):
+
+    build/release/game_sim --players model+r+x,model+r,model+r --games 3000 --x name=value
     build/release/battle_lab --suite tests/scenarios/sampled.txt --batch 6 --compare --attacker deep --defender fast
 
-## GUI
+## Retraining the models
 
-A Godot 4 front end with the masterboard, battles, and AI opponents: see [gui/README.md](gui/README.md).
+The AI's three fitted models are checked in as generated tables
+(`ai/*_generated.inc`); retraining is only needed after changing how the
+AI plays. Python needs `numpy`, `scikit-learn` and, for the networks,
+`torch`.
 
-## Whole games
-
-    build/release/game_sim --players ai,ai,ai --games 1 --verbose     # watch one game's turns and engagements
-    build/release/game_sim --players ai,random,random --games 200     # who wins, seats rotated
-
-    build/release/game_sim --players model+r,model,model --games 600  # lookahead against the one-turn planner
-
-`ai` is the masterboard AI's one-turn planner with battles estimated by playouts, `model`
-the same with the fitted battle model (much faster), `random` moves at random; battles are
-always played by the battle AI. `+r` adds lookahead by rollouts (DESIGN.md 6.4), `+x` turns
-on an experimental change, for comparing versions.
-
-The lookahead judges positions by a fitted estimate of each player's chance of winning:
-
-    build/release/game_sim --players model,model,model --games 30000 --record train/data/standing.tsv
-    train/.venv/bin/python train/standing_model.py train/data/standing.tsv   # writes ai/standing_generated.inc
-
-Since the network below became the lookahead's judge, the linear estimate is the `+l`
-variant (`model+r+l`). The network reads every legion, lets them attend to one another by
-who can reach whom, and gives each player's chance of winning (DESIGN.md 6.5):
+**Position network** (each player's chance of winning; DESIGN.md §6.5):
 
     build/release/game_sim --players model,model,model --games 100000 --record-net train/data/att
     build/release/game_sim --players model+r,model+r,model+r --games 10000 --rollouts 4 --record-net train/data/att_n1
-    train/.venv/bin/python train/standing_net.py train/data/att train/data/att_n1   # writes ai/standing_net_generated.inc
+    python train/standing_net.py train/data/att train/data/att_n1      # writes ai/standing_net_generated.inc
 
-## Battle-outcome model
+**Linear position estimate** (the `+l` players' judge):
 
-A model that predicts how a battle ends from its setup, fitted to battles
-played by the AI (DESIGN.md 6.3). The pipeline:
+    build/release/game_sim --players model,model,model --games 30000 --record train/data/standing.tsv
+    python train/standing_model.py train/data/standing.tsv             # writes ai/standing_generated.inc
 
-    # 1. Which legions exist: two players muster and split for 12 turns, no fighting
-    build/release/legion_sim --games 20000 --turns 12 --out train/data/legions.tsv
-    # 2. Play match-ups sampled from them, mostly of similar strength, on every terrain (3 minutes)
-    build/release/battle_gen --legions train/data/legions.tsv --matchups 250000 --plays 2 --player fast \
-        --out train/data/battles_fast.tsv
-    # 3. Compare model families (regressions, boosted trees), and the neural network
-    train/.venv/bin/python train/battle_families.py train/data/battles_fast.tsv
-    train/.venv/bin/python train/battle_model.py train/data/battles_fast.tsv
-    # 4. The model the engine uses is fitted to the battles of real games instead:
-    #    record them, play each 8 times, fit, and write ai/battle_net_generated.inc
+**Battle-outcome model** (how a battle ends, from its setup; DESIGN.md §6.3):
+
     build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups.tsv
-    build/release/battle_gen --setups train/data/battles/setups.tsv --plays 8 --player fast \
-        --out train/data/battles/fast8.tsv
-    train/.venv/bin/python train/battle_net.py train/data/battles/fast8.tsv \
-        --epochs 20 --layers 2 --width 64 --products 0 --export 1
+    build/release/battle_gen --setups train/data/battles/setups.tsv --plays 8 --player fast --out train/data/battles/fast8.tsv
+    python train/battle_net.py train/data/battles/fast8.tsv --epochs 20 --layers 2 --width 64 --products 0 --export 1
+                                                                       # writes ai/battle_net_generated.inc
 
-Python needs `numpy`, `scikit-learn` and (for the network only) `torch`.
+## Documentation
+
+| | |
+|---|---|
+| [gui/README.md](gui/README.md) | Installing, building and using the GUI |
+| [docs/AI.md](docs/AI.md) | How the AI plays: the algorithms and where they are |
+| [docs/MASTERBOARD_RESEARCH.md](docs/MASTERBOARD_RESEARCH.md) | Research and plan for multi-legion strategy |
+| [docs/DESIGN.md](docs/DESIGN.md) | Design, plan, and every experiment with its numbers |
+| [docs/rules/RULES.md](docs/rules/RULES.md) | The rules as implemented |
+| [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md) | Saved games and snapshots |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute and how AI changes are measured |
+| [docs/RELEASING.md](docs/RELEASING.md) | Outline for making release binaries |
+
+## Licence
+
+GPL-2.0-only (see [LICENSE](LICENSE)), as is
+[Colossus](https://github.com/cleka/colossus-titan), from which the static
+data and the artwork come. "Titan" is a trademark of its owner; this
+project is not affiliated with it.

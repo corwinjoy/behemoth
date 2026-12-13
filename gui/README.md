@@ -4,14 +4,72 @@ A [Godot 4](https://godotengine.org) front end. The rules engine and the AI
 are compiled into a Godot extension (`extension/`), which the scripts use
 through one class, `Behemoth`; the scripts themselves know no rules.
 
-## Build and run
+## Install, build and run
 
-    # 1. Build the extension (downloads godot-cpp the first time; about a minute)
+On Linux, `./build.sh` then `./run.sh` from the repository root does all
+of this, fetching Godot if there is none. The steps by hand, all run from
+the repository root:
+
+### 1. What you need
+
+- **CMake 3.24+, a C++20 compiler, git and Python 3** (godot-cpp generates
+  its bindings with Python).
+  - Ubuntu: `sudo apt install build-essential cmake git python3`
+  - Windows: Visual Studio 2022 with "Desktop development with C++" (it
+    brings CMake and git), and Python 3 from python.org.
+- **Godot 4.5 or later, the standard build** (not the .NET one), from
+  <https://godotengine.org/download>. It is a single executable: no
+  installer. Either put it on your `PATH` as `godot`, or keep it in
+  `gui/.tools/` (git-ignored) and use its full name below, for example
+  `gui/.tools/Godot_v4.7.2-stable_linux.x86_64`.
+
+No Godot editor work is needed to play; the editor is only for changing
+scenes.
+
+### 2. Build the extension
+
     cmake -S gui/extension -B build/gui -DCMAKE_BUILD_TYPE=Release
-    cmake --build build/gui -j
+    cmake --build build/gui -j --config Release
 
-    # 2. Run (Godot 4.5 or later)
+This compiles the engine, the AI and the glue into
+`gui/bin/behemoth_gd.Linux.so` (`behemoth_gd.Windows.dll` on Windows), where
+`gui/behemoth.gdextension` expects it. The first build downloads godot-cpp
+(branch 4.5) and compiles it, which takes a minute or two; to use a
+checkout of your own, put it in `gui/.tools/godot-cpp` or pass
+`-DGODOT_CPP_DIR=/path/to/godot-cpp`. Rebuild after any change under
+`engine/`, `ai/` or `gui/extension/`.
+
+Always build Release: the AI is many times slower in a Debug build.
+
+On Windows the Visual Studio generator may put the DLL in
+`gui/bin/Release/`; if Godot reports that it cannot find the library, move
+it up into `gui/bin/`. (The GUI is developed on Linux; the Windows build is
+not checked by CI yet.)
+
+### 3. Import the assets (once after cloning)
+
+    godot --headless --path gui --import
+
+Godot keeps its imported copies of the artwork in `gui/.godot/`, which is
+not committed. Opening the project in the editor does the same.
+
+### 4. Run
+
     godot --path gui
+
+To check the build without a window, run the first line under
+[Checks](#checks): it loads the extension and has the AI play a whole game.
+
+### Trouble
+
+| Symptom | Cause |
+|---|---|
+| `Behemoth` class not found, or "Can't open dynamic library" | The extension is not built, or not in `gui/bin/` under the name in `behemoth.gdextension` |
+| Grey squares instead of artwork, "Failed loading resource" | Step 3 was skipped |
+| "GDExtension ... compatibility_minimum" error | Godot older than 4.5 |
+| The AI takes many seconds a move | Debug build of the extension |
+
+## Playing
 
 Pick the number of players and whether to play one seat against the AI,
 watch the AI play itself, or play every seat yourself, then *New game*.
