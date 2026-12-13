@@ -176,6 +176,31 @@ Two separate faults, then:
 Whole games decide which half costs the two to three points; queued for
 the big machine as three trials.
 
+**Big machine, the three in whole games** (13 December; 192 threads,
+binary built from 4c6cb41; the block in BIG_MACHINE.md as written). Two
+players: `ai+r+x` against `ai+r`, 20,000 games, ± 0.35 a share. Three
+players: `tools/trial.sh E011-decisive-hunt-3p "$x" 6000 ai+r+h`, ± 0.6 a
+seat. Raw lines:
+[results/E011-decisive-hunt.log](results/E011-decisive-hunt.log) (all of
+it) and [results/E011-decisive-hunt-3p.log](results/E011-decisive-hunt-3p.log).
+
+| Setting | Two players: +x / plain | Lone +x | Its two plain rivals | The pair of +x | Lone plain |
+|---|---|---|---|---|---|
+| `policy_decisive=1` | 47.5 / 50.1 | 32.0 | 33.1 / 32.9 | 31.8 / 33.2 | 32.9 |
+| `decisive=1,policy_decisive=0,hunt=0.5` | 48.9 / 48.1 | 33.9 | 31.8 / 32.1 | 32.2 / 32.8 | 32.1 |
+| `decisive=1,hunt=0.5` | 48.7 / 48.4 | 33.3 | 32.0 / 32.6 | 33.9 / 32.3 | 31.0 |
+
+The policy's half alone is behind with two players (2.6 under the plain
+seat, over three standard errors of the difference, 0.7) and level with
+three. The root's half with the hunt is level with two players and with
+three (lone +x 33.9, one standard error over a third). Both together are
+level with two players; with three the lone +x is level and the lone
+plain seat is 2.3 under a third, nearly four standard errors (2.5 from an
+even share of about 32.5 once draws are counted).
+These ran on the build before 700726f changed `decisive` at the root
+(that commit arrived while they were running); they are run again on
+that build below.
+
 ## Where `decisive` loses: a first look
 34 two-player midgame positions, the standard player's turn against the
 one with `decisive=1,hunt=0.5`, 400 games a side
