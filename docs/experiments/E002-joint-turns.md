@@ -251,6 +251,37 @@ ones behind (the pair 31.9 / 31.6, each over two standard errors under a
 third; the lone +x 32.2, just under two). The lone +x seat is level from
 two rounds on and does not rise further (33.8, 33.8, 33.6).
 
+**Item 10** — `tools/trial.sh E002-nopairs "joint=1,joint_rounds=3,joint_top=4" 6000 ai+r+h`
+(no pairs: single moves and holds only; ± 0.6 a seat). Raw lines:
+[results/E002-nopairs.log](results/E002-nopairs.log). From here on the
+binary is built from a464e40 (the laptop's E003 code, off by default).
+
+| `joint` | Lone +x | Lone plain | The pair of +x | Changes a decision (one move / held / pair) |
+|---|---|---|---|---|
+| 1 | 34.1 | 30.0 | 33.9 / 33.5 | 0.59 / 0.24 / 0.00 |
+| 2 (item 6, 12,000, ± 0.43) | 33.8 | 31.3 | 33.4 / 32.9 | 0.39 / 0.21 / 0.14 |
+
+Without pairs the result is no worse: the lone plain seat is 3.3 behind
+a third (over five standard errors) against 2.0 with pairs, a difference
+of 1.3, under two standard errors of a difference (0.74); the lone +x
+seat is 0.8 over a third, level.
+
+**Item 11** — `for f in 2 8; do tools/trial.sh E002-finalists "joint=2,joint_rounds=3,joint_top=4,joint_finalists=$f" 6000 ai+r+h; done`
+(the second stage's width; ± 0.6 a seat). Raw lines:
+[results/E002-finalists.log](results/E002-finalists.log).
+
+| `joint_finalists` | Lone +x | Lone plain | The pair of +x | Changes a decision (one move / held / pair) |
+|---|---|---|---|---|
+| 2 | 33.5 | 32.5 | 32.5 / 33.0 | 0.34 / 0.18 / 0.14 |
+| 4 (item 6, 12,000, ± 0.43) | 33.8 | 31.3 | 33.4 / 32.9 | 0.39 / 0.21 / 0.14 |
+| 8 | 34.5 | 30.6 | 33.3 / 33.6 | 0.44 / 0.23 / 0.15 |
+
+The lone plain seat's share falls as the second stage widens (32.5,
+31.3, 30.6): 2 against 8 is 1.9 apart, a little over two standard errors
+of a difference (0.85). With 2 finalists both line-ups are level. With 8
+the lone +x seat is 1.2 over a third, two standard errors, the only run
+in this series where it reaches that; the lone plain seat is 2.7 behind.
+
 ## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
