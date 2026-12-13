@@ -94,6 +94,21 @@ that error is in the judging, not the proposing (E003).
 The queue and the rules for it are in [BIG_MACHINE.md](BIG_MACHINE.md).
 Results go here:
 
-(none yet)
+Big machine: 192 threads, commit 8307bb9; the 200-game speed check took
+12 s. Shares are of games won; the rest are draws.
+
+**Item 1** — `tools/trial.sh E002-big-model "joint=2,joint_rounds=3,joint_top=4" 6000`
+(`model+r`, 16 rollouts; ± 0.6 a seat). Raw lines:
+[results/E002-big-model.log](results/E002-big-model.log).
+
+| Line-up | +x | plain |
+|---|---|---|
+| one +x against two plain, 6,000 games | 33.4 | 31.7 / 32.5 |
+| two +x against one plain, 6,000 games | 32.5 / 32.8 | 32.4 |
+
+Level in both line-ups: no seat is two standard errors from a third. The
+stop rule (+x behind in both) does not apply, so the queue goes on.
+Changes per whole-turn decision: one legion's move 0.41, a legion held
+0.23, two legions' moves 0.15.
 
 ## Verdict
