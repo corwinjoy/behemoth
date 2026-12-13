@@ -209,7 +209,26 @@ this run (32.6 against the third's 31.6), which goes against the seat
 pattern noted under item 6. Changes per decision: one legion's move
 0.46, a legion held 0.25, two legions' moves 0.16.
 
-## Reading so far (13 December; not a verdict)
+**Item 8** — `for t in 2 3 6 8; do tools/trial.sh E002-top "joint=2,joint_rounds=3,joint_top=$t" 6000 ai+r+h; done`
+(how many legions to rank in; 6,000 games a line-up, ± 0.6 a seat). Raw
+lines: [results/E002-top.log](results/E002-top.log). The rows for 4 and
+for no ranking are items 6 and 3, for comparison.
+
+| `joint_top` | Lone +x | Lone plain | The pair of +x | Pairs changed a decision |
+|---|---|---|---|---|
+| 2 | 33.2 | 31.3 | 32.6 / 33.4 | 0.04 |
+| 3 | 32.8 | 30.7 | 33.3 / 33.2 | 0.09 |
+| 4 (item 6, 12,000, ± 0.43) | 33.8 | 31.3 | 33.4 / 32.9 | 0.14 |
+| 6 | 33.4 | 31.3 | 32.7 / 33.5 | 0.21 |
+| 8 | 34.0 | 31.8 | 32.5 / 33.2 | 0.25 |
+| off (item 3, 3,000, ± 0.9) | 33.2 | 32.7 | 32.0 / 32.5 | 0.22 |
+
+Nothing separates 2, 3, 6 and 8 from each other or from 4: in every one
+the lone +x seat is level (the highest, 34.0, is 1.2 standard errors
+over a third) and the lone plain seat is behind a third by 1.5 to 2.6
+(two and a half to over four standard errors), and no two rows differ by
+two standard errors of a difference (0.85). At 2 hardly any pairs are
+chosen (0.04 a decision) and the result is the same. (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):
 
