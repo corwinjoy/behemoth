@@ -72,3 +72,14 @@
   ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
   ai+r     wins  63.2%   put out  36.8% (at player-turn 65 on average), first out   0.0%
 == g40: Red 140 (Cyclops Cyclops): Move to 137; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34; Red 5000 (Gargoyle Minotaur Minotaur Ranger Ranger Ranger): Move to 31; Red: Done moving
+  ai+r     wins  33.7%   put out  66.3% (at player-turn 51 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
+  ai+r     wins  63.7%   put out  36.3% (at player-turn 63 on average), first out   0.0%
+== g40: Red 140 (Cyclops Cyclops): Move to 137; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34; Red 40 (Cyclops Gorgon Gorgon Gorgon Gorgon): Move to 139; Red: Done moving
+  ai+r     wins  28.3%   put out  71.7% (at player-turn 51 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
+  ai+r     wins  69.8%   put out  30.2% (at player-turn 62 on average), first out   0.0%
+== g40: Red 140 (Cyclops Cyclops): Move to 137; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34; Red 108 (Ogre Ogre Ogre Ranger Ranger Troll): Move to 105; Red: Done moving
+  ai+r     wins  27.2%   put out  72.8% (at player-turn 51 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
+  ai+r     wins  71.2%   put out  28.8% (at player-turn 63 on average), first out   0.0%

@@ -79,7 +79,7 @@ laptop, the mover's share of wins):
 | g2 | Angel Griffon Titan to 113 (the planner leaves it) | 54.2 / 44.2 | want | 100% |
 | g19 | The Titan's legion to 39 (the planner: 41) | 36.0 / 44.7 | avoid | 6% |
 | g0 | Two Gargoyles attack Green's six-high Titan legion | 23.8 / 33.4 | avoid | 0% |
-| g40 | none singly: the lookahead ends the movement with four legions unmoved | see below | not yet | |
+| g40 | none singly: the lookahead ends the movement with four legions unmoved. Added to its turn one at a time: Lion Lion Minotaur to 17 gives 35.2, the Minotaur legion to 31 gives 33.7, the other two 28.3 and 27.2, against 30.7 for its turn and 42.7 for the planner's | 42.7 / 30.7 (whole turns) | want, the two that help | 44% |
 
 Forcing one move and letting the lookahead finish the turn does not
 isolate anything where the lookahead is the one at fault (it makes its
@@ -111,9 +111,17 @@ samples; the five of E011 and g0, g19, g2, g43):
 | `ai+r` | 58% | 0 | 6 | 100 | 94 | 6 | 25 |
 | `doubt=2` (every candidate must beat the planner by two errors) | 64% | 50 | 44 | 81 | 31 | 0 | 81 |
 | `stop_doubt=2` (new: only ending the movement must) | 58% | 0 | 6 | 100 | 94 | 6 | 25 |
+| `joint=1,joint_rounds=3,joint_top=4` (E002's whole turns: one decision a turn) | 56% | 31 | 62 | 50 | 25 | 0 | 44 |
+| the same with `decisive=1,policy_decisive=0,hunt=0.5` | 67% | 25 | 75 | 50 | 44 | 94 | 19 |
 
 `doubt=2` mends the positions where the lookahead is wrong and spoils
-those where it is right: a trade, not a fix. `stop_doubt` (new, off by
+those where it is right: a trade, not a fix. The whole-turn player, which
+decides once a turn and so offers nothing twice, is the same trade by
+another road: it stops early at g40 in 1 turn of 16 and does better at
+g0, g19 and 578, but stays nearer the planner's turn and so misses the
+two moves the planner does not make (g2, g43). Those two belong in the
+planner: a Titan's legion worth moving, and a legion brought beside a
+lone Titan. `stop_doubt` (new, off by
 default) is the narrow one: at 3 the standard player's early stops at
 g40 go (all six legions moved, 16 turns of 16), and no labelled position
 changes.
@@ -131,6 +139,6 @@ Queued for the big machine with `doubt` 1.5 and 2.
 
 ## Verdict
 The method works: planner against lookahead, verified at 3,000 games,
-gives labelled positions at about one in ten mined (4 labelled of 42,
-g40 to come). The benchmark is nine positions. Mining at scale is the
+gives labelled positions at about one in eight mined (5 labelled of
+42). The benchmark is ten positions. Mining at scale is the
 big machine's.
