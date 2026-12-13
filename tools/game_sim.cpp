@@ -639,11 +639,12 @@ int main(int argc, char** argv) {
     const auto start = std::chrono::steady_clock::now();
     const auto work = [&] {
         for (long g; (g = next_game.fetch_add(1)) < games;) {
-            // Seat k is played by entry (k + g) % n of the list.
+            // Seat k is played by entry (k + g) % n of the list; from a position (--from), by entry k: its seats are not alike.
+            const long turn_about = from.empty() ? g : 0;
             std::vector<Seat> seats(static_cast<std::size_t>(n));
             for (int k = 0; k < n; ++k) {
                 Seat& seat = seats[static_cast<std::size_t>(k)];
-                seat.type = types[static_cast<std::size_t>((k + g) % n)];
+                seat.type = types[static_cast<std::size_t>((k + turn_about) % n)];
                 const bool x = seat.type.find("+x") != std::string::npos;
                 MasterAiConfig config = x ? trial : base;
                 if (seat.type.find("+r") != std::string::npos) {
@@ -736,7 +737,7 @@ int main(int argc, char** argv) {
                 for (int p = 0; p < s.player_count; ++p)
                     if (!s.players[p].alive && out_at[p] < 0) {
                         out_at[p] = s.turn;
-                        const auto e = static_cast<std::size_t>((p + g) % n);
+                        const auto e = static_cast<std::size_t>((p + turn_about) % n);
                         ++out[e], out_turns[e] += s.turn;
                         if (outs++ == 0) ++first_out[e];
                         if (s.turn == titan_attacked[p]) ++out_attacking[e];
@@ -907,7 +908,7 @@ int main(int argc, char** argv) {
             note_out();
             if (s.stage != Stage::Over) ++unfinished;
             else if (s.winner < 0) ++draws;
-            else ++wins[static_cast<std::size_t>((s.winner + g) % n)];
+            else ++wins[static_cast<std::size_t>((s.winner + turn_about) % n)];
             if (verbose) print_turn(s), std::printf("winner: %d\n", s.winner);
             if (pos_file && s.stage == Stage::Over && s.winner >= 0) {
                 for (PositionRow& p : positions) p.winner = static_cast<std::uint8_t>(s.winner);

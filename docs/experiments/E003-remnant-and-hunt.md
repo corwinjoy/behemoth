@@ -20,6 +20,15 @@ or two, and costs minutes.
 
 ## Findings
 
+> **Correction, 13 December.** Findings 1 to 3 below were measured with a
+> fault in `--from`: the seats took turns at the players from game to
+> game, as they should only in games from the start, so each line mixed
+> Red's games with Blue's and everything came out near even. **Their
+> numbers mean nothing** and are being measured again (fixed in the
+> commit after a1e5e8a; a position with Red cut down to its Titan's
+> legion now gives Red 0% and Blue 99%). Finding 4, read off the game
+> record, stands.
+
 **1. Between two AIs the attack costs nothing.** From
 `tests/positions/ethan1/behind-1150` (Red to move, roll 3), Red's share
 of 2,000 games (± 1.1), `ai+r` in both seats:

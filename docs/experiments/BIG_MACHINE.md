@@ -81,6 +81,14 @@ line-up.
 
 ### First, before anything else in the queue: E011, the position benchmark
 
+**Any `--from` or `position_study.py` result made with a build before
+13 December's fix is void** (the seats took turns at the players from
+game to game, so every position came out even): stop such a run, delete
+its log, and start again after pulling. Check the build first:
+
+    grep -v "^legion Red \(110\|41\|127\|106\|7\|28\|9\):" tests/positions/ethan1/behind-1279.behemoth > /tmp/lone.behemoth
+    build/release/game_sim --players ai+r,ai+r --from /tmp/lone.behemoth --games 200 | grep wins     # first line (Red) near 0%, second (Blue) near 100%
+
 `git pull` and rebuild. Each position from the game against a person is
 played out to the end after the turn the person played and after the
 AI's own, and the mover's share of wins compared
