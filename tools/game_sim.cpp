@@ -71,7 +71,7 @@ void print_turn(const GameState& s) {
 // What the lookahead player makes of a position saved by the GUI: in the
 // movement phase every candidate move with the planner's score and how its
 // rollouts came out against the planner's own choice; otherwise its choice.
-int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at, const MasterAiConfig& trial) {
+int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at, const MasterAiConfig& trial, const std::string& first = {}) {
     // A game as text (engine/state_text.h: a snapshot or a saved game), or an old snapshot: the state as it lay in memory.
     GameState s;
     std::vector<LegionTracker> known;  // from a game record: what each player has seen
@@ -81,6 +81,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         for (std::size_t n; (n = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, n);
         std::fclose(f);
     }
+    while (!bytes.empty() && bytes[0] == '#') bytes.erase(0, bytes.find('\n') + 1);  // a mined position's notes
     if (bytes.rfind("behemoth", 0) == 0) {
         const std::string error = from_text(bytes, s);
         if (!error.empty()) {
@@ -125,6 +126,19 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         }
     } else if (bytes.size() == sizeof s) {
         std::memcpy(static_cast<void*>(&s), bytes.data(), sizeof s);
+    }
+    // --first: these moves made before the decision explained.
+    for (std::size_t i = 0; i < first.size();) {
+        const std::size_t end = std::min(first.find(';', i), first.size());
+        std::string line = first.substr(i, end - i);
+        line.erase(0, line.find_first_not_of(' '));
+        i = end + 1;
+        GameAction a;
+        if (!find_action(s, line, a)) {
+            std::fprintf(stderr, "game_sim: --first: cannot be made here: %s\n", line.c_str());
+            return 2;
+        }
+        apply(s, a);
     }
     if (bytes.rfind("behemoth", 0) != 0 && (bytes.size() != sizeof s || s.player_count < 2 || s.player_count > kMaxPlayers)) {
         std::fprintf(stderr, "game_sim: %s is neither a game as text nor a snapshot from this build\n", path.c_str());
@@ -568,6 +582,7 @@ int main(int argc, char** argv) {
                 if (key == "titan_keeps") { trial.titan_keeps = static_cast<int>(v); continue; }
                 if (key == "redraw") { trial.redraw = v != 0; continue; }
                 if (key == "race") { trial.race = v; continue; }
+                if (key == "stop_doubt") { trial.stop_doubt = v; continue; }
                 if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
                 if (key == "battle_healthy") { trial.battle.weights.healthy = v; continue; }
                 if (key == "battle_threat") { trial.battle.weights.threat = v; continue; }
@@ -607,7 +622,7 @@ int main(int argc, char** argv) {
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
-    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial);
+    if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
     const auto model = std::make_shared<BattleEstimator>(0);
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));

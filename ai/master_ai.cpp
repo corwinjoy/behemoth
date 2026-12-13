@@ -307,7 +307,8 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
     const bool attacks = s.stage == Stage::Move && config_.attack_battle > 0;
     if (attacks) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
     std::vector<char> wary;
-    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a));
+    // 2: ending the movement with moves the planner would make still unmade (stop_doubt).
+    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a) ? 1 : a.kind == GameAction::DoneMoving && config_.stop_doubt > 0 && &a != &candidates.front() ? 2 : 0);
     const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr, &wary);
     if (attacks) played_turn_ = -1;
     return candidates[best];
@@ -366,8 +367,8 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     };
     std::size_t first = 0;
     if (wary)
-        while (first + 1 < afters.size() && (*wary)[first]) ++first;
-    if (wary && (*wary)[first]) first = 0;  // nothing but such attacks
+        while (first + 1 < afters.size() && (*wary)[first] == 1) ++first;
+    if (wary && (*wary)[first] == 1) first = 0;  // nothing but such attacks
     run(afters[first], planner, [](int) { return false; });
     std::size_t best = first;
     double best_gain = 0;
@@ -386,7 +387,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = wary && (*wary)[c] ? config_.titan_doubt : config_.doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : config_.stop_doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {

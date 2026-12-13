@@ -63,5 +63,74 @@ the eight to be chance; the big machine verifies at 3,000 games.
 Queued in [BIG_MACHINE.md](BIG_MACHINE.md): 2,000 games mined, 2,000
 games a side.
 
+## Verified and labelled (13 December)
+The big machine played both turns of each find out again, 3,000 games a
+side ([results/E012-verify-planner.log](results/E012-verify-planner.log)):
+g43 +21.4, g40 −12.0, g2 +10.2, g0 −9.0, g19 −7.0, g5 +6.8, g36 +4.5,
+g1 +1.0 (± 1.2; + is the lookahead's turn better). Seven of eight are
+real; g1 was chance.
+
+The deciding move, by forcing it and playing on (600 games, ± 2;
+laptop, the mover's share of wins):
+
+| Position | Deciding move | With / without | Label | Standard player makes the right turn |
+|---|---|---|---|---|
+| g43 | Centaur Centaur Lion Lion to 34, beside the lone Angel and Titan | 53.2 / 40.8 | want | 94% |
+| g2 | Angel Griffon Titan to 113 (the planner leaves it) | 54.2 / 44.2 | want | 100% |
+| g19 | The Titan's legion to 39 (the planner: 41) | 36.0 / 44.7 | avoid | 6% |
+| g0 | Two Gargoyles attack Green's six-high Titan legion | 23.8 / 33.4 | avoid | 0% |
+| g40 | none singly: the lookahead ends the movement with four legions unmoved | see below | not yet | |
+
+Forcing one move and letting the lookahead finish the turn does not
+isolate anything where the lookahead is the one at fault (it makes its
+mistake anyway); those were found by forcing the whole of the planner's
+turn with one move changed.
+
+## What the lookahead's mistakes are
+Two of the three are the same thing: **a candidate that is offered again
+at every step of the turn and has only to beat the planner's turn by one
+standard error once.**
+
+- **g40, ending the movement.** `game_sim --explain ... --first "the two
+  moves made"` shows it chosen at +91 ± 75 thousandths over the planner's
+  turn. The standard player stops with three legions or fewer moved, of
+  six, in 8 turns of 16.
+- **g0, a hopeless attack.** The estimate gives the Gargoyles no chance
+  (attacker wins 0.00) and the planner scores it −43.5, but in rollouts
+  its gain is +18 ± 26, −15 ± 55: a battle sets the dice of the rollout
+  apart from the planner's, so the pairing is lost and the error is ten
+  times a quiet move's (± 4). Offered three times a turn, it gets through.
+- g19 is not that: a different land for the Titan's legion, chosen on a
+  small paired gain.
+
+Trial settings, on the nine labelled positions (`tools/bench.py`, 16
+samples; the five of E011 and g0, g19, g2, g43):
+
+| Player | Score | g0 | g19 | g2 | g43 | 499 | 578 |
+|---|---|---|---|---|---|---|---|
+| `ai+r` | 58% | 0 | 6 | 100 | 94 | 6 | 25 |
+| `doubt=2` (every candidate must beat the planner by two errors) | 64% | 50 | 44 | 81 | 31 | 0 | 81 |
+| `stop_doubt=2` (new: only ending the movement must) | 58% | 0 | 6 | 100 | 94 | 6 | 25 |
+
+`doubt=2` mends the positions where the lookahead is wrong and spoils
+those where it is right: a trade, not a fix. `stop_doubt` (new, off by
+default) is the narrow one: at 3 the standard player's early stops at
+g40 go (all six legions moved, 16 turns of 16), and no labelled position
+changes.
+
+In whole games (laptop, `ai+r`, 1,500 games a line-up, ± 1.2;
+even is 32.5):
+
+| Setting | Lone +x | Lone plain |
+|---|---|---|
+| `stop_doubt=3` | 29.4 | 32.9 |
+| `stop_doubt=2` | 32.0 | 30.2 |
+
+Behind at 3, level to a little ahead at 2: not settled at this size.
+Queued for the big machine with `doubt` 1.5 and 2.
+
 ## Verdict
-None yet.
+The method works: planner against lookahead, verified at 3,000 games,
+gives labelled positions at about one in ten mined (4 labelled of 42,
+g40 to come). The benchmark is nine positions. Mining at scale is the
+big machine's.

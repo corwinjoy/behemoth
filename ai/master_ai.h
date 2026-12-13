@@ -132,6 +132,8 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
+    double stop_doubt = 0;     // > 0: the same for ending the movement while the planner would still move (E012: it is
+                               // offered at every step of a turn, so at 1 it gets through by luck). Not yet measured
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured

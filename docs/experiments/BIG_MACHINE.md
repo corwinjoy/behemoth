@@ -232,6 +232,19 @@ Titans in exposure and in the hunt). It scores 95% on the five benchmark
 positions against 65% for the standard player; level in 2,000 two-player
 games on the laptop.
 
+### E012 — how sure the lookahead must be ([E012-mined-positions.md](E012-mined-positions.md))
+
+```sh
+for x in stop_doubt=1.5 stop_doubt=2 stop_doubt=2.5 doubt=1.5 doubt=2; do
+  tools/trial.sh E012-doubt "$x" 6000 ai+r+h
+done
+```
+
+Two mined positions show the lookahead overruling the planner by luck:
+ending the movement, and a hopeless attack, each offered at every step
+of a turn. `stop_doubt` asks more only of ending the movement; `doubt`
+of every candidate. Trials now stop early when behind.
+
 ### E012 — positions mined from self-play ([E012-mined-positions.md](E012-mined-positions.md))
 
 First, verify the laptop's eight finds (their two noted turns played out again):

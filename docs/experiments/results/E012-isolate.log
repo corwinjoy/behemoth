@@ -1,0 +1,74 @@
+== g40: Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 28
+  ai+r     wins  33.2%   put out  66.8% (at player-turn 50 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
+  ai+r     wins  65.5%   put out  34.5% (at player-turn 62 on average), first out   0.0%
+== g40: Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34
+  ai+r     wins  31.8%   put out  68.2% (at player-turn 51 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
+  ai+r     wins  66.0%   put out  34.0% (at player-turn 62 on average), first out   0.0%
+== g40: Red 5000 (Gargoyle Minotaur Minotaur Ranger Ranger Ranger): Move to 31
+== g0: Red 41 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 1
+  ai+r     wins  25.5%   put out  74.5% (at player-turn 54 on average), first out   2.0%
+  ai+r     wins   8.5%   put out  91.5% (at player-turn 34 on average), first out  87.7%
+  ai+r     wins  63.8%   put out  36.2% (at player-turn 46 on average), first out  10.3%
+== g0: Red 41 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 3
+  ai+r     wins  24.3%   put out  75.7% (at player-turn 55 on average), first out   4.0%
+  ai+r     wins  15.8%   put out  84.2% (at player-turn 37 on average), first out  74.3%
+  ai+r     wins  57.3%   put out  42.7% (at player-turn 43 on average), first out  21.7%
+== g0: Red 30 (Gargoyle Gargoyle): Move to 36, attacking from the right
+  ai+r     wins  23.7%   put out  76.3% (at player-turn 55 on average), first out   3.7%
+  ai+r     wins  12.7%   put out  87.3% (at player-turn 36 on average), first out  80.3%
+  ai+r     wins  61.3%   put out  38.7% (at player-turn 46 on average), first out  16.0%
+== g19: Green 34 (Cyclops Ranger Ranger Titan Warlock): Move to 41
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 35 on average), first out 100.0%
+  ai+r     wins  51.0%   put out  49.0% (at player-turn 56 on average), first out   0.0%
+  ai+r     wins  44.7%   put out  55.3% (at player-turn 59 on average), first out   0.0%
+== g19: Green 34 (Cyclops Ranger Ranger Titan Warlock): Move to 39
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 35 on average), first out 100.0%
+  ai+r     wins  56.3%   put out  43.7% (at player-turn 50 on average), first out   0.0%
+  ai+r     wins  36.0%   put out  64.0% (at player-turn 50 on average), first out   0.0%
+== g43: Red 35 (Angel Titan): Move to 40
+  ai+r     wins  39.0%   put out  61.0% (at player-turn 56 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 44 on average), first out 100.0%
+  ai+r     wins  56.7%   put out  43.3% (at player-turn 64 on average), first out   0.0%
+== g43: Red 129 (Centaur Centaur Lion Lion): Move to 34
+  ai+r     wins  53.2%   put out  46.8% (at player-turn 66 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 44 on average), first out 100.0%
+  ai+r     wins  45.0%   put out  55.0% (at player-turn 66 on average), first out   0.0%
+== g43: Red 129 (Centaur Centaur Lion Lion): Move to 124
+  ai+r     wins  40.8%   put out  59.2% (at player-turn 56 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 44 on average), first out 100.0%
+  ai+r     wins  56.5%   put out  43.5% (at player-turn 65 on average), first out   0.0%
+== g2: Green 38 (Centaur Centaur Cyclops Lion Lion): Move to 1
+  ai+r     wins  35.8%   put out  64.2% (at player-turn 65 on average), first out  33.7%
+  ai+r     wins   8.2%   put out  91.8% (at player-turn 63 on average), first out  36.8%
+  ai+r     wins  54.5%   put out  45.5% (at player-turn 57 on average), first out  29.5%
+== g2: Green 38 (Centaur Centaur Cyclops Lion Lion): Move to 133
+  ai+r     wins  37.8%   put out  62.2% (at player-turn 64 on average), first out  36.7%
+  ai+r     wins   8.0%   put out  92.0% (at player-turn 64 on average), first out  32.2%
+  ai+r     wins  51.7%   put out  48.3% (at player-turn 58 on average), first out  31.2%
+== g2: Green 118 (Angel Griffon Titan): Move to 113
+  ai+r     wins  39.0%   put out  61.0% (at player-turn 63 on average), first out  33.5%
+  ai+r     wins   8.5%   put out  91.5% (at player-turn 64 on average), first out  34.2%
+  ai+r     wins  50.7%   put out  49.3% (at player-turn 58 on average), first out  32.3%
+== g2: Green 103 (Angel Angel Behemoth Cyclops Troll Troll): Move to 8; Green 38 (Centaur Centaur Cyclops Lion Lion): Move to 1; Green 5 (Cyclops Cyclops): Move to 102; Green 40 (Cyclops Gargoyle Gargoyle): Move to 137; Green 118 
+  ai+r     wins  36.8%   put out  63.2% (at player-turn 64 on average), first out  31.5%
+  ai+r     wins   6.5%   put out  93.5% (at player-turn 64 on average), first out  40.0%
+  ai+r     wins  54.2%   put out  45.8% (at player-turn 59 on average), first out  28.5%
+== g2: Green 103 (Angel Angel Behemoth Cyclops Troll Troll): Move to 8; Green 38 (Centaur Centaur Cyclops Lion Lion): Move to 1; Green 5 (Cyclops Cyclops): Move to 102; Green 40 (Cyclops Gargoyle Gargoyle): Move to 137; Green: Don
+  ai+r     wins  42.3%   put out  57.7% (at player-turn 65 on average), first out  30.3%
+  ai+r     wins  10.8%   put out  89.2% (at player-turn 65 on average), first out  30.2%
+  ai+r     wins  44.2%   put out  55.8% (at player-turn 57 on average), first out  39.5%
+== g0: Red 129 (Cyclops Cyclops Gorgon Gorgon Titan Warlock): Move to 31; Red 41 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 1; Red 30 (Gargoyle Gargoyle): Move to 36, attacking from the right; Red: Done moving
+  ai+r     wins  23.8%   put out  76.2% (at player-turn 54 on average), first out   0.7%
+  ai+r     wins   6.8%   put out  93.2% (at player-turn 35 on average), first out  88.2%
+  ai+r     wins  67.2%   put out  32.8% (at player-turn 43 on average), first out  11.2%
+== g0: Red 129 (Cyclops Cyclops Gorgon Gorgon Titan Warlock): Move to 31; Red 41 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 3; Red: Done moving
+  ai+r     wins  32.5%   put out  67.5% (at player-turn 54 on average), first out   2.2%
+  ai+r     wins  25.3%   put out  74.7% (at player-turn 38 on average), first out  59.7%
+  ai+r     wins  38.5%   put out  61.5% (at player-turn 39 on average), first out  38.2%
+== g40: Red 140 (Cyclops Cyclops): Move to 137; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34; Red 3000 (Lion Lion Minotaur): Move to 17; Red: Done moving
+  ai+r     wins  35.2%   put out  64.8% (at player-turn 53 on average), first out   0.0%
+  ai+r     wins   0.0%   put out 100.0% (at player-turn 41 on average), first out 100.0%
+  ai+r     wins  63.2%   put out  36.8% (at player-turn 65 on average), first out   0.0%
+== g40: Red 140 (Cyclops Cyclops): Move to 137; Red 31 (Ranger Ranger Ranger Troll Troll Troll): Move to 34; Red 5000 (Gargoyle Minotaur Minotaur Ranger Ranger Ranger): Move to 31; Red: Done moving
