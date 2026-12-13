@@ -1,5 +1,5 @@
 # E002 — Whole-turn candidates
-Status: running      Date: 2026-12-12
+Status: verdict in     Date: 2026-12-12
 
 ## Question
 Does the lookahead choose better when it decides a whole movement phase
@@ -312,3 +312,39 @@ again with four times the games and another seed, and each part taken
 out in turn.
 
 ## Verdict
+
+Written 13 December, after items 6 to 11. Item 5 (`--strong`) is still
+to run.
+
+An even seat among three is about 32.5, not a third: 2.4% of games are
+drawn, and the all-plain control in E013 (`ai+r+h`, 6,000 games) gave
+33.4 / 32.4 / 31.7. Against that:
+
+| Form | Lone +x | Lone plain | Games a line-up |
+|---|---|---|---|
+| `joint=2,joint_rounds=3,joint_top=4` | 33.8 (+1.3) | 31.3 (−1.2) | 12,000 (± 0.43) |
+| the same, 64 rollouts, 4 turns | 33.5 (+1.0) | 30.7 (−1.8) | 8,000 (± 0.53) |
+| `joint=1,joint_rounds=3,joint_top=4` (no pairs) | 34.1 (+1.6) | 30.0 (−2.5) | 6,000 (± 0.6) |
+| `joint=2,...,joint_finalists=8` | 34.5 (+2.0) | 30.6 (−1.9) | 6,000 (± 0.6) |
+
+- **A small gain that holds: one to two points a seat**, in both
+  line-ups once the even share is put at 32.5 (the "lopsided" reading
+  above measured against a third). It needs the rounds (one round is
+  behind) and the ranking of legions (without it, level).
+- **The pairs add nothing.** Without them (`joint=1`) the result is as
+  good or better, and at `joint_top=2`, where hardly a pair is chosen,
+  the same. The gain is from holding a legion and from choosing the turn
+  whole over a few rounds, not from two legions moving together. The
+  question this experiment asked (joint moves the planner would not make
+  singly) is answered no, for pairs found this way.
+- **It costs nothing in time**: 255 to 260 s for 6,000 games against 283
+  s for a plain trial on the same machine.
+- **It does not mend what E001 found** (the Titan still attacks the
+  bait at move 1150), nor is it a trap: those need the judging changed
+  (E003, E011), not the candidates.
+
+**Kept as a candidate, not yet on by default**: `joint=1,joint_rounds=3,
+joint_top=4`. Before it is turned on: the no-pairs form once more at
+12,000 games with another seed, in two-player games (never tried), and
+on the benchmark (`tools/bench.py`). The pair code can go once that
+form is on.

@@ -133,6 +133,17 @@ games in two and a half minutes:
 | 10 | `tools/trial.sh E002-nopairs "joint=1,joint_rounds=3,joint_top=4" 6000 ai+r+h` | Are the pairs worth anything, or is it the ranked single moves and the holds |
 | 11 | `for f in 2 8; do tools/trial.sh E002-finalists "joint=2,joint_rounds=3,joint_top=4,joint_finalists=$f" 6000 ai+r+h; done` | The second stage's width |
 
+**Item 17** — the form E002's verdict keeps, once more before it is
+turned on (no pairs; about 20 minutes):
+
+    tools/trial.sh E002-keep "joint=1,joint_rounds=3,joint_top=4" 12000 ai+r+h --seed 3
+    build/release/game_sim --players ai+r+h+x,ai+r+h --x joint=1,joint_rounds=3,joint_top=4 --games 20000
+    tools/trial.sh E002-keep-decisive "joint=1,joint_rounds=3,joint_top=4,decisive=1,policy_decisive=0,hunt=0.5" 12000 ai+r+h --seed 3
+
+The second (two players) goes into `results/E002-keep.log` by hand. The
+third is the whole-turn form with the root's half of `decisive` and the
+hunt (E011's best candidate), to see whether the two gains add.
+
 ### E003 — the Titan's own keeping, and the hunt ([E003-remnant-and-hunt.md](E003-remnant-and-hunt.md))
 
 After items 6 to 11 (minutes each). `git pull` and rebuild first: these
