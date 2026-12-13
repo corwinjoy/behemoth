@@ -559,7 +559,7 @@ int main(int argc, char** argv) {
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
                 double* field = key == "points" ? &trial.points : key == "line" ? &trial.line : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "split_safe" ? &trial.split_safe : key == "split_six" ? &trial.split_six : key == "policy_decisive" ? &trial.policy_decisive : key == "hunt" ? &trial.hunt : key == "decisive" ? &trial.decisive : key == "prospect" ? &trial.prospect : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
+                                : key == "split_safe" ? &trial.split_safe : key == "split_six" ? &trial.split_six : key == "policy_decisive" ? &trial.policy_decisive : key == "hunt" ? &trial.hunt : key == "ground" ? &trial.ground : key == "support" ? &trial.support : key == "decisive" ? &trial.decisive : key == "prospect" ? &trial.prospect : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
                 if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
                 if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
                 if (key == "bold") { trial.bold = v; continue; }

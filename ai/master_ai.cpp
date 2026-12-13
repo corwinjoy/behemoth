@@ -870,6 +870,83 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         }
         return credit;
     };
+    // Where each roll carries a legion from a land, asked for once (ground, support).
+    LandMask from[kLandCount][6];
+    bool from_known[kLandCount] = {};
+    const auto entered = [&](int land) -> const LandMask* {
+        const std::size_t i = idx(land);
+        if (!from_known[i]) {
+            from_known[i] = true;
+            for (int roll = 1; roll <= 6; ++roll) from[i][roll - 1] = lands_entered(land, roll, foes);
+        }
+        return from[i];
+    };
+    const auto prepare = [&](int legion) {
+        if (known[legion]) return;
+        known[legion] = true;
+        my_worth[legion] = worth(s, s.legions[legion]);
+        std::fill(recruits[legion], recruits[legion] + kTerrainCount, std::int8_t{-2});
+    };
+    // Ground (E006): what standing in `land` is worth for next turn's muster - the best recruit the
+    // legion could move to on each roll from there, averaged. `taller`: it musters this turn first.
+    // ponytail: the recruit is the best for the legion as it is now, not as this turn's muster leaves
+    // it; my own legions in the way and the enemy's moves before then are not looked at.
+    const auto ground = [&](int legion, int land, bool taller) {
+        const Legion& l = s.legions[legion];
+        if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return 0.0;
+        const LandMask* in = entered(land);
+        double sum = 0;
+        for (int roll = 0; roll < 6; ++roll) {
+            double best = 0;
+            for (std::size_t i = 0; i < kLandCount; ++i) {
+                if (!in[roll][i] || foes[i]) continue;
+                const Terrain t = kLands[i].terrain;
+                std::int8_t& r = recruits[legion][static_cast<int>(t)];
+                if (r == -2) r = static_cast<std::int8_t>(best_recruit(s, l, t));
+                if (r >= 0) best = std::max(best, worth(r, 0));
+            }
+            sum += best;
+        }
+        return config_.ground * sum / 6;
+    };
+    // Support (E004): a legion one of my others can reach is dearer to attack - whoever takes it
+    // stands there weakened. cover: the share of rolls that carry a legion from `a` onto `b`.
+    // ponytail: the others are taken where they stand now, moved or not; cover from several adds
+    // up, capped at all of the risk; "can avenge" is only being no weaker than what it covers.
+    const auto cover = [&](int a, int b) {
+        const LandMask* in = entered(a);
+        int rolls = 0;
+        for (int roll = 0; roll < 6; ++roll) rolls += in[roll][idx(b)];
+        return rolls / 6.0;
+    };
+    const auto weight = [&](int helper, int helped) {
+        prepare(helper), prepare(helped);
+        return std::min(1.0, my_worth[helper] / std::max(1.0, my_worth[helped]));
+    };
+    // The share of its risk `legion` keeps in `land`, with my others in reach of it.
+    const auto shield = [&](int legion, int land) {
+        if (config_.support <= 0) return 1.0;
+        double covered = 0;
+        for (int b = 0; b < kMaxLegions; ++b)
+            if (b != legion && s.legions[b].owner == me && s.legions[b].land != land) covered += weight(b, legion) * cover(s.legions[b].land, land);
+        return 1 - std::min(1.0, config_.support * covered);
+    };
+    // What my others' risk falls by when `legion` stands in `land` and not where it is.
+    double alone[kMaxLegions];  // each legion's risk where it stands, with no support
+    bool alone_known[kMaxLegions] = {};
+    const auto lends = [&](int legion, int land) {
+        double sum = 0;
+        if (config_.support <= 0) return sum;
+        for (int b = 0; b < kMaxLegions; ++b) {
+            const Legion& o = s.legions[b];
+            if (b == legion || o.owner != me || o.land == land) continue;
+            const double more = cover(land, o.land) - cover(s.legions[legion].land, o.land);
+            if (more == 0) continue;
+            if (!alone_known[b]) prepare(b), alone[b] = risk(o, my_worth[b], my_worth[b], o.land), alone_known[b] = true;
+            sum += weight(legion, b) * more * alone[b];
+        }
+        return config_.caution * std::min(1.0, config_.support) * sum;
+    };
     struct Scored {
         double value;
         GameAction a;
@@ -888,15 +965,11 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
-        if (!known[a.legion]) {
-            known[a.legion] = true;
-            my_worth[a.legion] = worth(s, l);
-            std::fill(recruits[a.legion], recruits[a.legion] + kTerrainCount, std::int8_t{-2});
-        }
+        prepare(a.legion);
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
-            stay_risk[a.legion] = risk(l, mine, mine, l.land);
-            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land);
+            stay_risk[a.legion] = risk(l, mine, mine, l.land) * shield(a.legion, l.land);
+            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -908,8 +981,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
-            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
-            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land);
+            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land) * shield(a.legion, a.land);
+            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0) + lends(a.legion, a.land);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -922,19 +995,19 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 // A short legion with a muster ahead of it is worth more dead than its creatures are.
                 const double growth = d.height() < kMaxLegion ? config_.prospect * ladder(d) : 0;
                 if (flees) {
-                    const double r = risk(l, mine, mine, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + growth + recruit_worth - config_.caution * r;
+                    const double r = risk(l, mine, mine, a.land) * shield(a.legion, a.land);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + growth + recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0) + lends(a.legion, a.land);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
-                    const double r = left > 0 ? risk(l, left, left, a.land) : 0;
+                    const double r = left > 0 ? risk(l, left, left, a.land) * shield(a.legion, a.land) : 0;
                     const double kept = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion));
                     value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
-                    value += e.attacker_wins * (recruit_worth - config_.caution * r + growth);
+                    value += e.attacker_wins * (recruit_worth - config_.caution * r + growth + ground(a.legion, a.land, recruit >= 0) + lends(a.legion, a.land));
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;

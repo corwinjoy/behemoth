@@ -84,6 +84,10 @@ struct MasterAiConfig {
     bool imagined = false;     // set for the rollout policy. Its `decisive` takes a Titan's death at its chance, as the real player's
                                // rollouts in effect do (578); the root's squares it, a long shot being worth less than its chance (g14)
     double policy_decisive = -1;  // >= 0 (E011): `decisive` for the rollout policy, apart from the root's
+    double ground = 0;         // > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
+                               // the best recruit each roll would carry the legion to, averaged over the rolls
+    double support = 0;        // > 0 (E004): a legion my others can reach is dearer to attack: its risk falls by this times
+                               // the share of rolls that carry them onto it, and a move is credited with the risk it takes off others
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
