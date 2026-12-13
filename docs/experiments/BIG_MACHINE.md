@@ -79,6 +79,22 @@ line-up.
 
 ## Queue
 
+### First, before anything else in the queue: E011, the position benchmark
+
+`git pull` and rebuild. Each position from the game against a person is
+played out to the end after the turn the person played and after the
+AI's own, and the mover's share of wins compared
+(`tools/position_study.py --help` is its heading). The laptop does 400
+games a side; this is the deep pass that decides which turns go into the
+benchmark as known right.
+
+    tools/position_study.py 5000 -- tests/positions/ethan1/*.behemoth | tee docs/experiments/results/E011-positions-5000.log
+    tools/position_study.py 2500 --rollouts 64 --horizon 4 -- tests/positions/ethan1/*.behemoth | tee docs/experiments/results/E011-positions-64.log
+
+Commit each log when it is done (one line a position; nothing else to
+write up). If the first takes over an hour, say so in the commit message
+and still run the second.
+
 Take them in order. Each line is one `tools/trial.sh` call, both
 line-ups. Times are guesses for 16 threads; scale by your core count.
 

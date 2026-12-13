@@ -464,6 +464,7 @@ int main(int argc, char** argv) {
     bool hold_estimate = false;  // battle estimates: the defender may stand back and wait (the GUI's have it)
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
+    bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
     std::string from, first_moves;  // --from: every game starts at this position; --first: after these moves of it ("a; b")
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
@@ -508,6 +509,7 @@ int main(int argc, char** argv) {
         else if (arg == "--review-out") review_out = next();
         else if (arg == "--from") from = next();
         else if (arg == "--first") first_moves = next();
+        else if (arg == "--show-turn") show_turn = true;
         else if (arg == "--at") at = std::atoi(next().c_str());
         else if (arg == "--hold-estimate") hold_estimate = true;
         else if (arg == "--dump-titan-deaths") dump_titan = next();
@@ -585,6 +587,7 @@ int main(int argc, char** argv) {
                                  "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
                                  "                    by two standard errors, and the one at move --at, written to DIR as positions; --x sets the lookahead player)\n"
                                  "                [--from FILE.behemoth [--first \"MOVE; MOVE\"]]  (every game starts at this position, after these moves of it)\n"
+                "                [--show-turn]  (with --from: each game is the movement phase in hand alone, printed as a game record has it)\n"
                 "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
@@ -703,6 +706,7 @@ int main(int argc, char** argv) {
                 }
             }
             std::vector<GameAction> actions;
+            std::string turn_shown;  // --show-turn
             // What each player did on its first turn.
             struct First {
                 int split = -1, roll1 = 0, mulligan = 0, roll = 0, tele = 0, tele_land = 0, tele_terrain = -1;
@@ -844,6 +848,16 @@ int main(int argc, char** argv) {
                     if (a.kind == GameAction::Muster) f.muster[s.legions[a.legion].count(Creature::Titan) ? 0 : 1] = a.value;
                 }
                 const Stage was = s.stage;
+                if (show_turn) {
+                    if (s.stage != Stage::Move) {
+                        std::printf("turn: %s\n", turn_shown.c_str());
+                        break;
+                    }
+                    legal_actions(s, actions);
+                    const std::vector<std::string> lines = action_lines(s, actions);
+                    for (std::size_t i = 0; i < actions.size(); ++i)
+                        if (actions[i] == a) turn_shown += (turn_shown.empty() ? "" : "; ") + lines[i];
+                }
                 if (a.kind == GameAction::Move && s.legions[a.legion].count(Creature::Titan) && enemy_at(s, a.land, s.mover) >= 0)
                     before_titan_move[s.mover] = s;
                 if (any_hidden) {
