@@ -189,6 +189,24 @@ turns (blocker, trap, Angel as bait).
 
 ### Third block
 
+14 December, 192 threads, the binary built from 0aadb58 throughout (log
+headings after 11:20 name later commits: pulled, not rebuilt).
+`tools/trial.sh NAME "x" 6000 ai+r+h`, four parts, ± 0.6 a seat at
+6,000 games, an even seat about 32.5.
+
+**A. The two new defaults**, the old behaviour as +x. Logs:
+`results/E014-dent-ground-off.log`, `E014-dent-off.log`, `E006-ground-off.log`.
+
+| Setting (+x) | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `titan_dent=0,ground=0` | 29.9 (3,000 games, ± 0.9; stopped as behind) | 33.2 / 33.8 | not played | |
+| `titan_dent=0` | 30.8 | 32.9 / 34.0 | 31.9 / 30.9 (4,500 games; stopped as behind) | 34.9 |
+| `ground=0` | 31.3 | 33.2 / 32.9 | 31.5 / 33.0 | 32.9 |
+
+The old behaviour is behind in all three: both off most, `titan_dent`
+off in both line-ups, `ground` off by 1.2 as the lone seat (two standard
+errors) and level in the pair.
+
 ## 9. Reach over two turns (`reach2`, off)
 
 The blocker (3), the Angel as bait (6) and a trap all came to nothing because an enemy's reach

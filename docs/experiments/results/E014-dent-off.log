@@ -1,0 +1,46 @@
+# 2026-12-14T11:10:53+00:00  0aadb58  192 threads
+== --x titan_dent=0  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+1500 games, 89 s, mean length 65 player-turns, 324786 battle line-ups estimated
+  ai+r+h+x wins  30.4%   put out  69.6% (at player-turn 55 on average), first out  33.9%
+  ai+r+h   wins  34.0%   put out  66.0% (at player-turn 55 on average), first out  33.4%
+  ai+r+h   wins  33.5%   put out  66.5% (at player-turn 55 on average), first out  32.7%
+  whole-turn decisions 92919; changes per decision: one legion's move 0.52, a legion held 0.28, two legions' moves 0.00
+  so far: 1500 games, the lone +x seat 30.4 1.21 (share, +- error)
+1500 games, 120 s, mean length 64 player-turns, 322733 battle line-ups estimated
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 54 on average), first out  35.0%
+  ai+r+h   wins  30.6%   put out  69.4% (at player-turn 55 on average), first out  31.1%
+  ai+r+h   wins  34.9%   put out  65.1% (at player-turn 53 on average), first out  33.9%
+  whole-turn decisions 90892; changes per decision: one legion's move 0.52, a legion held 0.28, two legions' moves 0.00
+  so far: 3000 games, the lone +x seat 31.1 0.86 (share, +- error)
+1500 games, 89 s, mean length 64 player-turns, 326678 battle line-ups estimated
+  ai+r+h+x wins  30.1%   put out  69.9% (at player-turn 53 on average), first out  35.6%
+  ai+r+h   wins  33.1%   put out  66.9% (at player-turn 55 on average), first out  30.2%
+  ai+r+h   wins  34.3%   put out  65.7% (at player-turn 55 on average), first out  34.2%
+  whole-turn decisions 92052; changes per decision: one legion's move 0.51, a legion held 0.28, two legions' moves 0.00
+  so far: 4500 games, the lone +x seat 30.7 0.70 (share, +- error)
+1500 games, 89 s, mean length 64 player-turns, 327656 battle line-ups estimated
+  ai+r+h+x wins  30.8%   put out  69.2% (at player-turn 54 on average), first out  34.1%
+  ai+r+h   wins  34.0%   put out  66.0% (at player-turn 54 on average), first out  31.5%
+  ai+r+h   wins  33.2%   put out  66.8% (at player-turn 54 on average), first out  34.3%
+  whole-turn decisions 92219; changes per decision: one legion's move 0.51, a legion held 0.28, two legions' moves 0.00
+  so far: 6000 games, the lone +x seat 30.8 0.61 (share, +- error)
+== --x titan_dent=0  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+1500 games, 95 s, mean length 64 player-turns, 318545 battle line-ups estimated
+  ai+r+h+x wins  31.9%   put out  68.1% (at player-turn 54 on average), first out  33.7%
+  ai+r+h+x wins  32.3%   put out  67.7% (at player-turn 54 on average), first out  33.1%
+  ai+r+h   wins  33.8%   put out  66.2% (at player-turn 55 on average), first out  33.3%
+  whole-turn decisions 91659; changes per decision: one legion's move 0.52, a legion held 0.28, two legions' moves 0.00
+  so far: 1500 games, the lone plain seat 33.8 1.21 (share, +- error)
+1500 games, 96 s, mean length 65 player-turns, 334361 battle line-ups estimated
+  ai+r+h+x wins  33.0%   put out  67.0% (at player-turn 55 on average), first out  33.1%
+  ai+r+h+x wins  29.0%   put out  71.0% (at player-turn 55 on average), first out  34.4%
+  ai+r+h   wins  35.5%   put out  64.5% (at player-turn 55 on average), first out  32.5%
+  whole-turn decisions 92826; changes per decision: one legion's move 0.52, a legion held 0.29, two legions' moves 0.00
+  so far: 3000 games, the lone plain seat 34.6 0.86 (share, +- error)
+1500 games, 95 s, mean length 64 player-turns, 331224 battle line-ups estimated
+  ai+r+h+x wins  30.8%   put out  69.2% (at player-turn 54 on average), first out  34.6%
+  ai+r+h+x wins  31.4%   put out  68.6% (at player-turn 55 on average), first out  32.6%
+  ai+r+h   wins  35.4%   put out  64.6% (at player-turn 53 on average), first out  32.8%
+  whole-turn decisions 91382; changes per decision: one legion's move 0.52, a legion held 0.28, two legions' moves 0.00
+  so far: 4500 games, the lone plain seat 34.9 0.70 (share, +- error)
+  stopped early: behind

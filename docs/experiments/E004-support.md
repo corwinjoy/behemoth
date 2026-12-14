@@ -134,5 +134,11 @@ even. `ground`: the lone plain seat is under even in all three (by 1.4,
 1.0 and 1.7, the first and last over two standard errors), and the lone
 +x seat is 1.3 over at 0.6 (two standard errors), level at 0.3.
 
+**`ground=0` as +x, `ground=0.6` being the default** (14 December,
+binary of 0aadb58; [results/E006-ground-off.log](results/E006-ground-off.log)):
+lone +x 31.3 against 33.2 / 32.9; pair of +x 31.5 / 33.0 against 32.9
+(6,000 games, ± 0.6). With `titan_dent` off as well: lone +x 29.9
+(3,000 games, stopped as behind; E014, third block).
+
 ## Verdict
 None yet.
