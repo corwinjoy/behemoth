@@ -204,6 +204,14 @@ for o in "" "--strong --rollouts 64 --horizon 4"; do echo "== tower-200 $o"
 done | tee -a docs/experiments/results/E014-positions.log
 ```
 
+**G. Reach over two turns** (`reach2`, new, off: E014 section 9; run after E):
+
+```
+tools/trial.sh E014-reach2 "reach2=0.5" 6000 ai+r+h
+tools/trial.sh E014-reach2 "reach2=1" 6000 ai+r+h
+tools/trial.sh E014-reach2-angel "angel_into=0.2,reach2=0.5" 6000 ai+r+h
+```
+
 **F. The battle model fitted again — NOT YET: only when the laptop says
 the battle AI has changed.** The fitted model (`ai/battle_net_generated.inc`:
 the instant estimate used inside rollouts and by `model` players) predicts

@@ -103,6 +103,7 @@ struct MasterAiConfig {
                                // the share of rolls that carry them onto it, and a move is credited with the risk it takes off others
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
     double hunt_angel = 0;     // > 0 (E014): the same credit, in Angels' worth, for an enemy legion that holds an Angel and would lose
+    double reach2 = 0;         // > 0 (E005): an enemy's reach counts this share of the move after next too - in the risk to a legion (and angel_into), and in what block shuts off
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later

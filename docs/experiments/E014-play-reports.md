@@ -188,3 +188,33 @@ Open, for the laptop: the defender that does not last to its reinforcement; reac
 turns (blocker, trap, Angel as bait).
 
 ### Third block
+
+## 9. Reach over two turns (`reach2`, off)
+
+The blocker (3), the Angel as bait (6) and a trap all came to nothing because an enemy's reach
+was its next roll only. `reach2`: the chance an enemy comes onto a land counts this share of
+the chance that it does so the move after, having first gone (or stayed) where that is
+likeliest. It enters the risk to every legion (so also `angel_into`), and `block` counts what
+the enemy could muster in two moves. Nobody else is taken to move in between. No cost in time
+(160 planner games: 53 s with, 57 s without).
+
+Planner's scores, Tower 200 (the two Centaurs; staying is 0):
+
+| Setting | Attack on 6 | Marsh | Brush |
+|---|---|---|---|
+| none | 20.1 | 0.7 | 0.0 |
+| `reach2=1` | 17.5 | -2.4 | -10.6 |
+| `angel_into=0.2` | 20.1 | 0.7 | 0.0 |
+| `angel_into=0.2,reach2=0.5` | 2.6 | -0.9 | -6.2 |
+| `angel_into=0.2,reach2=1` | 1.9 | -2.4 | -10.6 |
+
+With it the Brush and the Marsh are worse than staying, and the Angel rule at last sees the
+legion of three as a target: the attack that needs the Angel falls to little more than staying.
+The user's caution: an Angel in danger can mostly be summoned away in time, so the rule may
+still be wrong to refuse it; the whole-game trials say.
+
+Tower 100 as a blocker: no change. `block=1` is worth 2.5 to staying with and without
+`reach2`, against 21.5 for the move to the Swamp at 142 (a muster); the standard player moves
+the legion in 12 turns of 12 at `block` 1 and 3. By this measure the Tower shuts Red's legion in
+41 off very little, in one move or two. The position played out (plan, item B) says whether
+holding is better all the same.
