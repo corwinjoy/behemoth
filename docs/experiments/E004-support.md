@@ -72,8 +72,18 @@ even is about 32.5.
   two of it is 2.5 over even (over two errors). It finds g43's move and
   loses a little everywhere else; as written it is too blunt.
 
-The real player (`ai+r+h`) and more settings are the big machine's
-(queued). On the laptop next: `ground=0.3` under the lookahead.
+The weight, planner alone, lone +x seat (2,000 games, ± 1.05):
+`ground` 0.15: 36.1; 0.3: 35.9; 0.6: 34.9. Flat from 0.15 to 0.3,
+falling by 0.6; 0.3 kept.
+
+## Under the lookahead (laptop)
+`ai+r+x` against `ai+r`, `ground=0.3`, 1,000 games a line-up (± 1.5),
+on the build before whole-turn search became the default: lone +x 30.8
+(its rivals 33.5 / 32.9); the pair of +x 33.0 / 32.4, lone plain 32.0.
+Level: nothing shown either way at this size. The rollouts of a round
+or two already see next turn's musters, which may be most of what
+`ground` adds; whether a better planner makes better rollouts is the
+big machine's 6,000 games with the real player to say.
 
 ## Verdict
 None yet.

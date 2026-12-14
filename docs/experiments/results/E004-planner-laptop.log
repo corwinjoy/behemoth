@@ -24,3 +24,23 @@
   ai+x     wins  31.7%   put out  68.3% (at player-turn 55 on average), first out  32.8%
   ai+x     wins  31.1%   put out  68.9% (at player-turn 54 on average), first out  35.0%
   ai       wins  35.0%   put out  65.0% (at player-turn 55 on average), first out  32.2%
+== --x ground=0.3  ai+r+x,ai+r,ai+r  1000 games
+1000 games, 831 s, mean length 58 player-turns, 81814 battle line-ups estimated
+  ai+r+x   wins  30.8%   put out  69.2% (at player-turn 49 on average), first out  33.3%
+  ai+r     wins  33.5%   put out  66.5% (at player-turn 48 on average), first out  32.7%
+  ai+r     wins  32.9%   put out  67.1% (at player-turn 48 on average), first out  34.0%
+== --x ground=0.3  ai+r+x,ai+r+x,ai+r  1000 games
+1000 games, 923 s, mean length 57 player-turns, 79793 battle line-ups estimated
+  ai+r+x   wins  33.0%   put out  67.0% (at player-turn 48 on average), first out  33.5%
+  ai+r+x   wins  32.4%   put out  67.6% (at player-turn 48 on average), first out  33.3%
+  ai+r     wins  32.0%   put out  68.0% (at player-turn 47 on average), first out  33.2%
+== --x ground=0.6  ai+x,ai,ai  2000 games
+2000 games, 587 s, mean length 69 player-turns, 207204 battle line-ups estimated
+  ai+x     wins  34.9%   put out  65.1% (at player-turn 53 on average), first out  34.2%
+  ai       wins  31.6%   put out  68.5% (at player-turn 55 on average), first out  33.3%
+  ai       wins  31.5%   put out  68.5% (at player-turn 55 on average), first out  32.5%
+== --x ground=0.15  ai+x,ai,ai  2000 games
+2000 games, 600 s, mean length 68 player-turns, 204779 battle line-ups estimated
+  ai+x     wins  36.1%   put out  63.9% (at player-turn 52 on average), first out  34.0%
+  ai       wins  31.6%   put out  68.3% (at player-turn 54 on average), first out  33.9%
+  ai       wins  30.8%   put out  69.2% (at player-turn 54 on average), first out  32.1%
