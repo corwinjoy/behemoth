@@ -238,6 +238,18 @@ times (same log):
 | Standard (`ai+r`) | 33 | 6 | 9 |
 | `--strong --rollouts 64 --horizon 4` | 17 | 31 | 0 |
 
+**C. The Angel rule as a share** (`results/E014-angel-share.log`; 6,000
+games a line-up, ± 0.6):
+
+| Setting (+x) | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `angel_into=0.0001` | 31.6 | 32.0 / 34.1 | 32.2 / 31.0 | 33.7 |
+| `angel_into=0.2` | 32.2 | 32.7 / 32.4 | 32.8 / 31.2 | 33.8 |
+| `angel_into=0.5` | 32.6 | 32.1 / 32.5 | 31.5 / 32.7 | 33.2 |
+
+No share is ahead. The lone plain seat is 1.2 and 1.3 over even at
+0.0001 and 0.2 (two standard errors); every other seat is within two.
+
 ## 9. Reach over two turns (`reach2`, off)
 
 The blocker (3), the Angel as bait (6) and a trap all came to nothing because an enemy's reach
