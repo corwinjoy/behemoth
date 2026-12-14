@@ -736,26 +736,34 @@ func _start_battle(scenario: String, who: int) -> void:
 	lab = true
 	lab_last = scenario
 	lab_who = who
-	result.visible = false
-	result_shown = false
 	humans = [who == 0 or who == 2, who == 1 or who == 2]
 	human_seat = -1
-	seen.clear()
-	log_box.clear()
-	log_text = ""
-	battle.strikes = []
-	battle_terrain = ""
-	steps = 0
-	_deselect()
+	_reset_table()
 	_refresh()
 	if humans.has(true):
 		_mark_battle()
 	_log("Battle simulator: %s" % scenario)
 
 
+# A fresh table: nothing of the last game or battle is left on it (strikes
+# being read, a result, what was seen of the legions, the log).
+func _reset_table() -> void:
+	result.visible = false
+	result_shown = false
+	strikes_held = false
+	mark_live = false
+	offer_key = ""
+	battle.strikes = []
+	battle_terrain = ""
+	seen.clear()
+	log_box.clear()
+	log_text = ""
+	steps = 0
+	_deselect()
+
+
 func _new_game() -> void:
 	lab = false
-	result.visible = false
 	game = ClassDB.instantiate("Behemoth")
 	var n := int(count_box.value)
 	var towers := [100, 200, 300, 400, 500, 600]
@@ -771,13 +779,9 @@ func _new_game() -> void:
 			board.muster_chart[entry["terrain"]] = entry["steps"]
 	humans.clear()
 	human_seat = randi() % n if mode_box.selected == 0 else -1
-	seen.clear()
 	for p in n:
 		humans.append(mode_box.selected == 2 or (mode_box.selected == 0 and p == human_seat))
-	log_box.clear()
-	log_text = ""
-	steps = 0
-	_deselect()
+	_reset_table()
 	_refresh()
 	if mode_box.selected == 0:
 		_log("You are [color=#%s]%s[/color]." % [PLAYER_COLOR[human_seat].to_html(false), PLAYER_NAME[human_seat]])
@@ -1565,18 +1569,11 @@ func _load_game(path: String) -> void:
 	game.set_hints(hints_box.button_pressed)
 	board.set_lands(game.lands())
 	lab = false
-	result.visible = false
-	result_shown = false
-	strikes_held = false
-	mark_live = false
-	battle.strikes = []
-	battle_terrain = ""
+	_reset_table()
 	var n: int = game.state()["players"].size()
 	count_box.value = n
 	# Who is played by a person: as the file says, or (a file written by hand) as the mode box stands.
 	var people: Variant = null
-	seen.clear()
-	log_text = ""
 	var lines := text.split("\n")
 	for i in lines.size():
 		var words := lines[i].split(" ", false)
@@ -1599,10 +1596,7 @@ func _load_game(path: String) -> void:
 		humans[randi() % n] = true
 	human_seat = humans.find(true) if humans.count(true) == 1 else -1
 	mode_box.select(2 if not humans.has(false) else 1 if not humans.has(true) else 0)
-	steps = 0
-	log_box.clear()
 	log_box.append_text(log_text)
-	_deselect()
 	_refresh()
 	_log("[color=#9cf]Game loaded: %s[/color]" % path)
 
@@ -1716,6 +1710,52 @@ func _status_text() -> String:
 
 func _update_panel() -> void:
 	status.text = _status_text()
+	_show_scores()
+	_show_known()
+	var mine := _human_to_act() and not (lab and not state.has("battle"))  # a simulated battle ends there
+	var shown: Array = []  # the actions that get a button
+	var back_here := _mark_choices(mine, shown)
+	# With a legion selected the suggestion on offer is the one for that legion, not the AI's next move overall.
+	var focused: bool = mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0
+	var focus := _mark_hints(mine, focused)
+	for child in buttons.get_children():
+		child.queue_free()
+	primary = Callable()
+	_add_pause_buttons()
+	if strikes_held:  # nothing else until they are cleared
+		mine = false
+		shown = []
+	_add_advice(mine, focus, focused, back_here)
+	_add_choices(mine, shown, focus, focused)
+	# After the buttons, so that the decision itself is never scrolled out of sight.
+	if state["stage"] in ["Flee", "AttackerConcede", "DefenderConcede"]:
+		_build_engagement()
+	if mine and versus >= 0 and selected_legion >= 0:
+		_build_matchup()
+	if mine and game.undo_depth() > 0:
+		var back := Button.new()
+		back.text = "Undo last   (Ctrl+Z)"
+		back.pressed.connect(_undo)
+		buttons.add_child(back)
+		if game.undo_depth() > 1:
+			var back_all := Button.new()
+			back_all.text = "Undo all %d" % game.undo_depth()
+			back_all.pressed.connect(_undo.bind(true))
+			buttons.add_child(back_all)
+	if mine and (selected_legion >= 0 or selected_unit >= 0 or not narrowed.is_empty()):
+		var cancel := Button.new()
+		cancel.text = "Cancel selection   (Esc)"
+		cancel.pressed.connect(func() -> void:
+			_deselect()
+			_update_panel())
+		buttons.add_child(cancel)
+	_update_inspector()
+	board.queue_redraw()
+	battle.queue_redraw()
+
+
+# The players' table: points, Titan, legions and creatures.
+func _show_scores() -> void:
 	var text := "[table=5]"
 	for head in ["", "Points", "Titan", "Legions", "Creatures"]:
 		text += "[cell][color=#a89f8c]%s   [/color][/cell]" % head
@@ -1735,8 +1775,10 @@ func _update_panel() -> void:
 	text += "[/table]"
 	players_box.text = text
 
-	# What each legion has been seen to muster: the last round's on the board
-	# and in the list, all of it when contents are hidden.
+
+# What each legion has been seen to muster: the last round's on the board
+# and in the list, all of it when contents are hidden.
+func _show_known() -> void:
 	var count: int = state["players"].size()
 	var round_start: int = int(state["turn"]) - count
 	board.recent.clear()
@@ -1765,8 +1807,11 @@ func _update_panel() -> void:
 			if int(entry["turn"]) > round_start:
 				board.recent[id] = entry["creature"]
 
-	# Highlights and the buttons on offer.
-	var mine := _human_to_act() and not (lab and not state.has("battle"))  # a simulated battle ends there
+
+# Lights up what the player to act can click, and puts into `shown` the actions
+# that get a button. Says whether the selected legion can move round and end
+# in the land it stands in.
+func _mark_choices(mine: bool, shown: Array) -> bool:
 	board.highlight.clear()
 	board.hint_legion = -1
 	board.notes.clear()
@@ -1782,7 +1827,6 @@ func _update_panel() -> void:
 	if hint >= 0 and selected_unit >= 0 and actions[hint]["kind"] == "Strike" and int(actions[hint]["unit"]) == selected_unit:
 		battle.hint_unit = int(actions[hint]["target"])
 	var back_here := false  # the selected legion can move round and end in the land it stands in
-	var shown: Array = []
 	if mine and state["stage"] == "Setup":  # no legions yet: show where this player starts
 		var label := int(state["players"][int(state["actor"])]["tower"])
 		for i in board.lands.size():
@@ -1836,12 +1880,15 @@ func _update_panel() -> void:
 				shown.append(i)
 			else:
 				shown.append(i)
-	# Hints for the legion selected: the best place for it, starred. If the
-	# AI's overall choice is a move of this legion, that is the place;
-	# otherwise the same lookahead is asked about this legion alone.
-	# With a legion selected the suggestion on offer is the one for that legion, not the AI's next move overall.
+	return back_here
+
+
+# Hints on the board. For the legion selected: the best place for it, starred.
+# If the AI's overall choice is a move of this legion, that is the place;
+# otherwise the same lookahead is asked about this legion alone. Returns the
+# action suggested (-1: none).
+func _mark_hints(mine: bool, focused: bool) -> int:
 	var focus := hint
-	var focused := false
 	board.hint_moves = []
 	if mine and hint >= 0 and state["stage"] == "Move" and actions[hint]["kind"] == "Move":  # none once it would end the movement
 		# The legions the AI would move, numbered in its order: its next move first, then by what each stands to gain.
@@ -1862,10 +1909,11 @@ func _update_panel() -> void:
 			var land := int(actions[best]["land"])
 			board.notes[land] = "★ " + String(board.notes.get(land, ""))
 		focus = best
-		focused = true
-	for child in buttons.get_children():
-		child.queue_free()
-	primary = Callable()
+	return focus
+
+
+# The buttons while play waits: a simulated battle that is over, strikes being read.
+func _add_pause_buttons() -> void:
 	if lab and not state.has("battle") and not strikes_held:
 		var again := Button.new()
 		again.text = "Fight it again"
@@ -1887,8 +1935,10 @@ func _update_panel() -> void:
 		note.text = "The strike phase is over. The slain are still shown, crossed out, where they fell. Look the strikes over, then click here or anywhere on the battlefield."
 		note.modulate = Color(1, 1, 1, 0.7)
 		buttons.add_child(note)
-		mine = false  # nothing else until then
-		shown = []
+
+
+# What to click, and what the AI would do, in words.
+func _add_advice(mine: bool, focus: int, focused: bool, back_here: bool) -> void:
 	if mine and _hint() != "":
 		var help := Label.new()
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1958,6 +2008,11 @@ func _update_panel() -> void:
 			else:
 				advice.text += "\nIts plan is to hold a position: at most %d of the enemy can strike it at once, from the hexes ringed in red, and it has the better of the blows there. Let them come." % int(battle_hold["engaged"])
 		buttons.add_child(advice)
+
+
+# A button for each action in `shown`, the AI's suggestion first and in gold;
+# the split editor; a reinforcement or an Angel on offer.
+func _add_choices(mine: bool, shown: Array, focus: int, focused: bool) -> void:
 	if mine and state["stage"] == "Muster" and actions.any(func(a: Dictionary) -> bool: return a["kind"] == "Muster"):
 		var all_button := Button.new()
 		all_button.text = ("Muster as the AI suggests, every legion   (M)" if hints_box.button_pressed else "Muster the strongest for every legion   (M)")
@@ -2000,31 +2055,6 @@ func _update_panel() -> void:
 		if not split_ready and (i == focus or (focus < 0 and not focused and (take or (offer < 0 and (END_LABEL.has(actions[i]["kind"]) or shown.size() == 1))))):
 			_primary(button, _press.bind(i))
 		buttons.add_child(button)
-	# After the buttons, so that the decision itself is never scrolled out of sight.
-	if state["stage"] in ["Flee", "AttackerConcede", "DefenderConcede"]:
-		_build_engagement()
-	if mine and versus >= 0 and selected_legion >= 0:
-		_build_matchup()
-	if mine and game.undo_depth() > 0:
-		var back := Button.new()
-		back.text = "Undo last   (Ctrl+Z)"
-		back.pressed.connect(_undo)
-		buttons.add_child(back)
-		if game.undo_depth() > 1:
-			var back_all := Button.new()
-			back_all.text = "Undo all %d" % game.undo_depth()
-			back_all.pressed.connect(_undo.bind(true))
-			buttons.add_child(back_all)
-	if mine and (selected_legion >= 0 or selected_unit >= 0 or not narrowed.is_empty()):
-		var cancel := Button.new()
-		cancel.text = "Cancel selection   (Esc)"
-		cancel.pressed.connect(func() -> void:
-			_deselect()
-			_update_panel())
-		buttons.add_child(cancel)
-	_update_inspector()
-	board.queue_redraw()
-	battle.queue_redraw()
 
 
 # What a button says. The steps that end a phase are all named alike.
