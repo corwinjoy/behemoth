@@ -66,4 +66,8 @@ Whole-game trials are in the big machine's queue.
 
 Ranger x4, Troll x3 in land 1, Green's Lion, Lion, Minotaur, Ranger shut in next door: the AI
 split off Troll, Troll and attacked with five. `split_check` (off) plays the rule's split out
-against not splitting: it still split, 12 times of 12. Playouts of both: see the results file.
+against not splitting: it still split, 12 times of 12.
+
+Played out between AIs, 400 games each (+-1.5): Blue wins 10.5% after the split, 8.8% staying
+whole (Red 73.8 and 77.5). No difference to be seen, in a position Blue is losing either way;
+as with the bait (E003), playouts between AIs cannot say what a person would make of it.
