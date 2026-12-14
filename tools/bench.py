@@ -29,7 +29,7 @@ for path in files:
     want, avoid = re.findall(r"^# want: (.*)$", text, re.M), re.findall(r"^# avoid: (.*)$", text, re.M)
     if not want and not avoid:
         continue
-    seats = len(re.findall(r"^player ", text, re.M))
+    seats = len(re.findall(r"^player ", text.split("\ngame ")[1], re.M))  # a snapshot holds a second position: its start
     out = subprocess.run(["build/release/game_sim", "--players", ",".join([player] * seats), "--from", path, "--show-turn", "--games", str(samples), *args],
                          capture_output=True, text=True)
     turns = [line[6:].split("; ") for line in out.stdout.splitlines() if line.startswith("turn:")]
