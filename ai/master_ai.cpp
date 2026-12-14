@@ -870,11 +870,13 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     for (int n = 0; n < enemy_count; ++n) std::fill(onto[enemies[n]], onto[enemies[n]] + kLandCount, std::int8_t{-1});
     const auto hunt = [&](double strength, int land) {
         double credit = 0;
-        if (config_.hunt <= 0) return credit;
+        if (config_.hunt <= 0 && config_.hunt_angel <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
             // The prize: a Titan, or (prospect) what a legion with room would grow into.
-            const double prize = t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
+            // hunt_angel: or an Angel, which a legion I would beat holds only to lose.
+            const double prize = config_.hunt * (t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0) +
+                                 config_.hunt_angel * (t.count(C::Angel) + t.count(C::Archangel)) * worth(static_cast<int>(C::Angel), 0);
             if (prize <= 0 || t.land == land) continue;
             const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
             if (win < 0.5) continue;
@@ -883,7 +885,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 rolls = 0;
                 for (int roll = 1; roll <= 6; ++roll) rolls = static_cast<std::int8_t>(rolls + lands_entered(land, roll, foes)[idx(t.land)]);
             }
-            credit += config_.hunt * prize * rolls / 6.0 * win * win;
+            credit += prize * rolls / 6.0 * win * win;
         }
         return credit;
     };

@@ -168,3 +168,23 @@ standard errors) and the lone plain seat 1.3 under (two). The other
 three are within two standard errors of even in every seat.
 
 The `angel_into` rows are the height rule's, as build 9f74698 had it, before it was remade as a share.
+
+## 8. 14 December: two defaults on, and the plan for the big machine
+
+`titan_dent=2` and `ground=0.6` are on by default, at the user's word, on the second block and
+E004's rerun (lone +x 34.0 / 33.8, lone plain 31.2 / 31.5); never tried together. On the laptop:
+unit tests and the GUI self-test pass; the ten-position benchmark is 52% with them and 55%
+without (8 samples a position: level). At `tower-200` the standard player now holds the two
+Centaurs in 7 turns of 12, attacks in 3 and takes the Brush in 2.
+
+Queued (BIG_MACHINE.md, "14 December plan"): A, the old behaviour as +x; B, the user's three
+positions played out arm by arm (Tower 200, Tower 100 as a blocker, the flee in 36); C, the
+Angel rule at three shares, to be deleted if level; D, `hunt` again and `hunt_angel` (new, off:
+the hunt's credit for an enemy legion that holds an Angel and would lose); E, whether a deeper
+lookahead still leaves Tower 200; F, held: the battle model fitted again once the passive
+defender is mended.
+
+Open, for the laptop: the defender that does not last to its reinforcement; reach over two
+turns (blocker, trap, Angel as bait).
+
+### Third block

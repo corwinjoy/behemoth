@@ -127,18 +127,103 @@ as "behind", which here is the expected answer and wants all its games.
 If the old player comes out *ahead* in the two-player run, say so at
 once: two players were never tried before it was turned on.
 
-### Confirming the two candidates — run next
+### 14 December plan — run next, in this order
 
-`titan_dent=2` passed once (lone +x 34.0, lone plain 31.2) and `ground=0.6`
-nearly (33.8, 31.5). Each once more, both together, and the remade
-`angel_into` (a share now, not a height; the 4 / 5 runs were the old rule):
+Written up in [E014-play-reports.md](E014-play-reports.md), section 8. About
+four hours with early stopping. Results under *Third block* there; the
+`ground` rows also under *Big run* in E004.
+
+**A. The two new defaults.** `titan_dent=2` and `ground=0.6` are on from
+14 December, at the user's word, on one 6,000-game run each (lone +x
+34.0 / 33.8, lone plain 31.2 / 31.5) and never tried together. The old
+behaviour as +x, which should come out *behind*:
 
 ```
-tools/trial.sh E014-dent-2-again "titan_dent=2" 6000 ai+r+h
-tools/trial.sh E006-ground-06-again "ground=0.6" 6000 ai+r+h
-tools/trial.sh E014-dent-ground "titan_dent=2,ground=0.6" 6000 ai+r+h
-tools/trial.sh E014-angel-02 "angel_into=0.2" 6000 ai+r+h
+tools/trial.sh E014-dent-ground-off "titan_dent=0,ground=0" 6000 ai+r+h
+tools/trial.sh E014-dent-off "titan_dent=0" 6000 ai+r+h
+tools/trial.sh E006-ground-off "ground=0" 6000 ai+r+h
 ```
+
+**B. The user's positions played out** (3,000 games an arm, ± 0.9; minutes
+each). Is the user's move the better one between AIs? One log,
+`results/E014-positions.log`; the share to report is the mover's (Green,
+Blue, Green).
+
+```
+P=tests/positions; G="build/release/game_sim --players ai+r,ai+r,ai+r --games 3000"
+arm() { echo "== $1: $3"; $G --from $P/$2.behemoth --first "$3" | grep -E "wins|cannot"; }
+{ echo "# $(date -Is) $(git rev-parse --short HEAD)"
+# Tower 200: the two Centaurs held (the user's), the attack that needs the Angel, the Brush, the Marsh
+T="Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving"
+arm tower-200 play-1214/tower-200 "$T"
+arm tower-200 play-1214/tower-200 "Green 200 (Centaur Centaur): Move to 6, attacking from the left; $T"
+arm tower-200 play-1214/tower-200 "Green 200 (Centaur Centaur): Move to 10; $T"
+arm tower-200 play-1214/tower-200 "Green 200 (Centaur Centaur): Move to 108; $T"
+# Tower 100 as a blocker: the legion held (the user's), the AI's move to 142, to 4, the attack on 41
+R="Blue 137 (Cyclops Cyclops Gargoyle Gargoyle): Move to 135; Blue 130 (Cyclops Cyclops): Move to 128; Blue 500 (Ogre Ogre Ogre Troll): Move to 32; Blue: Done moving"
+arm block-100 play-1213/block-100 "$R"
+arm block-100 play-1213/block-100 "Blue 100 (Cyclops Cyclops Gargoyle): Move to 142; $R"
+arm block-100 play-1213/block-100 "Blue 100 (Cyclops Cyclops Gargoyle): Move to 4; $R"
+arm block-100 play-1213/block-100 "Blue 100 (Cyclops Cyclops Gargoyle): Move to 41, attacking from the left; $R"
+# The flee in 36: 400 games had fleeing 27.0 and fighting 23.8 for Green
+arm flee-36 play-1214/flee-36 "Green: Flee"
+arm flee-36 play-1214/flee-36 "Green: Stand and fight"
+} | tee -a docs/experiments/results/E014-positions.log
+```
+
+A line with "cannot" is a move the build does not know: stop and say so.
+
+**C. The Angel rule** (`angel_into`: no Angel summoned into an attacking
+legion, the Titan's apart, that with it would lose more than this share
+of its worth to the enemies in reach). 0.0001 refuses whenever any enemy
+can reach it, 0.5 seldom. If all three are level the rule is deleted
+and the lookahead left to judge the attack:
+
+```
+for a in 0.0001 0.2 0.5; do tools/trial.sh E014-angel-share "angel_into=$a" 6000 ai+r+h; done
+```
+
+**D. The hunt, now that defenders thin Titan legions.** `hunt` credits
+standing a roll away from an enemy Titan's legion I would beat;
+`hunt_angel` (new) the same for a legion holding an Angel:
+
+```
+tools/trial.sh E014-hunt "hunt=0.5" 6000 ai+r+h
+tools/trial.sh E014-hunt-angel "hunt_angel=0.5" 6000 ai+r+h
+tools/trial.sh E014-hunt-angel "hunt_angel=1" 6000 ai+r+h
+tools/trial.sh E014-hunt-both "hunt=0.5,hunt_angel=1" 6000 ai+r+h
+```
+
+**E. Does a deeper lookahead still leave Tower 200?** The turns made, 48
+times each, by the standard and the strong player (count the lines that
+move `Green 200`):
+
+```
+for o in "" "--strong --rollouts 64 --horizon 4"; do echo "== tower-200 $o"
+  build/release/game_sim --players ai+r,ai+r,ai+r $o --from tests/positions/play-1214/tower-200.behemoth --show-turn --games 48 | grep "^turn:" | sort | uniq -c | sort -rn
+done | tee -a docs/experiments/results/E014-positions.log
+```
+
+**F. The battle model fitted again — NOT YET: only when the laptop says
+the battle AI has changed.** The fitted model (`ai/battle_net_generated.inc`:
+the instant estimate used inside rollouts and by `model` players) predicts
+how the quick battle player fights. A fix for the passive defender
+(E014 section 7) changes that play, and the model is then out of date.
+When the laptop's commit message says "refit the battle model", and not
+before:
+
+```
+build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups.tsv
+build/release/battle_gen --setups train/data/battles/setups.tsv --plays 8 --player fast --out train/data/battles/fast8.tsv
+train/.venv/bin/python train/battle_net.py train/data/battles/fast8.tsv --epochs 20 --layers 2 --width 64 --products 0 --export 1
+```
+
+(`train/.venv` needs PyTorch and scikit-learn; if this machine has
+neither, do the first two lines and say so: the laptop fits.) Report the
+held-out log-loss and accuracy it prints beside those in
+`docs/design/history/6.3-battle-estimator.md`. The generated file is the
+one exception to rule 1: commit it on a branch `refit`, not on `main`;
+the laptop tries it against the old one before it is merged.
 
 ### E014 — reports from play ([E014-play-reports.md](E014-play-reports.md)) — run first
 

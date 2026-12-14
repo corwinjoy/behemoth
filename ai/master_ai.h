@@ -97,14 +97,15 @@ struct MasterAiConfig {
     int titan_keeps = 5;
     double recruiter = 0;      // > 0: in battle, a creature is worth this share more of the musters its legion would lose with it
     double block = 0;          // > 0 (E005): staying is credited with this share of the recruits its land shuts enemy legions off from
-    double ground = 0;         // > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
+    double ground = 0.6;       // on from 14 December; > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
     double support = 0;        // > 0 (E004): a legion my others can reach is dearer to attack: its risk falls by this times
                                // the share of rolls that carry them onto it, and a move is credited with the risk it takes off others
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
+    double hunt_angel = 0;     // > 0 (E014): the same credit, in Angels' worth, for an enemy legion that holds an Angel and would lose
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
-    double titan_dent = 0;     // > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
+    double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
     int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
