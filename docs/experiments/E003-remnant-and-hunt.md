@@ -153,6 +153,22 @@ and with the hunt added the lone +x seat is behind a third by 1.8 and
 1.7, about three standard errors (a little under two from an even share
 of about 32.5 once draws are counted), and the lone plain seat is level.
 
+**Item 13b again, on the whole-turn default** (14 December, build
+2c3416d; the same commands, appended to the same two logs; headings
+saying `+dirty` are the logs themselves being appended to, no code
+changed). 6,000 games a line-up in four parts, ± 0.6 a seat, an even
+seat about 32.5.
+
+| Setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `prospect=0.5` | 32.5 | 33.5 / 31.3 | 33.1 / 31.3 | 33.1 |
+| `prospect=1` | 31.4 | 33.6 / 31.9 | 32.2 / 32.5 | 32.9 |
+| `prospect=2` | 31.7 | 33.0 / 32.5 | 31.3 / 32.2 | 33.6 |
+| `prospect=1,hunt=0.5` | 31.5 | 32.7 / 33.3 | 32.1 / 32.2 | 33.3 |
+
+No setting is ahead. The lone +x seat is level at 0.5 and 0.8 to 1.1
+under even at the other three (under two standard errors each).
+
 **Item 14** — the two positions played out by `ai+r,ai+r` at 64
 rollouts and four turns ahead, 10,000 games each, on the mended `--from`
 (binary built from caa0929; 20 minutes for the two). Raw lines:
