@@ -11,6 +11,7 @@
 #include "ai/master_ai.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
+#include "tests/play.h"
 
 using namespace bh;
 
@@ -55,14 +56,8 @@ TEST_CASE("master AI with lookahead plays a game through against two without") {
     MasterAi looking(deep, model), plain(MasterAiConfig{}, model);
     std::mt19937_64 dice(7);
     GameState s = new_game({200, 400, 600});
-    std::vector<GameAction> actions;
-    while (s.stage != Stage::Over && s.turn < 400) {
-        legal_actions(s, actions);
-        const int actor = to_act(s);
-        const GameAction a = actor == kChance ? actions[dice() % actions.size()] : (actor == 0 ? looking : plain).choose(s);
-        REQUIRE(std::find(actions.begin(), actions.end(), a) != actions.end());
-        apply(s, a);
-    }
+    play_game(s, 400, dice, [&](int actor, const GameState& now) { return (actor == 0 ? looking : plain).choose(now); },
+              [](const GameState&, const GameAction&, const GameState&) {});
     CHECK(s.stage == Stage::Over);
 }
 

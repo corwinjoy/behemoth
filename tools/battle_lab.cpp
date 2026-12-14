@@ -364,11 +364,7 @@ void compare(const std::vector<BattleSetup>& setups, long per_setup, const Battl
                 BattleAi attacker(a), defender(d);
                 Rng dice(a.seed ^ 0x9e3779b97f4a7c15ull);
                 BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
-                while (s.phase != Phase::Over) {
-                    const Actor actor = to_act(s);
-                    if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
-                    else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
-                }
+                play_out(s, attacker, defender, dice);
                 const BattleResult r = result(s);
                 Pair& p = pairs[static_cast<std::size_t>(i)];
                 p.win[swapped] = r.time_loss || r.attacker_eliminated ? (r.defender_eliminated ? 0.5 : 0) : 1;

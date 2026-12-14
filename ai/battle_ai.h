@@ -137,4 +137,7 @@ private:
     BattleState expected_{};
 };
 
+// Plays a battle to its end: each side's AI chooses, `dice` rolls.
+void play_out(BattleState& s, BattleAi& attacker, BattleAi& defender, std::mt19937_64& dice);
+
 }  // namespace bh

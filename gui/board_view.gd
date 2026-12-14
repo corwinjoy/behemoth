@@ -35,7 +35,6 @@ var _polys: Array = []         # per land: PackedVector2Array
 var _centers: Array = []
 var _scale := 16.0
 var _origin := Vector2.ZERO
-var _textures: Dictionary = {}
 
 
 # A place in the AI's order of moves: a number on a cyan disc with a dark rim.
@@ -98,12 +97,6 @@ func _ready() -> void:
 func set_lands(l: Array) -> void:
 	lands = l
 	_layout()
-
-
-func _texture(path: String) -> Texture2D:
-	if not _textures.has(path):
-		_textures[path] = load(path) if ResourceLoader.exists(path) else null
-	return _textures[path]
 
 
 func _inverted(land: Dictionary) -> bool:
@@ -176,7 +169,7 @@ func _draw() -> void:
 		draw_polyline(outline, Color(0.05, 0.05, 0.05, 0.9), 2.0, true)
 	# The terrain's picture from the printed board (Colossus' artwork), without its name.
 	for i in lands.size():
-		var art := _texture("res://assets/lands/%s_icon.png" % lands[i]["terrain"])
+		var art := Marks.texture("res://assets/lands/%s_icon.png" % lands[i]["terrain"])
 		if art:
 			var fit: float = min(_scale * 3.3 / art.get_width(), _scale * 2.3 / art.get_height())
 			var extent := Vector2(art.get_width(), art.get_height()) * fit
@@ -264,7 +257,7 @@ func _draw() -> void:
 			var pos: Vector2 = Vector2(_centers[land_index]) + Vector2((n - (stack.size() - 1) / 2.0) * m * 0.8, 0) - Vector2(m, m) / 2.0
 			var rect := Rect2(pos, Vector2(m, m))
 			var k: int = _markers[int(l["id"])][1]  # past twelve (markers won from a player put out): another set's emblems
-			var tex := _texture("res://assets/markers/%s%02d.png" % [MARKER_SET[(int(l["owner"]) + k / 12) % 6], k % 12 + 1])
+			var tex := Marks.texture("res://assets/markers/%s%02d.png" % [MARKER_SET[(int(l["owner"]) + k / 12) % 6], k % 12 + 1])
 			# A solid counter in the player's colour, its emblem in black on top.
 			draw_rect(rect, PLAYER_COLOR[int(l["owner"]) % 6].lightened(0.15))
 			if tex:
@@ -283,7 +276,7 @@ func _draw() -> void:
 			if recent.has(int(l["id"])):
 				var badge := Rect2(pos - Vector2(m * 0.3, m * 0.3), Vector2(m * 0.7, m * 0.7))
 				draw_rect(badge.grow(1.5), Color.WHITE)
-				var badge_tex := _texture("res://assets/creatures/%s.png" % recent[int(l["id"])])
+				var badge_tex := Marks.texture("res://assets/creatures/%s.png" % recent[int(l["id"])])
 				if badge_tex:
 					draw_texture_rect(badge_tex, badge, false)
 	_draw_hint_moves(font)
@@ -295,7 +288,7 @@ func _draw() -> void:
 		for k in count:
 			var at: Vector2 = Vector2(_centers[land_index]) + Vector2((k - (count - 1) / 2.0) * cs * 1.05 - cs / 2.0, _scale * 0.1)
 			draw_rect(Rect2(at - Vector2(1, 1), Vector2(cs + 2, cs + 2)), Color(1, 1, 1, 0.95))
-			var tex := _texture("res://assets/creatures/%s.png" % names[k])
+			var tex := Marks.texture("res://assets/creatures/%s.png" % names[k])
 			if tex:
 				draw_texture_rect(tex, Rect2(at, Vector2(cs, cs)), false)
 	for land_index in notes:
@@ -332,7 +325,7 @@ func _draw() -> void:
 			if k > 0:
 				draw_string(font, Vector2(x - gap + 3.0, at2.y + cs2 * 0.75), "%d>" % int(steps[k]["needed"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 			draw_rect(Rect2(x, at2.y + 4.0, cs2, cs2), Color.WHITE)
-			var mt := _texture("res://assets/creatures/%s.png" % steps[k]["creature"])
+			var mt := Marks.texture("res://assets/creatures/%s.png" % steps[k]["creature"])
 			if mt:
 				draw_texture_rect(mt, Rect2(x, at2.y + 4.0, cs2, cs2), false)
 				Marks.band_for(self, Rect2(x, at2.y + 4.0, cs2, cs2), steps[k]["creature"], font)
@@ -366,7 +359,7 @@ func _draw_contents(l: Dictionary, row: int) -> void:
 	draw_rect(Rect2(anchor, plate), Color.WHITE if int(l["id"]) == selected_legion else Color(0, 0, 0, 0.9), false, 2.0)
 	for k in creatures.size():
 		var cell := Rect2(anchor + Vector2(4.0 + cs * k, 4.0), Vector2(cs - 2.0, cs - 2.0))
-		var tex: Texture2D = _texture("res://assets/creatures/%s.png" % creatures[k]) if creatures[k] != "" else null
+		var tex: Texture2D = Marks.texture("res://assets/creatures/%s.png" % creatures[k]) if creatures[k] != "" else null
 		if tex:
 			draw_rect(cell, Color.WHITE)
 			draw_texture_rect(tex, cell, false)

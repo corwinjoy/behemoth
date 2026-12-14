@@ -55,7 +55,6 @@ var selected_unit := -1
 var _centers: Array = []
 var _radius := 40.0
 var _unit_rects: Dictionary = {}
-var _textures: Dictionary = {}
 
 
 func _ready() -> void:
@@ -65,12 +64,6 @@ func _ready() -> void:
 func set_hexes(h: Array) -> void:
 	hexes = h
 	_layout()
-
-
-func _texture(path: String) -> Texture2D:
-	if not _textures.has(path):
-		_textures[path] = load(path) if ResourceLoader.exists(path) else null
-	return _textures[path]
 
 
 func _layout() -> void:
@@ -226,7 +219,7 @@ func _draw_legend(font: Font) -> void:
 	for name in hazards:
 		var swatch := Rect2(box.position.x + 8, y, 34, line - 4)
 		draw_rect(swatch, HEX_COLOR.get(name, Color.GRAY))
-		var art := _texture("res://assets/hazards/%s_Hazard.png" % name)
+		var art := Marks.texture("res://assets/hazards/%s_Hazard.png" % name)
 		if art:
 			draw_texture_rect_region(art, swatch, Rect2(art.get_width() * 0.25, art.get_height() * 0.25, art.get_width() * 0.5, art.get_height() * 0.4), Color(1, 1, 1, 0.9))
 		draw_string(font, Vector2(box.position.x + 50, y + 18), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
@@ -321,7 +314,7 @@ func _draw_strikes(font: Font) -> void:
 func _draw_unit(u: Dictionary, rect: Rect2, font: Font) -> void:
 	var owner := attacker_owner if u["attacker"] else defender_owner
 	draw_rect(rect, PLAYER_COLOR[owner % 6])
-	var tex := _texture("res://assets/creatures/%s.png" % u["creature"])
+	var tex := Marks.texture("res://assets/creatures/%s.png" % u["creature"])
 	if tex:
 		draw_texture_rect(tex, rect.grow(-rect.size.x * 0.09), false)
 	var id := int(u["id"])
@@ -387,7 +380,7 @@ func _draw() -> void:
 				inner.append(p.lerp(_centers[i], 0.12))
 			draw_polyline(inner, Color("2f8dff"), 7.0, true)
 		# The hazard's own pattern, as drawn on the printed battlelands (Colossus' artwork).
-		var art := _texture("res://assets/hazards/%s_Hazard.png" % h["terrain"])
+		var art := Marks.texture("res://assets/hazards/%s_Hazard.png" % h["terrain"])
 		if art:
 			var wide := _radius * 2.0
 			var high := wide * art.get_height() / art.get_width()

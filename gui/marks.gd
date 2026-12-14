@@ -5,6 +5,14 @@ extends RefCounted
 
 # name -> {"power", "skill", "flies", "rangestrikes"}, from Behemoth.creatures(); set once by main.gd.
 static var info: Dictionary = {}
+static var _textures: Dictionary = {}
+
+
+# A picture by its path, loaded once for every view (null if there is none).
+static func texture(path: String) -> Texture2D:
+	if not _textures.has(path):
+		_textures[path] = load(path) if ResourceLoader.exists(path) else null
+	return _textures[path]
 
 
 static func band(canvas: CanvasItem, rect: Rect2, power: int, skill: int, flies: bool, ranged: bool, font: Font) -> void:

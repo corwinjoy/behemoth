@@ -49,11 +49,7 @@ BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint
         BattleAi attacker(mine), defender(other);
         std::mt19937_64 dice(mine.seed ^ 0x9e3779b97f4a7c15ull);
         BattleState s = start_battle(setup);
-        while (s.phase != Phase::Over) {
-            const Actor actor = to_act(s);
-            if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
-            else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
-        }
+        play_out(s, attacker, defender, dice);
         const BattleResult r = result(s);
         if (static_cast<std::size_t>(k) < ends.size()) {
             BattleSample& out = ends[static_cast<std::size_t>(k)];

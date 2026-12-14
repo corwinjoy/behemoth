@@ -9,8 +9,7 @@ const Marks := preload("res://marks.gd")
 var creature := "":
 	set(value):
 		creature = value
-		var path := "res://assets/creatures/%s.png" % value
-		texture = load(path) if ResourceLoader.exists(path) else null
+		texture = Marks.texture("res://assets/creatures/%s.png" % value)
 		queue_redraw()
 var color := Color.WHITE
 var texture: Texture2D

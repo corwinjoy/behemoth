@@ -8,6 +8,7 @@
 
 #include "ai/legion_info.h"
 #include "ai/master_ai.h"
+#include "tests/play.h"
 
 using namespace bh;
 
@@ -34,13 +35,8 @@ TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
         LegionTracker onlooker, player0(0);
         std::mt19937_64 dice(g), draw(g + 100);
         GameState s = new_game({100, 300, 500});
-        std::vector<GameAction> actions;
-        while (s.stage != Stage::Over && s.turn < 300) {
-            legal_actions(s, actions);
-            const int actor = to_act(s);
-            const GameAction a = actor == kChance ? actions[dice() % actions.size()] : ais[static_cast<std::size_t>(actor)]->choose(s);
-            const GameState before = s;
-            apply(s, a);
+        const auto choose = [&](int actor, const GameState& now) { return ais[static_cast<std::size_t>(actor)]->choose(now); };
+        play_game(s, 300, dice, choose, [&](const GameState& before, const GameAction& a, const GameState&) {
             onlooker.observe(before, a, s);
             player0.observe(before, a, s);
             // The two players of an engagement examine each other's legions before the
@@ -81,7 +77,7 @@ TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
                     if (l.owner == 0) CHECK(b.legions[i].creatures == l.creatures);  // its own, as they are
                 }
             }
-        }
+        });
         CHECK(s.stage == Stage::Over);
     }
     // Battles, musters and the players' totals pin down a fair share.
@@ -127,15 +123,9 @@ TEST_CASE("hidden AI: plays a game through on what it can see") {
     }
     std::mt19937_64 dice(5);
     GameState s = new_game({200, 400, 600});
-    std::vector<GameAction> actions;
-    while (s.stage != Stage::Over && s.turn < 400) {
-        legal_actions(s, actions);
-        const int actor = to_act(s);
-        const GameAction a = actor == kChance ? actions[dice() % actions.size()] : ais[static_cast<std::size_t>(actor)]->choose(s);
-        REQUIRE(std::find(actions.begin(), actions.end(), a) != actions.end());
-        const GameState before = s;
-        apply(s, a);
-        for (auto& ai : ais) ai->observe(before, a, s);
-    }
+    play_game(s, 400, dice, [&](int actor, const GameState& now) { return ais[static_cast<std::size_t>(actor)]->choose(now); },
+              [&](const GameState& before, const GameAction& a, const GameState& now) {
+                  for (auto& ai : ais) ai->observe(before, a, now);
+              });
     CHECK(s.stage == Stage::Over);
 }

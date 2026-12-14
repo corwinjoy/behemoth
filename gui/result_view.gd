@@ -10,7 +10,6 @@ var creatures: Array = []   # the winner's survivors
 var color := Color.WHITE    # the winner's colour
 var cheer := false
 var _time := 0.0
-var _textures: Dictionary = {}
 
 
 func show_result(new_title: String, new_lines: Array, survivors: Array, winner_color: Color, cheering: bool) -> void:
@@ -21,9 +20,7 @@ func show_result(new_title: String, new_lines: Array, survivors: Array, winner_c
 	cheer = cheering
 	_time = 0.0
 	for name in creatures:  # loaded now, not while drawing
-		var path := "res://assets/creatures/%s.png" % name
-		if not _textures.has(name) and ResourceLoader.exists(path):
-			_textures[name] = load(path)
+		Marks.texture("res://assets/creatures/%s.png" % name)
 	visible = true
 	queue_redraw()
 
@@ -66,8 +63,9 @@ func _draw() -> void:
 		draw_rect(Rect2(rect.position.x + 6.0, box.position.y + 150.0 + side + 4.0, side - 12.0, 5.0), Color(0, 0, 0, 0.5 + hop / 80.0))  # its shadow
 		draw_rect(rect, color)
 		draw_rect(rect.grow(-3.0), Color.WHITE)
-		if _textures.has(creatures[k]):
-			draw_texture_rect(_textures[creatures[k]], rect.grow(-3.0), false)
+		var tex := Marks.texture("res://assets/creatures/%s.png" % creatures[k])
+		if tex:
+			draw_texture_rect(tex, rect.grow(-3.0), false)
 		Marks.band_for(self, rect.grow(-3.0), creatures[k], font)
 	if creatures.is_empty():
 		var none := "Nobody is left standing."

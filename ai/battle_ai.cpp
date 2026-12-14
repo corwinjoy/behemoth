@@ -528,11 +528,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     attacker.set_stakes(stakes_), defender.set_stakes(stakes_);
     std::mt19937_64 dice(dice_seed);
     BattleState s = placed;
-    while (s.phase != Phase::Over) {
-        const Actor actor = to_act(s);
-        if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
-        else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
-    }
+    play_out(s, attacker, defender, dice);
     return finished(s, me);
 }
 
@@ -707,6 +703,14 @@ Action BattleAi::choose(const BattleState& s) {
     expected_ = s;
     apply(expected_, a);
     return a;
+}
+
+void play_out(BattleState& s, BattleAi& attacker, BattleAi& defender, std::mt19937_64& dice) {
+    while (s.phase != Phase::Over) {
+        const Actor actor = to_act(s);
+        if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
+        else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
+    }
 }
 
 }  // namespace bh

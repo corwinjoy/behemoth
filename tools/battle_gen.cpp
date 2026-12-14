@@ -153,11 +153,7 @@ std::string play(const BattleSetup& setup, const BattleAiConfig& base, std::uint
     BattleAi attacker(config), defender(config);
     Rng dice(seed ^ 0x9e3779b97f4a7c15ull);
     BattleState s = start_battle(setup);
-    while (s.phase != Phase::Over) {
-        const Actor actor = to_act(s);
-        if (actor == Actor::Chance) apply(s, chance_outcome(s, uniform01(dice)));
-        else apply(s, (actor == Actor::Attacker ? attacker : defender).choose(s));
-    }
+    play_out(s, attacker, defender, dice);
     const BattleResult r = result(s);
     std::vector<C> left[2];
     // What goes back to the masterboard. An eliminated side keeps nothing,

@@ -202,4 +202,5 @@ watch the AI play itself, or play every seat yourself, then *New game*.
 | `extension/behemoth_gd.cpp` | the `Behemoth` class: state, legal actions, apply, AI and dice |
 | `main.gd` | the table: turn flow, side panel, what a click means |
 | `board_view.gd`, `battle_view.gd` | drawing and hit-testing of the masterboard and the battleland |
+| `lab_dialog.gd` | the battle simulator's dialog: the battles that come with the game, and the editor for your own |
 | `assets/` | artwork from Colossus (see `assets/README.md`) |
