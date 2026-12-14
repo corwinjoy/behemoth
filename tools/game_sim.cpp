@@ -25,6 +25,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <sstream>
@@ -71,16 +73,69 @@ void print_turn(const GameState& s) {
 // What the lookahead player makes of a position saved by the GUI: in the
 // movement phase every candidate move with the planner's score and how its
 // rollouts came out against the planner's own choice; otherwise its choice.
+// The whole of a file; empty if it cannot be read.
+std::string read_file(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(f), {}};
+}
+
+// --first "a; b": makes these moves, written as a game record writes them. False, with what could
+// have been made instead on stderr, at the first that cannot be.
+bool make_moves(GameState& s, const std::string& moves) {
+    std::stringstream list(moves);
+    for (std::string line; std::getline(list, line, ';');) {
+        line.erase(0, line.find_first_not_of(' '));
+        GameAction a;
+        if (!find_action(s, line, a)) {
+            std::fprintf(stderr, "game_sim: --first: cannot be made here: %s\n", line.c_str());
+            std::vector<GameAction> legal;
+            legal_actions(s, legal);
+            for (const std::string& l : action_lines(s, legal)) std::fprintf(stderr, "  possible: %s\n", l.c_str());
+            return false;
+        }
+        apply(s, a);
+    }
+    return true;
+}
+
+// --x: the settings a trial may give its +x players, by name.
+bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
+    using M = MasterAiConfig;
+    static const std::pair<const char*, double M::*> doubles[] = {
+        {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss},
+        {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"race", &M::race},
+        {"doubt", &M::doubt}, {"stop_doubt", &M::stop_doubt}, {"titan_doubt", &M::titan_doubt},
+        {"split_recruits", &M::split_recruits}, {"split_safe", &M::split_safe}, {"split_six", &M::split_six},
+        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"prospect", &M::prospect},
+        {"ground", &M::ground}, {"support", &M::support},
+    };
+    static const std::pair<const char*, int M::*> ints[] = {
+        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
+        {"joint", &M::joint}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
+    };
+    static const std::pair<const char*, bool M::*> bools[] = {
+        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw},
+    };
+    for (const auto& [name, field] : doubles)
+        if (key == name) return c.*field = v, true;
+    for (const auto& [name, field] : ints)
+        if (key == name) return c.*field = static_cast<int>(v), true;
+    for (const auto& [name, field] : bools)
+        if (key == name) return c.*field = v != 0, true;
+    if (key == "battle_deep") return v != 0 ? (c.battle = BattleAiConfig::deep(), true) : true;
+    if (key == "battle_healthy") return c.battle.weights.healthy = v, true;
+    if (key == "battle_threat") return c.battle.weights.threat = v, true;
+    if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
+    if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
+    return false;
+}
+
 int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at, const MasterAiConfig& trial, const std::string& first = {}) {
     // A game as text (engine/state_text.h: a snapshot or a saved game), or an old snapshot: the state as it lay in memory.
     GameState s;
     std::vector<LegionTracker> known;  // from a game record: what each player has seen
-    std::string bytes;
-    if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
-        char buffer[4096];
-        for (std::size_t n; (n = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, n);
-        std::fclose(f);
-    }
+    std::string bytes = read_file(path);
     while (!bytes.empty() && bytes[0] == '#') bytes.erase(0, bytes.find('\n') + 1);  // a mined position's notes
     if (bytes.rfind("behemoth", 0) == 0) {
         const std::string error = from_text(bytes, s);
@@ -127,19 +182,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
     } else if (bytes.size() == sizeof s) {
         std::memcpy(static_cast<void*>(&s), bytes.data(), sizeof s);
     }
-    // --first: these moves made before the decision explained.
-    for (std::size_t i = 0; i < first.size();) {
-        const std::size_t end = std::min(first.find(';', i), first.size());
-        std::string line = first.substr(i, end - i);
-        line.erase(0, line.find_first_not_of(' '));
-        i = end + 1;
-        GameAction a;
-        if (!find_action(s, line, a)) {
-            std::fprintf(stderr, "game_sim: --first: cannot be made here: %s\n", line.c_str());
-            return 2;
-        }
-        apply(s, a);
-    }
+    if (!make_moves(s, first)) return 2;  // --first: before the decision explained
     if (bytes.rfind("behemoth", 0) != 0 && (bytes.size() != sizeof s || s.player_count < 2 || s.player_count > kMaxPlayers)) {
         std::fprintf(stderr, "game_sim: %s is neither a game as text nor a snapshot from this build\n", path.c_str());
         return 2;
@@ -287,12 +330,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
 // where the played turn is ahead the AI failed to find it; where it is behind, either the player
 // erred or the AI misjudges, which is for a person to say.
 int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, const std::string& out, int at, const MasterAiConfig& trial) {
-    std::string bytes, start;
-    if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
-        char buffer[4096];
-        for (std::size_t n; (n = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, n);
-        std::fclose(f);
-    }
+    std::string bytes = read_file(path), start;
     std::vector<std::string> moves;
     bool seen = false;
     GameState r;
@@ -558,41 +596,10 @@ int main(int argc, char** argv) {
                 const std::size_t eq = item.find('=');
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
-                double* field = key == "points" ? &trial.points : key == "line" ? &trial.line : key == "titan" ? &trial.titan : key == "titan_kill" ? &trial.titan_kill
-                                : key == "split_safe" ? &trial.split_safe : key == "split_six" ? &trial.split_six : key == "policy_decisive" ? &trial.policy_decisive : key == "hunt" ? &trial.hunt : key == "ground" ? &trial.ground : key == "support" ? &trial.support : key == "decisive" ? &trial.decisive : key == "prospect" ? &trial.prospect : key == "enemy_loss" ? &trial.enemy_loss : key == "caution" ? &trial.caution : key == "doubt" ? &trial.doubt : key == "titan_doubt" ? &trial.titan_doubt : key == "titan_stake" ? &trial.titan_stake : key == "split_recruits" ? &trial.split_recruits : nullptr;
-                if (key == "horizon") { trial.horizon = static_cast<int>(v); continue; }
-                if (key == "bold_rounds") { trial.bold_rounds = static_cast<int>(v); continue; }
-                if (key == "bold") { trial.bold = v; continue; }
-                if (key == "bold_worth") { trial.bold_worth = v; continue; }
-                if (key == "peace_worth") { trial.peace_worth = v; continue; }
-                if (key == "sampled_battles") { trial.sampled_battles = v != 0; continue; }
-                if (key == "belief_draws") { trial.belief_draws = static_cast<int>(v); continue; }
-                if (key == "flee_battle") { trial.flee_battle = static_cast<int>(v); continue; }
-                if (key == "hopeless") { trial.hopeless = v; continue; }
-                if (key == "policy_playouts") { trial.policy_playouts = v != 0; continue; }
-                if (key == "attack_battle") { trial.attack_battle = static_cast<int>(v); continue; }
-                if (key == "peace_rounds") { trial.peace_rounds = static_cast<int>(v); continue; }
-                if (key == "peace") { trial.peace = v; continue; }
-                if (key == "rollouts") { trial.rollouts = static_cast<int>(v); continue; }
-                if (key == "candidates") { trial.candidates = static_cast<int>(v); continue; }
-                if (key == "joint") { trial.joint = static_cast<int>(v); continue; }
-                if (key == "joint_finalists") { trial.joint_finalists = static_cast<int>(v); continue; }
-                if (key == "joint_rounds") { trial.joint_rounds = static_cast<int>(v); continue; }
-                if (key == "joint_top") { trial.joint_top = static_cast<int>(v); continue; }
-                if (key == "titan_keeps") { trial.titan_keeps = static_cast<int>(v); continue; }
-                if (key == "redraw") { trial.redraw = v != 0; continue; }
-                if (key == "race") { trial.race = v; continue; }
-                if (key == "stop_doubt") { trial.stop_doubt = v; continue; }
-                if (key == "battle_deep") { if (v != 0) trial.battle = BattleAiConfig::deep(); continue; }
-                if (key == "battle_healthy") { trial.battle.weights.healthy = v; continue; }
-                if (key == "battle_threat") { trial.battle.weights.threat = v; continue; }
-                if (key == "battle_playouts") { trial.battle.playouts = static_cast<int>(v); continue; }
-                if (key == "battle_candidates") { trial.battle.candidates = static_cast<int>(v); continue; }
-                if (!field) {
+                if (!set_trial(trial, key, v)) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
                 }
-                *field = v;
             }
         }
         else {
@@ -697,32 +704,13 @@ int main(int argc, char** argv) {
             towers.resize(static_cast<std::size_t>(n));
             GameState s = new_game(towers);
             if (!from.empty()) {  // every legion seen: no record of who saw what comes with a position
-                std::string bytes;
-                if (std::FILE* f = std::fopen(from.c_str(), "rb")) {
-                    char buffer[4096];
-                    for (std::size_t got; (got = std::fread(buffer, 1, sizeof buffer, f)) > 0;) bytes.append(buffer, got);
-                    std::fclose(f);
-                }
+                const std::string bytes = read_file(from);
                 const std::string error = from_text(bytes, s);
                 if (!error.empty() || s.player_count != n) {
                     std::fprintf(stderr, "game_sim: --from %s: %s\n", from.c_str(), error.empty() ? "not as many players as --players" : error.c_str());
                     std::exit(2);
                 }
-                for (std::size_t at = 0; at < first_moves.size();) {
-                    const std::size_t end = std::min(first_moves.find(';', at), first_moves.size());
-                    std::string line = first_moves.substr(at, end - at);
-                    line.erase(0, line.find_first_not_of(' '));
-                    at = end + 1;
-                    GameAction a;
-                    if (!find_action(s, line, a)) {
-                        std::fprintf(stderr, "game_sim: --first: cannot be made here: %s\n", line.c_str());
-                        std::vector<GameAction> legal;
-                        legal_actions(s, legal);
-                        for (const std::string& l : action_lines(s, legal)) std::fprintf(stderr, "  possible: %s\n", l.c_str());
-                        std::exit(2);
-                    }
-                    apply(s, a);
-                }
+                if (!make_moves(s, first_moves)) std::exit(2);
             }
             std::vector<GameAction> actions;
             std::string turn_shown;  // --show-turn

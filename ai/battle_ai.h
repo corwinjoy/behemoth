@@ -21,9 +21,7 @@ struct SideValues {
     double of(Side s) const { return s == Side::Attacker ? attacker : defender; }
 };
 
-using OutcomeScorer = SideValues (*)(const BattleState& finished);
-
-// Default: own survivors and points gained, minus the opponent's; zero-sum.
+// A finished battle's worth to each side: own survivors and points gained, minus the opponent's; zero-sum.
 // Losing the Titan costs kTitanBonus on top of its counter value.
 SideValues material_scorer(const BattleState& finished);
 inline constexpr double kTitanBonus = 1000;
@@ -52,7 +50,6 @@ struct BattleWeights {
 
 struct BattleAiConfig {
     BattleWeights weights;
-    OutcomeScorer scorer = material_scorer;
     int maneuver_orderings = 4;  // unit orders tried per style when planning a maneuver
     int strike_depth = 2;        // strikes with a real choice searched exactly, per decision
     // Deep planning: the best `candidates` placements are each judged by
@@ -62,7 +59,6 @@ struct BattleAiConfig {
     int candidates = 12;
     int playouts = 0;
     std::uint64_t seed = 1;
-    bool experiment = false;  // a change under trial: battle_lab --compare deep+x against deep
     // Deep planning, defending: also weigh taking up a position where the ground lets few
     // strike at once and on bad terms, and standing there (ai/formations.h).
     bool positions = false;
@@ -104,8 +100,8 @@ public:
     Action choose(const BattleState& state);
 
     // For the battle about to be played. With stakes set, a finished battle
-    // is valued by the stakes of the survivors and the points scored, and
-    // config.scorer is not used.
+    // is valued by the stakes of the survivors and the points scored, not
+    // by material_scorer.
     void set_stakes(const Stakes& stakes) { stakes_ = stakes; }
 
     // The whole maneuver last planned by choose(), in order (for hints).

@@ -145,8 +145,8 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   contents on the board (right-click again to unpin). A creature a legion
   mustered in the last round sits on the corner of its marker, and the side
   panel lists the round's musters.
-- **"Show all legions' contents"** (on by default, since the AI also plays
-  with open information): turn it off and opponents' legions show only what
+- **"Reveal"** (off by default; the AI sees only what the rules show too):
+  turn it on to see what every legion holds. Off, opponents' legions show only what
   everyone has seen of them, with blanks for the rest, and the log stops
   naming their creatures. What counts as seen follows Colossus: the
   creatures a legion shows in order to muster and the one it musters (the
@@ -188,9 +188,6 @@ watch the AI play itself, or play every seat yourself, then *New game*.
   is, a creature that can still move or strike has a bright frame and one
   that has is greyed and marked "moved" or "struck".
 - A player with only one legal action has it taken for them.
-
-Every legion's contents are visible to everyone for now: the AI plays with
-open information (DESIGN.md 6.4) and so does the table.
 
 ## Checks
 

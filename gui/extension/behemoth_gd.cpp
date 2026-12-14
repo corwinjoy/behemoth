@@ -13,13 +13,9 @@
 #include <thread>
 #include <algorithm>
 #include <array>
-#include <cstring>
-#include <utility>
 #include <memory>
 #include <random>
-#include <sstream>
 #include <string>
-#include <type_traits>
 #include <vector>
 
 #include <godot_cpp/classes/ref_counted.hpp>
@@ -27,7 +23,6 @@
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
-#include <godot_cpp/variant/packed_byte_array.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -48,8 +43,6 @@ const char* kHexTerrainName[] = {"Plains", "Tree", "Brambles", "Drift", "Volcano
 const char* kSideName[] = {"", "the right", "", "below", "", "the left"};
 
 const char* creature_name(int c) { return bh::kCreatures[static_cast<std::size_t>(c)].name; }
-// "a Troll", "an Ogre".
-std::string a_creature(int c) { return std::string(std::strchr("AEIOU", creature_name(c)[0]) ? "an " : "a ") + creature_name(c); }
 
 std::string legion_text(const bh::GameState& s, int i) {
     const bh::Legion& l = s.legions[i];
@@ -730,7 +723,6 @@ public:
             ais_[p]->set_known(k);
         }
     }
-    int record_length() const { return static_cast<int>(moves_.size()); }
 
     String legion_summary(int legion) const { return String(legion_text(state_, legion).c_str()); }
 
@@ -752,7 +744,6 @@ protected:
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
         ClassDB::bind_method(D_METHOD("undo_depth"), &Behemoth::undo_depth);
-        ClassDB::bind_method(D_METHOD("record_length"), &Behemoth::record_length);
         ClassDB::bind_method(D_METHOD("undo"), &Behemoth::undo);
         ClassDB::bind_method(D_METHOD("mark_battle"), &Behemoth::mark_battle);
         ClassDB::bind_method(D_METHOD("has_battle_mark"), &Behemoth::has_battle_mark);

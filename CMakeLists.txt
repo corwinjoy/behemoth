@@ -24,7 +24,8 @@ target_include_directories(engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Players: search and evaluation on top of the engine.
 add_library(ai STATIC ai/formations.cpp ai/battle_ai.cpp ai/estimator.cpp ai/battle_model.cpp ai/master_ai.cpp ai/standing_net.cpp ai/legion_info.cpp)
-target_link_libraries(ai PUBLIC engine)
+find_package(Threads REQUIRED)
+target_link_libraries(ai PUBLIC engine Threads::Threads)  # the estimator plays its battles on several threads
 
 add_executable(battle_lab tools/battle_lab.cpp)
 target_link_libraries(battle_lab PRIVATE ai)
@@ -32,12 +33,11 @@ target_link_libraries(battle_lab PRIVATE ai)
 add_executable(legion_sim tools/legion_sim.cpp)
 target_link_libraries(legion_sim PRIVATE engine)
 
-find_package(Threads REQUIRED)
 add_executable(battle_gen tools/battle_gen.cpp)
-target_link_libraries(battle_gen PRIVATE ai Threads::Threads)
+target_link_libraries(battle_gen PRIVATE ai)
 
 add_executable(game_sim tools/game_sim.cpp)
-target_link_libraries(game_sim PRIVATE ai Threads::Threads)
+target_link_libraries(game_sim PRIVATE ai)
 
 include(CTest)
 if(BUILD_TESTING)

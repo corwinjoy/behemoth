@@ -215,15 +215,12 @@ TEST_CASE("AI against itself always finishes, on every terrain") {
         setup.summon_angel = true;
         setup.reinforcements = creature_bit(C::Ogre);
         const BattleState s = play(setup, true, true, static_cast<std::uint64_t>(t));
-        CHECK(s.phase == Phase::Over);
+        CHECK(s.phase == Phase::Over);  // play() returns only then: what is tested is that it returns
     }
 }
 
 namespace {
 
-// A defender that waits: it comes on as far from the attacker as it can and
-// stays there, strikes when struck at, and musters its reinforcement.
-// Returns whether the reinforcement came on.
 // A defender that only comes on, to the corner furthest from the attacker, and waits there
 // (mustering if it can) against an attacker played by `config`. Whether it mustered.
 bool wait_for_muster(const BattleSetup& setup, BattleAiConfig config, std::uint64_t seed, BattleState* end = nullptr, int* first_blow = nullptr,

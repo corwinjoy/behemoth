@@ -13,7 +13,6 @@ const ResultView := preload("res://result_view.gd")
 const Marks := preload("res://marks.gd")
 const PLAYER_NAME := ["Red", "Blue", "Green", "Gold", "Black", "Brown"]
 const PLAYER_COLOR := [Color("d64545"), Color("3f74d1"), Color("3fa35a"), Color("d6ac2f"), Color("a0a0a0"), Color("b07a4a")]
-const SELECTED_KINDS := ["Move", "Split", "BattleMove", "Strike"]
 
 var game: Object
 var humans: Array = []
@@ -274,7 +273,6 @@ func _ready() -> void:
 		_refresh())
 	options.add_child(stock_button)
 	open_box = CheckBox.new()
-	open_box.text = "Show all legions' contents"
 	open_box.tooltip_text = "Show what every legion holds. Off: opponents' legions show what they have been seen to hold, and a guess (marked ?) at the rest"
 	open_box.button_pressed = false
 	open_box.toggled.connect(func(_on: bool) -> void: _update_panel())
@@ -307,7 +305,6 @@ func _ready() -> void:
 		setup2.add_child(b)
 		setup2.move_child(b, 0 if saving else 1)
 	hints_box = CheckBox.new()
-	hints_box.text = "AI hints"
 	hints_box.tooltip_text = "Show what the AI would do: its move (starred), the odds of each attack, its muster"
 	hints_box.toggled.connect(func(on: bool) -> void:
 		if game:
@@ -726,8 +723,7 @@ func _lab_paste() -> void:
 	_lab_from_text()
 
 
-# "plains left A: lion lion | D: troll ogre" -> a battle. Scores and options
-# in the battle lab's notation ("A[300]:", "| summon=angel") are ignored.
+# Starts the battle a line describes (_lab_parse) with `who` playing.
 func _start_battle(scenario: String, who: int) -> void:
 	var parsed := _lab_parse(scenario)
 	var entry: int = {"right": 1, "bottom": 3, "left": 5}.get(parsed["side"], 3)
@@ -1024,10 +1020,8 @@ func _apply(index: int) -> void:
 func _human_fights() -> bool:
 	if humans[int(state["battle"]["defender_owner"])]:
 		return true
-	for l in state["legions"]:
-		if int(l["id"]) == int(state["attacker"]):
-			return humans[int(l["owner"])]
-	return false
+	var attacker := _legion(int(state["attacker"]))
+	return attacker and humans[int(attacker["owner"])]
 
 
 # The start of a battle is remembered, so that it can be fought over.
@@ -1095,9 +1089,9 @@ func _build_split_editor() -> void:
 		split_go = []
 		split_stay = ["Centaur", "Centaur", "Gargoyle", "Gargoyle", "Ogre", "Ogre"]
 		if not setup:
-			for l in state["legions"]:
-				if int(l["id"]) == of:
-					split_stay = l["creatures"].duplicate()
+			var whole := _legion(of)
+			if whole:
+				split_stay = whole["creatures"].duplicate()
 	var actor := int(state["actor"])
 	# With hints: the creatures the AI would move across are ringed, if its suggestion is about this legion.
 	var ai_part: Array = []
@@ -1193,7 +1187,6 @@ func _build_split_editor() -> void:
 		buttons.add_child(why)
 
 
-# What is about to be fought: both legions, the ground, the stakes and the odds.
 # What if the legion selected attacked the enemy legion clicked?
 func _build_matchup() -> void:
 	var believed: bool = not open_box.button_pressed
@@ -1217,6 +1210,7 @@ func _build_matchup() -> void:
 	buttons.add_child(note)
 
 
+# What is about to be fought: both legions, the ground, the stakes and the odds.
 func _build_engagement() -> void:
 	var e: Dictionary = game.engagement()
 	if e.is_empty():
@@ -1407,8 +1401,6 @@ func _ask(title: String, yes: String, no: String, text: String, action: Callable
 	confirm.get_ok_button().grab_focus()
 
 
-# Keeps the battle view's list of this phase's strikes: the strike as it is
-# declared, then its dice once they are rolled, then any carry.
 # The simulated battle is over: who won, with what left, for how many points.
 func _show_result() -> void:
 	result_shown = true
@@ -1443,6 +1435,8 @@ func _dismiss_strikes() -> void:
 	_refresh()
 
 
+# Keeps the battle view's list of this phase's strikes: the strike as it is
+# declared, then its dice once they are rolled, then any carry.
 func _show_strike(a: Dictionary) -> void:
 	var kind: String = a["kind"]
 	if kind in ["BattleMove", "DoneManeuver", "BattleSummon", "Reinforce"] or not state.has("battle"):
@@ -1481,18 +1475,21 @@ func _show_strike(a: Dictionary) -> void:
 		battle.strikes[-1]["why"] = String(battle.strikes[-1]["why"]) + ". " + String(a["text"])
 
 
-func _height_of(legion: int) -> int:
+# The legion with this id, as the state has it; empty if there is none.
+func _legion(id: int) -> Dictionary:
 	for l in state["legions"]:
-		if int(l["id"]) == legion:
-			return int(l["height"])
-	return 0
+		if int(l["id"]) == id:
+			return l
+	return {}
+
+
+func _height_of(legion: int) -> int:
+	return int(_legion(legion).get("height", 0))
 
 
 func _land_label_of(legion: int) -> String:
-	for l in state["legions"]:
-		if int(l["id"]) == legion:
-			return str(board.lands[int(l["land"])]["label"])
-	return "?"
+	var l := _legion(legion)
+	return str(board.lands[int(l["land"])]["label"]) if l else "?"
 
 
 # Saves the position for a report: the window as a picture, the engine's state
@@ -2070,10 +2067,7 @@ func _order_text() -> String:
 
 
 func _land_of(legion: int) -> int:
-	for l in state["legions"]:
-		if int(l["id"]) == legion:
-			return int(l["land"])
-	return -1
+	return int(_legion(legion).get("land", -1))
 
 
 # The legions in the land last clicked, creature by creature.

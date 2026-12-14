@@ -352,7 +352,7 @@ SideValues material_scorer(const BattleState& s) {
 
 // With stakes: what the survivors are worth to their owners, and the points.
 double BattleAi::finished(const BattleState& s, Side me) const {
-    if (stakes_.count == 0) return config_.scorer(s).of(me);
+    if (stakes_.count == 0) return material_scorer(s).of(me);
     const BattleResult r = result(s);
     double a = r.attacker_points - r.defender_points;
     for (int i = 0; i < s.unit_count; ++i) {
@@ -518,10 +518,8 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 // once, both sides playing one-ply with a shallow strike search.
 double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold) const {
     BattleAiConfig quick;
-    quick.scorer = config_.scorer;
     quick.seed = dice_seed;
-    quick.experiment = config_.experiment;  // so that a trial reaches the playouts too
-    quick.weights = config_.weights;        // and its weights: the playouts' players set g_weights as they choose
+    quick.weights = config_.weights;  // a trial's weights reach the playouts too: their players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleAiConfig held = quick;

@@ -74,8 +74,6 @@ struct MasterAiConfig {
     double line = 28;          // should_flee: worth of a score passing a hundred, on top of its points - an Angel (24) and a point of Titan power (4)
     double titan = 1500;       // cost of losing one's own Titan: the game
     double titan_kill = 400;   // worth of killing another player's
-    int titan_keeps = 0;       // > 0 (E003): an Angel is not summoned out of the Titan's own legion if that leaves it fewer
-                               // creatures than this, and from another legion that has one by preference
     double prospect = 0;       // > 0 (E003): worth, to its attacker, of what an enemy legion with room is on the way to
                                // mustering (its ladder: three Centaurs are a Warbear waiting), times this
     double decisive = 0;       // > 0 (E011), with two players left: a Titan's death is the game, so an attack is worth this times
@@ -92,9 +90,6 @@ struct MasterAiConfig {
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
-    int bold_rounds = 0;       // with three or more players: for this many rounds from the start, exposure
-    double bold = 0.25;        // counts only this share - an early attack cripples the attacker too (under trial)
-    double bold_worth = 0;     // or (either, if > 0) while no enemy legion is worth this much: the measure of
     int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
                                // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a
@@ -115,17 +110,14 @@ struct MasterAiConfig {
     double split_six = 0;
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
-    double peace_worth = 0;    // "early" by how strong the others have grown, not by the clock
-    int peace_rounds = 0;      // likewise: for this many rounds, what a fought battle costs the attacker's own
-    double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
-    int joint = 1;             // on (14 December; E002: one to two points a seat). > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002). Its
-                               // candidates are whole turns: the planner's, and the planner's with one legion made to take
-                               // another of its best moves or to stay (1); from 2, also with two legions made to, which
-                               // is where a move that is only good together with another can be found
-    int joint_rounds = 3;      // the turn chosen is then the one to beat, with one or two more legions changed, so many times
-    int joint_top = 4;         // > 0: pairs are tried only among the moves of this many legions, the most important first
+    int joint = 1;             // > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002: one to two
+                               // points a seat). Its candidates are whole turns: the planner's, and the planner's with one
+                               // legion made to take another of its best moves or to stay. 0: move by move, as before
+    int joint_rounds = 3;      // the turn chosen is then the one to beat, with one more legion changed, so many times
+    int joint_top = 4;         // > 0: the best three moves of this many legions, the most important first, are candidates
+                               // whatever the planner makes of them
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one

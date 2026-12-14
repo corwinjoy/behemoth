@@ -16,7 +16,7 @@ const HEX_COLOR := {
 }
 const SIDE_COLOR := [Color.TRANSPARENT, Color("9c6a3c"), Color("7a2f22"), Color("6b4a2a"), Color("2c2f36")]
 const SIDE_NAME := ["", "dune", "cliff", "slope", "wall"]
-# What each hazard does (docs/rules/RULES.md 8.5), for the note shown under the mouse.
+# What each hazard does (docs/rules/RULES.md 8.6), for the note shown under the mouse.
 const HEX_EFFECT := {
 	"Tree": "Tree: nobody may enter, and flyers cannot land. Blocks line of fire.",
 	"Brambles": "Bramble (natives: Gargoyle, Cyclops, Gorgon, Behemoth, Serpent): slows everyone else. A stranger striking or shooting a native here needs one more; a stranger striking out of bramble is at skill -1.",
@@ -167,13 +167,12 @@ func _draw_side(a: Vector2, b: Vector2, centre: Vector2, kind: int, r: float) ->
 			draw_colored_polygon(PackedVector2Array([p - along * half, p + along * half, p + along * half + out * r * 0.12, p - along * half + out * r * 0.12]), color)
 
 
-# What the signs on this battlefield mean: only those that are on it.
-# The clock: seven rounds, the one being played in gold, those gone dimmed.
-# The defender's muster comes in round 4; after round 7 the attacker is lost.
 func _a(creature: String) -> String:
 	return ("an " if creature.left(1) in "AEIOU" else "a ") + creature
 
 
+# The clock: seven rounds, the one being played in gold, those gone dimmed.
+# The defender's muster comes in round 4; after round 7 the attacker is lost.
 func _draw_rounds(font: Font) -> void:
 	if battle_round <= 0:
 		return
@@ -202,6 +201,7 @@ func _draw_rounds(font: Font) -> void:
 	draw_string(font, at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ece3cf"))
 
 
+# What the signs on this battlefield mean: only those that are on it.
 func _draw_legend(font: Font) -> void:
 	var hazards: Array = []
 	var edges: Array = []
@@ -243,8 +243,6 @@ func _draw_legend(font: Font) -> void:
 		draw_string(font, Vector2(box.position.x + 50, y + 18), "Darker: higher", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 
 
-# The strikes of this phase, newest last: who struck whom, what was needed
-# and why, and the dice, with the hits ringed in red.
 # What the ground under the mouse does.
 func _draw_hover(font: Font) -> void:
 	if hover_hex < 0 or hover_hex >= hexes.size():
@@ -276,6 +274,8 @@ func _draw_hover(font: Font) -> void:
 	draw_polyline(ring, Color(1, 1, 1, 0.55), 2.0, true)
 
 
+# The strikes of this phase, newest last: who struck whom, what was needed
+# and why, and the dice, with the hits ringed in red.
 func _draw_strikes(font: Font) -> void:
 	if strikes.is_empty():
 		return

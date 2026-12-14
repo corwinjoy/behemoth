@@ -40,6 +40,7 @@ const char* const kUsage =
     "usage: battle_lab [options] \"<scenario>\"\n"
     "  --attacker PLAYER   who plays the attacker (default deep)\n"
     "  --defender PLAYER   who plays the defender (default deep)\n"
+    "                      PLAYER fast+x or deep+x is the player under trial (--xw, --positions-trial)\n"
     "                      PLAYER is human, random, fast (one-ply AI) or deep (AI that\n"
     "                      plays each candidate placement out)\n"
     "  --samples N         deep players: playouts per candidate placement\n"
@@ -47,19 +48,18 @@ const char* const kUsage =
     "  --seed N            dice and player seed (default 1)\n"
     "  --batch N           play N battles and print the outcome table\n"
     "  --suite FILE        with --batch: play N battles of every scenario in FILE\n"
+    "                      (one per line, # for comments) and print the totals\n"
     "  --formations        print where the defender would best stand to be attacked\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
     "                      players swap sides, same dice seed) and print how much\n"
     "                      better the --attacker player does than the --defender one\n"
     "  --threads T         with --compare (default: all cores)\n"
-    "                      PLAYER fast+x or deep+x turns on BattleAiConfig::experiment\n"
     "  --setups FILE       with --batch: battles of real games (game_sim --record-battles)\n"
     "  --take FROM,COUNT   which of them (default 0,1000)\n"
     "  --xw W=V,...        the +x player's evaluation weights (BattleWeights: healthy,\n"
     "                      kill_points, threat, elevation, native_ground, titan_danger,\n"
     "                      titan_exposure, depth)\n"
-    "                      (one per line, # for comments) and print the totals\n"
     "scenario:\n"
     "  <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]\n"
     "  options: summon=angel,archangel  reinforce=troll,ogre\n"
@@ -507,7 +507,6 @@ int main(int argc, char** argv) {
     const auto config = [&](Spec p) {
         BattleAiConfig c = p.player == Player::Deep ? deep : BattleAiConfig::fast();
         c.seed = seed;
-        c.experiment = p.experiment;
         if (p.experiment) c.weights = x_weights;
         if (positions_trial && !p.experiment) c.positions = false;
         return c;

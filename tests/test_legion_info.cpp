@@ -44,7 +44,7 @@ TEST_CASE("legion tracker: what it knows always holds, and its draws fit") {
             onlooker.observe(before, a, s);
             player0.observe(before, a, s);
             // The two players of an engagement examine each other's legions before the
-            // defender decides whether to flee (rule 9.1).
+            // defender decides whether to flee (rulebook 9.1).
             if (s.stage == Stage::Flee && (s.legions[s.attacker].owner == 0 || s.legions[s.defender].owner == 0)) {
                 ++engagements;
                 REQUIRE(player0.exact(s.attacker));

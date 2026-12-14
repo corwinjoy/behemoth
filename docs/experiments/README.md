@@ -87,6 +87,11 @@ Commands for the other machine. Results when they come back.
 | [E003](E003-remnant-and-hunt.md) | The remnant after a win and the hunt for it: games played out from positions (`game_sim --from`); `titan_keeps`, `hunt`, `prospect` | running | at the bait, attacking (Red wins 32%) beats holding (25%) between two AIs; but the win that left Titan and Angel is a 12% position: the spread of what a win leaves is the thing to charge for. First numbers withdrawn (a fault in `--from`) |
 | [E002](E002-joint-turns.md) | Whole-turn candidates: pairs of moves the planner would not make singly; rounds; pairs among the most important legions only | **on by default** (14 December) | with rounds and the ranking, one to two points a seat over an even 32.5 (lone +x 33.8, lone plain 31.3 at 12,000 games); pairs add nothing (`joint=1`: 34.1 / 30.0); no cost in time; confirming run queued (item 17) |
 
+**Settings whose code is gone** (14 December cleanup; the write-ups and
+git history keep them): `titan_keeps` (E003, level), the pairs of
+`joint=2` (E002, no gain), `bold_*` and `peace_*` (§6.9, level or
+worse). A `--x` of one of these is now an unknown weight.
+
 ### Before this series (in docs/design/history/, by section)
 
 Share of games is the trial seat's, three players, level 33.3 unless said.

@@ -329,7 +329,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     const std::uint64_t base = rng_();
     // The first is the planner's own choice. Another replaces it only if it
     // did better by more than the luck of the draw would explain: rollout k
-    // of every candidate has the same dice, so the differences are paired.
+    // of every candidate has the same dice, so the differences are leading.
     const int n = config_.rollouts;
     std::vector<double> planner(static_cast<std::size_t>(n)), other(static_cast<std::size_t>(n));
     // Hidden, with redraw: rollout k of every candidate imagines the unseen
@@ -593,14 +593,14 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
             }
     }
     // Round by round: the turn in hand (at first the planner's), and that turn with one more legion
-    // made to take another move or to stay - or two more. The best that beats it surely becomes the
-    // turn in hand; when none does, that is the turn.
+    // made to take another move or to stay. The best that beats it surely becomes the turn in hand;
+    // when none does, that is the turn. (Two legions changed at once was tried: no gain, E002.)
     std::vector<std::pair<double, GameAction>> ranked;
     rank_moves(s, actions, ranked);
     // With joint_top: the legions that matter most - the Titan's, then by worth and by what they are
-    // on the way to mustering - are the ones whose moves are tried in pairs, each with its best three
-    // moves whatever the planner makes of them; a pair of Ogres is not worth the rollouts.
-    std::vector<GameAction> paired;
+    // on the way to mustering - have their best three moves tried whatever the planner makes of
+    // them; a pair of Ogres is not worth the rollouts.
+    std::vector<GameAction> leading;
     if (config_.joint_top > 0) {
         std::vector<std::pair<double, int>> order;
         for (int i = 0; i < kMaxLegions; ++i)
@@ -611,12 +611,12 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
         for (const auto& [importance, legion] : order) {
             int taken = 0;
             for (const auto& r : ranked)
-                if (r.second.legion == legion && taken < 3) paired.push_back(r.second), ++taken;
+                if (r.second.legion == legion && taken < 3) leading.push_back(r.second), ++taken;
         }
     }
     if (ranked.size() > static_cast<std::size_t>(config_.candidates)) ranked.resize(static_cast<std::size_t>(config_.candidates));
     if (config_.joint_top == 0)
-        for (const auto& r : ranked) paired.push_back(r.second);
+        for (const auto& r : ranked) leading.push_back(r.second);
     struct Made {
         std::vector<GameAction> forced;
         std::uint32_t held = 0;
@@ -656,13 +656,8 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
             if (a.kind == GameAction::Move && open(a)) add({}, 1u << a.legion, 2), moving |= 1u << a.legion;
         if (round == 0) add({}, moving, 2);  // nothing moves
         if (config_.joint_top > 0)
-            for (const GameAction& a : paired)
+            for (const GameAction& a : leading)
                 if (open(a)) add({a}, 0, 1);
-        if (config_.joint >= 2)
-            for (std::size_t i = 0; i < paired.size(); ++i)
-                for (std::size_t j = i + 1; j < paired.size(); ++j)
-                    if (open(paired[i]) && open(paired[j]) && paired[i].legion != paired[j].legion && !add({paired[i], paired[j]}, 0, 3))
-                        add({paired[j], paired[i]}, 0, 3);  // the second may have to make room for the first
         if (turns.size() < 2) break;
         std::vector<GameState> afters;
         for (const Turn& t : turns) afters.push_back(t.end);
@@ -825,12 +820,6 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     double my_worth[kMaxLegions];
     std::int8_t recruits[kMaxLegions][kTerrainCount];
     bool known[kMaxLegions] = {};
-    // Early in a game of three or more, a fight cripples both sides and the others gain:
-    // "early" by the round, or by no enemy legion having grown strong yet (under trial).
-    const double strongest = *std::max_element(enemy_worth, enemy_worth + kMaxLegions);
-    const auto is_early = [&](int rounds, double limit) {
-        return s.player_count >= 3 && (s.turn <= rounds * s.player_count || strongest < limit);
-    };
     // With two players left (decisive): my standing now, asked for once and only if a Titan may die.
     int alive = 0;
     for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
@@ -842,8 +831,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const auto their_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * (1 - held()) : config_.titan_kill; };
     // Exposure before the weight of caution.
     const auto risk = [&](const Legion& l, double strength, double value, int land) {
-        return (is_early(config_.bold_rounds, config_.bold_worth) ? config_.bold : 1.0) *
-               exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth);
+        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth);
     };
     // The hunt: what standing in `land` is worth for the rolls that would carry a legion of this
     // strength from there onto an enemy Titan's legion it would beat.
@@ -1002,7 +990,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                     const double left = e.attacker_left;
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
                     const double r = left > 0 ? risk(l, left, left, a.land) * shield(a.legion, a.land) : 0;
-                    const double kept = (is_early(config_.peace_rounds, config_.peace_worth) ? config_.peace : 1.0) * (left - legion_value(s, a.legion));
+                    const double kept = left - legion_value(s, a.legion);
                     value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
@@ -1205,29 +1193,9 @@ GameAction MasterAi::choose(const GameState& actual) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
             battle_.set_stakes(stakes(s));
         }
-        if (config_.titan_keeps <= 0) {
-            const Action b = battle_.choose(s.battle);
-            for (const GameAction& a : actions)
-                if (a.battle == b) return a;
-            break;
-        }
-        // The Titan's legion gives up its Angel only if it stays this high, and last of the legions that could.
-        // ponytail: the estimates of the attack still count on the Angel (battle_setup); to mend if this is kept.
-        const auto gives = [&](const GameAction& a) {
-            const Legion& d = s.legions[a.legion];
-            return a.battle.kind != Action::Summon || !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
-        };
-        BattleState shown = s.battle;
-        for (const C type : {C::Angel, C::Archangel}) {
-            bool any = false;
-            for (const GameAction& a : actions) any = any || (a.battle.kind == Action::Summon && a.battle.target == static_cast<int>(type) && gives(a));
-            if (!any) (type == C::Angel ? shown.summon_angel : shown.summon_archangel) = false;
-        }
-        const Action b = battle_.choose(shown);
-        const GameAction* chosen = nullptr;
+        const Action b = battle_.choose(s.battle);
         for (const GameAction& a : actions)
-            if (a.battle == b && gives(a) && (!chosen || s.legions[chosen->legion].count(C::Titan))) chosen = &a;
-        if (chosen) return *chosen;
+            if (a.battle == b) return a;
         break;
     }
     case Stage::Acquire:

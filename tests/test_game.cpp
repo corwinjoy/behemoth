@@ -190,7 +190,7 @@ TEST_CASE("split legions must separate if they can, and rejoin if they do not") 
     }
 }
 
-TEST_CASE("fleeing gives half points; a legion with a lord cannot flee") {
+TEST_CASE("fleeing gives half points") {
     GameState s = started(2);
     clear_board(s);
     const int a = place(s, 0, 1, {C::Titan, C::Troll, C::Troll});

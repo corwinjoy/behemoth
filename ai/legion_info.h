@@ -66,8 +66,6 @@ public:
     // creatures, a matched pair before a broken one, never a lord.
     GameState sample(const GameState& actual, std::mt19937_64& rng, double habit = 0, double trust = 0) const;
     static constexpr int kHabitDraws = 8;
-    // The guess for a legion, if there is one (see sample()).
-    const Counts* guess(int legion) const { return guessed_[static_cast<std::size_t>(legion)] ? &guess_[static_cast<std::size_t>(legion)] : nullptr; }
 
 private:
     void reveal(const GameState& s, int legion);          // seen whole

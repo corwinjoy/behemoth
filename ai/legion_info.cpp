@@ -259,7 +259,7 @@ void LegionTracker::observe(const GameState& before, const GameAction& a, const 
             for (int i : {static_cast<int>(s->attacker), static_cast<int>(s->defender)})
                 if (i >= 0) fought[at(i)] = true;
     // So does an engagement, to the two players in it: they examine each other's
-    // legions before the defender decides whether to flee (rule 9.1).
+    // legions before the defender decides whether to flee (rulebook 9.1).
     const bool engaged = after.stage == Stage::Flee || after.stage == Stage::AttackerConcede || after.stage == Stage::DefenderConcede;
     if (engaged && observer_ >= 0 && after.attacker >= 0 && after.defender >= 0 &&
         (after.legions[after.attacker].owner == observer_ || after.legions[after.defender].owner == observer_))

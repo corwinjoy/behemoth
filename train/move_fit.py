@@ -2,7 +2,7 @@
 judgments of the same moves (DESIGN.md 6.4).
 
     build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --games 3000 --rollouts 16 --record-moves FILE
-    train/.venv/bin/python train/move_fit.py FILE
+    train/.venv/bin/python train/move_fit.py FILE.tsv
 
 Each lookahead move decision tries a few candidates, the planner's own choice
 first, and gives each its rollouts' gain over that one. The planner's score of
@@ -13,7 +13,7 @@ gains' precision: gain ~ a * f0 + b . f. The planner's score corrected by b / a
 ranks moves as the rollouts do, as far as a linear sum can. Whole games are
 held out (one in five); the regret - how much less the chosen candidate gained
 than the best one tried - is reported for the planner as it is and corrected.
-(December 2026: no correction did better than none; DESIGN 6.4.)
+(December 2026: no correction did better than none; DESIGN.md 6.4.)
 """
 import sys
 

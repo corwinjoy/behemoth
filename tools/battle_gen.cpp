@@ -214,7 +214,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         else {
-            std::fprintf(stderr, "usage: battle_gen --legions FILE | --setups FILE [--matchups N] [--plays K] [--player fast|light|deep]\n"
+            std::fprintf(stderr, "usage: battle_gen --legions FILE | --setups FILE | --creatures FILE [--matchups N] [--plays K] [--player fast|light|deep]\n"
                                  "                  [--threads T] [--seed S] [--out FILE]\n");
             return 2;
         }
