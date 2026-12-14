@@ -92,3 +92,44 @@ seat at 6,000 games, an even seat about 32.5. Logs:
 `recruiter` is behind at every weight, the more the higher. With
 `titan_keeps` and `muster_set` the old behaviour as +x is not ahead in
 either line-up.
+
+## After the big run (14 December, laptop)
+
+**`recruiter` with each side's total kept.** The value only moved between a side's creatures
+(each side's stakes scaled back to their sum before it): in the forced Tower battle the attacker
+kept 1.20 Warbears against 0.92 (60 seeds, 7 battles lost against 6), and in whole games it was
+as far behind as before: lone +x 26.1 at `recruiter=1` (1,000 games, `ai+r+h`). So the loss is
+not the player being shy of every battle; what it is is not known. The change was taken out
+again; `recruiter` stays off.
+
+## 6. A Tower left for the Brush (`play-1214/tower-200`)
+
+Centaur, Centaur in Tower 200, a roll of 1: the AI moved to the Brush. The planner scores that
+below staying (-2.1) and puts the attack on Ogre, Ogre in 6 first (19.1; 88% to win, counting on
+the Angel); the lookahead took the Brush on +22 +-19 thousandths from 16 rollouts. The same
+fault as at the mined positions (E012): the planner overruled on little. `doubt`, the plain
+cure, is behind in whole games. Open.
+
+The user would not attack: the win needs the Angel, and an Angel in a legion of three is a
+prize. `angel_into` (off): no Angel is summoned into an attacking legion of fewer creatures than
+this, and the planner's estimate of such an attack leaves the Angel out (the rollouts' battles
+still count on it). At 4: the attack forced, 40 seeds, won 25 with no Angel in the legion
+(34 won without the setting, 31 of them with the Angel there); the planner's score for the
+attack falls from 19.1 to 5.1.
+
+## 7. Fleeing a Titan's legion (`play-1214/flee-36`)
+
+Blue's Cyclops, Gargoyle x2, Titan, Warlock x2 attacks Ogre x3, Troll in the Marsh at 36; the AI
+fled. The user fought, killed both Gargoyles and a Warlock and mustered a Troll in round 4.
+
+- The battle between AIs (`battle_lab`, deep against deep, `reinforce=troll`, 80 seeds): the
+  attacker always wins and loses 1.74 creatures on average (none 3, one 27, two 39, three 10,
+  four 1); both Gargoyles and a Warlock, or better, 11 times of 80. Over by round 3 in 52 of 80:
+  the defender seldom lasts to its Troll (mean points 56.5 of 68 over 200 battles).
+- The game played out (`ai+r` x3, 400 games each, +-2.2): Green wins 27.0% after fleeing and
+  23.8% after fighting; Blue 52.5% and 55.2%. Not better between AIs, which neither fight the
+  battle as the user did nor go after a thinned Titan's legion later.
+- `titan_dent` (off): `should_flee` counts value destroyed in an attacker that holds a Titan
+  this much more. At 1 and above the AI stands here in 3 tries of 5 (0 of 5 without).
+
+Both settings are queued for whole-game trials.

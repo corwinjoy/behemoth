@@ -44,6 +44,12 @@ func _process(_delta: float) -> bool:
 			# strikes still held, leaves nothing of it on the table.
 			main.lab_dialog.fight.emit(main.lab_dialog.lab_text.text, 3)
 			assert(main.lab and main.state.has("battle") and main.battle.visible)
+			# The battle watched: the AI has every side and the battle is begun again; and given back.
+			main.lab_dialog.fight.emit(main.lab_dialog.lab_text.text, 0)
+			main._watch_battle()
+			assert(not main.humans.has(true) and main.state.has("battle") and main.watch_button.text == "Play it yourself")
+			main._watch_battle()
+			assert(main.humans[0] and main.watch_humans.is_empty() and main.state.has("battle"))
 			main.strikes_held = true
 			main._new_game()
 			assert(not main.lab and not main.strikes_held and main.board.visible)

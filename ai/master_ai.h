@@ -86,6 +86,7 @@ struct MasterAiConfig {
     // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
     // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
     double muster_set = 0.25;
+    int angel_into = 0;        // > 0 (E014): no Angel is summoned into an attacking legion of fewer creatures than this
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
@@ -100,6 +101,7 @@ struct MasterAiConfig {
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
+    double titan_dent = 0;     // > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
     int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula

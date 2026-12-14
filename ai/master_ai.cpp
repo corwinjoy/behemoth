@@ -551,7 +551,8 @@ bool MasterAi::should_flee(const GameState& s) {
         return config_.line * ((score + points) / 100 - score / 100);
     };
     const int mine = legion_value(s, s.defender), theirs = legion_value(s, s.attacker);
-    const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + config_.enemy_loss * (theirs - e.attacker_left) +
+    const double dent = config_.enemy_loss * (1 + config_.titan_dent * (s.legions[s.attacker].count(C::Titan) > 0));
+    const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + dent * (theirs - e.attacker_left) +
                          e.defender_wins * lines(s.defender, theirs) - e.attacker_wins * lines(s.attacker, mine);
     const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2);
     return flee > fight;
@@ -1026,7 +1027,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             const auto attack_value = [&](const GameState& w) {
                 double value;
                 const Legion& d = w.legions[foe];
-                const BattleSetup setup = battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value));
+                BattleSetup setup = battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value));
+                if (w.legions[a.legion].height() < config_.angel_into) setup.summon_angel = setup.summon_archangel = false;  // it would not be summoned
                 const BattleEstimate e = (*estimator_)(setup);
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
@@ -1262,7 +1264,7 @@ GameAction MasterAi::choose(const GameState& actual) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
             battle_.set_stakes(stakes(s));
         }
-        if (config_.titan_keeps <= 0) {
+        if (config_.titan_keeps <= 0 && config_.angel_into <= 0) {
             const Action b = battle_.choose(s.battle);
             for (const GameAction& a : actions)
                 if (a.battle == b) return a;
@@ -1272,7 +1274,12 @@ GameAction MasterAi::choose(const GameState& actual) {
         // ponytail: by height alone, whoever stands near it; the estimates of the attack still count on the Angel.
         const auto gives = [&](const GameAction& a) {
             const Legion& d = s.legions[a.legion];
-            return a.battle.kind != Action::Summon || !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
+            if (a.battle.kind != Action::Summon) return true;
+            // angel_into: an Angel in a short legion is a prize to be attacked for.
+            // ponytail: the legion's height as the battle began, losses not counted; the planner's estimate of the
+            // attack leaves the Angel out, the rollouts' battles still count on it.
+            if (s.legions[s.attacker].height() < config_.angel_into) return false;
+            return !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
         };
         BattleState shown = s.battle;
         for (const C type : {C::Angel, C::Archangel}) {

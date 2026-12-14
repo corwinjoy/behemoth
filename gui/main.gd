@@ -47,6 +47,8 @@ var open_box: CheckBox         # show every legion's contents, or only what has 
 var mark_seen: Dictionary = {}  # `seen` as the battle that can be fought over began
 var mark_live := false         # the battle on the field is one that can be fought over
 var restart_button: Button     # on the battlefield: fight this battle over
+var watch_button: Button       # on the battlefield: fight it over with the AI playing your side, and back
+var watch_humans: Array = []   # who plays each seat, kept while the AI plays a battle for them
 var versus := -1               # an enemy legion clicked with one of mine selected: the battle between them is estimated
 var seen: Dictionary = {}      # legion id -> Array of {"creature", "turn"}: what it has been seen to muster
 var human_seat := -1
@@ -120,6 +122,12 @@ func _ready() -> void:
 	restart_button.pressed.connect(func() -> void:
 		_ask("Restart the battle?", "Restart the battle", "Carry on", "The battle goes back to its first round. The dice will fall differently.", _restart_battle))
 	battle.add_child(restart_button)
+	watch_button = Button.new()
+	watch_button.tooltip_text = "Fight this battle over with the AI playing every side, to see how it would play it. Press again to play it yourself."
+	watch_button.focus_mode = Control.FOCUS_NONE
+	watch_button.visible = false
+	watch_button.pressed.connect(_watch_battle)
+	battle.add_child(watch_button)
 	result = ResultView.new()
 	result.set_anchors_preset(Control.PRESET_FULL_RECT)
 	result.visible = false
@@ -422,6 +430,7 @@ func _reset_table() -> void:
 	result_shown = false
 	strikes_held = false
 	mark_live = false
+	watch_humans = []
 	offer_key = ""
 	battle.strikes = []
 	battle_terrain = ""
@@ -607,7 +616,7 @@ func _process(delta: float) -> void:
 	if actor >= 0 and humans[actor] and (actions.size() > 1 or actions[0]["kind"] == "DoneMoving" or game.undo_depth() > 0):
 		return
 	clock += delta
-	var watching := not humans.has(true)
+	var watching := not humans.has(true) and watch_humans.is_empty()  # a battle watched is played at a pace to follow
 	var wait := 0.02 if watching else (0.12 if actor < 0 else (0.3 if state["stage"] == "Battle" else 0.45))
 	if actor >= 0 and humans[actor]:
 		wait = 0.15  # a single legal action: taken for the player
@@ -704,6 +713,22 @@ func _mark_battle() -> void:
 	mark_live = true
 	restart_button.visible = true
 	mark_seen = seen.duplicate(true)
+
+
+# The battle begun again with the AI playing every side, or given back to its players.
+func _watch_battle() -> void:
+	if watch_humans.is_empty():
+		watch_humans = humans.duplicate()
+		humans.fill(false)
+	else:
+		_stop_watching()
+	_restart_battle()
+
+
+func _stop_watching() -> void:
+	if not watch_humans.is_empty():
+		humans = watch_humans
+		watch_humans = []
 
 
 func _restart_battle() -> void:
@@ -1203,8 +1228,9 @@ func _game_text(notes: Array = []) -> String:
 		head += "# %s\n" % note
 	text = text.insert(text.find("\n") + 1, head)  # after the first line, which says what the file is
 	var people: Array = []
-	for p in humans.size():
-		if humans[p]:
+	var seats: Array = humans if watch_humans.is_empty() else watch_humans
+	for p in seats.size():
+		if seats[p]:
 			people.append(PLAYER_NAME[p])
 	text += "humans %s\n" % (" ".join(people) if not people.is_empty() else "none")
 	for id in seen.keys():
@@ -1303,6 +1329,11 @@ func _refresh() -> void:
 	if not in_battle and not strikes_held:
 		mark_live = false  # that battle is behind us
 	restart_button.visible = mark_live
+	if not mark_live:
+		_stop_watching()  # the battle is over: the seats go back to their players
+	watch_button.visible = mark_live and (humans.has(true) or not watch_humans.is_empty())
+	watch_button.text = "Watch the AI play it" if watch_humans.is_empty() else "Play it yourself"
+	watch_button.position = Vector2(10, battle.size.y - 190)
 	restart_button.position = Vector2(10, battle.size.y - 150)
 	if chart:  # over the board's empty corner; in a battle, to the right of the field
 		chart.visible = chart_wanted
