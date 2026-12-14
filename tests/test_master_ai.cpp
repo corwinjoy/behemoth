@@ -11,6 +11,7 @@
 #include "ai/master_ai.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
+#include "engine/state_text.h"
 #include "tests/play.h"
 
 using namespace bh;
@@ -184,6 +185,16 @@ static GameState first_turn(MasterAi& ai, std::vector<int> rolls) {
         apply(s, a);
     }
     return s;
+}
+
+TEST_CASE("muster: a third of a kind before a first Gargoyle") {
+    GameState s;
+    REQUIRE(from_text("behemoth 1\ngame turn=32 stage=Muster mover=Blue roll=1\nplayer Red tower=400\nplayer Blue tower=300\n"
+                      "legion Red 120: Titan Troll Troll\nlegion Blue 130: Titan Lion Lion\nlegion Blue 500: Ogre Ogre Troll moved from=129\n", s) == "");
+    MasterAi ai(MasterAiConfig{}, std::make_shared<BattleEstimator>(0));
+    const GameAction a = ai.choose(s);
+    REQUIRE(a.kind == GameAction::Muster);
+    CHECK(a.value == static_cast<int>(Creature::Ogre));
 }
 
 TEST_CASE("opening policy: gargoyles split, a 2 rolled again, a 1 kept, a 6 takes the Titan to an empty Tower") {

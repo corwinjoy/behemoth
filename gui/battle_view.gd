@@ -45,6 +45,7 @@ var acting_attacker := true   # whose creatures are being moved or are striking 
 var striking := false
 var battle_round := 0            # the battle's round, 1 to 7; 0: not shown
 var battle_phase := ""          # whose phase of the round it is: "defender's maneuver", "attacker's strikes"
+var terrain_note := ""           # the terrain's name and what is mustered on it
 var defender_musters: Array = []  # what the defender could muster in round 4 of this battle
 var can_act: Dictionary = {}  # unit id -> true: it still has a move or a strike to make
 var hint_hex := -1    # where the AI would move the selected creature
@@ -189,9 +190,9 @@ func _draw_rounds(font: Font) -> void:
 		note += "The attacker's last."
 	else:
 		note += "The attacker has until the end of round 7."
-	var at := Vector2(8.0, 80.0)
-	draw_string_outline(font, at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.8))
-	draw_string(font, at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ece3cf"))
+	for line in [[note, 80.0], [terrain_note, 100.0]]:
+		draw_string_outline(font, Vector2(8.0, line[1]), line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.8))
+		draw_string(font, Vector2(8.0, line[1]), line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ece3cf"))
 
 
 # What the signs on this battlefield mean: only those that are on it.
@@ -212,7 +213,7 @@ func _draw_legend(font: Font) -> void:
 	if rows == 0:
 		return
 	var line := 30.0
-	var box := Rect2(8.0, 96.0, 168.0, rows * line + 26.0)
+	var box := Rect2(8.0, 110.0, 168.0, rows * line + 26.0)
 	draw_rect(box, Color(0.08, 0.08, 0.1, 0.85))
 	draw_string(font, box.position + Vector2(8, 17), "Legend (hover a hex)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.7))
 	var y := box.position.y + 26.0

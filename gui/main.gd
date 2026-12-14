@@ -1321,6 +1321,14 @@ func _refresh() -> void:
 		if b["terrain"] != battle_terrain or battle.hexes.is_empty():
 			battle_terrain = b["terrain"]
 			battle.set_hexes(game.battle_hexes(battle_terrain))
+			# The ground's name and its muster tree, as the chart has it: "2 > Cyclops" needs two of the one before.
+			battle.terrain_note = "%s. Mustered here: Centaur, Gargoyle or Ogre; Warlock with Titan or Warlock; Guardian for 3 of a kind." % battle_terrain
+			for entry in game.muster_chart():
+				if entry["terrain"] == battle_terrain and not entry["steps"].is_empty():
+					var names: Array = []
+					for k in entry["steps"].size():
+						names.append(entry["steps"][k]["creature"] if k == 0 else "%d > %s" % [int(entry["steps"][k]["needed"]), entry["steps"][k]["creature"]])
+					battle.terrain_note = "%s. Mustered here: %s." % [battle_terrain, ", ".join(names)]
 		if not strikes_held:
 			battle.units = b["units"]
 		battle.attacker_owner = int(state["mover"])

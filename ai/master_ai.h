@@ -82,6 +82,12 @@ struct MasterAiConfig {
     bool imagined = false;     // set for the rollout policy. Its `decisive` takes a Titan's death at its chance, as the real player's
                                // rollouts in effect do (578); the root's squares it, a long shot being worth less than its chance (g14)
     double policy_decisive = -1;  // >= 0 (E011): `decisive` for the rollout policy, apart from the root's
+    // Choosing a muster in a Tower: one that makes up the number for a step of a muster tree (a third Ogre: a
+    // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
+    // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
+    double muster_set = 0.25;
+    double recruiter = 0;      // > 0: in battle, a creature is worth this share more of the musters its legion would lose with it
+    double block = 0;          // > 0 (E005): staying is credited with this share of the recruits its land shuts enemy legions off from
     double ground = 0;         // > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
     double support = 0;        // > 0 (E004): a legion my others can reach is dearer to attack: its risk falls by this times
@@ -108,6 +114,7 @@ struct MasterAiConfig {
     double split_safe = 0;     // > 0 (E010): a seven may shed three of a kind, where neither half would expect to lose more than
                                // this share of its worth to enemies in reach; with split_six > 0 a six may split likewise
     double split_six = 0;
+    double split_check = 0;    // > 0, with rollouts: the rule's split is made only if rollouts do not prefer staying whole
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only

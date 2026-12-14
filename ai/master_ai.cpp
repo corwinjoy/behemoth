@@ -492,6 +492,23 @@ Stakes MasterAi::stakes(const GameState& s) const {
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
         k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
+        // recruiter: a creature its legion musters from is worth what goes with it - one of two
+        // Warbears is half a Unicorn - to its owner to keep and to the enemy to kill.
+        if (config_.recruiter > 0 && u.type != C::Titan) {
+            Legion l = s.legions[u.side == Side::Attacker ? s.attacker : s.defender];
+            const double whole = ladder(l);
+            --l.creatures[idx(static_cast<int>(u.type))];
+            k.of[i] += config_.recruiter * (whole - ladder(l));
+            // The last of a kind above the first rank takes with it the right to muster more of
+            // that kind (one Warbear in the woods is another Warbear, and then a Unicorn): the
+            // first unit of each kind carries that, so that one at least is kept out of harm.
+            // ponytail: fixed on one unit at the battle's start, not on whichever is last alive.
+            bool first = true, mustered = false;
+            for (int j = 0; j < i; ++j) first &= s.battle.units[j].side != u.side || s.battle.units[j].type != u.type;
+            for (const MusterTree& tree : kMusterTrees)
+                for (int step = 1; step < tree.size; ++step) mustered |= tree.step[step].creature == u.type;
+            if (first && mustered) k.of[i] += config_.recruiter * u.value();
+        }
     }
     return k;
 }
@@ -897,6 +914,39 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         }
         return config_.ground * sum / 6;
     };
+    // Block (E005): what `legion` standing where it does costs the enemy legions that would pass
+    // that land: for each, the fall in the recruit it could move to next turn (as ground), the
+    // land being a battle to stop at and no longer a way through or a place to muster.
+    // ponytail: credited for staying only - the lands a move would block instead are not looked
+    // at - and the enemy's choice to attack the blocker is left to the risk term.
+    const auto block = [&](int legion) {
+        if (config_.block <= 0) return 0.0;
+        const int land = s.legions[legion].land;
+        double total = 0;
+        for (const Legion& e : s.legions) {
+            if (e.owner < 0 || e.owner == me || e.height() >= kMaxLegion) continue;
+            const LandMask shut = occupied(s, e.owner);
+            LandMask open = shut;
+            open[idx(land)] = false;
+            double with = 0, without = 0;
+            for (int roll = 1; roll <= 6; ++roll) {
+                const LandMask in = lands_entered(e.land, roll, shut);
+                const LandMask free = lands_entered(e.land, roll, open);
+                if (in == free) continue;  // not on this roll's way
+                double a = 0, b = 0;
+                for (std::size_t i = 0; i < kLandCount; ++i) {
+                    if (!in[i] && !free[i]) continue;
+                    const int r = best_recruit(s, e, kLands[i].terrain);
+                    if (r < 0) continue;
+                    if (in[i] && !shut[i]) a = std::max(a, worth(r, 0));
+                    if (free[i] && !open[i]) b = std::max(b, worth(r, 0));
+                }
+                with += a, without += b;
+            }
+            total += std::max(0.0, without - with) / 6;
+        }
+        return config_.block * total;
+    };
     // Support (E004): a legion one of my others can reach is dearer to attack - whoever takes it
     // stands there weakened. cover: the share of rolls that carry a legion from `a` onto `b`.
     // ponytail: the others are taken where they stand now, moved or not; cover from several adds
@@ -957,7 +1007,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay_risk[a.legion] = risk(l, mine, mine, l.land) * shield(a.legion, l.land);
-            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false);
+            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false) + block(a.legion);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -1090,7 +1140,20 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Muster) continue;
         // Between equals, the one the legion already holds: pairs recruit.
-        const double score = worth(a.value, 0) + 0.5 * s.legions[a.legion].creatures[a.value];
+        const Legion& l = s.legions[a.legion];
+        double score = worth(a.value, 0) + 0.5 * l.creatures[a.value];
+        // In a Tower, where the three on offer are all of the first rank, one that makes up the
+        // number for a step of a muster tree is worth more than its own points: a third Ogre is a
+        // Minotaur at the next hills, a first Gargoyle only a Gargoyle. (Elsewhere the higher
+        // creature on offer is the better: a Lion before a third Centaur.)
+        bool seen[kCreatureCount] = {};
+        for (const MusterTree& tree : kMusterTrees)
+            for (int i = 1; i < tree.size && kLands[idx(l.land)].terrain == Terrain::Tower; ++i) {
+                const int to = static_cast<int>(tree.step[i].creature);
+                if (static_cast<int>(tree.step[i - 1].creature) != a.value || seen[to] || l.creatures[a.value] + 1 != tree.step[i].needed) continue;
+                seen[to] = true;
+                score += config_.muster_set * worth(to, 0);
+            }
         if (!best || score > best_score) best_score = score, best = &a;
     }
     return best ? *best : actions.back();
@@ -1125,7 +1188,13 @@ GameAction MasterAi::choose(const GameState& actual) {
                 return a;
         break;
     }
-    case Stage::Split: return choose_split(s, actions);
+    case Stage::Split: {
+        // split_check: the split the rule would make is played out against not splitting at all
+        // (a full legion that has a battle to win this turn may do better whole).
+        const GameAction split = choose_split(s, actions);
+        if (config_.split_check > 0 && config_.rollouts > 0 && split.kind == GameAction::Split) return best_by_rollout(s, {split, actions.back()});
+        return split;
+    }
     case Stage::Move: return s.players[s.mover].turns == 0 ? choose_first_move(s, actions) : choose_move(s, actions);
     case Stage::PickEngagement: {
         // One Angel may be summoned in a turn, and it belongs in the battle with the most at stake:
