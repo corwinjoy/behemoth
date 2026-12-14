@@ -80,6 +80,22 @@ own, so the labelled ones in `mined-planner/` were not written over),
 with both turns and the shares in their notes; g15 and g19 there are
 also in the first, 2,000-game log. None is labelled.
 
+**How sure the lookahead must be** (14 December, build cf1509b, whole
+turns on by default): `tools/trial.sh E012-doubt "$x" 6000 ai+r+h` for
+each setting, four parts, ± 0.6 a seat, an even seat about 32.5;
+[results/E012-doubt.log](results/E012-doubt.log).
+
+| Setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `stop_doubt=1.5` | 32.6 | 32.8 / 32.3 | 32.9 / 32.6 | 32.2 |
+| `stop_doubt=2` | 32.9 | 32.1 / 32.8 | 32.9 / 32.8 | 32.1 |
+| `stop_doubt=2.5` | 33.0 | 32.4 / 32.2 | 33.2 / 32.2 | 32.1 |
+| `doubt=1.5` | 30.3 | 33.4 / 34.1 | not played (behind) | |
+| `doubt=2` | 27.6 (1,500 games, ± 1.2; stopped as behind) | 37.5 / 33.1 | not played | |
+
+`stop_doubt` is level at all three weights; `doubt` is behind, the more
+the higher.
+
 ## Verified and labelled (13 December)
 The big machine played both turns of each find out again, 3,000 games a
 side ([results/E012-verify-planner.log](results/E012-verify-planner.log)):

@@ -1,2 +1,12 @@
 # 2026-12-14T04:28:53+00:00  d352ee3  tools/screen.py, 500 games a turn, 8 samples, the 89 positions of tests/positions/mined-planner-big
 joint=0                                             45.85  over 90 positions, 249 turns played out anew
+joint=1,joint_rounds=3,joint_top=4                  45.09  over 90 positions, 202 turns played out anew
+joint=2,joint_rounds=3,joint_top=4                  45.09  over 90 positions, 0 turns played out anew
+joint=2,joint_rounds=1,joint_top=4                  44.45  over 90 positions, 65 turns played out anew
+joint=2,joint_rounds=5,joint_top=4                  45.12  over 90 positions, 21 turns played out anew
+joint=2,joint_rounds=3,joint_top=4,joint_finalists=8  45.06  over 90 positions, 68 turns played out anew
+joint=2,joint_rounds=3,joint_top=4,joint_finalists=2  44.75  over 90 positions, 26 turns played out anew
+joint=0,ground=0.3                                  46.48  over 90 positions, 156 turns played out anew
+joint=0,ground=0.6                                  46.90  over 90 positions, 98 turns played out anew
+joint=0,support=1                                   46.25  over 90 positions, 120 turns played out anew
+joint=0,support=2                                   45.21  over 90 positions, 80 turns played out anew
