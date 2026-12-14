@@ -96,6 +96,43 @@ each setting, four parts, ± 0.6 a seat, an even seat about 32.5;
 `stop_doubt` is level at all three weights; `doubt` is behind, the more
 the higher.
 
+**Settings scored on the positions** (14 December, at the user's word;
+build 2b8f2a7). `tools/screen.py` (new, written on the big machine): on
+each of the 90 positions of `tests/positions/mined-planner-big/` the
+player with the settings makes the turn 8 times, and each turn is worth
+the mover's share of wins when played out (500 games, `ai+r`), kept in a
+cache. Settings with whole-game results were scored to see whether the
+two agree; [results/E012-screen-calibration.log](results/E012-screen-calibration.log)
+has the means, the differences below are paired by position.
+
+| Setting | Against | Difference | Whole games |
+|---|---|---|---|
+| `ground=0.6` | `joint=0` | +1.04 ± 0.38 | real player level; planner alone ahead |
+| `ground=0.3` | `joint=0` | +0.64 ± 0.28 | the same |
+| `support=1` | `joint=0` | +0.40 ± 0.52 | level |
+| `policy_decisive=1` | `joint=0` | +0.19 ± 0.29 | level (three players) |
+| `hunt=1` | `joint=0` | +0.00 ± 0.32 | level |
+| `decisive=1,policy_decisive=0,hunt=0.5` | `joint=0` | −0.10 ± 0.30 | lone +x 34.0, lone plain 31.7 |
+| `prospect=2` | `joint=0` | −0.27 ± 0.46 | lone +x 31.5 |
+| `support=2` | `joint=0` | −0.64 ± 0.56 | real player level; planner alone behind |
+| `joint=1,joint_rounds=3,joint_top=4` | `joint=0` | −0.76 ± 0.84 | ahead (item 10; item 17) |
+| the same, `joint_rounds=5` | `joint=0` | −0.74 ± 0.84 | ahead (item 9) |
+| the same, `joint_finalists=8` | `joint=0` | −0.80 ± 0.79 | ahead (item 11) |
+| the same, `joint_finalists=2` | `joint=0` | −1.11 ± 0.84 | level (item 11) |
+| the same, `joint_rounds=1` | `joint=0` | −1.40 ± 0.86 | behind (item 9) |
+| `doubt=2` | whole turns | −1.08 ± 0.40 | lone +x 27.6 |
+| `doubt=1.5` | whole turns | −0.38 ± 0.34 | lone +x 30.3 |
+| `stop_doubt=2` | whole turns | 0.00 (no turn of the 720 differs) | level |
+
+`joint=2` now scores exactly as `joint=1` (the pair code is gone), so
+the whole-turn rows were run as `joint=2` and are `joint=1` in effect.
+Fifteen settings took three and a half hours beside other trials (1,505
+turns played out); the last three, with the cache filled, four minutes.
+The positions were chosen by the old lookahead's turns differing from
+the planner's by a wide gap, which may favour `joint=0` as a baseline.
+`stop_doubt=2` changing no turn on top of whole turns was not looked
+into.
+
 ## Verified and labelled (13 December)
 The big machine played both turns of each find out again, 3,000 games a
 side ([results/E012-verify-planner.log](results/E012-verify-planner.log)):
