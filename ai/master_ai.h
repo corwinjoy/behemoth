@@ -120,12 +120,12 @@ struct MasterAiConfig {
     double peace = 2;          // legion counts this many times over - the third player gains most (under trial)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
-    int joint = 0;             // > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002). Its
+    int joint = 1;             // on (14 December; E002: one to two points a seat). > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002). Its
                                // candidates are whole turns: the planner's, and the planner's with one legion made to take
                                // another of its best moves or to stay (1); from 2, also with two legions made to, which
                                // is where a move that is only good together with another can be found
-    int joint_rounds = 1;      // the turn chosen is then the one to beat, with one or two more legions changed, so many times
-    int joint_top = 0;         // > 0: pairs are tried only among the moves of this many legions, the most important first
+    int joint_rounds = 3;      // the turn chosen is then the one to beat, with one or two more legions changed, so many times
+    int joint_top = 4;         // > 0: pairs are tried only among the moves of this many legions, the most important first
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one

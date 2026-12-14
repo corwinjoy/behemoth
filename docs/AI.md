@@ -239,6 +239,13 @@ Each of these follows from the structure above rather than from a weight.
    rollout would continue with a planner that does not know to play the
    second. The mover's turn is a joint action over all its legions under
    one roll, and it is searched as a sequence of independent greedy picks.
+   *Since 14 December the lookahead decides a movement phase as a whole
+   (`joint`, on by default; [E002](experiments/E002-joint-turns.md)): its
+   candidates are the planner's turn and that turn with one legion made
+   to take another of its best moves or to stay, improved over three
+   rounds, the most important legions first. Worth one to two points a
+   seat. It still proposes nothing the planner does not rate: pairs of
+   moves found this way added nothing.*
 2. **Own legions do not interact in the score.** `rank_moves` has terms
    for the legion, the land and the enemies. It has none for another of
    the mover's legions: not "this move shuts an enemy's escape", not "this

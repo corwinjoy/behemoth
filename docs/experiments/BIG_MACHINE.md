@@ -148,16 +148,25 @@ games in two and a half minutes:
 | 10 | `tools/trial.sh E002-nopairs "joint=1,joint_rounds=3,joint_top=4" 6000 ai+r+h` | Are the pairs worth anything, or is it the ranked single moves and the holds |
 | 11 | `for f in 2 8; do tools/trial.sh E002-finalists "joint=2,joint_rounds=3,joint_top=4,joint_finalists=$f" 6000 ai+r+h; done` | The second stage's width |
 
-**Item 17** — the form E002's verdict keeps, once more before it is
-turned on (no pairs; about 20 minutes):
+**Whole-turn search is on by default from 14 December** (at the user's
+word: `joint=1,joint_rounds=3,joint_top=4`). After a pull and rebuild,
+every plain seat (`ai+r`, `ai+r+h`, `model+r`) searches whole turns, so
+every trial below measures a setting *on top of* it. Results from
+earlier builds are not comparable with later ones seat for seat. The
+old player is `--x joint=0`.
 
-    tools/trial.sh E002-keep "joint=1,joint_rounds=3,joint_top=4" 12000 ai+r+h --seed 3
-    build/release/game_sim --players ai+r+h+x,ai+r+h --x joint=1,joint_rounds=3,joint_top=4 --games 20000
-    tools/trial.sh E002-keep-decisive "joint=1,joint_rounds=3,joint_top=4,decisive=1,policy_decisive=0,hunt=0.5" 12000 ai+r+h --seed 3
+**Item 17** — the check of that default, the other way round (the +x
+seat is the old player, so it should come out *behind*), and whether
+`decisive` with the hunt adds to it:
 
-The second (two players) goes into `results/E002-keep.log` by hand. The
-third is the whole-turn form with the root's half of `decisive` and the
-hunt (E011's best candidate), to see whether the two gains add.
+    tools/trial.sh E002-off "joint=0" 12000 ai+r+h
+    build/release/game_sim --players ai+r+h+x,ai+r+h --x joint=0 --games 20000 | grep -E "games,|wins" | tee -a docs/experiments/results/E002-off.log
+    tools/trial.sh E011-on-whole-turns "decisive=1,policy_decisive=0,hunt=0.5" 12000 ai+r+h
+
+For the first, run with `TRIAL_CHUNKS=1`: early stopping would stop it
+as "behind", which here is the expected answer and wants all its games.
+If the old player comes out *ahead* in the two-player run, say so at
+once: two players were never tried before it was turned on.
 
 ### E003 — the Titan's own keeping, and the hunt ([E003-remnant-and-hunt.md](E003-remnant-and-hunt.md))
 

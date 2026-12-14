@@ -1,5 +1,5 @@
 # E002 — Whole-turn candidates
-Status: verdict in     Date: 2026-12-12
+Status: on by default     Date: 2026-12-12
 
 ## Question
 Does the lookahead choose better when it decides a whole movement phase
@@ -391,3 +391,16 @@ joint_top=4`. Before it is turned on: the no-pairs form once more at
 12,000 games with another seed, in two-player games (never tried), and
 on the benchmark (`tools/bench.py`). The pair code can go once that
 form is on.
+
+**Turned on, 14 December, at the user's word**: `joint=1`,
+`joint_rounds=3`, `joint_top=4` are now `MasterAiConfig`'s defaults, so
+every lookahead player searches whole turns (`--x joint=0` is the old
+one). Done before the confirming run: that run is now item 17 the other
+way round (the old player as the +x seat), with the two-player trial it
+never had. The big machine's study by positions found nothing gained or
+lost on top of `--strong` (+0.10 ± 0.29 over 393 positions), so the
+GUI's strong player is expected to be unchanged in strength. On the
+nine labelled positions the whole-turn player scores 56% against 58%:
+better where the lookahead overruled the planner wrongly (g0, g19, g40,
+578), worse at g2 and g43. The pair code (`joint=2`) is unused and can
+go.
