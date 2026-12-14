@@ -171,6 +171,49 @@ run was started and stopped by hand 57 minutes into its first line-up;
 [results/E002-big-strong.log](results/E002-big-strong.log) has only its
 heading. At the probe's rate the item is 8 to 10 hours here.
 
+**Item 5 by positions** (14 December, at the user's word, in place of
+the whole-game run) — the strong player with and without
+`joint=1,joint_rounds=3,joint_top=4`, on positions mined from self-play
+(`game_sim --mine`, one movement phase a game, rounds 11 to 15):
+
+`MINE_OPTS="--strong --rollouts 128 --horizon 4" MINE_X=joint=1,joint_rounds=3,joint_top=4 tools/mine.py 300 OUT POSITIONS`
+
+Each player's turn is taken (4 samples); where the two differ, both are
+played out 300 games by `ai+r` and the mover's share of wins compared.
+Stopped by hand after 967 of 1,595 positions, the average level and not
+moving. Raw lines: [results/E002-strong-positions-300.log](results/E002-strong-positions-300.log).
+
+| | |
+|---|---|
+| Positions | 967 |
+| The same turn | 574 |
+| A different turn | 393 |
+| Mean change in the mover's share, where different | +0.10 ± 0.29 |
+| Up / down | 183 / 199 |
+| 8 points or more and over two standard errors | 41 (24 up, 17 down) |
+
+The spread of the changes (5.7 points) is wider than 300 games' noise
+(about 3.8), so some single positions do move, both ways; the widest are
+g19 (−30.0), g385 (−19.7), g9 and g934 (+15.0 each). None of these was
+verified with more games. Limits: the playouts are by `ai+r`, not the
+strong player, with every legion seen; the positions are the standard
+player's own mid-game ones; a first run with `--strong` after `--x`
+compared the strong player with itself and was thrown away.
+
+The same question on the labelled Ethan1 positions (`tools/bench.py 192`,
+five positions, share of turns that are a wanted one):
+
+| Player | All five | behind-499 | behind-578 |
+|---|---|---|---|
+| Default | 66 | 20 | 15 |
+| Default, `joint=2,joint_rounds=3,joint_top=4` | 71 | 32 | 26 |
+| `--strong` | 60 | 0 | 0 |
+| `--strong`, `joint=2,joint_rounds=3,joint_top=4` | 73 | 67 | 0 |
+| `--strong`, `joint=1,joint_rounds=3,joint_top=4` | 65 | 27 | 0 |
+
+The other three positions (1135, 308, 342) are at or near 100 for every
+player. These scores were not logged to a file.
+
 **Item 6** — `tools/trial.sh E002-confirm "joint=2,joint_rounds=3,joint_top=4" 12000 ai+r+h --seed 2`
 (item 2 again, four times the games, other dice; ± 0.43 a seat). Raw
 lines: [results/E002-confirm.log](results/E002-confirm.log).
