@@ -279,3 +279,16 @@ Tower 100 as a blocker: no change. `block=1` is worth 2.5 to staying with and wi
 the legion in 12 turns of 12 at `block` 1 and 3. By this measure the Tower shuts Red's legion in
 41 off very little, in one move or two. The position played out (plan, item B) says whether
 holding is better all the same.
+
+**In whole games (laptop, 14 December)**, `reach2` in the risk to every legion:
+
+| Setting, player | Lone +x | Pair of +x | Lone plain | Games a line-up |
+|---|---|---|---|---|
+| `reach2=0.5`, planner alone | 25.5 | 27.3 / 28.6 | 42.4 | 2,000 (± 1.05) |
+| `reach2=1`, planner alone | 19.4 | | | 2,000 |
+| `reach2=0.5`, `ai+r+h` | 29.5 | 32.5 / 33.1 | 32.3 | 1,000 (± 1.5) |
+
+Far behind for the planner, two standard errors behind as the lone seat of the full player: a
+legion that fears what may come in two moves gives up too much. So `reach2` no longer enters
+the general risk (the Brush and Marsh rows of the table above are that form's, now gone); it
+is kept in `angel_into` and `block` alone, where it changes nothing unless one of them is on.

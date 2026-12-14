@@ -888,7 +888,6 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
     Reach reach(s);
-    reach.two = config_.reach2;
     double enemy_worth[kMaxLegions] = {};
     int enemies[kMaxLegions], enemy_count = 0;
     int enemy_on[kLandCount];  // enemy_at(), for every land at once
@@ -1147,7 +1146,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // ponytail: "safe" is the exposure where the legion stands now, before either half moves; the lands
     // the halves can reach would be the truer test.
     Reach reach(s);
-    reach.two = config_.reach2;
     double enemy_worth[kMaxLegions] = {};
     int enemies[kMaxLegions], enemy_count = 0;
     if (config_.split_safe > 0)

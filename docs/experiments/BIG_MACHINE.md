@@ -204,11 +204,11 @@ for o in "" "--strong --rollouts 64 --horizon 4"; do echo "== tower-200 $o"
 done | tee -a docs/experiments/results/E014-positions.log
 ```
 
-**G. Reach over two turns** (`reach2`, new, off: E014 section 9; run after E):
+**G. The Angel rule with reach over two turns** (E014 section 9; after E).
+`reach2` in the risk to every legion was far behind on the laptop and is
+gone from there; it is left in the Angel rule:
 
 ```
-tools/trial.sh E014-reach2 "reach2=0.5" 6000 ai+r+h
-tools/trial.sh E014-reach2 "reach2=1" 6000 ai+r+h
 tools/trial.sh E014-reach2-angel "angel_into=0.2,reach2=0.5" 6000 ai+r+h
 ```
 
