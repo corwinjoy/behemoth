@@ -272,6 +272,16 @@ scored on these battles. The generated file names the date, the battles and
 the commit in its heading, and is on branch `refit` (95df08e), not on `main`;
 it builds and the tests pass. No whole-game trial of it has been run.
 
+**G. The Angel rule with reach over two turns** (`results/E014-reach2-angel.log`;
+build 566d0b9, 6,000 games a line-up, +- 0.6 a seat):
+
+| +x setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `angel_into=0.2,reach2=0.5` | 31.1 | 32.8 / 33.3 | 32.1 / 31.3 | 33.9 |
+
+The lone +x seat is 1.4 under an even 32.5 and the lone plain seat 1.4 over it,
+each 2.3 standard errors.
+
 ## 9. Reach over two turns (`reach2`, off)
 
 The blocker (3), the Angel as bait (6) and a trap all came to nothing because an enemy's reach
