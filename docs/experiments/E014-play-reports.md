@@ -250,6 +250,28 @@ games a line-up, ± 0.6):
 No share is ahead. The lone plain seat is 1.2 and 1.3 over even at
 0.0001 and 0.2 (two standard errors); every other seat is within two.
 
+**D. The hunt** (`results/E014-hunt.log`, `E014-hunt-angel.log`,
+`E014-hunt-both.log`; 6,000 games a line-up, +- 0.6 a seat):
+
+| +x setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `hunt=0.5` | 32.6 | 31.6 / 33.2 | 33.3 / 31.6 | 32.6 |
+| `hunt_angel=0.5` | 31.6 | 32.5 / 33.0 | 31.5 / 32.8 | 33.5 |
+| `hunt_angel=1` | 31.6 | 32.6 / 33.3 | 31.9 / 32.4 | 33.4 |
+| `hunt=0.5,hunt_angel=1` | 32.5 | 31.6 / 33.6 | 31.9 / 32.3 | 33.7 |
+
+No lone +x seat is over an even 32.5; with `hunt_angel` the lone plain seat is
+0.9 to 1.2 over it, under two standard errors each.
+
+**F. The battle model refitted** (at the user's word, without waiting for a
+laptop commit): 417,764 setups from 30,000 `model` games, each fought eight
+times by the fast battle player of 0aadb58 (3,342,112 battles), one setup in
+ten held out. Class shares 1.588 and 74.1%; the regression refitted 1.026 and
+83.5%; the network (2 x 64) 0.920 and 84.8%. The shipped network was not
+scored on these battles. The generated file names the date, the battles and
+the commit in its heading, and is on branch `refit` (95df08e), not on `main`;
+it builds and the tests pass. No whole-game trial of it has been run.
+
 ## 9. Reach over two turns (`reach2`, off)
 
 The blocker (3), the Angel as bait (6) and a trap all came to nothing because an enemy's reach
