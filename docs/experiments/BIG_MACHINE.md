@@ -127,6 +127,19 @@ as "behind", which here is the expected answer and wants all its games.
 If the old player comes out *ahead* in the two-player run, say so at
 once: two players were never tried before it was turned on.
 
+### E014 — reports from play ([E014-play-reports.md](E014-play-reports.md)) — run first
+
+Three settings from the 13 December game, 6,000 games a line-up each (early stopping as usual):
+
+    tools/trial.sh E014-recruiter-1   "recruiter=1"   6000 ai+r+h
+    tools/trial.sh E014-recruiter-05  "recruiter=0.5" 6000 ai+r+h
+    tools/trial.sh E014-recruiter-2   "recruiter=2"   6000 ai+r+h
+    tools/trial.sh E014-keeps-off     "titan_keeps=0" 6000 ai+r+h    # the old behaviour as +x: titan_keeps is on (5) now
+    tools/trial.sh E014-muster-off    "muster_set=0"  6000 ai+r+h    # likewise: the Tower muster rule is on now
+
+`recruiter` is the one that matters: it is off, and a pass turns it on. The other two check that
+what was turned on at the user's word costs nothing (in the last two, a +x seat *ahead* is the bad sign).
+
 ### E004 / E006 — the planner values support and ground ([E004-support.md](E004-support.md))
 
 ```sh

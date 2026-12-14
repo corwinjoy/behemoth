@@ -112,7 +112,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, int M::*> ints[] = {
         {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
-        {"joint", &M::joint}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
+        {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
         {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw},

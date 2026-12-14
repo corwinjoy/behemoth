@@ -1262,9 +1262,29 @@ GameAction MasterAi::choose(const GameState& actual) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
             battle_.set_stakes(stakes(s));
         }
-        const Action b = battle_.choose(s.battle);
+        if (config_.titan_keeps <= 0) {
+            const Action b = battle_.choose(s.battle);
+            for (const GameAction& a : actions)
+                if (a.battle == b) return a;
+            break;
+        }
+        // The Titan's legion gives up its Angel only if it stays this high, and last of the legions that could.
+        // ponytail: by height alone, whoever stands near it; the estimates of the attack still count on the Angel.
+        const auto gives = [&](const GameAction& a) {
+            const Legion& d = s.legions[a.legion];
+            return a.battle.kind != Action::Summon || !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
+        };
+        BattleState shown = s.battle;
+        for (const C type : {C::Angel, C::Archangel}) {
+            bool any = false;
+            for (const GameAction& a : actions) any = any || (a.battle.kind == Action::Summon && a.battle.target == static_cast<int>(type) && gives(a));
+            if (!any) (type == C::Angel ? shown.summon_angel : shown.summon_archangel) = false;
+        }
+        const Action b = battle_.choose(shown);
+        const GameAction* chosen = nullptr;
         for (const GameAction& a : actions)
-            if (a.battle == b) return a;
+            if (a.battle == b && gives(a) && (!chosen || s.legions[chosen->legion].count(C::Titan))) chosen = &a;
+        if (chosen) return *chosen;
         break;
     }
     case Stage::Acquire:

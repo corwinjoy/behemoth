@@ -86,6 +86,11 @@ struct MasterAiConfig {
     // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
     // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
     double muster_set = 0.25;
+    // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
+    // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
+    // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
+    // with four, attacked next turn and stripped bare). 0: off.
+    int titan_keeps = 5;
     double recruiter = 0;      // > 0: in battle, a creature is worth this share more of the musters its legion would lose with it
     double block = 0;          // > 0 (E005): staying is credited with this share of the recruits its land shuts enemy legions off from
     double ground = 0;         // > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
