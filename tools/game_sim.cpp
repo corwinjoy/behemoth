@@ -102,11 +102,11 @@ bool make_moves(GameState& s, const std::string& moves) {
 bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     using M = MasterAiConfig;
     static const std::pair<const char*, double M::*> doubles[] = {
-        {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent}, {"angel_into", &M::angel_into},
+        {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
         {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"race", &M::race},
         {"doubt", &M::doubt}, {"stop_doubt", &M::stop_doubt}, {"titan_doubt", &M::titan_doubt},
         {"split_recruits", &M::split_recruits}, {"split_safe", &M::split_safe}, {"split_six", &M::split_six}, {"split_check", &M::split_check},
-        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"hunt_angel", &M::hunt_angel}, {"reach2", &M::reach2}, {"prospect", &M::prospect},
+        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"prospect", &M::prospect},
         {"ground", &M::ground}, {"block", &M::block}, {"recruiter", &M::recruiter}, {"muster_set", &M::muster_set}, {"support", &M::support},
     };
     static const std::pair<const char*, int M::*> ints[] = {

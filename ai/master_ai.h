@@ -86,10 +86,6 @@ struct MasterAiConfig {
     // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
     // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
     double muster_set = 0.25;
-    // > 0 (E014): no Angel is summoned into an attacking legion that, with it, stands to lose more than this
-    // share of its worth to the enemies in reach of the land (the planner's exposure). Never the Titan's legion:
-    // an Angel there is help, not bait.
-    double angel_into = 0;
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
@@ -102,8 +98,6 @@ struct MasterAiConfig {
     double support = 0;        // > 0 (E004): a legion my others can reach is dearer to attack: its risk falls by this times
                                // the share of rolls that carry them onto it, and a move is credited with the risk it takes off others
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
-    double hunt_angel = 0;     // > 0 (E014): the same credit, in Angels' worth, for an enemy legion that holds an Angel and would lose
-    double reach2 = 0;         // > 0 (E005): an enemy's reach counts this share of the move after next too, in angel_into and in what block shuts off; in the risk to every legion it was far behind (lone +x 25.5), so not there
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later

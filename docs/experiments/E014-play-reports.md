@@ -324,3 +324,18 @@ Far behind for the planner, two standard errors behind as the lone seat of the f
 legion that fears what may come in two moves gives up too much. So `reach2` no longer enters
 the general risk (the Brush and Marsh rows of the table above are that form's, now gone); it
 is kept in `angel_into` and `block` alone, where it changes nothing unless one of them is on.
+
+## 10. After the third block (14 December, laptop)
+
+- **The two defaults hold**: the old behaviour is behind as +x, both off most (29.9).
+- **The Angel rule, `reach2` and `hunt_angel` are deleted.** `angel_into` was ahead at no share
+  (31.6 / 32.2 / 32.6) and behind with `reach2` (31.1); `hunt_angel` 31.6 at both weights. Whether to
+  summon is left to the battle and the lookahead. `block` keeps its one-move form, off.
+- **Tower 200 between AIs: the attack that needs the Angel is the best turn** (33.9 against 27.3
+  for holding, 30.5 for the Brush), so the planner's 20.1 for it was right and the caution about
+  the Angel in a legion of three is not borne out by this AI's play. The standard player, which
+  mostly holds (33 of 48), and the strong one, which mostly takes the Brush (31 of 48) and never
+  attacks, both miss it: a benchmark position.
+- **Tower 100 and the flee in 36: level** between AIs, whichever way.
+- **`hunt=0.5` is level** (32.6) on top of `titan_dent`: nothing yet gains from a thinned Titan's legion.
+- **The refit** (branch `refit`) is not measured against the shipped model; queued.

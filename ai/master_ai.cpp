@@ -78,45 +78,11 @@ struct Reach {
         }
         return rolls[e][land];
     }
-    // The chance that enemy `e` comes onto `land` in its next move; and with `two` > 0 (reach2), that
-    // share of the chance that it does so the move after, having first gone (or stayed) where that
-    // is likeliest. ponytail: nobody else is taken to move in between.
-    double two = 0;
-    float second[kMaxLegions][kLandCount];
-    bool second_known[kMaxLegions] = {};
-    double chance(int e, int land) {
-        const double p1 = (*this)(e, land) / 6.0;
-        if (two <= 0) return p1;
-        if (!second_known[e]) {
-            second_known[e] = true;
-            std::fill(second[e], second[e] + kLandCount, 0.0f);
-            const Legion& l = s.legions[e];
-            const LandMask foes = occupied(s, l.owner);
-            for (int roll = 1; roll <= 6; ++roll) {
-                LandMask to = lands_entered(l.land, roll, foes);
-                to.set(idx(l.land));
-                std::uint8_t best[kLandCount] = {};
-                for (std::size_t m = 0; m < kLandCount; ++m) {
-                    if (!to[m] || foes[m]) continue;
-                    std::uint8_t count[kLandCount] = {};
-                    for (int next = 1; next <= 6; ++next) {
-                        const LandMask in = lands_entered(static_cast<int>(m), next, foes);
-                        for (std::size_t i = 0; i < kLandCount; ++i) count[i] = static_cast<std::uint8_t>(count[i] + in[i]);
-                    }
-                    for (std::size_t i = 0; i < kLandCount; ++i) best[i] = std::max(best[i], count[i]);
-                }
-                for (std::size_t i = 0; i < kLandCount; ++i) second[e][i] += static_cast<float>(best[i]) / 36.0f;
-            }
-        }
-        return p1 + two * (1 - p1) * second[e][land];
-    }
 };
 
 // What the legion `e` could muster in its next move from `at`, `foes` being the lands it must stop
-// and fight in; and with `more` > 0 that share of what it could in the move after.
-// ponytail: the legion as it is now, whatever it mustered first, and 36 walks of the board a
-// legion - only block asks, which is off; keep them by land if it is turned on.
-double musters(const GameState& s, const Legion& e, int at, const LandMask& foes, double more) {
+// and fight in (block).
+double musters(const GameState& s, const Legion& e, int at, const LandMask& foes) {
     double sum = 0;
     for (int roll = 1; roll <= 6; ++roll) {
         const LandMask in = lands_entered(at, roll, foes);
@@ -124,7 +90,7 @@ double musters(const GameState& s, const Legion& e, int at, const LandMask& foes
         for (std::size_t i = 0; i < kLandCount; ++i) {
             if (!in[i] || foes[i]) continue;
             const int r = best_recruit(s, e, kLands[i].terrain);
-            best = std::max(best, (r >= 0 ? worth(r, 0) : 0) + (more > 0 ? more * musters(s, e, static_cast<int>(i), foes, 0) : 0));
+            if (r >= 0) best = std::max(best, worth(r, 0));
         }
         sum += best;
     }
@@ -143,22 +109,10 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
         if (s.legions[i].land == land) continue;
         const double win = chance_to_beat(enemy_worth[i], strength, terrain);
         if (win < 0.35) continue;
-        survives *= 1 - reach.chance(i, land) * win * win;
+        survives *= 1 - reach(i, land) / 6.0 * win * win;
     }
     // It can only be lost once, however many enemies are in reach.
     return (1 - survives) * value;
-}
-
-// angel_into: would a legion of `owner`, worth `value` with the Angel in it, be attacked for it where it
-// stands - lose more than `share` of that worth to the enemies in reach?
-bool angel_is_bait(const GameState& s, int owner, int land, double value, double share, double two) {
-    Reach reach(s);
-    reach.two = two;
-    double enemy_worth[kMaxLegions] = {};
-    int enemies[kMaxLegions], count = 0;
-    for (int i = 0; i < kMaxLegions; ++i)
-        if (s.legions[i].owner >= 0 && s.legions[i].owner != owner) enemy_worth[i] = worth(s, s.legions[i]), enemies[count++] = i;
-    return exposure(s, reach, enemies, count, value, value, land, enemy_worth) > share * value;
 }
 
 // Settles the battle that has just begun by a draw from the outcome model:
@@ -922,13 +876,11 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     for (int n = 0; n < enemy_count; ++n) std::fill(onto[enemies[n]], onto[enemies[n]] + kLandCount, std::int8_t{-1});
     const auto hunt = [&](double strength, int land) {
         double credit = 0;
-        if (config_.hunt <= 0 && config_.hunt_angel <= 0) return credit;
+        if (config_.hunt <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
             // The prize: a Titan, or (prospect) what a legion with room would grow into.
-            // hunt_angel: or an Angel, which a legion I would beat holds only to lose.
-            const double prize = config_.hunt * (t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0) +
-                                 config_.hunt_angel * (t.count(C::Angel) + t.count(C::Archangel)) * worth(static_cast<int>(C::Angel), 0);
+            const double prize = t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
             if (prize <= 0 || t.land == land) continue;
             const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
             if (win < 0.5) continue;
@@ -937,7 +889,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 rolls = 0;
                 for (int roll = 1; roll <= 6; ++roll) rolls = static_cast<std::int8_t>(rolls + lands_entered(land, roll, foes)[idx(t.land)]);
             }
-            credit += prize * rolls / 6.0 * win * win;
+            credit += config_.hunt * prize * rolls / 6.0 * win * win;
         }
         return credit;
     };
@@ -994,7 +946,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             const LandMask shut = occupied(s, e.owner);
             LandMask open = shut;
             open[idx(land)] = false;
-            total += std::max(0.0, musters(s, e, e.land, open, config_.reach2) - musters(s, e, e.land, shut, config_.reach2));
+            total += std::max(0.0, musters(s, e, e.land, open) - musters(s, e, e.land, shut));
         }
         return config_.block * total;
     };
@@ -1077,14 +1029,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             const auto attack_value = [&](const GameState& w) {
                 double value;
                 const Legion& d = w.legions[foe];
-                BattleSetup setup = battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value));
-                BattleEstimate e = (*estimator_)(setup);
-                // angel_into: an Angel that would not be summoned (what is left with it would be bait) is not counted on.
-                if (config_.angel_into > 0 && (setup.summon_angel || setup.summon_archangel) && !w.legions[a.legion].count(C::Titan) &&
-                    angel_is_bait(w, s.mover, a.land, e.attacker_left + worth(static_cast<int>(C::Angel), 0), config_.angel_into, config_.reach2)) {
-                    setup.summon_angel = setup.summon_archangel = false;
-                    e = (*estimator_)(setup);
-                }
+                const BattleEstimate e = (*estimator_)(battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value)));
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 // A short legion with a muster ahead of it is worth more dead than its creatures are.
@@ -1319,7 +1264,7 @@ GameAction MasterAi::choose(const GameState& actual) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
             battle_.set_stakes(stakes(s));
         }
-        if (config_.titan_keeps <= 0 && config_.angel_into <= 0) {
+        if (config_.titan_keeps <= 0) {
             const Action b = battle_.choose(s.battle);
             for (const GameAction& a : actions)
                 if (a.battle == b) return a;
@@ -1330,14 +1275,6 @@ GameAction MasterAi::choose(const GameState& actual) {
         const auto gives = [&](const GameAction& a) {
             const Legion& d = s.legions[a.legion];
             if (a.battle.kind != Action::Summon) return true;
-            // angel_into: an Angel in a legion left weak is a prize to be attacked for - by what is alive
-            // of the legion now. ponytail: the rollouts' battles still count on the Angel.
-            if (config_.angel_into > 0 && !s.legions[s.attacker].count(C::Titan)) {
-                double value = worth(static_cast<int>(a.battle.target), 0);
-                for (int i = 0; i < s.battle.unit_count; ++i)
-                    if (s.battle.units[i].side == Side::Attacker && s.battle.units[i].alive && !s.battle.units[i].slain()) value += s.battle.units[i].value();
-                if (angel_is_bait(s, s.legions[s.attacker].owner, s.legions[s.attacker].land, value, config_.angel_into, config_.reach2)) return false;
-            }
             return !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
         };
         BattleState shown = s.battle;
