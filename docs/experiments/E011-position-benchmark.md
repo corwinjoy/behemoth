@@ -263,6 +263,18 @@ who plays so and wrong about the standard one, which is what a trial
 against the standard player punishes. The three whole-game trials in the
 big machine's queue are of this build.
 
+## Big run: the root's half with the hunt, on top of whole turns
+14 December, build cf1509b (whole turns on by default), item 17's third
+run: `tools/trial.sh E011-on-whole-turns "decisive=1,policy_decisive=0,hunt=0.5" 12000 ai+r+h`,
+four parts, ± 0.43 a seat; [results/E011-on-whole-turns.log](results/E011-on-whole-turns.log).
+
+| Line-up | +x | Plain |
+|---|---|---|
+| One +x against two plain | 32.4 | 32.8 / 31.9 |
+| Two +x against one plain | 32.4 / 33.0 | 31.9 |
+
+Every seat is within two standard errors of an even 32.5.
+
 ## Limits
 - Every legion is seen in these games.
 - "Right" means right between two `ai+r` players. Stronger players for

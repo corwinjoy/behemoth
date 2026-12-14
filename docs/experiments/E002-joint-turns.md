@@ -325,6 +325,22 @@ of a difference (0.85). With 2 finalists both line-ups are level. With 8
 the lone +x seat is 1.2 over a third, two standard errors, the only run
 in this series where it reaches that; the lone plain seat is 2.7 behind.
 
+**Item 17** (14 December, build cf1509b, whole turns on by default; the
++x seat is the old player, `joint=0`) —
+`TRIAL_CHUNKS=1 tools/trial.sh E002-off "joint=0" 12000 ai+r+h`, then
+`game_sim --players ai+r+h+x,ai+r+h --x joint=0 --games 20000`. Raw
+lines: [results/E002-off.log](results/E002-off.log).
+
+| Line-up | Old player (+x) | Whole-turn player |
+|---|---|---|
+| One old against two, 12,000 games, ± 0.43 | 31.6 | 32.7 / 33.2 |
+| Two old against one, 12,000 games, ± 0.43 | 32.4 / 32.2 | 33.0 |
+| Two players, 20,000 games, ± 0.35 | 48.3 | 49.3 |
+
+The old player is not ahead anywhere. As the lone seat it is 0.9 under
+an even 32.5 (two standard errors); with two players it is 1.0 behind,
+about one and a half standard errors of the difference.
+
 ## Reading so far (13 December; not a verdict)
 
 With rounds and the legion ranking (`joint=2,joint_rounds=3,joint_top=4`):

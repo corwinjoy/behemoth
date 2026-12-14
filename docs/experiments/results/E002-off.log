@@ -1,0 +1,18 @@
+# 2026-12-14T03:28:56+00:00  cf1509b  192 threads
+== --x joint=0  ai+r+h+x,ai+r+h,ai+r+h  12000 games  
+12000 games, 1815 s, mean length 61 player-turns, 2154842 battle line-ups estimated
+  ai+r+h+x wins  31.6%   put out  68.4% (at player-turn 51 on average), first out  34.1%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 51 on average), first out  32.7%
+  ai+r+h   wins  33.2%   put out  66.8% (at player-turn 51 on average), first out  33.2%
+  whole-turn decisions 462892; changes per decision: one legion's move 0.58, a legion held 0.24, two legions' moves 0.00
+== --x joint=0  ai+r+h+x,ai+r+h+x,ai+r+h  12000 games  
+12000 games, 1110 s, mean length 59 player-turns, 2065314 battle line-ups estimated
+  ai+r+h+x wins  32.4%   put out  67.7% (at player-turn 50 on average), first out  34.0%
+  ai+r+h+x wins  32.2%   put out  67.8% (at player-turn 50 on average), first out  33.1%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 50 on average), first out  32.9%
+  whole-turn decisions 226133; changes per decision: one legion's move 0.58, a legion held 0.24, two legions' moves 0.00
+# 2026-12-14T04:17:47+00:00  cf1509b  192 threads  (two players, by hand)
+== --x joint=0  ai+r+h+x,ai+r+h  20000 games
+20000 games, 724 s, mean length 32 player-turns, 1127550 battle line-ups estimated
+  ai+r+h+x wins  48.3%   put out  51.7% (at player-turn 32 on average), first out  50.4%
+  ai+r+h   wins  49.3%   put out  50.7% (at player-turn 31 on average), first out  49.6%
