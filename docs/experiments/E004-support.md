@@ -117,5 +117,22 @@ The planner alone (`ai`), [results/E004-support-planner.log](results/E004-suppor
 For the planner alone `ground` is ahead in both line-ups at both weights
 (0.3 the more), and `support` is level at 1 and behind at 2.
 
+**The real player again, on the whole-turn default** (14 December,
+build 2c3416d; the same loop, appended to the same log, whose `+dirty`
+headings are the log itself being appended to). ± 0.6 a seat.
+
+| Setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `support=1` | 32.2 | 31.6 / 33.3 | 31.7 / 32.6 | 33.0 |
+| `support=2` | 31.7 | 32.8 / 32.6 | 32.2 / 31.1 | 33.8 |
+| `ground=0.3` | 32.7 | 33.0 / 31.7 | 33.4 / 33.0 | 31.1 |
+| `ground=0.6` | 33.8 | 31.4 / 32.3 | 32.7 / 33.0 | 31.5 |
+| `ground=0.3,support=1` | 33.0 | 31.5 / 32.5 | 33.9 / 32.5 | 30.8 |
+
+`support` alone: no seat ahead; at 2 the lone plain seat is 1.3 over
+even. `ground`: the lone plain seat is under even in all three (by 1.4,
+1.0 and 1.7, the first and last over two standard errors), and the lone
++x seat is 1.3 over at 0.6 (two standard errors), level at 0.3.
+
 ## Verdict
 None yet.
