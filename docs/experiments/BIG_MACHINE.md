@@ -232,6 +232,24 @@ Titans in exposure and in the hunt). It scores 95% on the five benchmark
 positions against 65% for the standard player; level in 2,000 two-player
 games on the laptop.
 
+### E004 / E006 — the planner values support and ground ([E004-support.md](E004-support.md))
+
+```sh
+for x in support=1 support=2 ground=0.3 ground=0.6 ground=0.3,support=1; do
+  tools/trial.sh E004-support "$x" 6000 ai+r+h
+done
+for x in support=1 support=2 ground=0.3 ground=0.6 ground=0.3,support=1; do
+  tools/trial.sh E004-support-planner "$x" 6000 ai
+done
+```
+
+Run this block next, before the rest of the queue. Two new terms in the
+planner's score: a legion my others can reach is dearer to attack, and a
+land is worth next turn's muster from it. `support=1` makes the planner
+find a covering move on the benchmark. The first loop is the real
+player; the second the planner alone (`ai`, no lookahead), which took
+the laptop half an hour a line-up.
+
 ### E012 — how sure the lookahead must be ([E012-mined-positions.md](E012-mined-positions.md))
 
 ```sh
