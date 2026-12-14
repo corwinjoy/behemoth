@@ -339,7 +339,7 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
         return 2;
     }
     std::string humans = "none";
-    if (const std::size_t at = bytes.find("\nhumans "); at != std::string::npos) humans = bytes.substr(at + 8, bytes.find('\n', at + 1) - at - 8);
+    if (const std::size_t pos = bytes.find("\nhumans "); pos != std::string::npos) humans = bytes.substr(pos + 8, bytes.find('\n', pos + 1) - pos - 8);
     std::printf("%s: %d moves, played by a person: %s. Gains in thousandths of standing over the lookahead's turn, +- standard error (%d rollouts, %d turns ahead).\n",
                 path.c_str(), static_cast<int>(moves.size()), humans.c_str(), rollouts, horizon);
     // What a turn did: every legion of the mover's that is somewhere else.
