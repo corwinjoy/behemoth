@@ -55,9 +55,25 @@ Ten labelled positions (`tools/bench.py`, 8 samples), the planner alone:
 `support=1` makes the planner find the covering move it did not make.
 Nothing mends g2 (a thin Titan legion that should move) or 499.
 
-## Whole games
-Running: `ai+x` against `ai`, 6,000 three-player games a line-up, for
-`support` 1 and 2, `ground` 0.3 and 0.6, and both.
+## Whole games, the planner alone (laptop)
+`ai+x` against `ai`, three players
+([results/E004-planner-laptop.log](results/E004-planner-laptop.log));
+even is about 32.5.
+
+| Setting | Lone +x | The pair of +x | Lone plain | Games a line-up |
+|---|---|---|---|---|
+| `ground=0.3` | **35.9** | 35.3 / 34.7 | **27.9** | 2,000 (± 1.05) |
+| `ground=0.3,support=1` | 36.5 | not run | not run | 2,000 |
+| `support=1` | 32.1 | 31.7 / 31.1 | 35.0 | 6,000 (± 0.6), 2,000 |
+
+- **`ground` passes for the planner**: the lone +x seat 3.4 over even
+  (three standard errors) and the lone plain seat 4.6 under (four).
+- **`support` does not**: level alone, and the plain seat alone against
+  two of it is 2.5 over even (over two errors). It finds g43's move and
+  loses a little everywhere else; as written it is too blunt.
+
+The real player (`ai+r+h`) and more settings are the big machine's
+(queued). On the laptop next: `ground=0.3` under the lookahead.
 
 ## Verdict
 None yet.
