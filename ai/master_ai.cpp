@@ -98,6 +98,17 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
     return (1 - survives) * value;
 }
 
+// angel_into: would a legion of `owner`, worth `value` with the Angel in it, be attacked for it where it
+// stands - lose more than `share` of that worth to the enemies in reach?
+bool angel_is_bait(const GameState& s, int owner, int land, double value, double share) {
+    Reach reach(s);
+    double enemy_worth[kMaxLegions] = {};
+    int enemies[kMaxLegions], count = 0;
+    for (int i = 0; i < kMaxLegions; ++i)
+        if (s.legions[i].owner >= 0 && s.legions[i].owner != owner) enemy_worth[i] = worth(s, s.legions[i]), enemies[count++] = i;
+    return exposure(s, reach, enemies, count, value, value, land, enemy_worth) > share * value;
+}
+
 // Settles the battle that has just begun by a draw from the outcome model:
 // the loser is destroyed and the winner loses creatures at random until it
 // keeps about the share of its value that the drawn class stands for.
@@ -1028,8 +1039,13 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 double value;
                 const Legion& d = w.legions[foe];
                 BattleSetup setup = battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value));
-                if (w.legions[a.legion].height() < config_.angel_into) setup.summon_angel = setup.summon_archangel = false;  // it would not be summoned
-                const BattleEstimate e = (*estimator_)(setup);
+                BattleEstimate e = (*estimator_)(setup);
+                // angel_into: an Angel that would not be summoned (what is left with it would be bait) is not counted on.
+                if (config_.angel_into > 0 && (setup.summon_angel || setup.summon_archangel) && !w.legions[a.legion].count(C::Titan) &&
+                    angel_is_bait(w, s.mover, a.land, e.attacker_left + worth(static_cast<int>(C::Angel), 0), config_.angel_into)) {
+                    setup.summon_angel = setup.summon_archangel = false;
+                    e = (*estimator_)(setup);
+                }
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 // A short legion with a muster ahead of it is worth more dead than its creatures are.
@@ -1275,10 +1291,14 @@ GameAction MasterAi::choose(const GameState& actual) {
         const auto gives = [&](const GameAction& a) {
             const Legion& d = s.legions[a.legion];
             if (a.battle.kind != Action::Summon) return true;
-            // angel_into: an Angel in a short legion is a prize to be attacked for.
-            // ponytail: the legion's height as the battle began, losses not counted; the planner's estimate of the
-            // attack leaves the Angel out, the rollouts' battles still count on it.
-            if (s.legions[s.attacker].height() < config_.angel_into) return false;
+            // angel_into: an Angel in a legion left weak is a prize to be attacked for - by what is alive
+            // of the legion now. ponytail: the rollouts' battles still count on the Angel.
+            if (config_.angel_into > 0 && !s.legions[s.attacker].count(C::Titan)) {
+                double value = worth(static_cast<int>(a.battle.target), 0);
+                for (int i = 0; i < s.battle.unit_count; ++i)
+                    if (s.battle.units[i].side == Side::Attacker && s.battle.units[i].alive && !s.battle.units[i].slain()) value += s.battle.units[i].value();
+                if (angel_is_bait(s, s.legions[s.attacker].owner, s.legions[s.attacker].land, value, config_.angel_into)) return false;
+            }
             return !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
         };
         BattleState shown = s.battle;

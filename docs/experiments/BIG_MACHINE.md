@@ -130,13 +130,13 @@ once: two players were never tried before it was turned on.
 ### E014 (second block) — run next
 
 `titan_dent` (a defender stands against a Titan's legion to thin it) and `angel_into` (no Angel
-summoned into a short attacking legion); both off, see E014 sections 6 and 7.
+summoned into a legion that would be attacked for it: a share of its worth, not a height); both off, see E014 sections 6 and 7.
 
 ```
 tools/trial.sh E014-dent-1 "titan_dent=1" 6000 ai+r+h
 tools/trial.sh E014-dent-2 "titan_dent=2" 6000 ai+r+h
-tools/trial.sh E014-angel-4 "angel_into=4" 6000 ai+r+h
-tools/trial.sh E014-angel-5 "angel_into=5" 6000 ai+r+h
+tools/trial.sh E014-angel-02 "angel_into=0.2" 6000 ai+r+h
+tools/trial.sh E014-angel-04 "angel_into=0.4" 6000 ai+r+h
 ```
 
 ### E014 — reports from play ([E014-play-reports.md](E014-play-reports.md)) — run first

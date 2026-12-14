@@ -102,7 +102,7 @@ bool make_moves(GameState& s, const std::string& moves) {
 bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     using M = MasterAiConfig;
     static const std::pair<const char*, double M::*> doubles[] = {
-        {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
+        {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent}, {"angel_into", &M::angel_into},
         {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"race", &M::race},
         {"doubt", &M::doubt}, {"stop_doubt", &M::stop_doubt}, {"titan_doubt", &M::titan_doubt},
         {"split_recruits", &M::split_recruits}, {"split_safe", &M::split_safe}, {"split_six", &M::split_six}, {"split_check", &M::split_check},
@@ -112,7 +112,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, int M::*> ints[] = {
         {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
-        {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"angel_into", &M::angel_into}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
+        {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
         {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw},

@@ -133,3 +133,20 @@ fled. The user fought, killed both Gargoyles and a Warlock and mustered a Troll 
   this much more. At 1 and above the AI stands here in 3 tries of 5 (0 of 5 without).
 
 Both settings are queued for whole-game trials.
+
+**`angel_into` remade** (14 December, at the user's word: the height rule is too crude, and an
+Angel into a short Titan's legion is good). Now a share: the Angel is not summoned if the
+legion, as it is alive in the battle and with the Angel, stands to lose more than this share of
+its worth to the enemies in reach of the land (the planner's `exposure`); the planner asks the
+same of what the estimate leaves, and then estimates the attack without the Angel. Never the
+Titan's legion. At Tower 200 it changes nothing at any share: no enemy legion reaches land 6 on
+any roll of the next turn, so by one turn's reach the Angel there is safe. What the user fears
+is the turns after; the measure does not see them (the same limit as `block`). It does change
+play elsewhere (40 planner games on one seed differ at 0.2). The numbers above for
+`angel_into=4` are the height rule's, which is gone.
+
+**`titan_dent=2` in whole games** (laptop, `ai+r+h`, 1,000 games a line-up, +-1.5; the user's
+point: one battle shows little, standing every time whittles the Titan's legion down): lone +x
+32.7 (plain 33.3, 31.6); pair of +x 33.3, 33.1, lone plain 30.6. Level, the plain seat a little
+under when outnumbered; it costs nothing. The big run decides. Nothing in the AI yet goes after
+the thinned legion, so the gain a person would take from it is not in these numbers.

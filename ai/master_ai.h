@@ -86,7 +86,10 @@ struct MasterAiConfig {
     // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
     // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
     double muster_set = 0.25;
-    int angel_into = 0;        // > 0 (E014): no Angel is summoned into an attacking legion of fewer creatures than this
+    // > 0 (E014): no Angel is summoned into an attacking legion that, with it, stands to lose more than this
+    // share of its worth to the enemies in reach of the land (the planner's exposure). Never the Titan's legion:
+    // an Angel there is help, not bait.
+    double angel_into = 0;
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
