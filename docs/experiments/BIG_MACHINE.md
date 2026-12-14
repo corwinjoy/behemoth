@@ -127,16 +127,17 @@ as "behind", which here is the expected answer and wants all its games.
 If the old player comes out *ahead* in the two-player run, say so at
 once: two players were never tried before it was turned on.
 
-### E014 (second block) — run next
+### Confirming the two candidates — run next
 
-`titan_dent` (a defender stands against a Titan's legion to thin it) and `angel_into` (no Angel
-summoned into a legion that would be attacked for it: a share of its worth, not a height); both off, see E014 sections 6 and 7.
+`titan_dent=2` passed once (lone +x 34.0, lone plain 31.2) and `ground=0.6`
+nearly (33.8, 31.5). Each once more, both together, and the remade
+`angel_into` (a share now, not a height; the 4 / 5 runs were the old rule):
 
 ```
-tools/trial.sh E014-dent-1 "titan_dent=1" 6000 ai+r+h
-tools/trial.sh E014-dent-2 "titan_dent=2" 6000 ai+r+h
+tools/trial.sh E014-dent-2-again "titan_dent=2" 6000 ai+r+h
+tools/trial.sh E006-ground-06-again "ground=0.6" 6000 ai+r+h
+tools/trial.sh E014-dent-ground "titan_dent=2,ground=0.6" 6000 ai+r+h
 tools/trial.sh E014-angel-02 "angel_into=0.2" 6000 ai+r+h
-tools/trial.sh E014-angel-04 "angel_into=0.4" 6000 ai+r+h
 ```
 
 ### E014 — reports from play ([E014-play-reports.md](E014-play-reports.md)) — run first
