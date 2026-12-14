@@ -1,0 +1,49 @@
+# 2026-12-14T11:38:56+00:00 29c1d4b
+== tower-200: Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+  ai+r     wins  25.5%   put out  74.5% (at player-turn 52 on average), first out  47.4%
+  ai+r     wins  44.4%   put out  55.6% (at player-turn 62 on average), first out  24.1%
+  ai+r     wins  27.3%   put out  72.7% (at player-turn 60 on average), first out  28.5%
+== tower-200: Green 200 (Centaur Centaur): Move to 6, attacking from the left; Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+  ai+r     wins  23.8%   put out  76.2% (at player-turn 48 on average), first out  51.6%
+  ai+r     wins  39.4%   put out  60.6% (at player-turn 58 on average), first out  24.5%
+  ai+r     wins  33.9%   put out  66.1% (at player-turn 59 on average), first out  23.9%
+== tower-200: Green 200 (Centaur Centaur): Move to 10; Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+  ai+r     wins  23.2%   put out  76.8% (at player-turn 52 on average), first out  49.7%
+  ai+r     wins  42.6%   put out  57.4% (at player-turn 60 on average), first out  24.0%
+  ai+r     wins  30.5%   put out  69.5% (at player-turn 60 on average), first out  26.2%
+== tower-200: Green 200 (Centaur Centaur): Move to 108; Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+  ai+r     wins  23.7%   put out  76.3% (at player-turn 51 on average), first out  49.1%
+  ai+r     wins  46.0%   put out  54.0% (at player-turn 60 on average), first out  24.2%
+  ai+r     wins  27.8%   put out  72.2% (at player-turn 59 on average), first out  26.8%
+== block-100: Blue 137 (Cyclops Cyclops Gargoyle Gargoyle): Move to 135; Blue 130 (Cyclops Cyclops): Move to 128; Blue 500 (Ogre Ogre Ogre Troll): Move to 32; Blue: Done moving
+  ai+r     wins  83.1%   put out  16.9% (at player-turn 67 on average), first out   7.9%
+  ai+r     wins   6.3%   put out  93.7% (at player-turn 59 on average), first out  45.8%
+  ai+r     wins   9.3%   put out  90.7% (at player-turn 60 on average), first out  46.3%
+== block-100: Blue 100 (Cyclops Cyclops Gargoyle): Move to 142; Blue 137 (Cyclops Cyclops Gargoyle Gargoyle): Move to 135; Blue 130 (Cyclops Cyclops): Move to 128; Blue 500 (Ogre Ogre Ogre Troll): Move to 32; Blue: Done moving
+  ai+r     wins  81.2%   put out  18.8% (at player-turn 70 on average), first out   8.3%
+  ai+r     wins   7.5%   put out  92.5% (at player-turn 60 on average), first out  48.5%
+  ai+r     wins   9.2%   put out  90.8% (at player-turn 61 on average), first out  43.2%
+== block-100: Blue 100 (Cyclops Cyclops Gargoyle): Move to 4; Blue 137 (Cyclops Cyclops Gargoyle Gargoyle): Move to 135; Blue 130 (Cyclops Cyclops): Move to 128; Blue 500 (Ogre Ogre Ogre Troll): Move to 32; Blue: Done moving
+  ai+r     wins  82.2%   put out  17.8% (at player-turn 69 on average), first out   7.7%
+  ai+r     wins   6.8%   put out  93.2% (at player-turn 60 on average), first out  44.3%
+  ai+r     wins   9.1%   put out  90.9% (at player-turn 60 on average), first out  47.9%
+== block-100: Blue 100 (Cyclops Cyclops Gargoyle): Move to 41, attacking from the left; Blue 137 (Cyclops Cyclops Gargoyle Gargoyle): Move to 135; Blue 130 (Cyclops Cyclops): Move to 128; Blue 500 (Ogre Ogre Ogre Troll): Move to 32; Blue: Done moving
+  ai+r     wins  84.5%   put out  15.5% (at player-turn 65 on average), first out   7.2%
+  ai+r     wins   6.0%   put out  94.0% (at player-turn 58 on average), first out  48.0%
+  ai+r     wins   8.0%   put out  92.0% (at player-turn 58 on average), first out  44.9%
+== flee-36: Green: Flee
+  ai+r     wins  18.7%   put out  81.3% (at player-turn 55 on average), first out  47.1%
+  ai+r     wins  51.6%   put out  48.4% (at player-turn 60 on average), first out  24.1%
+  ai+r     wins  26.9%   put out  73.1% (at player-turn 61 on average), first out  28.8%
+== flee-36: Green: Stand and fight
+  ai+r     wins  21.1%   put out  78.9% (at player-turn 55 on average), first out  48.3%
+  ai+r     wins  50.2%   put out  49.8% (at player-turn 63 on average), first out  22.5%
+  ai+r     wins  25.9%   put out  74.1% (at player-turn 62 on average), first out  29.2%
+== tower-200 
+     30 turn: Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+      9 turn: Green 200 (Centaur Centaur): Move to 6, attacking from the left; Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+      6 turn: Green 200 (Centaur Centaur): Move to 10; Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+      3 turn: Green: Done moving
+== tower-200 --strong --rollouts 64 --horizon 4
+     31 turn: Green 200 (Centaur Centaur): Move to 10; Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving
+     17 turn: Green 105 (Gargoyle Gargoyle Lion Lion Titan Warlock): Move to 104; Green: Done moving

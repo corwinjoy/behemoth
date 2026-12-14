@@ -207,6 +207,37 @@ The old behaviour is behind in all three: both off most, `titan_dent`
 off in both line-ups, `ground` off by 1.2 as the lone seat (two standard
 errors) and level in the pair.
 
+**B. The user's positions played out** (`ai+r` in every seat, 3,000
+games an arm; the mover's share of wins, ± 0.8 for Green, ± 0.45 for
+Blue at block-100; [results/E014-positions.log](results/E014-positions.log)).
+No move came back as unknown.
+
+| Position (mover) | Turn | Mover wins |
+|---|---|---|
+| tower-200 (Green) | The two Centaurs held (the user's) | 27.3 |
+| | Attack on 6 | 33.9 |
+| | To the Brush at 10 | 30.5 |
+| | To the Marsh at 108 | 27.8 |
+| block-100 (Blue) | The legion held in the Tower (the user's) | 6.3 |
+| | To 142 (the AI's) | 7.5 |
+| | To 4 | 6.8 |
+| | Attack on 41 | 6.0 |
+| flee-36 (Green) | Flee | 26.9 |
+| | Stand and fight | 25.9 |
+
+Between AIs: at Tower 200 the attack is 6.6 over holding and the Brush
+3.2 over (a difference there is ± 1.2); at Tower 100 the four are within
+1.5 of each other (a difference is ± 0.6), the move to 142 highest;
+fleeing and fighting at 36 are level.
+
+**E. Does a deeper lookahead still leave Tower 200?** The turn made 48
+times (same log):
+
+| Player | Centaurs held | To the Brush at 10 | Attack on 6 |
+|---|---|---|---|
+| Standard (`ai+r`) | 33 | 6 | 9 |
+| `--strong --rollouts 64 --horizon 4` | 17 | 31 | 0 |
+
 ## 9. Reach over two turns (`reach2`, off)
 
 The blocker (3), the Angel as bait (6) and a trap all came to nothing because an enemy's reach
