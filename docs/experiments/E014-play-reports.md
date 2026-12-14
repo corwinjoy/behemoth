@@ -150,3 +150,21 @@ point: one battle shows little, standing every time whittles the Titan's legion 
 32.7 (plain 33.3, 31.6); pair of +x 33.3, 33.1, lone plain 30.6. Level, the plain seat a little
 under when outnumbered; it costs nothing. The big run decides. Nothing in the AI yet goes after
 the thinned legion, so the gain a person would take from it is not in these numbers.
+
+**Second block** (14 December, build 9f74698; `titan_dent` and
+`angel_into`, sections 6 and 7). `tools/trial.sh NAME "x" 6000 ai+r+h`,
+four parts, ± 0.6 a seat, an even seat about 32.5. Logs:
+`results/E014-dent-1.log`, `-dent-2.log`, `E014-angel-4.log`, `-angel-5.log`.
+
+| Setting (+x) | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `titan_dent=1` | 32.6 | 32.5 / 31.9 | 33.3 / 32.0 | 31.8 |
+| `titan_dent=2` | 34.0 | 31.6 / 31.9 | 33.4 / 32.7 | 31.2 |
+| `angel_into=4` | 33.0 | 32.3 / 32.1 | 32.1 / 32.8 | 32.3 |
+| `angel_into=5` | 32.1 | 32.2 / 33.1 | 32.8 / 31.4 | 33.2 |
+
+`titan_dent=2`: the lone +x seat is 1.5 over even (two and a half
+standard errors) and the lone plain seat 1.3 under (two). The other
+three are within two standard errors of even in every seat.
+
+The `angel_into` rows are the height rule's, as build 9f74698 had it, before it was remade as a share.
