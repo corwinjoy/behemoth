@@ -272,6 +272,19 @@ scored on these battles. The generated file names the date, the battles and
 the commit in its heading, and is on branch `refit` (95df08e), not on `main`;
 it builds and the tests pass. No whole-game trial of it has been run.
 
+**The shipped model on the same held-out battles** (`train/battle_score.py
+train/data/battles/fast8.tsv.npz FILE.inc ...`; 334,216 battles, the one
+setup in ten the fit holds out; the script's forward pass is held to each
+file's own check rows, and gives the refit the 0.9198 the fit printed):
+
+| Model | 8-class log-loss | Result accuracy |
+|---|---|---|
+| Shipped (`main`, fitted at fb4c0c2) | 0.9628 +- 0.0017 | 83.7% |
+| Refit (branch `refit`, 95df08e) | 0.9198 +- 0.0017 | 84.8% |
+
+The shipped model is 0.043 worse in log-loss and 1.1 points in accuracy: more
+than the 0.01 the queue names.
+
 **G. The Angel rule with reach over two turns** (`results/E014-reach2-angel.log`;
 build 566d0b9, 6,000 games a line-up, +- 0.6 a seat):
 
