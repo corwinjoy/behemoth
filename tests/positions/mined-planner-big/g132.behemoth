@@ -1,0 +1,30 @@
+# mined (E012): Red wins 81.5% after the shallow turn, 93.8% after the deep one (1000 games each)
+# shallow: Red 121 (Behemoth Cyclops Cyclops Cyclops): Move to 118, attacking from the right; Red 116 (Cyclops Griffon Lion Lion Lion): Move to 110; Red 103 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 142, attacking from the right; Red 8 (Ranger Ranger Troll Troll Troll): Move to 14; Red 28 (Troll Troll Troll): Move to 28; Red 5 (Gargoyle Gargoyle): Move to 101; Red 27 (Ranger Ranger): Move to 128, attacking from the right; Red 27 (Gorgon Gorgon Ranger Titan Warlock): Move to 33; Red 26 (Angel Cyclops Cyclops Ranger Ranger): Move to 126, attacking from the right; Red: Done moving
+# deep: Red 27 (Gorgon Gorgon Ranger Titan Warlock): Move to 35; Red 121 (Behemoth Cyclops Cyclops Cyclops): Move to 118, attacking from the right; Red 8 (Ranger Ranger Troll Troll Troll): Move to 3000; Red 116 (Cyclops Griffon Lion Lion Lion): Move to 110; Red 103 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 142, attacking from the right; Red 26 (Ranger Ranger): Move to 126, attacking from the right; Red 27 (Ranger Ranger): Move to 33; Red: Done moving
+behemoth 1
+game turn=43 stage=Move mover=Red roll=6
+player Red tower=400 score=35 turns=14
+player Blue tower=300 score=240 turns=14 mulligan_used
+player Green tower=100 score=75 turns=14 mulligan_used
+legion Red 27: Gorgon Gorgon Ranger Titan Warlock
+legion Red 26: Angel Cyclops Cyclops Ranger Ranger
+legion Blue 118: Ranger Ranger Titan
+legion Blue 132: Angel Hydra Troll Wyvern Wyvern
+legion Green 1: Cyclops Cyclops Lion Ranger Ranger Titan entered=Right
+legion Red 121: Behemoth Cyclops Cyclops Cyclops
+legion Red 103: Behemoth Cyclops Cyclops Cyclops Gorgon
+legion Red 8: Ranger Ranger Troll Troll Troll
+legion Red 26: Ranger Ranger
+legion Blue 142: Angel Gargoyle Gargoyle
+legion Blue 126: Angel Ogre Ranger Troll Troll
+legion Green 2: Centaur Centaur Centaur Warbear Warbear
+legion Red 116: Cyclops Griffon Lion Lion Lion
+legion Red 27: Ranger Ranger
+legion Red 19: Cyclops Gargoyle Gargoyle
+legion Red 28: Troll Troll Troll
+legion Blue 137: Ranger Ranger Troll Troll Warbear Warbear
+legion Blue 128: Gargoyle Gargoyle
+legion Green 16: Lion Lion
+legion Red 5: Gargoyle Gargoyle
+stock Angel=14 Archangel=6 Behemoth=15 Centaur=18 Colossus=10 Cyclops=5 Dragon=18 Gargoyle=3 Giant=18 Gorgon=21 Griffon=17 Guardian=6 Hydra=9 Lion=14 Minotaur=20 Ogre=19 Ranger=3 Serpent=10 Titan=3 Troll=15 Unicorn=12 Warbear=17 Warlock=5 Wyvern=16
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=1 battle_units=10

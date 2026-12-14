@@ -1,0 +1,33 @@
+# mined (E012): Blue wins 35.0% after the shallow turn, 23.9% after the deep one (1000 games each)
+# shallow: Blue 22 (Ranger Troll Troll): Move to 4000; Blue 101 (Ranger Ranger Ranger): Move to 100; Blue 26 (Cyclops Gargoyle Gargoyle Gargoyle Ranger Ranger): Move to 127; Blue 103 (Cyclops Gargoyle Gargoyle): Move to 102; Blue 104 (Cyclops Cyclops Minotaur Ranger Ranger): Move to 103; Blue 105 (Ranger Ranger Ranger Titan Troll): Move to 104; Blue: Done moving
+# deep: Blue 22 (Ranger Troll Troll): Move to 4000; Blue 101 (Ranger Ranger Ranger): Move to 100; Blue: Done moving
+behemoth 1
+game turn=44 stage=Move mover=Blue roll=1
+player Red tower=500 score=138 turns=15 mulligan_used
+player Blue tower=300 score=174 turns=14 mulligan_used
+player Green tower=100 score=24 turns=14 mulligan_used
+legion Red 106: Gorgon Gorgon Guardian Guardian Ranger Titan
+legion Red 140: Ranger Troll Troll
+legion Blue 105: Ranger Ranger Ranger Titan Troll
+legion Blue 104: Cyclops Cyclops Minotaur Ranger Ranger
+legion Green 122: Lion Minotaur Minotaur Titan Warlock
+legion Green 39: Gorgon Guardian Ranger Ranger entered=Left
+legion Blue 105: Troll Troll
+legion Blue 26: Cyclops Gargoyle Gargoyle Gargoyle Ranger Ranger slot=8
+legion Red 18: Angel Ranger Ranger entered=Left
+legion Red 14: Troll Troll Troll
+legion Red 128: Centaur Centaur Lion Lion Lion Ranger
+legion Green 119: Cyclops Cyclops Gargoyle Gargoyle
+legion Green 32: Ranger Troll Troll Troll
+legion Red 130: Cyclops Cyclops Gargoyle Gargoyle
+legion Blue 4: Lion Lion Ranger
+legion Blue 22: Ranger Troll Troll
+legion Green 121: Cyclops Gargoyle Gargoyle
+legion Green 123: Cyclops Cyclops Gorgon Gorgon
+legion Red 135: Cyclops Cyclops Cyclops
+legion Blue 103: Cyclops Gargoyle Gargoyle
+legion Blue 30: Ogre Ogre Ogre
+legion Blue 101: Ranger Ranger Ranger
+legion Green 38: Ranger Ranger
+stock Angel=17 Archangel=6 Behemoth=18 Centaur=17 Colossus=10 Cyclops=14 Dragon=18 Gargoyle=4 Giant=18 Gorgon=20 Griffon=18 Guardian=3 Hydra=10 Lion=15 Minotaur=18 Ogre=18 Ranger=3 Serpent=10 Titan=3 Troll=10 Unicorn=12 Warbear=21 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=2 acquire_last=1 battle_units=6

@@ -1,0 +1,27 @@
+# mined (E012): Blue wins 11.0% after the shallow turn, 27.8% after the deep one (1000 games each)
+# shallow: Blue 133 (Cyclops Titan Warlock Warlock Warlock): Move to 130, attacking from the right; Blue 24 (Ranger Troll Troll Troll): Move to 29; Blue 31 (Angel Centaur Centaur Centaur Lion Lion): Move to 30; Blue 117 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 112; Blue 123 (Gargoyle Gargoyle): Move to 118; Blue: Done moving
+# deep: Blue 117 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 18, attacking from below; Blue 133 (Cyclops Titan Warlock Warlock Warlock): Move to 130, attacking from the right; Blue: Done moving
+behemoth 1
+game turn=35 stage=Move mover=Blue roll=5
+player Red tower=600 score=12 turns=8 markers=0 dead
+player Blue tower=500 score=185 turns=13 markers=18 mulligan_used
+player Green tower=100 score=53 turns=13
+legion Green 108: Ranger Ranger Ranger Troll Troll Troll Wyvern
+legion Blue 123: Gargoyle Gargoyle
+legion Blue 133: Cyclops Titan Warlock Warlock Warlock
+legion Blue 31: Angel Centaur Centaur Centaur Lion Lion
+legion Green 4: Cyclops Gorgon Gorgon Titan Warlock Warlock
+legion Green 127: Angel Cyclops Cyclops Gorgon Guardian Ranger
+legion Green 107: Cyclops Gargoyle Gargoyle
+legion Blue 24: Ranger Troll Troll Troll
+legion Blue 26: Cyclops Gargoyle Gargoyle
+legion Green 11: Centaur Centaur Centaur Warbear
+legion Green 103: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon
+legion Green 135: Cyclops Cyclops Cyclops
+legion Green 130: Lion Lion
+legion Blue 117: Behemoth Cyclops Cyclops Cyclops Gorgon
+legion Green 134: Lion Lion Ranger Ranger Ranger
+legion Green 18: Minotaur Minotaur Ogre Ogre Ogre Ranger
+legion Green 13: Troll Troll
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=17 Colossus=10 Cyclops=6 Dragon=18 Gargoyle=8 Giant=18 Gorgon=16 Griffon=18 Guardian=5 Hydra=10 Lion=19 Minotaur=19 Ogre=16 Ranger=18 Serpent=10 Titan=3 Troll=17 Unicorn=12 Warbear=19 Warlock=1 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=10

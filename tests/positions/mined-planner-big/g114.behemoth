@@ -1,0 +1,31 @@
+# mined (E012): Red wins 27.6% after the shallow turn, 66.2% after the deep one (1000 games each)
+# shallow: Red 27 (Angel Cyclops Gargoyle Ranger Ranger Ranger): Move to 31, attacking from the right; Red 112 (Gargoyle Ogre Ogre Ranger Troll Troll): Move to 108, attacking from the left; Red 36 (Cyclops Ranger Ranger Titan Warlock): Move to 1000, attacking from the left; Red 113 (Cyclops Gargoyle Gargoyle): Move to 109; Red 36 (Ranger Ranger): Move to 40; Red: Done moving
+# deep: Red 36 (Cyclops Ranger Ranger Titan Warlock): Move to 40; Red 133 (Gargoyle Gargoyle): Move to 129; Red 27 (Angel Cyclops Gargoyle Ranger Ranger Ranger): Move to 31, attacking from the right; Red 400 (Troll Troll): Move to 27; Red 112 (Gargoyle Ogre Ogre Ranger Troll Troll): Move to 108, attacking from the left; Red 113 (Cyclops Gargoyle Gargoyle): Move to 109; Red: Done moving
+behemoth 1
+game turn=40 stage=Move mover=Red roll=4
+player Red tower=400 score=77 turns=13
+player Blue tower=200 score=85 turns=13 mulligan_used
+player Green tower=100 score=74 turns=13 mulligan_used
+legion Red 36: Cyclops Ranger Ranger Titan Warlock
+legion Red 27: Angel Cyclops Gargoyle Ranger Ranger Ranger
+legion Blue 124: Cyclops Cyclops Gorgon Minotaur Minotaur Titan
+legion Blue 137: Gorgon Gorgon Ranger Ranger Ranger Ranger Ranger
+legion Green 9: Cyclops Guardian Ranger Ranger Titan Troll
+legion Green 2: Centaur Centaur Centaur Lion Warbear
+legion Red 116: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon
+legion Blue 3: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Blue 108: Ogre Ogre Troll
+legion Green 31: Gargoyle Gargoyle Ogre Ogre Troll Troll
+legion Green 4: Angel
+legion Green 29: Lion Ranger Ranger Ranger
+legion Red 112: Gargoyle Ogre Ogre Ranger Troll Troll
+legion Blue 102: Cyclops Cyclops Gorgon
+legion Green 1: Troll Troll
+legion Red 400: Troll Troll
+legion Red 133: Gargoyle Gargoyle
+legion Red 113: Cyclops Gargoyle Gargoyle
+legion Green 1000: Minotaur Minotaur
+legion Red 22: Cyclops Cyclops
+legion Red 36: Ranger Ranger
+stock Angel=16 Archangel=6 Behemoth=16 Centaur=18 Colossus=10 Cyclops=12 Dragon=18 Gargoyle=5 Giant=18 Gorgon=17 Griffon=17 Guardian=5 Hydra=10 Lion=20 Minotaur=17 Ogre=19 Ranger=8 Serpent=10 Titan=3 Troll=15 Unicorn=12 Warbear=20 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=5 acquire_next=1 battle_units=5

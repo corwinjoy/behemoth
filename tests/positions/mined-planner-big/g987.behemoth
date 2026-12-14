@@ -1,0 +1,23 @@
+# mined (E012): Green wins 39.6% after the shallow turn, 48.1% after the deep one (1000 games each)
+# shallow: Green 42 (Angel Angel Titan Warlock): Move to 1; Green: Done moving
+# deep: Green 117 (Lion Lion Lion): Move to 18; Green 137 (Angel Cyclops Cyclops Gorgon): Move to 136; Green: Done moving
+behemoth 1
+game turn=43 stage=Move mover=Green roll=1
+player Red tower=500 score=0 turns=9 markers=0 dead mulligan_used
+player Blue tower=300 score=178 turns=17
+player Green tower=100 score=453 turns=16 markers=20
+legion Blue 104: Ranger Ranger
+legion Blue 116: Cyclops Cyclops Gorgon
+legion Blue 17: Angel Ranger Ranger Titan Warlock Warlock entered=Right
+legion Blue 10: Gorgon Gorgon Gorgon Gorgon Guardian Ranger entered=Right
+legion Green 42: Angel Angel Titan Warlock entered=Bottom
+legion Blue 35: Ranger Ranger slot=6
+legion Blue 107: Lion Lion Lion Ranger Ranger
+legion Green 142: Ranger Ranger Troll Troll Troll Wyvern
+legion Green 137: Angel Cyclops Cyclops Gorgon entered=Right
+legion Blue 3000: Cyclops Ranger slot=11
+legion Blue 110: Ranger Ranger Ranger Ranger
+legion Blue 5000: Angel Dragon Minotaur Minotaur Ranger Ranger slot=15
+legion Green 117: Lion Lion Lion
+stock Angel=13 Archangel=6 Behemoth=17 Centaur=18 Colossus=10 Cyclops=6 Dragon=17 Gargoyle=8 Giant=18 Gorgon=11 Griffon=18 Guardian=5 Hydra=10 Lion=19 Minotaur=19 Ogre=17 Ranger=4 Serpent=10 Titan=3 Troll=17 Unicorn=12 Warbear=20 Warlock=3 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Green donor=8 acquire_next=2 acquire_last=1 battle_units=12

@@ -63,6 +63,23 @@ the eight to be chance; the big machine verifies at 3,000 games.
 Queued in [BIG_MACHINE.md](BIG_MACHINE.md): 2,000 games mined, 2,000
 games a side.
 
+Run 13 to 14 December on the build before whole turns were on by
+default, and not as queued: 2,000 games a side on every position that
+differs was on course for 30 hours (19 positions in 22 minutes;
+[results/E012-mine-planner-big.log](results/E012-mine-planner-big.log)),
+so at the user's word it was done in two stages.
+
+| Stage | Positions | Result |
+|---|---|---|
+| Mined (`--games 2000 --seed 12`) | 1,595 | |
+| Screened, 300 games a side ([log](results/E012-screen-planner-300.log)); stopped by hand at 1,246 | 1,246 | 853 with a different turn, 137 with a gap of 8 or more and over two standard errors |
+| Those 137 played again, 1,000 games a side, ± 2.2 ([log](results/E012-verify-planner-big.log)) | 137 | 89 keep a gap of 8 or more: the lookahead's turn better in 68, the planner's in 21; 38 are 15 or more; 20 fall under 4 |
+
+The 89 are in `tests/positions/mined-planner-big/` (a directory of its
+own, so the labelled ones in `mined-planner/` were not written over),
+with both turns and the shares in their notes; g15 and g19 there are
+also in the first, 2,000-game log. None is labelled.
+
 ## Verified and labelled (13 December)
 The big machine played both turns of each find out again, 3,000 games a
 side ([results/E012-verify-planner.log](results/E012-verify-planner.log)):

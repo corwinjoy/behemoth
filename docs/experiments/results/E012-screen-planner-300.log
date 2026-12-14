@@ -1,0 +1,1287 @@
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g105       Green  the same turn
+g53        Red     99.7  100.0    +0.3 +- 0.3
+g54        Red    the same turn
+g106       Blue    35.7   33.0    -2.7 +- 3.9
+g153       Red     27.0   31.7    +4.7 +- 3.7
+g154       Blue   the same turn
+g0         Red     45.0   44.0    -1.0 +- 4.1
+g55        Blue    38.0   34.0    -4.0 +- 3.9
+g57        Red    the same turn
+g107       Red     36.3   66.3   +30.0 +- 3.9  **
+g156       Green   65.7   56.7    -9.0 +- 4.0  **
+g1         Blue    23.3   21.0    -2.3 +- 3.4
+g2         Green  the same turn
+g58        Blue    19.0   24.0    +5.0 +- 3.3
+g108       Blue    71.7   77.7    +6.0 +- 3.5
+g109       Blue   the same turn
+g110       Green  the same turn
+g157       Blue    10.7   14.7    +4.0 +- 2.7
+g158       Red    the same turn
+g159       Red    the same turn
+g3         Blue    75.7   72.0    -3.7 +- 3.6
+g60        Red     15.3   13.7    -1.6 +- 2.9
+g111       Red     29.7   27.7    -2.0 +- 3.7
+g160       Blue     9.7   12.0    +2.3 +- 2.5
+g163       Blue   the same turn
+g4         Blue    28.7   24.0    -4.7 +- 3.6
+g164       Red     56.0   56.3    +0.3 +- 4.1
+g165       Blue   the same turn
+g166       Red      6.0   70.7   +64.7 +- 3.0  **
+g167       Green  the same turn
+g62        Green   36.0   20.0   -16.0 +- 3.6  **
+g63        Blue   the same turn
+g112       Blue    48.7   56.3    +7.6 +- 4.1
+g5         Green   11.3   16.3    +5.0 +- 2.8
+g6         Red    the same turn
+g7         Blue   the same turn
+g8         Green  the same turn
+g113       Green   51.7   51.0    -0.7 +- 4.1
+g169       Blue    10.7   16.7    +6.0 +- 2.8
+g64        Green   32.0   31.3    -0.7 +- 3.8
+g9         Red     58.7   55.0    -3.7 +- 4.0
+g10        Blue   the same turn
+g11        Green  the same turn
+g65        Blue    68.7   73.3    +4.6 +- 3.7
+g114       Red     28.0   68.7   +40.7 +- 3.7  **
+g170       Green   20.3   20.0    -0.3 +- 3.3
+g116       Green   85.0   88.7    +3.7 +- 2.8
+g14        Green   63.3   64.0    +0.7 +- 3.9
+g66        Red     21.0   24.3    +3.3 +- 3.4
+g172       Blue    19.3   18.0    -1.3 +- 3.2
+g67        Red     34.3   24.7    -9.6 +- 3.7  **
+g118       Green   82.3   86.3    +4.0 +- 3.0
+g15        Red     69.0   76.0    +7.0 +- 3.6
+g174       Green   94.3   91.0    -3.3 +- 2.1
+g175       Blue   the same turn
+g176       Green  the same turn
+g179       Green  the same turn
+g180       Blue   the same turn
+g68        Green   93.0   93.3    +0.3 +- 2.1
+g119       Green   51.7   54.0    +2.3 +- 4.1
+g120       Red    the same turn
+g70        Blue    99.0   99.0    +0.0 +- 0.8
+g71        Green  the same turn
+g183       Green   30.3   31.7    +1.4 +- 3.8
+g184       Blue   the same turn
+g16        Blue    21.3   26.7    +5.4 +- 3.5
+g17        Red    the same turn
+g18        Red    the same turn
+g19        Green   45.7   63.7   +18.0 +- 4.0  **
+g20        Green  the same turn
+g72        Green   36.7   59.0   +22.3 +- 4.0  **
+g121       Blue    26.0   26.3    +0.3 +- 3.6
+g186       Blue    76.7   78.3    +1.6 +- 3.4
+g122       Green  the same turn
+g189       Red    the same turn
+g21        Red     64.3   68.3    +4.0 +- 3.9
+g73        Green   27.0   28.0    +1.0 +- 3.6
+g191       Green    2.3    1.0    -1.3 +- 1.0
+g123       Red     43.7   39.3    -4.4 +- 4.0
+g75        Red     18.0   12.0    -6.0 +- 2.9
+g192       Blue    96.7   95.7    -1.0 +- 1.6
+g22        Blue    24.3   36.3   +12.0 +- 3.7  **
+g125       Red     87.3   86.0    -1.3 +- 2.8
+g126       Red    the same turn
+g195       Green   28.3   36.3    +8.0 +- 3.8
+g23        Red     89.0   94.3    +5.3 +- 2.2
+g25        Red    the same turn
+g196       Blue    64.0   60.3    -3.7 +- 4.0
+g76        Red     84.0   84.7    +0.7 +- 3.0
+g26        Blue    20.0   17.7    -2.3 +- 3.2
+g77        Blue    86.7   81.3    -5.4 +- 3.0
+g28        Blue    19.0   17.7    -1.3 +- 3.2
+g127       Blue    20.7   24.0    +3.3 +- 3.4
+g197       Green   23.7   29.3    +5.6 +- 3.6
+g128       Green   11.0    9.3    -1.7 +- 2.5
+g78        Red     17.7    9.7    -8.0 +- 2.8
+g79        Blue   the same turn
+g198       Blue    14.7   11.7    -3.0 +- 2.8
+g199       Blue   the same turn
+g30        Red     17.3   31.7   +14.4 +- 3.5  **
+g129       Red     34.7   30.0    -4.7 +- 3.8
+g200       Red     21.3   17.3    -4.0 +- 3.2
+g32        Green    7.7   14.7    +7.0 +- 2.6
+g80        Blue    76.3   75.0    -1.3 +- 3.5
+g130       Blue     1.3    2.7    +1.4 +- 1.1
+g201       Green   48.0   70.3   +22.3 +- 3.9  **
+g131       Green   36.7   41.0    +4.3 +- 4.0
+g33        Red     42.0   53.7   +11.7 +- 4.1  **
+g81        Green   53.7   57.7    +4.0 +- 4.1
+g82        Blue   the same turn
+g84        Red    the same turn
+g85        Blue   the same turn
+g203       Red     71.3   82.7   +11.4 +- 3.4  **
+g132       Red     83.0   93.3   +10.3 +- 2.6  **
+g88        Blue    49.3   28.7   -20.6 +- 3.9  **
+g34        Red     19.3   28.3    +9.0 +- 3.5  **
+g204       Red     44.7   42.0    -2.7 +- 4.0
+g205       Blue   the same turn
+g206       Green  the same turn
+g207       Red    the same turn
+g208       Red    the same turn
+g89        Green   54.3   62.0    +7.7 +- 4.0
+g135       Red     34.7   38.3    +3.6 +- 3.9
+g36        Green   60.3   63.3    +3.0 +- 4.0
+g210       Red     42.0   34.0    -8.0 +- 3.9
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g211       Red    the same turn
+g90        Red     19.3   24.7    +5.4 +- 3.4
+g37        Green   55.0   52.3    -2.7 +- 4.1
+g136       Blue    26.7   34.0    +7.3 +- 3.7
+g91        Red     75.7   76.3    +0.6 +- 3.5
+g92        Green  the same turn
+g212       Green   49.0   49.3    +0.3 +- 4.1
+g40        Red     38.0   39.3    +1.3 +- 4.0
+g137       Green   54.7   55.3    +0.6 +- 4.1
+g138       Blue    92.0   95.0    +3.0 +- 2.0
+g93        Red     46.0   44.7    -1.3 +- 4.1
+g213       Red     35.0   28.0    -7.0 +- 3.8
+g42        Red     40.0   39.7    -0.3 +- 4.0
+g43        Blue   the same turn
+g46        Blue   the same turn
+g139       Blue    29.7   28.7    -1.0 +- 3.7
+g214       Blue    42.0   16.3   -25.7 +- 3.6  **
+g215       Green  the same turn
+g94        Blue    25.7   25.3    -0.4 +- 3.6
+g47        Green    2.0    5.0    +3.0 +- 1.5
+g216       Red     25.7   25.0    -0.7 +- 3.6
+g48        Red     18.0   23.3    +5.3 +- 3.3
+g95        Green   17.7   14.0    -3.7 +- 3.0
+g96        Blue   the same turn
+g97        Green  the same turn
+g140       Green   10.0   16.3    +6.3 +- 2.7
+g100       Blue    15.3   18.3    +3.0 +- 3.1
+g102       Red    the same turn
+g49        Blue    68.3   77.0    +8.7 +- 3.6  **
+g218       Green   44.7   46.7    +2.0 +- 4.1
+g219       Blue   the same turn
+g141       Red     35.7   31.7    -4.0 +- 3.9
+g142       Green  the same turn
+g50        Green   74.3   70.3    -4.0 +- 3.7
+g52        Blue   the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g104       Green   69.3   58.7   -10.6 +- 3.9  **
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g313       Blue   the same turn
+g143       Red     80.3   78.7    -1.6 +- 3.3
+g220       Blue    85.3   86.7    +1.4 +- 2.8
+g264       Green   23.3   29.3    +6.0 +- 3.6
+g265       Green   99.0   99.7    +0.7 +- 0.7
+g221       Red     70.0   66.3    -3.7 +- 3.8
+g222       Blue    79.3   79.3    +0.0 +- 3.3
+g225       Red    the same turn
+g145       Blue    67.7   65.7    -2.0 +- 3.8
+g315       Blue    67.7   70.0    +2.3 +- 3.8
+g268       Blue    38.7   45.0    +6.3 +- 4.0
+g146       Blue    86.3   92.0    +5.7 +- 2.5
+g226       Green   53.0   65.7   +12.7 +- 4.0  **
+g227       Green  the same turn
+g147       Red     60.7   50.0   -10.7 +- 4.0  **
+g317       Green   30.0   28.7    -1.3 +- 3.7
+g269       Green   49.7   45.0    -4.7 +- 4.1
+g272       Green  the same turn
+g149       Red     81.3   82.3    +1.0 +- 3.2
+g150       Red    the same turn
+g228       Red     68.3   65.0    -3.3 +- 3.8
+g229       Blue   the same turn
+g230       Green  the same turn
+g232       Blue   the same turn
+g234       Green  the same turn
+g318       Blue    68.3   80.3   +12.0 +- 3.5  **
+g319       Green  the same turn
+g273       Red     16.0   24.3    +8.3 +- 3.3  **
+g320       Green   31.3   35.0    +3.7 +- 3.8
+g322       Blue   the same turn
+g323       Green  the same turn
+g236       Green   33.0   33.0    +0.0 +- 3.8
+g152       Green   51.0   55.3    +4.3 +- 4.1
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g274       Red     81.3   83.3    +2.0 +- 3.1
+g324       Red     19.7   21.7    +2.0 +- 3.3
+g325       Blue   the same turn
+g326       Green  the same turn
+g238       Blue    66.0   55.3   -10.7 +- 4.0  **
+g240       Red    the same turn
+g366       Red     20.0   27.7    +7.7 +- 3.5
+g275       Red     10.7    8.3    -2.4 +- 2.4
+g327       Green   49.3   64.7   +15.4 +- 4.0  **
+g241       Blue    63.7   65.7    +2.0 +- 3.9
+g367       Blue    11.3    7.3    -4.0 +- 2.4
+g368       Green  the same turn
+g369       Blue   the same turn
+g277       Blue    53.7   63.0    +9.3 +- 4.0  **
+g330       Green   75.7   76.7    +1.0 +- 3.5
+g331       Blue   the same turn
+g243       Red     12.0   42.3   +30.3 +- 3.4  **
+g278       Blue     2.7    4.0    +1.3 +- 1.5
+g279       Green  the same turn
+g332       Blue    88.0   92.0    +4.0 +- 2.4
+g370       Blue    14.3    9.3    -5.0 +- 2.6
+g371       Red     13.7   21.0    +7.3 +- 3.1
+g333       Blue    11.3   14.0    +2.7 +- 2.7
+g280       Blue    24.0   26.0    +2.0 +- 3.5
+g244       Blue    32.7   35.3    +2.6 +- 3.9
+g245       Green  the same turn
+g372       Red     19.0   23.0    +4.0 +- 3.3
+g373       Blue   the same turn
+g334       Blue    43.7   49.7    +6.0 +- 4.1
+g281       Blue    49.3   53.0    +3.7 +- 4.1
+g246       Red     33.7   26.3    -7.4 +- 3.7
+g282       Blue     1.3    3.3    +2.0 +- 1.2
+g335       Blue    74.7   73.3    -1.4 +- 3.6
+g375       Red     47.3   56.3    +9.0 +- 4.1  **
+g247       Blue    29.0   28.3    -0.7 +- 3.7
+g283       Red     55.3   58.7    +3.4 +- 4.0
+g336       Blue    37.7   49.0   +11.3 +- 4.0  **
+g248       Blue    29.3   42.3   +13.0 +- 3.9  **
+g376       Red     73.0   74.0    +1.0 +- 3.6
+g378       Red    the same turn
+g379       Blue   the same turn
+g380       Green  the same turn
+g285       Green   30.0   28.3    -1.7 +- 3.7
+g286       Blue   the same turn
+g249       Red     42.0   47.0    +5.0 +- 4.1
+g250       Blue    96.0  100.0    +4.0 +- 1.1
+g381       Red     10.7   12.0    +1.3 +- 2.6
+g337       Blue    45.3   46.3    +1.0 +- 4.1
+g338       Green  the same turn
+g287       Green   35.0   31.0    -4.0 +- 3.8
+g251       Green    8.0    5.3    -2.7 +- 2.0
+g255       Red    the same turn
+g256       Red    the same turn
+g382       Blue    21.0   17.3    -3.7 +- 3.2
+g339       Red     25.0   25.3    +0.3 +- 3.5
+g340       Blue   the same turn
+g383       Green   98.0   98.3    +0.3 +- 1.1
+g384       Red    the same turn
+g288       Red     37.0   36.3    -0.7 +- 3.9
+g257       Green   17.7   21.7    +4.0 +- 3.2
+g385       Green   39.7   35.3    -4.4 +- 3.9
+g386       Red    the same turn
+g388       Blue   the same turn
+g341       Green   24.3   20.0    -4.3 +- 3.4
+g258       Red     65.7   64.0    -1.7 +- 3.9
+g289       Blue    28.3   29.3    +1.0 +- 3.7
+g390       Red      7.7   14.3    +6.6 +- 2.5
+g342       Red     42.0   48.0    +6.0 +- 4.1
+g259       Blue     4.7    5.7    +1.0 +- 1.8
+g290       Blue    48.7   48.7    +0.0 +- 4.1
+g391       Green   80.7   85.3    +4.6 +- 3.1
+g392       Green  the same turn
+g343       Blue    92.7   93.7    +1.0 +- 2.1
+g345       Red    the same turn
+g393       Red     58.0   59.0    +1.0 +- 4.0
+g260       Green   25.0   23.3    -1.7 +- 3.5
+g291       Red     28.0   19.0    -9.0 +- 3.4  **
+g394       Green   17.0   32.3   +15.3 +- 3.5  **
+g395       Green  the same turn
+g396       Red    the same turn
+g346       Blue    28.0   28.3    +0.3 +- 3.7
+g261       Red     80.3   84.7    +4.4 +- 3.1
+g292       Red     89.3   93.0    +3.7 +- 2.3
+g347       Blue    12.3    9.0    -3.3 +- 2.5
+g397       Blue    44.3   44.7    +0.4 +- 4.1
+g399       Red    the same turn
+g262       Blue    57.7   52.0    -5.7 +- 4.1
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g293       Blue    32.3   52.3   +20.0 +- 4.0  **
+g348       Red     13.7   17.7    +4.0 +- 3.0
+g349       Red    the same turn
+g350       Green  the same turn
+g400       Blue    11.3    8.7    -2.6 +- 2.4
+g294       Green   46.0   44.3    -1.7 +- 4.1
+g417       Red     69.7   77.7    +8.0 +- 3.6
+g351       Red     36.3   40.3    +4.0 +- 4.0
+g295       Blue    11.7   10.3    -1.4 +- 2.6
+g296       Green  the same turn
+g297       Red    the same turn
+g401       Red     19.3   22.7    +3.4 +- 3.3
+g418       Red     50.0   42.0    -8.0 +- 4.1
+g420       Red    the same turn
+g403       Blue    28.0   30.0    +2.0 +- 3.7
+g352       Green   77.3   74.3    -3.0 +- 3.5
+g355       Red    the same turn
+g300       Red     23.3   22.7    -0.6 +- 3.4
+g301       Blue   the same turn
+g422       Green   64.3   65.7    +1.4 +- 3.9
+g404       Blue    64.3   56.7    -7.6 +- 4.0
+g406       Green  the same turn
+g407       Green  the same turn
+g302       Blue     9.3    8.3    -1.0 +- 2.3
+g409       Blue   the same turn
+g410       Green  the same turn
+g411       Green  the same turn
+g423       Red     58.7   62.3    +3.6 +- 4.0
+g424       Blue   the same turn
+g357       Red     45.3   51.7    +6.4 +- 4.1
+g412       Blue    12.7   14.7    +2.0 +- 2.8
+g360       Red     52.3   50.0    -2.3 +- 4.1
+g361       Blue   the same turn
+g414       Green   76.3   85.7    +9.4 +- 3.2  **
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g467       Green  the same turn
+g470       Green  the same turn
+g425       Green   31.3   35.7    +4.4 +- 3.8
+g304       Blue    38.7   44.3    +5.6 +- 4.0
+g471       Red     23.0   16.7    -6.3 +- 3.2
+g426       Red     13.3   21.0    +7.7 +- 3.1
+g362       Green   21.0   28.3    +7.3 +- 3.5
+g305       Blue    30.7   34.7    +4.0 +- 3.8
+g364       Blue    38.0   31.3    -6.7 +- 3.9
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g473       Red     37.0   32.0    -5.0 +- 3.9
+g427       Blue    45.0   49.7    +4.7 +- 4.1
+g430       Red    the same turn
+g431       Blue   the same turn
+g519       Red     76.7   74.3    -2.4 +- 3.5
+g520       Blue   the same turn
+g521       Green  the same turn
+g306       Red     53.0   53.3    +0.3 +- 4.1
+g474       Red      5.7   19.7   +14.0 +- 2.7  **
+g432       Red     55.0   59.7    +4.7 +- 4.0
+g522       Red     19.0   22.0    +3.0 +- 3.3
+g307       Blue    47.3   57.3   +10.0 +- 4.1  **
+g434       Green   10.0    9.7    -0.3 +- 2.4
+g475       Blue    58.3   54.0    -4.3 +- 4.0
+g308       Green   30.0   32.3    +2.3 +- 3.8
+g523       Blue    80.0   82.3    +2.3 +- 3.2
+g435       Blue    17.0   10.3    -6.7 +- 2.8
+g436       Blue   the same turn
+g476       Green   13.3   22.7    +9.4 +- 3.1  **
+g309       Red     68.7   74.3    +5.6 +- 3.7
+g525       Red     68.3   64.0    -4.3 +- 3.9
+g437       Green   15.3   14.7    -0.6 +- 2.9
+g438       Red    the same turn
+g439       Blue   the same turn
+g477       Red     68.7   69.0    +0.3 +- 3.8
+g310       Green   65.3   71.7    +6.4 +- 3.8
+g526       Blue     4.7    2.7    -2.0 +- 1.5
+g311       Blue    71.7   73.7    +2.0 +- 3.6
+g478       Blue    26.7   36.0    +9.3 +- 3.8  **
+g440       Green   28.0   33.7    +5.7 +- 3.8
+g479       Green   81.7   82.3    +0.6 +- 3.1
+g480       Red    the same turn
+g528       Blue     8.3    7.3    -1.0 +- 2.2
+g530       Red    the same turn
+g312       Red     77.7   73.0    -4.7 +- 3.5
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g441       Red     42.7   45.0    +2.3 +- 4.1
+g566       Blue    12.7   20.0    +7.3 +- 3.0
+g567       Red    the same turn
+g568       Blue   the same turn
+g570       Red    the same turn
+g571       Blue   the same turn
+g481       Blue    35.7   39.3    +3.6 +- 4.0
+g482       Green  the same turn
+g531       Red     86.3   86.3    +0.0 +- 2.8
+g532       Blue   the same turn
+g442       Blue    26.0   30.7    +4.7 +- 3.7
+g443       Green  the same turn
+g572       Green   62.0   64.7    +2.7 +- 3.9
+g573       Blue   the same turn
+g574       Blue   the same turn
+g575       Green  the same turn
+g444       Red     79.7   44.7   -35.0 +- 3.7  **
+g533       Green   27.7   14.0   -13.7 +- 3.3  **
+g483       Red     24.0   27.0    +3.0 +- 3.6
+g446       Blue    95.7   99.0    +3.3 +- 1.3
+g576       Red     37.3   38.0    +0.7 +- 4.0
+g534       Red     82.3   69.7   -12.6 +- 3.4  **
+g449       Red     14.3    9.3    -5.0 +- 2.6
+g577       Green   78.3   74.3    -4.0 +- 3.5
+g536       Green   42.0   37.3    -4.7 +- 4.0
+g484       Blue    45.7   48.0    +2.3 +- 4.1
+g582       Red      9.3   11.7    +2.4 +- 2.5
+g583       Green  the same turn
+g450       Red     43.7   46.3    +2.6 +- 4.1
+g584       Green   50.7   47.7    -3.0 +- 4.1
+g537       Red     20.7   20.3    -0.4 +- 3.3
+g485       Green   26.3   22.3    -4.0 +- 3.5
+g538       Blue    85.0   88.0    +3.0 +- 2.8
+g452       Green   31.7   25.3    -6.4 +- 3.7
+g585       Red     49.7   53.3    +3.6 +- 4.1
+g486       Green   60.0   64.7    +4.7 +- 4.0
+g487       Blue   the same turn
+g539       Red     89.0   86.7    -2.3 +- 2.7
+g453       Red     15.7   21.3    +5.6 +- 3.2
+g488       Green   24.7   26.3    +1.6 +- 3.6
+g489       Red    the same turn
+g454       Blue    99.7   99.3    -0.4 +- 0.6
+g540       Red     45.3   37.7    -7.6 +- 4.0
+g541       Blue   the same turn
+g542       Green  the same turn
+g543       Green  the same turn
+g586       Blue    29.0   31.3    +2.3 +- 3.7
+g587       Green  the same turn
+g490       Green   29.0   20.0    -9.0 +- 3.5  **
+g492       Red    the same turn
+g456       Red     13.0   15.0    +2.0 +- 2.8
+g588       Red     33.3   39.3    +6.0 +- 3.9
+g544       Blue    37.3   33.3    -4.0 +- 3.9
+g589       Blue    12.3    9.7    -2.6 +- 2.6
+g493       Green   50.3   46.7    -3.6 +- 4.1
+g457       Blue     3.7   14.0   +10.3 +- 2.3  **
+g545       Green   35.0   38.7    +3.7 +- 3.9
+g546       Blue   the same turn
+g590       Green   23.0   26.0    +3.0 +- 3.5
+g494       Blue    46.0   52.0    +6.0 +- 4.1
+g458       Green   68.0   64.7    -3.3 +- 3.9
+g459       Red    the same turn
+g460       Blue    88.3   87.3    -1.0 +- 2.7
+g547       Blue    18.3   10.7    -7.6 +- 2.9
+g591       Blue    58.7   65.0    +6.3 +- 4.0
+g592       Green  the same turn
+g548       Blue    88.0   93.3    +5.3 +- 2.4
+g549       Green  the same turn
+g496       Blue    30.3   34.0    +3.7 +- 3.8
+g497       Green  the same turn
+g461       Green   16.0   31.0   +15.0 +- 3.4  **
+g593       Green    8.7   13.3    +4.6 +- 2.5
+g550       Blue    22.7   18.3    -4.4 +- 3.3
+g551       Green  the same turn
+g499       Red     54.0   47.3    -6.7 +- 4.1
+g462       Red     22.3   30.0    +7.7 +- 3.6
+g553       Blue    59.7   67.3    +7.6 +- 3.9
+g594       Red      4.3   29.3   +25.0 +- 2.9  **
+g501       Red     41.3   48.3    +7.0 +- 4.1
+g463       Blue    51.3   48.7    -2.6 +- 4.1
+g555       Red     24.7   27.3    +2.6 +- 3.6
+g556       Blue   the same turn
+g557       Green  the same turn
+g597       Red     57.3   59.0    +1.7 +- 4.0
+g502       Blue     2.0    2.7    +0.7 +- 1.2
+g464       Green   60.3   35.3   -25.0 +- 3.9  **
+g465       Red    the same turn
+g466       Green  the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g504       Blue     6.0    6.7    +0.7 +- 2.0
+g506       Green  the same turn
+g507       Red    the same turn
+g558       Red     65.7   50.7   -15.0 +- 4.0  **
+g598       Green   75.7   76.3    +0.6 +- 3.5
+g508       Red     95.0   92.7    -2.3 +- 2.0
+g614       Blue    75.0   75.0    +0.0 +- 3.5
+g559       Blue    50.7   54.3    +3.6 +- 4.1
+g560       Blue   the same turn
+g615       Red     47.7   51.3    +3.6 +- 4.1
+g510       Blue    76.3   78.7    +2.4 +- 3.4
+g599       Green   88.3   88.7    +0.4 +- 2.6
+g562       Blue    18.0   19.7    +1.7 +- 3.2
+g616       Green   23.3   23.0    -0.3 +- 3.4
+g600       Red     35.0   33.3    -1.7 +- 3.9
+g511       Blue    19.7   19.7    +0.0 +- 3.2
+g513       Red    the same turn
+g514       Blue   the same turn
+g515       Green  the same turn
+g563       Green   16.0   10.3    -5.7 +- 2.7
+g601       Blue    11.7    9.0    -2.7 +- 2.5
+g516       Red     11.3   14.0    +2.7 +- 2.7
+g518       Red    the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g617       Green   62.0   59.3    -2.7 +- 4.0
+g564       Blue    15.3   13.7    -1.6 +- 2.9
+g565       Blue   the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g667       Blue    36.7   34.3    -2.4 +- 3.9
+g618       Red     61.0   51.7    -9.3 +- 4.0  **
+g721       Red     79.0   80.7    +1.7 +- 3.3
+g722       Green  the same turn
+g723       Red    the same turn
+g602       Green   31.3   34.0    +2.7 +- 3.8
+g603       Red    the same turn
+g604       Green  the same turn
+g668       Green   17.7   17.3    -0.4 +- 3.1
+g669       Blue   the same turn
+g605       Red     52.3   61.0    +8.7 +- 4.0  **
+g724       Blue    48.3   65.3   +17.0 +- 4.0  **
+g619       Blue    37.7   36.0    -1.7 +- 3.9
+g620       Green  the same turn
+g670       Blue    60.7   60.7    +0.0 +- 4.0
+g725       Green   11.3   13.7    +2.4 +- 2.7
+g621       Red     33.0   39.7    +6.7 +- 3.9
+g606       Red     22.3   36.7   +14.4 +- 3.7  **
+g671       Green    7.7   11.7    +4.0 +- 2.4
+g726       Red     60.3   55.3    -5.0 +- 4.0
+g622       Blue    24.0   23.7    -0.3 +- 3.5
+g607       Blue    20.0   17.0    -3.0 +- 3.2
+g727       Blue     3.7    3.0    -0.7 +- 1.5
+g672       Red     35.0   39.3    +4.3 +- 3.9
+g623       Green   29.3   40.3   +11.0 +- 3.9  **
+g624       Red    the same turn
+g673       Green   20.3   24.3    +4.0 +- 3.4
+g608       Green   24.0   20.3    -3.7 +- 3.4
+g609       Red    the same turn
+g610       Blue   the same turn
+g728       Blue    68.3   66.0    -2.3 +- 3.8
+g674       Blue    39.7   35.7    -4.0 +- 4.0
+g625       Green   47.3   49.7    +2.4 +- 4.1
+g611       Green    6.3    7.3    +1.0 +- 2.1
+g729       Red     64.3   63.7    -0.6 +- 3.9
+g675       Red     45.3   53.7    +8.4 +- 4.1  **
+g628       Blue    34.7   33.0    -1.7 +- 3.9
+g612       Red     31.3   30.3    -1.0 +- 3.8
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g630       Red      8.7   12.0    +3.3 +- 2.5
+g631       Blue   the same turn
+g677       Green   16.3   21.0    +4.7 +- 3.2
+g730       Green   27.3   27.7    +0.4 +- 3.6
+g771       Red     12.3   21.7    +9.4 +- 3.0  **
+g773       Green  the same turn
+g678       Red     49.3   44.0    -5.3 +- 4.1
+g680       Green  the same turn
+g734       Green   41.0   49.3    +8.3 +- 4.0  **
+g632       Green   29.0   31.0    +2.0 +- 3.7
+g633       Red    the same turn
+g634       Blue   the same turn
+g681       Red     96.3   96.7    +0.4 +- 1.5
+g682       Blue   the same turn
+g774       Red     46.3   47.0    +0.7 +- 4.1
+g683       Green   87.3   81.7    -5.6 +- 2.9
+g635       Green   59.3   55.7    -3.6 +- 4.0
+g735       Red      8.0   10.3    +2.3 +- 2.4
+g736       Blue   the same turn
+g777       Red      2.3   12.0    +9.7 +- 2.1  **
+g779       Blue    93.3   92.3    -1.0 +- 2.1
+g685       Blue    49.0   52.0    +3.0 +- 4.1
+g737       Blue    73.0   69.0    -4.0 +- 3.7
+g738       Green   91.7   95.0    +3.3 +- 2.0
+g780       Red     14.3    8.3    -6.0 +- 2.6
+g688       Green   98.3   98.3    +0.0 +- 1.1
+g636       Red     33.0   34.3    +1.3 +- 3.9
+g689       Blue    60.3   62.0    +1.7 +- 4.0
+g781       Red     64.7   48.0   -16.7 +- 4.0  **
+g739       Blue    50.0   46.0    -4.0 +- 4.1
+g740       Blue   the same turn
+g741       Red    the same turn
+g637       Blue    70.7   66.3    -4.4 +- 3.8
+g638       Blue   the same turn
+g690       Red      2.3   18.3   +16.0 +- 2.4  **
+g782       Red     81.3   75.0    -6.3 +- 3.4
+g743       Green   54.3   71.0   +16.7 +- 3.9  **
+g641       Green   30.3   39.7    +9.4 +- 3.9  **
+g642       Red     53.0    3.7   -49.3 +- 3.1  **
+g691       Blue    23.7   30.7    +7.0 +- 3.6
+g744       Red     81.0   80.3    -0.7 +- 3.2
+g783       Red     41.3   37.3    -4.0 +- 4.0
+g643       Blue    25.0   34.0    +9.0 +- 3.7  **
+g692       Green   66.3   76.3   +10.0 +- 3.7  **
+g747       Blue    35.7   50.7   +15.0 +- 4.0  **
+g784       Blue     0.7   11.7   +11.0 +- 1.9  **
+g645       Red     95.3   93.7    -1.6 +- 1.9
+g646       Blue   the same turn
+g749       Red     40.7   54.3   +13.6 +- 4.0  **
+g693       Green   39.0   45.7    +6.7 +- 4.0
+g696       Green  the same turn
+g697       Red     64.0   59.3    -4.7 +- 4.0
+g647       Red     17.7   20.3    +2.6 +- 3.2
+g786       Red     70.3   66.3    -4.0 +- 3.8
+g750       Red     35.7   37.0    +1.3 +- 3.9
+g751       Blue   the same turn
+g752       Green  the same turn
+g753       Red    the same turn
+g754       Blue   the same turn
+g787       Blue    16.3   20.0    +3.7 +- 3.1
+g699       Red     37.7   37.7    +0.0 +- 4.0
+g648       Blue    75.7   77.3    +1.6 +- 3.5
+g789       Blue    88.0   90.3    +2.3 +- 2.5
+g755       Green   45.0   30.0   -15.0 +- 3.9  **
+g756       Red    the same turn
+g757       Blue   the same turn
+g700       Blue    37.7   39.3    +1.6 +- 4.0
+g650       Green   87.7   84.3    -3.4 +- 2.8
+g652       Blue    17.0   18.3    +1.3 +- 3.1
+g790       Blue    51.0   55.7    +4.7 +- 4.1
+g758       Green   35.0   34.7    -0.3 +- 3.9
+g702       Red     55.3   50.7    -4.6 +- 4.1
+g703       Blue   the same turn
+g759       Red     89.3   84.7    -4.6 +- 2.7
+g653       Green    7.0   12.3    +5.3 +- 2.4
+g654       Red    the same turn
+g704       Green   37.7   49.3   +11.6 +- 4.0  **
+g760       Green   45.7   45.7    +0.0 +- 4.1
+g762       Red    the same turn
+g764       Green  the same turn
+g765       Green  the same turn
+g766       Blue   the same turn
+g656       Green   11.0   52.3   +41.3 +- 3.4  **
+g791       Green   25.7   22.7    -3.0 +- 3.5
+g793       Blue    38.7   33.0    -5.7 +- 3.9
+g705       Red     63.7   67.0    +3.3 +- 3.9
+g767       Green   32.0   35.3    +3.3 +- 3.9
+g660       Red     35.0   35.3    +0.3 +- 3.9
+g661       Red    the same turn
+g794       Red     40.7   38.0    -2.7 +- 4.0
+g768       Red     85.0   86.0    +1.0 +- 2.9
+g707       Green   38.7   38.7    +0.0 +- 4.0
+g795       Blue    75.0   74.7    -0.3 +- 3.5
+g662       Green   51.0   58.3    +7.3 +- 4.1
+g769       Green   60.0   65.3    +5.3 +- 3.9
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g822       Green  the same turn
+g663       Red     70.3   73.0    +2.7 +- 3.7
+g665       Green  the same turn
+g708       Red     28.0   27.0    -1.0 +- 3.6
+g709       Blue   the same turn
+g823       Green    9.3   13.7    +4.4 +- 2.6
+g796       Blue    29.0   29.3    +0.3 +- 3.7
+g797       Green  the same turn
+g824       Red     35.7   35.3    -0.4 +- 3.9
+g825       Red    the same turn
+g710       Green   10.3   14.0    +3.7 +- 2.7
+g711       Red    the same turn
+g712       Blue   the same turn
+g666       Red     83.0   80.3    -2.7 +- 3.2
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g874       Blue   the same turn
+g798       Red     31.0   33.7    +2.7 +- 3.8
+g799       Green  the same turn
+g826       Blue    55.7   53.7    -2.0 +- 4.1
+g800       Blue    59.7   65.3    +5.6 +- 3.9
+g875       Green   20.3   27.0    +6.7 +- 3.5
+g714       Red     59.0   51.7    -7.3 +- 4.0
+g827       Green   56.3   48.0    -8.3 +- 4.1  **
+g828       Green  the same turn
+g801       Red     63.3   52.7   -10.6 +- 4.0  **
+g716       Green   22.3   19.3    -3.0 +- 3.3
+g876       Red     27.0   30.7    +3.7 +- 3.7
+g719       Green  the same turn
+g802       Blue     4.7   39.3   +34.6 +- 3.1  **
+g803       Green  the same turn
+g807       Red    the same turn
+g809       Green  the same turn
+g720       Blue    78.0   77.3    -0.7 +- 3.4
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g830       Green   46.3   41.0    -5.3 +- 4.0
+g877       Blue    33.3   35.7    +2.4 +- 3.9
+g926       Green    5.7   21.3   +15.6 +- 2.7  **
+g810       Red     25.7   27.3    +1.6 +- 3.6
+g811       Blue   the same turn
+g928       Green   26.7   30.0    +3.3 +- 3.7
+g831       Red     11.3   15.3    +4.0 +- 2.8
+g929       Green    4.0    4.0    +0.0 +- 1.6
+g879       Red     34.7   32.3    -2.4 +- 3.9
+g880       Blue   the same turn
+g930       Blue    96.3   95.3    -1.0 +- 1.6
+g931       Blue   the same turn
+g812       Blue    41.3   46.0    +4.7 +- 4.0
+g883       Red     38.3   34.3    -4.0 +- 3.9
+g884       Green  the same turn
+g885       Blue   the same turn
+g833       Red     58.0   57.0    -1.0 +- 4.0
+g834       Green   98.7   95.0    -3.7 +- 1.4
+g835       Blue   the same turn
+g932       Blue    44.3   43.7    -0.6 +- 4.1
+g886       Blue    32.0   45.0   +13.0 +- 3.9  **
+g813       Red     24.7   24.3    -0.4 +- 3.5
+g837       Red     43.3   39.3    -4.0 +- 4.0
+g933       Red     58.7   58.0    -0.7 +- 4.0
+g887       Red     97.0   93.3    -3.7 +- 1.7
+g888       Blue   the same turn
+g814       Blue    45.7   48.0    +2.3 +- 4.1
+g934       Blue    59.3   60.3    +1.0 +- 4.0
+g838       Blue    28.7   40.3   +11.6 +- 3.9  **
+g839       Green   77.3   75.3    -2.0 +- 3.5
+g891       Red     57.3   57.7    +0.4 +- 4.0
+g935       Blue    22.7   32.3    +9.6 +- 3.6  **
+g936       Red    the same turn
+g815       Green   42.0   39.0    -3.0 +- 4.0
+g892       Red      4.7    2.0    -2.7 +- 1.5
+g937       Blue    75.0   77.0    +2.0 +- 3.5
+g816       Blue    43.0   45.3    +2.3 +- 4.1
+g840       Red     76.0   70.7    -5.3 +- 3.6
+g893       Green   84.7   91.0    +6.3 +- 2.7
+g940       Blue    62.0   58.0    -4.0 +- 4.0
+g817       Blue    50.7   50.3    -0.4 +- 4.1
+g818       Blue   the same turn
+g819       Green  the same turn
+g941       Red     89.7   84.3    -5.4 +- 2.7
+g942       Red    the same turn
+g841       Blue    35.3   33.0    -2.3 +- 3.9
+g895       Blue    24.3   25.0    +0.7 +- 3.5
+g943       Blue    35.7   36.0    +0.3 +- 3.9
+g820       Green   18.0   22.0    +4.0 +- 3.3
+g843       Green   65.3   67.3    +2.0 +- 3.9
+g897       Red      6.0   10.3    +4.3 +- 2.2
+g944       Green   11.3   13.0    +1.7 +- 2.7
+g821       Green   50.3   52.7    +2.4 +- 4.1
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g844       Blue    13.3   17.3    +4.0 +- 2.9
+g845       Green  the same turn
+g974       Green   20.0   30.3   +10.3 +- 3.5  **
+g900       Red     60.0   61.0    +1.0 +- 4.0
+g846       Red     59.0   69.3   +10.3 +- 3.9  **
+g945       Red     45.7   48.3    +2.6 +- 4.1
+g946       Blue   the same turn
+g947       Green  the same turn
+g975       Red     44.0   56.3   +12.3 +- 4.1  **
+g976       Blue   the same turn
+g977       Red    the same turn
+g948       Red     50.3   48.3    -2.0 +- 4.1
+g949       Blue   the same turn
+g848       Green    9.3   10.3    +1.0 +- 2.4
+g901       Blue    36.0   60.7   +24.7 +- 4.0  **
+g849       Green   75.3   81.0    +5.7 +- 3.4
+g950       Blue    36.7   39.3    +2.6 +- 4.0
+g902       Green   40.0   40.3    +0.3 +- 4.0
+g978       Red     88.0   89.0    +1.0 +- 2.6
+g979       Blue   the same turn
+g980       Green  the same turn
+g981       Blue     3.7    5.3    +1.6 +- 1.7
+g951       Blue    75.0   79.3    +4.3 +- 3.4
+g850       Blue    60.0   63.0    +3.0 +- 4.0
+g904       Blue    12.3   10.0    -2.3 +- 2.6
+g984       Red     46.0   55.7    +9.7 +- 4.1  **
+g851       Green   56.7   54.7    -2.0 +- 4.1
+g905       Blue    26.0   19.7    -6.3 +- 3.4
+g952       Blue    32.3   27.7    -4.6 +- 3.7
+g985       Blue    81.7   79.3    -2.4 +- 3.2
+g953       Green   59.3   64.0    +4.7 +- 4.0
+g907       Green   95.7   92.7    -3.0 +- 1.9
+g986       Blue    74.7   74.3    -0.4 +- 3.6
+g852       Red     52.3   45.0    -7.3 +- 4.1
+g855       Red    the same turn
+g856       Blue   the same turn
+g954       Red     71.3   63.3    -8.0 +- 3.8
+g955       Blue   the same turn
+g987       Green   33.0   44.3   +11.3 +- 3.9  **
+g908       Green   23.0   22.3    -0.7 +- 3.4
+g909       Green  the same turn
+g959       Blue    31.3   27.0    -4.3 +- 3.7
+g857       Green   29.7   29.7    +0.0 +- 3.7
+g988       Red     70.3   87.3   +17.0 +- 3.3  **
+g991       Blue   the same turn
+g992       Red    the same turn
+g910       Blue    42.3   43.7    +1.4 +- 4.0
+g858       Green   81.0   81.3    +0.3 +- 3.2
+g960       Red     50.0   46.0    -4.0 +- 4.1
+g993       Red     27.7   29.7    +2.0 +- 3.7
+g911       Red      0.7    5.0    +4.3 +- 1.3
+g859       Blue    50.0   47.0    -3.0 +- 4.1
+g994       Green   55.3   50.3    -5.0 +- 4.1
+g961       Blue    37.3   45.7    +8.4 +- 4.0  **
+g962       Green  the same turn
+g913       Blue     6.3   10.3    +4.0 +- 2.2
+g860       Green   40.7   38.3    -2.4 +- 4.0
+g995       Blue    25.0   23.0    -2.0 +- 3.5
+g996       Red    the same turn
+g914       Green   13.7   22.7    +9.0 +- 3.1  **
+g915       Red    the same turn
+g963       Red      4.7    8.0    +3.3 +- 2.0
+g862       Blue    75.0   71.0    -4.0 +- 3.6
+g865       Blue   the same turn
+g997       Blue    18.7   18.3    -0.4 +- 3.2
+g916       Blue    56.3   57.3    +1.0 +- 4.0
+g917       Blue   the same turn
+g918       Green   86.3   87.7    +1.4 +- 2.7
+g919       Blue   the same turn
+g866       Green   60.7   56.0    -4.7 +- 4.0
+g964       Blue    24.3   20.0    -4.3 +- 3.4
+g966       Red    the same turn
+g998       Green   28.3   31.7    +3.4 +- 3.7
+g867       Red     30.7   31.3    +0.6 +- 3.8
+g920       Green   26.7   36.7   +10.0 +- 3.8  **
+g921       Red    the same turn
+g967       Blue    27.7   36.7    +9.0 +- 3.8  **
+g968       Green  the same turn
+g969       Red    the same turn
+g970       Blue   the same turn
+g999       Red     30.0   27.7    -2.3 +- 3.7
+g869       Green   16.3   17.0    +0.7 +- 3.0
+g971       Green    3.3    3.7    +0.4 +- 1.5
+g973       Green  the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1024      Blue   the same turn
+g922       Blue    67.0   71.7    +4.7 +- 3.8
+g1000      Red      4.7    7.3    +2.6 +- 1.9
+g1027      Red     75.3   82.7    +7.4 +- 3.3
+g1029      Red    the same turn
+g1030      Blue   the same turn
+g1031      Blue   the same turn
+g870       Red     25.0   38.3   +13.3 +- 3.8  **
+g923       Red     37.0   38.3    +1.3 +- 4.0
+g1002      Red     89.3   85.0    -4.3 +- 2.7
+g1003      Blue   the same turn
+g1032      Blue     1.3   13.3   +12.0 +- 2.1  **
+g924       Blue    10.7   10.3    -0.4 +- 2.5
+g871       Blue    26.0   23.0    -3.0 +- 3.5
+g1004      Blue    80.7   85.7    +5.0 +- 3.0
+g1033      Red     90.3   91.3    +1.0 +- 2.4
+g1035      Red    the same turn
+g1036      Green  the same turn
+g925       Blue    47.0   53.3    +6.3 +- 4.1
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g873       Red     28.0   34.7    +6.7 +- 3.8
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1038      Red     10.3   11.7    +1.4 +- 2.6
+g1005      Red     53.7   43.7   -10.0 +- 4.1  **
+g1006      Blue   the same turn
+g1078      Blue    52.0   51.7    -0.3 +- 4.1
+g1126      Blue    30.7   29.3    -1.4 +- 3.7
+g1039      Blue     6.0   29.0   +23.0 +- 3.0  **
+g1040      Red    the same turn
+g1009      Blue    28.7   27.3    -1.4 +- 3.7
+g1127      Red     85.3   88.7    +3.4 +- 2.7
+g1080      Red     20.7   23.7    +3.0 +- 3.4
+g1128      Red     19.3   31.3   +12.0 +- 3.5  **
+g1129      Blue   the same turn
+g1130      Green  the same turn
+g1131      Red    the same turn
+g1041      Red     33.7   44.0   +10.3 +- 4.0  **
+g1010      Green   57.3   58.3    +1.0 +- 4.0
+g1081      Red     50.7   53.3    +2.6 +- 4.1
+g1132      Blue    40.0   38.0    -2.0 +- 4.0
+g1133      Green  the same turn
+g1134      Red    the same turn
+g1135      Blue   the same turn
+g1082      Red     65.7   82.3   +16.6 +- 3.5  **
+g1043      Blue    91.3   84.0    -7.3 +- 2.7
+g1045      Blue   the same turn
+g1046      Green  the same turn
+g1011      Red     29.0   25.0    -4.0 +- 3.6
+g1013      Blue   the same turn
+g1136      Green   18.3   19.0    +0.7 +- 3.2
+g1047      Blue    43.3   61.0   +17.7 +- 4.0  **
+g1014      Red     16.0   16.7    +0.7 +- 3.0
+g1083      Red     52.0   49.0    -3.0 +- 4.1
+g1084      Blue   the same turn
+g1137      Red     15.0   12.3    -2.7 +- 2.8
+g1050      Red     58.0   61.0    +3.0 +- 4.0
+g1015      Blue    23.3   29.7    +6.4 +- 3.6
+g1085      Green   54.0   51.0    -3.0 +- 4.1
+g1138      Blue    56.7   54.3    -2.4 +- 4.1
+g1087      Blue    26.0   41.3   +15.3 +- 3.8  **
+g1051      Blue    25.0   26.0    +1.0 +- 3.6
+g1139      Green   14.0   16.3    +2.3 +- 2.9
+g1017      Red     37.0   38.3    +1.3 +- 4.0
+g1088      Green   19.0   19.7    +0.7 +- 3.2
+g1052      Blue    44.0   39.7    -4.3 +- 4.0
+g1090      Blue    55.3   52.7    -2.6 +- 4.1
+g1053      Red     10.3    7.0    -3.3 +- 2.3
+g1091      Red     96.3   97.0    +0.7 +- 1.5
+g1092      Red    the same turn
+g1093      Red    the same turn
+g1018      Blue    69.7   77.3    +7.6 +- 3.6
+g1140      Red     30.7   32.3    +1.6 +- 3.8
+g1019      Green    1.3    2.3    +1.0 +- 1.1
+g1054      Blue    17.0   13.7    -3.3 +- 2.9
+g1020      Green    6.3   14.0    +7.7 +- 2.4
+g1095      Red      9.7   14.3    +4.6 +- 2.6
+g1141      Blue    26.0   18.0    -8.0 +- 3.4
+g1056      Red     35.3   31.7    -3.6 +- 3.9
+g1142      Green   15.0   37.7   +22.7 +- 3.5  **
+g1143      Red    the same turn
+g1145      Green  the same turn
+g1147      Green  the same turn
+g1021      Blue    28.0   32.7    +4.7 +- 3.7
+g1022      Green  the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1096      Blue    40.0   37.7    -2.3 +- 4.0
+g1097      Green  the same turn
+g1057      Green    7.0    3.0    -4.0 +- 1.8
+g1059      Red    the same turn
+g1148      Red     55.0   57.7    +2.7 +- 4.0
+g1149      Red    the same turn
+g1060      Blue    69.7   68.7    -1.0 +- 3.8
+g1174      Blue    36.7   42.3    +5.6 +- 4.0
+g1098      Red     34.0   34.7    +0.7 +- 3.9
+g1099      Blue   the same turn
+g1150      Blue     9.7   16.3    +6.6 +- 2.7
+g1100      Green   14.0   19.7    +5.7 +- 3.0
+g1061      Red     89.3   91.3    +2.0 +- 2.4
+g1062      Red    the same turn
+g1063      Green  the same turn
+g1151      Green   20.3   15.0    -5.3 +- 3.1
+g1175      Green   64.0   58.3    -5.7 +- 4.0
+g1101      Red     20.7   18.3    -2.4 +- 3.2
+g1103      Green  the same turn
+g1064      Green    7.3    9.0    +1.7 +- 2.2
+g1177      Red     42.0   41.7    -0.3 +- 4.0
+g1152      Red      3.3    5.0    +1.7 +- 1.6
+g1065      Red     85.3   84.7    -0.6 +- 2.9
+g1178      Green   40.7   19.3   -21.4 +- 3.6  **
+g1179      Red    the same turn
+g1180      Blue   the same turn
+g1181      Green  the same turn
+g1104      Blue    82.7   84.3    +1.6 +- 3.0
+g1153      Blue    68.0   70.7    +2.7 +- 3.8
+g1067      Green   11.3   13.0    +1.7 +- 2.7
+g1154      Blue    94.0   87.0    -7.0 +- 2.4
+g1105      Green   90.0   85.7    -4.3 +- 2.7
+g1182      Red     21.3   23.3    +2.0 +- 3.4
+g1184      Red     92.7   93.7    +1.0 +- 2.1
+g1068      Red      2.7    4.0    +1.3 +- 1.5
+g1107      Red     47.0   48.7    +1.7 +- 4.1
+g1109      Green  the same turn
+g1155      Red     12.3   10.7    -1.6 +- 2.6
+g1156      Blue   the same turn
+g1158      Blue   the same turn
+g1185      Red     22.7   12.3   -10.4 +- 3.1  **
+g1069      Blue    19.7   23.7    +4.0 +- 3.4
+g1159      Blue    67.3   72.0    +4.7 +- 3.7
+g1110      Red     34.7   35.3    +0.6 +- 3.9
+g1186      Green   11.3    7.3    -4.0 +- 2.4
+g1070      Red     75.0   81.3    +6.3 +- 3.4
+g1071      Blue    12.0   23.0   +11.0 +- 3.1  **
+g1160      Green   73.7   77.3    +3.6 +- 3.5
+g1072      Green   96.7   95.0    -1.7 +- 1.6
+g1111      Blue    19.0   23.7    +4.7 +- 3.3
+g1187      Green   72.0   69.0    -3.0 +- 3.7
+g1112      Green    8.7   20.7   +12.0 +- 2.8  **
+g1113      Red    the same turn
+g1075      Red     75.0   73.0    -2.0 +- 3.6
+g1161      Red     46.0   39.7    -6.3 +- 4.0
+g1188      Red     17.7   23.0    +5.3 +- 3.3
+g1114      Blue    72.0   74.0    +2.0 +- 3.6
+g1076      Green   84.0   82.3    -1.7 +- 3.1
+g1162      Blue    55.0   51.3    -3.7 +- 4.1
+g1189      Blue    31.7   24.3    -7.4 +- 3.7
+g1190      Green  the same turn
+g1192      Blue   the same turn
+g1077      Blue    49.3   51.7    +2.4 +- 4.1
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1220      Green  the same turn
+g1115      Green   15.3   16.3    +1.0 +- 3.0
+g1165      Blue    45.3   44.0    -1.3 +- 4.1
+g1193      Red     48.3   49.7    +1.4 +- 4.1
+g1221      Red     26.7   14.3   -12.4 +- 3.3  **
+g1222      Green  the same turn
+g1166      Green   70.7   73.3    +2.6 +- 3.7
+g1170      Red    the same turn
+g1117      Blue    14.7   16.7    +2.0 +- 3.0
+g1194      Blue    76.3   76.0    -0.3 +- 3.5
+g1171      Blue    77.0   75.3    -1.7 +- 3.5
+g1172      Green  the same turn
+g1118      Blue    67.0   63.3    -3.7 +- 3.9
+g1119      Red    the same turn
+g1223      Green   25.0   24.7    -0.3 +- 3.5
+g1173      Blue    53.3   64.0   +10.7 +- 4.0  **
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1266      Red    the same turn
+g1267      Blue   the same turn
+g1224      Red     84.0   78.3    -5.7 +- 3.2
+g1196      Green   45.7   47.3    +1.6 +- 4.1
+g1197      Green  the same turn
+g1120      Blue    60.3   48.7   -11.6 +- 4.0  **
+g1121      Green  the same turn
+g1269      Green   13.3   20.7    +7.4 +- 3.1
+g1198      Red     43.3   48.3    +5.0 +- 4.1
+g1199      Red    the same turn
+g1225      Red     94.7   90.7    -4.0 +- 2.1
+g1122      Red     59.3   59.3    +0.0 +- 4.0
+g1270      Blue    68.7   69.3    +0.6 +- 3.8
+g1272      Red    the same turn
+g1273      Blue   the same turn
+g1200      Red     45.7   31.0   -14.7 +- 3.9  **
+g1123      Blue    36.3   52.7   +16.4 +- 4.0  **
+g1274      Green   10.7   17.0    +6.3 +- 2.8
+g1275      Blue   the same turn
+g1124      Green    1.0    5.7    +4.7 +- 1.5
+g1125      Red    the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1226      Red     68.7   60.7    -8.0 +- 3.9
+g1201      Green   49.7   53.0    +3.3 +- 4.1
+g1315      Green    7.3   10.3    +3.0 +- 2.3
+g1228      Blue    90.0   83.7    -6.3 +- 2.7
+g1276      Blue    14.7   17.7    +3.0 +- 3.0
+g1202      Green   40.0   36.0    -4.0 +- 4.0
+g1230      Green   85.0   75.3    -9.7 +- 3.2  **
+g1277      Green    7.3    3.7    -3.6 +- 1.9
+g1278      Red    the same turn
+g1317      Blue    44.7   45.3    +0.6 +- 4.1
+g1203      Blue    29.7   28.7    -1.0 +- 3.7
+g1231      Blue    56.3   67.0   +10.7 +- 3.9  **
+g1232      Green  the same turn
+g1233      Red    the same turn
+g1318      Blue    40.7   32.7    -8.0 +- 3.9
+g1279      Blue    38.0   38.0    +0.0 +- 4.0
+g1280      Blue   the same turn
+g1234      Blue     0.3    7.3    +7.0 +- 1.5
+g1204      Green   92.7   91.3    -1.4 +- 2.2
+g1206      Blue    23.0   25.0    +2.0 +- 3.5
+g1320      Red     25.7   30.7    +5.0 +- 3.7
+g1321      Blue   the same turn
+g1281      Red     31.7   48.7   +17.0 +- 3.9  **
+g1235      Green   20.0   22.7    +2.7 +- 3.3
+g1236      Red    the same turn
+g1207      Blue    55.3   50.7    -4.6 +- 4.1
+g1322      Green   11.7   19.3    +7.6 +- 2.9
+g1323      Red    the same turn
+g1208      Green   32.3   49.3   +17.0 +- 4.0  **
+g1282      Blue    63.0   62.0    -1.0 +- 4.0
+g1283      Green  the same turn
+g1286      Green  the same turn
+g1237      Blue    30.3   35.7    +5.4 +- 3.8
+g1324      Blue    30.7   23.7    -7.0 +- 3.6
+g1287      Blue    91.7   94.7    +3.0 +- 2.1
+g1288      Green  the same turn
+g1290      Red    the same turn
+g1291      Blue   the same turn
+g1210      Blue     8.7   18.0    +9.3 +- 2.8  **
+g1211      Green  the same turn
+g1238      Red     20.0   18.3    -1.7 +- 3.2
+g1325      Green    0.7    4.7    +4.0 +- 1.3
+g1326      Red    the same turn
+g1212      Red      7.0    6.3    -0.7 +- 2.0
+g1239      Red     26.0   42.7   +16.7 +- 3.8  **
+g1292      Blue    40.3   40.0    -0.3 +- 4.0
+g1293      Red    the same turn
+g1327      Green    7.3    9.0    +1.7 +- 2.2
+g1328      Green  the same turn
+g1213      Blue    78.3   72.0    -6.3 +- 3.5
+g1294      Blue    11.7   29.0   +17.3 +- 3.2  **
+g1240      Blue    75.0   77.3    +2.3 +- 3.5
+g1329      Red     47.3   44.0    -3.3 +- 4.1
+g1214      Red     33.3   27.7    -5.6 +- 3.8
+g1295      Green   32.3   24.0    -8.3 +- 3.7  **
+g1296      Red    the same turn
+g1332      Red     56.3   55.7    -0.6 +- 4.1
+g1333      Red    the same turn
+g1242      Red     18.3   19.0    +0.7 +- 3.2
+g1243      Blue   the same turn
+g1244      Green  the same turn
+g1215      Green   80.0   87.0    +7.0 +- 3.0
+g1245      Blue    64.7   59.7    -5.0 +- 4.0
+g1297      Blue    27.3   25.0    -2.3 +- 3.6
+g1334      Green   23.7   25.3    +1.6 +- 3.5
+g1216      Blue    17.7   18.7    +1.0 +- 3.2
+g1246      Blue    29.7   36.7    +7.0 +- 3.8
+g1247      Green  the same turn
+g1248      Red    the same turn
+g1335      Blue    42.0   44.0    +2.0 +- 4.0
+g1336      Blue   the same turn
+g1337      Green  the same turn
+g1298      Green   42.3   43.0    +0.7 +- 4.0
+g1338      Blue    16.7   13.7    -3.0 +- 2.9
+g1339      Blue   the same turn
+g1340      Red    the same turn
+g1217      Green   17.0   20.7    +3.7 +- 3.2
+g1218      Red    the same turn
+g1219      Blue   the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1249      Blue    31.3   37.7    +6.4 +- 3.9
+g1299      Red     28.7   30.0    +1.3 +- 3.7
+g1301      Green  the same turn
+g1303      Blue    80.0   82.7    +2.7 +- 3.2
+g1250      Green   30.3   34.0    +3.7 +- 3.8
+g1251      Red    the same turn
+g1252      Blue   the same turn
+g1253      Blue   the same turn
+g1254      Red    the same turn
+g1361      Green   22.7   20.0    -2.7 +- 3.3
+g1257      Red    the same turn
+g1342      Blue    54.0   50.3    -3.7 +- 4.1
+g1305      Green   22.3   53.0   +30.7 +- 3.8  **
+g1306      Blue   the same turn
+g1307      Blue   the same turn
+g1258      Green   64.3   59.0    -5.3 +- 4.0
+g1260      Red    the same turn
+g1362      Red      2.0    5.3    +3.3 +- 1.5
+g1343      Red     88.7   89.7    +1.0 +- 2.5
+g1344      Red    the same turn
+g1308      Blue    15.3   57.0   +41.7 +- 3.5  **
+g1309      Blue   the same turn
+g1261      Blue    12.0   20.0    +8.0 +- 3.0
+g1363      Green   72.0   64.0    -8.0 +- 3.8
+g1345      Green   30.0   37.0    +7.0 +- 3.8
+g1346      Green  the same turn
+g1347      Red    the same turn
+g1310      Green   32.3   27.0    -5.3 +- 3.7
+g1348      Green   80.7   56.7   -24.0 +- 3.7  **
+g1349      Green  the same turn
+g1262      Green   17.0   18.7    +1.7 +- 3.1
+g1365      Red     54.3   78.3   +24.0 +- 3.7  **
+g1311      Red     36.3   39.0    +2.7 +- 4.0
+g1366      Blue    11.0   17.7    +6.7 +- 2.8
+g1263      Red     13.3   26.0   +12.7 +- 3.2  **
+g1350      Red     22.7   18.7    -4.0 +- 3.3
+g1351      Blue   the same turn
+g1264      Blue   the same turn
+g1352      Green   87.7   93.0    +5.3 +- 2.4
+g1265      Green   36.0   25.7   -10.3 +- 3.7  **
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1418      Green  the same turn
+g1312      Blue    11.3    6.7    -4.6 +- 2.3
+g1367      Green   55.7   59.0    +3.3 +- 4.0
+g1368      Red    the same turn
+g1369      Blue   the same turn
+g1370      Red     41.7   43.7    +2.0 +- 4.0
+g1419      Red      9.7   12.7    +3.0 +- 2.6
+g1420      Blue   the same turn
+g1353      Blue    36.0   38.7    +2.7 +- 3.9
+g1354      Blue   the same turn
+g1313      Green   11.3   14.7    +3.4 +- 2.7
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1371      Blue    90.3   95.7    +5.4 +- 2.1
+g1372      Blue   the same turn
+g1373      Red    the same turn
+g1421      Green    6.7    5.7    -1.0 +- 2.0
+g1422      Red    the same turn
+g1355      Green   36.0   37.0    +1.0 +- 3.9
+g1374      Red     48.0   37.0   -11.0 +- 4.0  **
+g1471      Blue    20.7   21.3    +0.6 +- 3.3
+g1472      Green  the same turn
+g1423      Green   43.7   43.3    -0.4 +- 4.0
+g1356      Red     57.0   59.7    +2.7 +- 4.0
+g1358      Green  the same turn
+g1376      Green   16.0   22.3    +6.3 +- 3.2
+g1473      Red     25.7   23.0    -2.7 +- 3.5
+g1474      Blue   the same turn
+g1475      Green  the same turn
+g1476      Red    the same turn
+g1477      Red    the same turn
+g1424      Green   48.3   48.7    +0.4 +- 4.1
+g1359      Red     80.7   80.3    -0.4 +- 3.2
+g1378      Blue    37.0   47.7   +10.7 +- 4.0  **
+g1379      Green  the same turn
+g1478      Green   23.3   12.3   -11.0 +- 3.1  **
+g1360      Blue    45.7   41.7    -4.0 +- 4.0
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1425      Red     51.3   53.3    +2.0 +- 4.1
+g1479      Red     44.7   51.3    +6.6 +- 4.1
+g1381      Blue    21.3   22.0    +0.7 +- 3.4
+g1480      Red     50.7   53.7    +3.0 +- 4.1
+g1481      Green  the same turn
+g1516      Blue    10.3    8.7    -1.6 +- 2.4
+g1517      Green  the same turn
+g1426      Green   91.7   89.0    -2.7 +- 2.4
+g1427      Green  the same turn
+g1428      Red    the same turn
+g1382      Green   35.7   33.3    -2.4 +- 3.9
+g1383      Red    the same turn
+g1482      Red     26.0   31.7    +5.7 +- 3.7
+g1483      Blue   the same turn
+g1518      Red     52.3   53.3    +1.0 +- 4.1
+g1429      Green    1.3    3.0    +1.7 +- 1.2
+g1430      Green  the same turn
+g1384      Red     75.0   73.7    -1.3 +- 3.6
+g1519      Blue    31.3   29.0    -2.3 +- 3.7
+g1484      Green    5.3    9.3    +4.0 +- 2.1
+g1485      Red    the same turn
+g1486      Red    the same turn
+g1385      Green    6.7    8.3    +1.6 +- 2.1
+g1431      Red     35.3   34.3    -1.0 +- 3.9
+g1487      Green   46.0   59.7   +13.7 +- 4.0  **
+g1488      Blue   the same turn
+g1520      Green   14.7   15.3    +0.6 +- 2.9
+g1521      Red    the same turn
+g1386      Red     59.0   54.0    -5.0 +- 4.0
+g1432      Blue    21.0   21.3    +0.3 +- 3.3
+g1433      Green  the same turn
+g1434      Blue   the same turn
+g1489      Blue    37.0   33.7    -3.3 +- 3.9
+g1522      Blue    96.0   93.0    -3.0 +- 1.9
+g1388      Red     37.7   47.7   +10.0 +- 4.0  **
+g1490      Red     23.7   19.3    -4.4 +- 3.3
+g1435      Blue     9.0    7.0    -2.0 +- 2.2
+g1436      Green  the same turn
+g1438      Green  the same turn
+g1439      Blue     3.0    2.7    -0.3 +- 1.4
+g1441      Green  the same turn
+g1444      Blue   the same turn
+g1523      Green   70.3   71.3    +1.0 +- 3.7
+g1492      Red     53.7   61.7    +8.0 +- 4.0
+g1493      Red    the same turn
+g1392      Red     28.0   37.0    +9.0 +- 3.8  **
+g1395      Red    the same turn
+g1445      Green   10.0   10.0    +0.0 +- 2.4
+g1524      Red     17.7   14.3    -3.4 +- 3.0
+g1396      Green   47.7   49.7    +2.0 +- 4.1
+g1495      Blue     6.3   13.7    +7.4 +- 2.4
+g1496      Blue   the same turn
+g1497      Red    the same turn
+g1499      Red    the same turn
+g1500      Blue   the same turn
+g1501      Blue   the same turn
+g1446      Red     75.3   71.3    -4.0 +- 3.6
+g1525      Red     70.7   82.3   +11.6 +- 3.4  **
+g1526      Red    the same turn
+g1397      Green   13.7   14.0    +0.3 +- 2.8
+g1502      Red     45.7   40.0    -5.7 +- 4.0
+g1398      Red    the same turn
+g1447      Blue    40.3   44.3    +4.0 +- 4.0
+g1449      Red    the same turn
+g1527      Red     28.0   33.3    +5.3 +- 3.8
+g1450      Blue    54.3   53.3    -1.0 +- 4.1
+g1399      Red     38.7   48.7   +10.0 +- 4.0  **
+g1503      Red     57.7   61.3    +3.6 +- 4.0
+g1504      Blue   the same turn
+g1451      Green   24.0   22.3    -1.7 +- 3.4
+g1528      Blue    33.0   22.7   -10.3 +- 3.6  **
+g1529      Green  the same turn
+g1530      Red    the same turn
+g1400      Green   17.3   17.0    -0.3 +- 3.1
+g1452      Red      4.7    4.7    +0.0 +- 1.7
+g1505      Red     37.3   44.0    +6.7 +- 4.0
+g1455      Green   90.7   91.3    +0.6 +- 2.3
+g1401      Blue    46.0   47.3    +1.3 +- 4.1
+g1506      Blue    27.0   25.0    -2.0 +- 3.6
+g1507      Blue   the same turn
+g1508      Blue   the same turn
+g1531      Blue    39.7   44.0    +4.3 +- 4.0
+g1456      Blue    77.0   81.0    +4.0 +- 3.3
+g1402      Blue    34.7   35.3    +0.6 +- 3.9
+g1404      Red    the same turn
+g1532      Red     79.7   69.7   -10.0 +- 3.5  **
+g1406      Red     78.7   91.7   +13.0 +- 2.9  **
+g1509      Red     54.3   60.3    +6.0 +- 4.0
+g1458      Red     46.3   40.7    -5.6 +- 4.0
+g1459      Green    1.0    8.3    +7.3 +- 1.7
+g1460      Green  the same turn
+g1463      Green  the same turn
+g1511      Red     74.3   73.0    -1.3 +- 3.6
+g1407      Red     20.3   27.0    +6.7 +- 3.5
+g1534      Blue    49.0   50.3    +1.3 +- 4.1
+g1466      Green   58.3   58.7    +0.4 +- 4.0
+g1409      Red      3.7    3.3    -0.4 +- 1.5
+g1512      Red     56.3   51.7    -4.6 +- 4.1
+g1514      Red    the same turn
+g1535      Green   12.3   19.3    +7.0 +- 3.0
+g1411      Red     85.7   88.7    +3.0 +- 2.7
+g1413      Red    the same turn
+g1467      Green   92.7   88.7    -4.0 +- 2.4
+g1468      Blue   the same turn
+g1470      Green  the same turn
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1563      Red    the same turn
+g1564      Green   98.0   95.3    -2.7 +- 1.5
+g1565      Red    the same turn
+g1415      Green   42.3   45.7    +3.4 +- 4.1
+g1515      Red     52.0   50.3    -1.7 +- 4.1
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1538      Blue    33.0   34.0    +1.0 +- 3.9
+g1540      Blue     3.7    7.3    +3.6 +- 1.9
+g1566      Red     26.7   35.3    +8.6 +- 3.8  **
+g1611      Red     38.7   68.7   +30.0 +- 3.9  **
+g1567      Green   76.7   68.3    -8.4 +- 3.6  **
+g1416      Green   29.3   28.7    -0.6 +- 3.7
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 300 games each
+g1662      Green  the same turn
+g1663      Green  the same turn
+g1541      Green   14.0   27.0   +13.0 +- 3.3  **
+g1612      Blue    66.7   77.3   +10.6 +- 3.6  **
+g1568      Blue    74.3   66.7    -7.6 +- 3.7
+g1542      Blue    18.3   26.3    +8.0 +- 3.4
+g1543      Green  the same turn
+g1613      Green   26.0   26.7    +0.7 +- 3.6
+g1614      Red    the same turn
+g1665      Red     22.0   19.7    -2.3 +- 3.3
+g1569      Red      9.0   12.7    +3.7 +- 2.5
+g1544      Green   56.3   52.3    -4.0 +- 4.1
+g1666      Blue    51.0   53.0    +2.0 +- 4.1
+g1669      Blue   the same turn
+g1615      Blue    56.0   57.0    +1.0 +- 4.0
+g1572      Blue    13.7   10.7    -3.0 +- 2.7
+g1545      Blue    70.0   65.3    -4.7 +- 3.8
+g1546      Red    the same turn
+g1547      Green  the same turn
+g1548      Red    the same turn
+g1574      Green   96.3   94.0    -2.3 +- 1.8
+g1617      Red     36.3   50.7   +14.4 +- 4.0  **
+g1550      Red     96.0   96.0    +0.0 +- 1.6
+g1670      Red     45.7   45.3    -0.4 +- 4.1
+g1620      Red     18.0   16.3    -1.7 +- 3.1
+# stopped by hand at 2026-12-14T01:41:28+00:00 after 1252 of 1595 positions: 137 wide ones are more than can be labelled

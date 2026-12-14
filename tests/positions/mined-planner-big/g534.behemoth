@@ -1,0 +1,23 @@
+# mined (E012): Red wins 83.5% after the shallow turn, 70.6% after the deep one (1000 games each)
+# shallow: Red 38 (Centaur Centaur Centaur Lion Lion Ranger): Move to 136; Red 1 (Gorgon Gorgon Ranger Titan Warlock): Move to 3; Red 118 (Angel Cyclops Cyclops Gorgon): Move to 116; Red 5 (Angel Ranger Ranger Ranger): Move to 105; Red: Done moving
+# deep: Red 130 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 128; Red 1 (Gorgon Gorgon Ranger Titan Warlock): Move to 3; Red: Done moving
+behemoth 1
+game turn=40 stage=Move mover=Red roll=2
+player Red tower=300 score=184 turns=13 mulligan_used
+player Blue tower=200 score=42 turns=13 mulligan_used
+player Green tower=100 score=148 turns=13 mulligan_used
+legion Red 1: Gorgon Gorgon Ranger Titan Warlock
+legion Red 5: Angel Ranger Ranger Ranger
+legion Blue 22: Gorgon Gorgon Gorgon Ranger Ranger Ranger Titan
+legion Red 1: Lion Lion
+legion Green 104: Cyclops Cyclops Gorgon Gorgon Lion Titan
+legion Red 130: Cyclops Cyclops Gargoyle Gargoyle Gorgon slot=6
+legion Green 108: Guardian Guardian Lion Warbear entered=Bottom
+legion Red 38: Centaur Centaur Centaur Lion Lion Ranger
+legion Green 11: Centaur Centaur Centaur
+legion Red 118: Angel Cyclops Cyclops Gorgon
+legion Blue 34: Ranger Ranger Ranger Troll Troll
+legion Green 102: Lion Lion Ranger
+legion Red 4000: Troll Troll Warbear
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=16 Colossus=10 Cyclops=13 Dragon=18 Gargoyle=8 Giant=18 Gorgon=15 Griffon=18 Guardian=4 Hydra=10 Lion=20 Minotaur=21 Ogre=19 Ranger=14 Serpent=10 Titan=3 Troll=19 Unicorn=12 Warbear=19 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=2 acquire_last=1 battle_units=7

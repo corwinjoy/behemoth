@@ -1,0 +1,21 @@
+# mined (E012): Green wins 76.9% after the shallow turn, 86.3% after the deep one (1000 games each)
+# shallow: Green 133 (Ranger Ranger Ranger Ranger Ranger): Move to 131; Green 124 (Cyclops Cyclops Titan Troll Troll): Move to 122; Green 121 (Angel Cyclops Ranger Ranger Ranger): Move to 119; Green: Done moving
+# deep: Green 100 (Guardian Ranger Ranger Ranger Ranger Ranger): Move to 42; Green 133 (Ranger Ranger Ranger Ranger Ranger): Move to 131; Green 125 (Ogre Ogre Troll): Move to 123; Green 124 (Cyclops Cyclops Titan Troll Troll): Move to 122; Green 128 (Centaur Centaur Lion Lion): Move to 126; Green 121 (Angel Cyclops Ranger Ranger Ranger): Move to 119; Green 127 (Gargoyle Gargoyle): Move to 125; Green: Done moving
+behemoth 1
+game turn=40 stage=Move mover=Green roll=2
+player Red tower=600 score=265 turns=14 markers=21 mulligan_used
+player Blue tower=400 score=135 turns=12 markers=0 dead mulligan_used
+player Green tower=100 score=42 turns=13
+legion Red 37: Gorgon Gorgon Lion Lion Titan Warlock
+legion Green 127: Gargoyle Gargoyle
+legion Green 133: Ranger Ranger Ranger Ranger Ranger
+legion Green 133: Lion Lion
+legion Green 124: Cyclops Cyclops Titan Troll Troll
+legion Green 121: Angel Cyclops Ranger Ranger Ranger
+legion Red 112: Cyclops Cyclops
+legion Green 128: Centaur Centaur Lion Lion slot=8
+legion Red 38: Cyclops Cyclops Gargoyle Gorgon Gorgon
+legion Green 125: Ogre Ogre Troll slot=12
+legion Green 100: Guardian Ranger Ranger Ranger Ranger Ranger
+stock Angel=17 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=7 Dragon=18 Gargoyle=6 Giant=18 Gorgon=16 Griffon=18 Guardian=5 Hydra=10 Lion=18 Minotaur=21 Ogre=19 Ranger=8 Serpent=10 Titan=3 Troll=19 Unicorn=12 Warbear=21 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=11

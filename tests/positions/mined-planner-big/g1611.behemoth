@@ -1,0 +1,27 @@
+# mined (E012): Red wins 39.6% after the shallow turn, 68.5% after the deep one (1000 games each)
+# shallow: Red 124 (Cyclops Ranger Ranger Ranger Titan): Move to 26, attacking from the left; Red 104 (Angel Angel Cyclops Ranger Ranger): Move to 101; Red 33 (Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 132; Red 23 (Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon): Move to 30; Red 124 (Ranger Ranger): Move to 121; Red 114 (Ogre Ogre): Move to 111; Red: Done moving
+# deep: Red 124 (Cyclops Ranger Ranger Ranger Titan): Move to 121; Red 23 (Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon): Move to 26, attacking from the left; Red 104 (Angel Angel Cyclops Ranger Ranger): Move to 101; Red: Done moving
+behemoth 1
+game turn=37 stage=Move mover=Red roll=3
+player Red tower=600 score=122 turns=12 mulligan_used
+player Blue tower=500 score=18 turns=12 mulligan_used
+player Green tower=200 score=39 turns=12 mulligan_used
+legion Red 124: Cyclops Ranger Ranger Ranger Titan
+legion Red 104: Angel Angel Cyclops Ranger Ranger entered=Right
+legion Blue 135: Ogre Ogre Titan Troll Warlock entered=Right
+legion Blue 129: Angel Cyclops Cyclops Ranger Ranger Ranger Ranger
+legion Green 141: Cyclops Cyclops Gorgon Ranger Ranger Titan Warlock
+legion Green 22: Gorgon Ranger Ranger Ranger Ranger Ranger
+legion Blue 4: Lion Lion Minotaur Minotaur
+legion Green 119: Troll Troll
+legion Red 23: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon
+legion Green 26: Cyclops Cyclops Cyclops
+legion Red 33: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon entered=Left
+legion Red 104: Cyclops Cyclops
+legion Green 140: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Red 124: Ranger Ranger
+legion Red 13: Lion Lion Ranger Ranger
+legion Red 114: Ogre Ogre
+legion Red 109: Troll Troll
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=7 Dragon=18 Gargoyle=10 Giant=18 Gorgon=19 Griffon=18 Guardian=6 Hydra=10 Lion=17 Minotaur=19 Ogre=19 Ranger=8 Serpent=10 Titan=3 Troll=20 Unicorn=12 Warbear=21 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=1 battle_units=8

@@ -1,0 +1,26 @@
+# mined (E012): Green wins 50.2% after the shallow turn, 69.0% after the deep one (1000 games each)
+# shallow: Green 13 (Angel Guardian Ranger Ranger Ranger Ranger): Move to 115, attacking from below; Green 34 (Ranger Ranger Ranger Ranger Ranger): Move to 135, attacking from the right; Green 141 (Cyclops Cyclops Guardian Ranger Titan): Move to 3; Green 126 (Cyclops Gorgon Ranger Ranger Ranger Troll): Move to 120; Green: Done moving
+# deep: Green 34 (Ranger Ranger Ranger Ranger Ranger): Move to 39, attacking from the left; Green 141 (Cyclops Cyclops Guardian Ranger Titan): Move to 135, attacking from the right; Green 2000 (Ranger Troll Troll Warbear): Move to 11, attacking from the left; Green 13 (Angel Guardian Ranger Ranger Ranger Ranger): Move to 115, attacking from below; Green 141 (Ranger Ranger): Move to 3; Green 126 (Cyclops Gorgon Ranger Ranger Ranger Troll): Move to 120; Green 105 (Ranger Ranger Ranger): Move to 141; Green: Done moving
+behemoth 1
+game turn=37 stage=Move mover=Green roll=6
+player Red tower=600 score=266 turns=16 markers=17
+player Blue tower=500 score=0 turns=5 markers=0 dead mulligan_used
+player Green tower=100 score=40 turns=15 mulligan_used
+legion Red 110: Cyclops Cyclops Cyclops Titan Warlock Warlock
+legion Red 112: Angel Cyclops Ranger Ranger Ranger Ranger
+legion Green 13: Angel Guardian Ranger Ranger Ranger Ranger
+legion Red 39: Angel Centaur Centaur Centaur Gargoyle Gargoyle
+legion Green 141: Cyclops Cyclops Guardian Ranger Titan
+legion Green 126: Cyclops Gorgon Ranger Ranger Ranger Troll
+legion Green 34: Ranger Ranger Ranger Ranger Ranger
+legion Green 2000: Ranger Troll Troll Warbear
+legion Red 135: Cyclops Cyclops Gargoyle Gargoyle
+legion Green 119: Cyclops Cyclops Gargoyle Gargoyle
+legion Red 11: Griffon Lion Lion Lion
+legion Red 25: Gargoyle Gargoyle
+legion Green 36: Cyclops Cyclops
+legion Green 105: Ranger Ranger Ranger
+legion Red 115: Troll Troll
+legion Green 141: Ranger Ranger
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=17 Colossus=10 Cyclops=14 Dragon=18 Gargoyle=5 Giant=18 Gorgon=24 Griffon=17 Guardian=4 Hydra=10 Lion=19 Minotaur=21 Ogre=19 Ranger=2 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=20 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green donor=0 acquire_next=3 acquire_last=2 battle_units=8

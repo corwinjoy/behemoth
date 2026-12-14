@@ -1,0 +1,26 @@
+# mined (E012): Red wins 7.5% after the shallow turn, 26.9% after the deep one (1000 games each)
+# shallow: Red 116 (Cyclops Cyclops): Move to 114, attacking from the right; Red 115 (Ranger Ranger Troll Troll Troll): Move to 13; Red 139 (Cyclops Cyclops Ranger Ranger Ranger Ranger): Move to 137; Red 400 (Centaur Centaur Gargoyle Gargoyle Gargoyle Lion): Move to 122, attacking from below; Red: Done moving
+# deep: Red 116 (Angel Lion Ranger Ranger Titan): Move to 114, attacking from the right; Red 400 (Centaur Centaur Gargoyle Gargoyle Gargoyle Lion): Move to 21; Red 115 (Ranger Ranger Troll Troll Troll): Move to 13; Red 139 (Cyclops Cyclops Ranger Ranger Ranger Ranger): Move to 137; Red: Done moving
+behemoth 1
+game turn=40 stage=Move mover=Red roll=2
+player Red tower=400 score=36 turns=13 mulligan_used
+player Blue tower=200 score=12 turns=13
+player Green tower=100 score=191 turns=13 mulligan_used
+legion Red 116: Angel Lion Ranger Ranger Titan
+legion Red 139: Cyclops Cyclops Ranger Ranger Ranger Ranger
+legion Blue 17: Cyclops Cyclops Gorgon Ranger Ranger Titan Troll
+legion Blue 106: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Lion
+legion Green 124: Gorgon Gorgon Guardian Titan Troll
+legion Green 142: Centaur Lion Lion
+legion Blue 18: Minotaur Ogre Ogre Ogre Troll Troll
+legion Green 118: Angel Angel entered=Right
+legion Red 115: Ranger Ranger Troll Troll Troll
+legion Green 129: Cyclops Cyclops Gorgon
+legion Red 116: Cyclops Cyclops
+legion Green 140: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gargoyle
+legion Red 400: Centaur Centaur Gargoyle Gargoyle Gargoyle Lion slot=13
+legion Green 122: Ogre Ogre Troll slot=15
+legion Green 41: Gorgon Gorgon entered=Right
+legion Blue 114: Lion Lion slot=18
+stock Angel=14 Archangel=6 Behemoth=18 Centaur=18 Colossus=10 Cyclops=11 Dragon=18 Gargoyle=2 Giant=18 Gorgon=17 Griffon=18 Guardian=5 Hydra=10 Lion=18 Minotaur=20 Ogre=18 Ranger=16 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=2 acquire_last=1 battle_units=6

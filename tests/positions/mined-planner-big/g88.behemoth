@@ -1,0 +1,25 @@
+# mined (E012): Blue wins 49.0% after the shallow turn, 30.3% after the deep one (1000 games each)
+# shallow: Blue 22 (Minotaur Minotaur): Move to 1000; Blue 500 (Centaur Centaur Gargoyle Gargoyle Lion): Move to 30; Blue 111 (Ogre Ogre Troll Troll): Move to 107; Blue 27 (Gargoyle Ranger Troll Troll): Move to 127; Blue 29 (Cyclops Cyclops Minotaur Ranger Ranger Titan): Move to 2000; Blue: Done moving
+# deep: Blue 22 (Minotaur Minotaur): Move to 1000; Blue: Done moving
+behemoth 1
+game turn=44 stage=Move mover=Blue roll=4
+player Red tower=500 score=209 turns=15 mulligan_used
+player Blue tower=300 score=55 turns=14 mulligan_used
+player Green tower=200 score=67 turns=14 mulligan_used
+legion Red 134: Titan
+legion Red 112: Cyclops Cyclops Cyclops Ranger Ranger Ranger Ranger entered=Right
+legion Blue 29: Cyclops Cyclops Minotaur Ranger Ranger Titan
+legion Green 31: Lion Lion Titan Warlock Warlock Warlock slot=4
+legion Red 122: Angel Angel entered=Left slot=6
+legion Blue 111: Ogre Ogre Troll Troll
+legion Blue 27: Gargoyle Ranger Troll Troll
+legion Red 116: Cyclops Gargoyle Gargoyle
+legion Blue 22: Minotaur Minotaur
+legion Green 34: Lion Lion Ranger
+legion Blue 5000: Lion Lion slot=13
+legion Blue 500: Centaur Centaur Gargoyle Gargoyle Lion
+legion Red 123: Troll Troll
+legion Green 101: Lion Lion Ranger Ranger
+legion Red 125: Centaur Centaur slot=18
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=15 Dragon=18 Gargoyle=1 Giant=18 Gorgon=25 Griffon=18 Guardian=6 Hydra=10 Lion=9 Minotaur=16 Ogre=18 Ranger=14 Serpent=10 Titan=3 Troll=19 Unicorn=12 Warbear=21 Warlock=3 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=1 battle_units=6

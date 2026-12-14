@@ -1,0 +1,24 @@
+# mined (E012): Red wins 71.8% after the shallow turn, 89.7% after the deep one (1000 games each)
+# shallow: Red 124 (Cyclops Gorgon Titan): Move to 27; Red 26 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 125, attacking from the right; Red 101 (Centaur Gargoyle Minotaur Minotaur Ranger): Move to 4; Red 101 (Ranger Ranger): Move to 140; Red 11 (Gargoyle Lion Lion Ranger): Move to 108; Red: Done moving
+# deep: Red 124 (Cyclops Gorgon Titan): Move to 121; Red 20 (Angel Angel Cyclops Cyclops Gorgon): Move to 23; Red 19 (Cyclops Cyclops Cyclops): Move to 118; Red 101 (Centaur Gargoyle Minotaur Minotaur Ranger): Move to 140; Red 114 (Gorgon Guardian Lion Ranger Ranger Ranger): Move to 111; Red 26 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 125, attacking from the right; Red 11 (Gargoyle Lion Lion Ranger): Move to 108; Red: Done moving
+behemoth 1
+game turn=44 stage=Move mover=Red roll=3
+player Red tower=500 score=416 turns=15 markers=15
+player Blue tower=400 score=12 turns=15 mulligan_used
+player Green tower=100 score=84 turns=13 markers=0 dead
+legion Red 124: Cyclops Gorgon Titan
+legion Red 114: Gorgon Guardian Lion Ranger Ranger Ranger
+legion Blue 130: Cyclops Gorgon Gorgon Ranger Titan
+legion Red 16: Lion Lion Lion
+legion Blue 125: Lion Lion
+legion Red 19: Cyclops Cyclops Cyclops
+legion Red 101: Centaur Gargoyle Minotaur Minotaur Ranger
+legion Blue 135: Behemoth Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon
+legion Red 20: Angel Angel Cyclops Cyclops Gorgon
+legion Red 101: Ranger Ranger
+legion Red 26: Behemoth Cyclops Cyclops Cyclops Gorgon slot=11
+legion Blue 133: Lion Lion Ranger Ranger
+legion Blue 131: Cyclops Cyclops Gorgon
+legion Red 11: Gargoyle Lion Lion Ranger
+stock Angel=16 Archangel=6 Behemoth=15 Centaur=18 Colossus=10 Cyclops=1 Dragon=18 Gargoyle=8 Giant=18 Gorgon=12 Griffon=18 Guardian=5 Hydra=10 Lion=15 Minotaur=19 Ogre=17 Ranger=18 Serpent=10 Titan=3 Troll=24 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green donor=0 acquire_next=5 acquire_last=4 battle_units=10

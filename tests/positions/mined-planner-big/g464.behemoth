@@ -1,0 +1,29 @@
+# mined (E012): Green wins 58.7% after the shallow turn, 38.8% after the deep one (1000 games each)
+# shallow: Green 3000 (Ranger Ranger Ranger Ranger): Move to 20; Green 10 (Cyclops Cyclops): Move to 104; Green 31 (Cyclops Cyclops Gargoyle Gorgon Gorgon): Move to 31; Green 40 (Cyclops Cyclops Ranger Titan Warlock): Move to 136; Green 27 (Ranger Troll Troll): Move to 33; Green 139 (Ranger Ranger): Move to 133, attacking from the right; Green: Done moving
+# deep: Green 10 (Angel Gargoyle Gargoyle Gorgon Gorgon): Move to 16; Green 124 (Lion Lion Ranger Ranger): Move to 30; Green 125 (Cyclops Cyclops Cyclops): Move to 119; Green 3000 (Ranger Ranger Ranger Ranger): Move to 20; Green 10 (Cyclops Cyclops): Move to 8, attacking from the right; Green: Done moving
+behemoth 1
+game turn=45 stage=Move mover=Green roll=6
+player Red tower=500 score=497 turns=15 mulligan_used
+player Blue tower=400 score=0 turns=15
+player Green tower=200 score=119 turns=14 mulligan_used
+legion Red 24: Angel Titan
+legion Green 135: Centaur Centaur Lion
+legion Blue 133: Gorgon Lion Ranger Ranger Titan
+legion Green 125: Cyclops Cyclops Cyclops
+legion Green 40: Cyclops Cyclops Ranger Titan Warlock
+legion Blue 132: Cyclops Cyclops
+legion Red 110: Angel Gorgon entered=Left
+legion Red 114: Gorgon Gorgon
+legion Green 31: Cyclops Cyclops Gargoyle Gorgon Gorgon
+legion Green 139: Ranger Ranger
+legion Red 8: Angel Cyclops Cyclops Cyclops
+legion Green 4000: Gargoyle Gargoyle Ogre Ogre Warbear
+legion Green 27: Ranger Troll Troll
+legion Green 10: Cyclops Cyclops
+legion Green 10: Angel Gargoyle Gargoyle Gorgon Gorgon
+legion Green 118: Troll Troll Troll
+legion Red 102: Cyclops Cyclops Cyclops Gorgon slot=18
+legion Green 124: Lion Lion Ranger Ranger slot=20
+legion Green 3000: Ranger Ranger Ranger Ranger
+stock Angel=14 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=0 Dragon=18 Gargoyle=4 Giant=18 Gorgon=11 Griffon=18 Guardian=6 Hydra=10 Lion=18 Minotaur=20 Ogre=18 Ranger=7 Serpent=10 Titan=3 Troll=17 Unicorn=12 Warbear=20 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red donor=14 acquire_next=5 acquire_last=4 battle_units=11

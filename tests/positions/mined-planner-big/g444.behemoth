@@ -1,0 +1,24 @@
+# mined (E012): Red wins 76.5% after the shallow turn, 44.5% after the deep one (1000 games each)
+# shallow: Red 23 (Ranger Ranger): Move to 29; Red 26 (Guardian Minotaur Minotaur Ogre Ranger): Move to 126; Red 107 (Lion Lion): Move to 105; Red 16 (Guardian Ranger Ranger Troll Troll Troll): Move to 22; Red 108 (Ranger Troll Troll Troll): Move to 6; Red 17 (Ogre Ogre Troll Troll Troll): Move to 13; Red 120 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 20; Red 400 (Gorgon Gorgon Titan Warlock Warlock Warlock): Move to 21; Red 141 (Cyclops Cyclops Gargoyle Gorgon Guardian): Move to 41; Red: Done moving
+# deep: Red 141 (Cyclops Cyclops Gargoyle Gorgon Guardian): Move to 139; Red 16 (Guardian Ranger Ranger Troll Troll Troll): Move to 18; Red 23 (Ranger Ranger): Move to 29; Red 26 (Guardian Minotaur Minotaur Ogre Ranger): Move to 126; Red 107 (Lion Lion): Move to 105; Red 400 (Gorgon Gorgon Titan Warlock Warlock Warlock): Move to 121; Red 120 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 20; Red 141 (Gargoyle Gargoyle): Move to 41; Red 108 (Ranger Troll Troll Troll): Move to 6; Red 17 (Ogre Ogre Troll Troll Troll): Move to 13; Red: Done moving
+behemoth 1
+game turn=40 stage=Move mover=Red roll=2
+player Red tower=500 score=39 turns=19 mulligan_used
+player Blue tower=400 score=205 turns=19 markers=22
+player Green tower=300 score=0 turns=1 markers=0 dead
+legion Red 400: Gorgon Gorgon Titan Warlock Warlock Warlock
+legion Red 23: Ranger Ranger
+legion Blue 25: Angel Angel Guardian Titan Warlock Warlock entered=Bottom
+legion Red 141: Cyclops Cyclops Gargoyle Gorgon Guardian
+legion Red 26: Guardian Minotaur Minotaur Ogre Ranger
+legion Red 107: Lion Lion
+legion Red 16: Guardian Ranger Ranger Troll Troll Troll
+legion Blue 137: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Gorgon Gorgon
+legion Red 120: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Red 108: Ranger Troll Troll Troll
+legion Red 107: Griffon Griffon Guardian Lion Ranger
+legion Red 17: Ogre Ogre Troll Troll Troll
+legion Red 141: Gargoyle Gargoyle
+legion Red 125: Gorgon Gorgon
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=18 Dragon=18 Gargoyle=10 Giant=18 Gorgon=15 Griffon=16 Guardian=1 Hydra=10 Lion=23 Minotaur=19 Ogre=18 Ranger=16 Serpent=10 Titan=3 Troll=15 Unicorn=12 Warbear=21 Warlock=1 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=3 acquire_last=2 battle_units=6

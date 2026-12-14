@@ -1,0 +1,30 @@
+# mined (E012): Blue wins 7.3% after the shallow turn, 16.0% after the deep one (1000 games each)
+# shallow: Blue 130 (Cyclops Cyclops): Move to 127; Blue 132 (Cyclops Cyclops Gorgon Gorgon): Move to 129; Blue 40 (Angel Cyclops Cyclops Gorgon Gorgon Ranger): Move to 139; Blue: Done moving
+# deep: Blue 132 (Cyclops Cyclops Gorgon Gorgon): Move to 129; Blue 130 (Cyclops Gorgon Titan Warlock Warlock): Move to 127; Blue 138 (Lion Lion): Move to 41; Blue 40 (Angel Cyclops Cyclops Gorgon Gorgon Ranger): Move to 139; Blue: Done moving
+behemoth 1
+game turn=41 stage=Move mover=Blue roll=3
+player Red tower=500 score=187 turns=14 mulligan_used
+player Blue tower=300 score=20 turns=13
+player Green tower=100 score=120 turns=13 mulligan_used
+legion Red 100: Gorgon Gorgon Titan Troll Warlock
+legion Red 134: Angel Centaur Cyclops Cyclops Cyclops Ranger Ranger
+legion Blue 130: Cyclops Gorgon Titan Warlock Warlock
+legion Blue 40: Angel Cyclops Cyclops Gorgon Gorgon Ranger
+legion Green 36: Ranger Ranger Ranger Ranger Titan Warlock Warlock
+legion Green 110: Angel Behemoth Cyclops Cyclops Cyclops Gorgon
+legion Red 400: Gargoyle Lion Lion
+legion Red 22: Ranger Troll Troll
+legion Red 124: Lion Ranger Ranger Ranger Ranger Ranger
+legion Red 106: Centaur Centaur
+legion Red 19: Angel Cyclops Cyclops Gargoyle Gargoyle Ranger Warbear
+legion Red 23: Ogre Ogre Ogre
+legion Blue 132: Cyclops Cyclops Gorgon Gorgon
+legion Red 104: Cyclops Gargoyle Gargoyle
+legion Blue 138: Lion Lion
+legion Green 34: Ranger Ranger Troll Troll
+legion Red 13: Ranger Troll Troll
+legion Red 32: Lion Lion Minotaur Minotaur
+legion Red 11: Cyclops Cyclops
+legion Blue 130: Cyclops Cyclops
+stock Angel=14 Archangel=6 Behemoth=17 Centaur=18 Colossus=10 Cyclops=7 Dragon=18 Gargoyle=6 Giant=18 Gorgon=12 Griffon=18 Guardian=6 Hydra=10 Lion=18 Minotaur=19 Ogre=18 Ranger=8 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=20 Warlock=1 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=0 acquire_next=2 acquire_last=1 battle_units=8

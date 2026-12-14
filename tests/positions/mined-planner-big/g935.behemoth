@@ -1,0 +1,21 @@
+# mined (E012): Blue wins 21.9% after the shallow turn, 32.3% after the deep one (1000 games each)
+# shallow: Blue 20 (Gargoyle Ogre Ogre Troll Troll): Move to 120; Blue 101 (Cyclops Cyclops): Move to 5; Blue: Done moving
+# deep: Blue 101 (Gorgon Ranger Ranger Ranger Titan): Move to 1; Blue 142 (Troll Troll Troll): Move to 138; Blue 20 (Gargoyle Ogre Ogre Troll Troll): Move to 120; Blue 101 (Cyclops Cyclops): Move to 5; Blue: Done moving
+behemoth 1
+game turn=36 stage=Move mover=Blue roll=4
+player Red tower=400 score=78 turns=13
+player Blue tower=200 score=184 turns=12 markers=19
+player Green tower=100 score=45 turns=10 markers=0 dead mulligan_used
+legion Red 24: Cyclops Cyclops Gorgon Gorgon Titan Troll Troll
+legion Red 38: Angel Gargoyle Gorgon Gorgon Gorgon Ranger
+legion Blue 101: Gorgon Ranger Ranger Ranger Titan
+legion Red 126: Ogre Ogre Troll
+legion Red 34: Ranger Ranger Ranger
+legion Blue 101: Cyclops Cyclops
+legion Red 2: Cyclops Gargoyle Gargoyle slot=9
+legion Blue 20: Gargoyle Ogre Ogre Troll Troll
+legion Red 1000: Lion Lion Minotaur Ranger slot=12
+legion Blue 142: Troll Troll Troll
+legion Blue 137: Cyclops Cyclops Gorgon slot=15
+stock Angel=17 Archangel=6 Behemoth=18 Centaur=18 Colossus=10 Cyclops=7 Dragon=18 Gargoyle=6 Giant=18 Gorgon=17 Griffon=18 Guardian=6 Hydra=10 Lion=21 Minotaur=20 Ogre=19 Ranger=18 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=1 battle_units=9

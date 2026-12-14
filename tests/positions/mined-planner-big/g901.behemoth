@@ -1,0 +1,26 @@
+# mined (E012): Blue wins 43.4% after the shallow turn, 63.3% after the deep one (1000 games each)
+# shallow: Blue 100 (Ranger Titan Warlock Warlock Warlock): Teleport to 200; Blue 21 (Centaur Centaur Centaur Lion Lion Lion): Move to 21; Blue 400 (Guardian Ranger Ranger Ranger Troll): Move to 117; Blue 100 (Gargoyle Ranger): Move to 138; Blue 3 (Lion Lion): Move to 139; Blue: Done moving
+# deep: Blue 100 (Ranger Titan Warlock Warlock Warlock): Teleport to 600; Blue 3 (Lion Lion): Move to 139; Blue 100 (Gargoyle Ranger): Move to 4, attacking from the left; Blue 400 (Guardian Ranger Ranger Ranger Troll): Move to 25; Blue 21 (Centaur Centaur Centaur Lion Lion Lion): Move to 21; Blue 400 (Troll Troll): Move to 117; Blue: Done moving
+behemoth 1
+game turn=32 stage=Move mover=Blue roll=6
+player Red tower=600 score=0 turns=11 mulligan_used
+player Blue tower=400 score=12 turns=10
+player Green tower=100 score=112 turns=10
+legion Red 103: Cyclops Lion Ranger Ranger Ranger Titan
+legion Red 102: Centaur Centaur Lion Lion
+legion Blue 100: Ranger Titan Warlock Warlock Warlock
+legion Blue 124: Angel Minotaur Ogre Ogre Ogre Troll
+legion Green 34: Behemoth Cyclops Gorgon Lion Lion Titan
+legion Green 31: Angel Angel Cyclops Cyclops Cyclops Gorgon Troll entered=Right
+legion Blue 400: Guardian Ranger Ranger Ranger Troll
+legion Red 107: Lion Lion
+legion Red 106: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Green 4: Centaur Centaur Centaur
+legion Blue 21: Centaur Centaur Centaur Lion Lion Lion
+legion Blue 400: Troll Troll
+legion Green 2000: Ogre Ogre Troll Troll
+legion Blue 3: Lion Lion
+legion Green 132: Cyclops Cyclops
+legion Blue 100: Gargoyle Ranger
+stock Angel=15 Archangel=6 Behemoth=17 Centaur=16 Colossus=10 Cyclops=17 Dragon=18 Gargoyle=10 Giant=18 Gorgon=22 Griffon=18 Guardian=5 Hydra=10 Lion=16 Minotaur=20 Ogre=18 Ranger=20 Serpent=10 Titan=3 Troll=20 Unicorn=12 Warbear=21 Warlock=3 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=2 acquire_last=1 battle_units=10

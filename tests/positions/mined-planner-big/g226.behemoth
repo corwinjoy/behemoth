@@ -1,0 +1,20 @@
+# mined (E012): Green wins 49.2% after the shallow turn, 62.7% after the deep one (1000 games each)
+# shallow: Green 23 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle): Move to 31; Green 121 (Troll Troll): Move to 117; Green 127 (Ranger): Move to 29; Green 142 (Gargoyle Guardian Guardian Troll Troll Troll): Move to 138; Green 141 (Angel Titan): Move to 1; Green: Done moving
+# deep: Green 23 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle): Move to 31; Green 121 (Troll Troll): Move to 117; Green 127 (Ranger): Move to 29; Green: Done moving
+behemoth 1
+game turn=32 stage=Move mover=Green roll=4
+player Red tower=600 score=30 turns=11 mulligan_used
+player Blue tower=500 score=36 turns=10 markers=0 dead mulligan_used
+player Green tower=400 score=355 turns=10 markers=17
+legion Red 115: Angel Gorgon Lion Lion Ranger Titan
+legion Red 104: Cyclops Cyclops Gargoyle Gargoyle Troll Troll Troll
+legion Green 121: Troll Troll
+legion Green 141: Angel Titan entered=Left slot=4
+legion Green 142: Gargoyle Guardian Guardian Troll Troll Troll entered=Right
+legion Green 121: Guardian Ogre Ogre Ogre Troll slot=7
+legion Green 23: Cyclops Cyclops Gargoyle Gargoyle Gargoyle
+legion Green 27: Ranger Ranger Ranger Troll Troll slot=10
+legion Red 113: Cyclops Cyclops Cyclops Gorgon slot=12
+legion Green 127: Ranger entered=Left slot=16
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=18 Colossus=10 Cyclops=13 Dragon=18 Gargoyle=9 Giant=18 Gorgon=20 Griffon=18 Guardian=3 Hydra=10 Lion=21 Minotaur=20 Ogre=18 Ranger=13 Serpent=10 Titan=3 Troll=15 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=10 acquire_next=3 acquire_last=2 battle_units=13

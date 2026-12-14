@@ -1,0 +1,19 @@
+# mined (E012): Red wins 71.8% after the shallow turn, 80.1% after the deep one (1000 games each)
+# shallow: Red 34 (Ranger Ranger Troll Troll Troll): Move to 36; Red 9 (Gorgon): Move to 11; Red 135 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 133; Red: Done moving
+# deep: Red 34 (Ranger Ranger Troll Troll Troll): Move to 36; Red 105 (Angel Gorgon Gorgon Titan Warlock): Move to 103; Red: Done moving
+behemoth 1
+game turn=41 stage=Move mover=Red roll=2
+player Red tower=300 score=416 turns=14 markers=20 mulligan_used
+player Blue tower=200 score=183 turns=12 markers=0 dead
+player Green tower=100 score=74 turns=14 mulligan_used
+legion Red 105: Angel Gorgon Gorgon Titan Warlock
+legion Red 9: Gorgon
+legion Green 33: Lion Lion
+legion Green 39: Cyclops Cyclops Titan Unicorn Warbear Warbear slot=4
+legion Green 8: Angel Cyclops Cyclops Gorgon Gorgon Troll Troll
+legion Green 114: Cyclops Gargoyle Gargoyle
+legion Red 34: Ranger Ranger Troll Troll Troll slot=13
+legion Red 135: Behemoth Cyclops Cyclops Cyclops Gorgon
+legion Green 141: Ranger Troll Troll
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=12 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=8 Giant=18 Gorgon=12 Griffon=18 Guardian=6 Hydra=10 Lion=19 Minotaur=20 Ogre=18 Ranger=20 Serpent=10 Titan=3 Troll=14 Unicorn=11 Warbear=19 Warlock=5 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=1 acquire_next=3 acquire_last=2 battle_units=12

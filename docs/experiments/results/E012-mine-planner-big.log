@@ -1,0 +1,21 @@
+position   mover  shallow  deep   deep - shallow (+- error), points of the mover's share of wins; 2000 games each
+g0         Red     41.0   43.4    +2.4 +- 1.6
+g1         Blue    17.7   17.9    +0.2 +- 1.2
+g2         Green  the same turn
+g3         Blue    75.0   74.5    -0.5 +- 1.4
+g4         Blue    25.1   26.6    +1.5 +- 1.4
+g5         Green   11.8   18.9    +7.1 +- 1.1
+g6         Red    the same turn
+g7         Blue   the same turn
+g8         Green  the same turn
+g9         Red     57.4   51.2    -6.2 +- 1.6
+g10        Blue   the same turn
+g11        Green  the same turn
+g14        Green   65.6   66.0    +0.4 +- 1.5
+g15        Red     67.7   75.8    +8.1 +- 1.4  **
+g16        Blue    25.8   24.9    -0.9 +- 1.4
+g17        Red    the same turn
+g18        Red    the same turn
+g19        Green   45.8   61.8   +16.0 +- 1.6  **
+g20        Green  the same turn
+# stopped by hand at 2026-12-13T20:00:56+00:00 after 19 of 1595 positions (22 minutes): at this rate 30 hours. Started again in two stages: E012-screen-planner-300.log, then the wide ones verified
