@@ -71,3 +71,24 @@ against not splitting: it still split, 12 times of 12.
 Played out between AIs, 400 games each (+-1.5): Blue wins 10.5% after the split, 8.8% staying
 whole (Red 73.8 and 77.5). No difference to be seen, in a position Blue is losing either way;
 as with the bait (E003), playouts between AIs cannot say what a person would make of it.
+
+## Big run
+
+14 December, 192 threads, build 2c3416d (the first log's heading says
+`+dirty`: a stray line in a results log in that checkout, no code
+changed). `tools/trial.sh NAME "x" 6000 ai+r+h`, four parts, ± 0.6 a
+seat at 6,000 games, an even seat about 32.5. Logs:
+`results/E014-recruiter-1.log`, `-recruiter-05.log`, `-recruiter-2.log`,
+`E014-keeps-off.log`, `E014-muster-off.log`.
+
+| Setting (+x) | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `recruiter=0.5` | 30.6 | 34.2 / 32.9 | not played (behind) | |
+| `recruiter=1` | 26.1 (1,500 games, ± 1.2; stopped as behind) | 36.4 / 34.7 | not played | |
+| `recruiter=2` | 19.3 (1,500 games, ± 1.2; stopped as behind) | 39.3 / 38.3 | not played | |
+| `titan_keeps=0` (the old behaviour) | 32.3 | 31.6 / 33.4 | 32.5 / 32.0 | 33.3 |
+| `muster_set=0` (the old rule) | 32.6 | 32.5 / 32.3 | 32.0 / 32.1 | 33.2 |
+
+`recruiter` is behind at every weight, the more the higher. With
+`titan_keeps` and `muster_set` the old behaviour as +x is not ahead in
+either line-up.
