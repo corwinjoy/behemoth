@@ -16,6 +16,16 @@ var color := Color.WHITE
 var texture: Texture2D
 
 
+# A counter of the usual size, with its name as the tooltip.
+static func of(name: String, owner_color: Color) -> Control:
+	var chit := new()
+	chit.creature = name
+	chit.color = owner_color
+	chit.custom_minimum_size = Vector2(48, 48)
+	chit.tooltip_text = name
+	return chit
+
+
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	draw_rect(rect, color)

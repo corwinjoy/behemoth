@@ -40,6 +40,13 @@ func _process(_delta: float) -> bool:
 				print("FAIL: the game ended at turn %d with %d battles restarted and %s; pick another seed" % [int(s["turn"]), restarts + restarts_after, "a save and load" if saved else "no save and load"])
 				quit(1)
 				return true
+			# The simulator: a battle started from its dialog; a new game begun over it, with
+			# strikes still held, leaves nothing of it on the table.
+			main.lab_dialog.fight.emit(main.lab_dialog.lab_text.text, 3)
+			assert(main.lab and main.state.has("battle") and main.battle.visible)
+			main.strikes_held = true
+			main._new_game()
+			assert(not main.lab and not main.strikes_held and main.board.visible)
 			print("OK: %d actions through the click handlers (%d moves undone and redone, %d muster-alls, %d battles restarted, %s), by kind: %s" % [done, undone, muster_alls, restarts + restarts_after, "saved and loaded" if saved else "NOT saved and loaded", by_kind])
 			return true
 		if s["stage"] == "Move" and int(s["turn"]) == 20 and not snapped:  # the Snapshot button, once
