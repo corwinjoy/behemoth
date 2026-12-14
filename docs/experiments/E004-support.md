@@ -85,5 +85,37 @@ or two already see next turn's musters, which may be most of what
 `ground` adds; whether a better planner makes better rollouts is the
 big machine's 6,000 games with the real player to say.
 
+## Big run
+
+14 December, 192 threads, on the build of 6909201 (whole turns not yet
+on by default; the later log headings name ed882f9 and efa5d14 because
+notes were pulled meanwhile, but the binary was not rebuilt). 6,000
+games a line-up in four parts, ± 0.6 a seat; an even seat is about 32.5.
+
+The real player (`ai+r+h`), [results/E004-support.log](results/E004-support.log):
+
+| Setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `support=1` | 33.5 | 32.5 / 31.8 | 32.2 / 32.5 | 32.7 |
+| `support=2` | 31.9 | 33.0 / 32.5 | 32.2 / 33.3 | 32.0 |
+| `ground=0.3` | 32.7 | 33.0 / 31.7 | 33.0 / 32.1 | 32.5 |
+| `ground=0.6` | 32.9 | 32.4 / 32.3 | 32.6 / 33.4 | 31.7 |
+| `ground=0.3,support=1` | 32.7 | 32.5 / 32.2 | 32.7 / 32.8 | 31.9 |
+
+Every seat is within two standard errors of even.
+
+The planner alone (`ai`), [results/E004-support-planner.log](results/E004-support-planner.log):
+
+| Setting | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `support=1` | 31.6 | 33.0 / 33.5 | 32.0 / 32.3 | 33.7 |
+| `support=2` | 29.5 (3,000 games, ± 0.9; stopped as behind) | 34.0 / 34.4 | not played | |
+| `ground=0.3` | 37.5 | 31.2 / 29.2 | 35.3 / 35.5 | 27.3 |
+| `ground=0.6` | 35.7 | 30.6 / 31.4 | 35.5 / 33.5 | 29.1 |
+| `ground=0.3,support=1` | 36.2 | 30.2 / 31.6 | 34.1 / 34.1 | 29.7 |
+
+For the planner alone `ground` is ahead in both line-ups at both weights
+(0.3 the more), and `support` is level at 1 and behind at 2.
+
 ## Verdict
 None yet.

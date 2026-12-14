@@ -1,0 +1,186 @@
+# 2026-12-14T03:58:45+00:00  ed882f9  192 threads
+== --x support=1  ai+x,ai,ai  6000 games  
+1500 games, 58 s, mean length 69 player-turns, 157987 battle line-ups estimated
+  ai+x     wins  31.8%   put out  68.2% (at player-turn 54 on average), first out  33.5%
+  ai       wins  32.5%   put out  67.5% (at player-turn 54 on average), first out  35.1%
+  ai       wins  34.0%   put out  66.0% (at player-turn 56 on average), first out  31.5%
+  so far: 1500 games, the lone +x seat 31.8 1.21 (share, +- error)
+1500 games, 80 s, mean length 68 player-turns, 151259 battle line-ups estimated
+  ai+x     wins  33.0%   put out  67.0% (at player-turn 54 on average), first out  34.9%
+  ai       wins  32.5%   put out  67.5% (at player-turn 55 on average), first out  33.3%
+  ai       wins  32.9%   put out  67.1% (at player-turn 54 on average), first out  31.9%
+  so far: 3000 games, the lone +x seat 32.4 0.86 (share, +- error)
+1500 games, 62 s, mean length 69 player-turns, 157885 battle line-ups estimated
+  ai+x     wins  31.5%   put out  68.5% (at player-turn 55 on average), first out  34.2%
+  ai       wins  33.4%   put out  66.5% (at player-turn 56 on average), first out  31.8%
+  ai       wins  33.2%   put out  66.8% (at player-turn 54 on average), first out  34.0%
+  so far: 4500 games, the lone +x seat 32.1 0.70 (share, +- error)
+1500 games, 57 s, mean length 70 player-turns, 161018 battle line-ups estimated
+  ai+x     wins  30.1%   put out  69.9% (at player-turn 56 on average), first out  34.1%
+  ai       wins  33.5%   put out  66.5% (at player-turn 54 on average), first out  34.5%
+  ai       wins  33.9%   put out  66.1% (at player-turn 55 on average), first out  31.5%
+  so far: 6000 games, the lone +x seat 31.6 0.61 (share, +- error)
+== --x support=1  ai+x,ai+x,ai  6000 games  
+1500 games, 44 s, mean length 68 player-turns, 156335 battle line-ups estimated
+  ai+x     wins  30.9%   put out  69.1% (at player-turn 55 on average), first out  33.2%
+  ai+x     wins  30.7%   put out  69.3% (at player-turn 54 on average), first out  35.5%
+  ai       wins  35.8%   put out  64.2% (at player-turn 55 on average), first out  31.3%
+  so far: 1500 games, the lone plain seat 35.8 1.21 (share, +- error)
+1500 games, 38 s, mean length 68 player-turns, 155683 battle line-ups estimated
+  ai+x     wins  33.5%   put out  66.5% (at player-turn 54 on average), first out  32.3%
+  ai+x     wins  33.3%   put out  66.7% (at player-turn 54 on average), first out  32.8%
+  ai       wins  31.1%   put out  68.9% (at player-turn 54 on average), first out  34.9%
+  so far: 3000 games, the lone plain seat 33.5 0.86 (share, +- error)
+1500 games, 36 s, mean length 66 player-turns, 151014 battle line-ups estimated
+  ai+x     wins  31.9%   put out  68.1% (at player-turn 53 on average), first out  34.0%
+  ai+x     wins  32.1%   put out  67.9% (at player-turn 54 on average), first out  34.1%
+  ai       wins  34.2%   put out  65.8% (at player-turn 53 on average), first out  31.9%
+  so far: 4500 games, the lone plain seat 33.7 0.70 (share, +- error)
+1500 games, 37 s, mean length 67 player-turns, 151864 battle line-ups estimated
+  ai+x     wins  31.8%   put out  68.2% (at player-turn 54 on average), first out  33.4%
+  ai+x     wins  33.2%   put out  66.8% (at player-turn 53 on average), first out  33.7%
+  ai       wins  33.7%   put out  66.3% (at player-turn 54 on average), first out  32.9%
+  so far: 6000 games, the lone plain seat 33.7 0.61 (share, +- error)
+# 2026-12-14T04:05:39+00:00  efa5d14  192 threads
+== --x support=2  ai+x,ai,ai  6000 games  
+1500 games, 34 s, mean length 67 player-turns, 151040 battle line-ups estimated
+  ai+x     wins  29.1%   put out  70.9% (at player-turn 52 on average), first out  36.3%
+  ai       wins  32.7%   put out  67.3% (at player-turn 55 on average), first out  31.8%
+  ai       wins  36.1%   put out  63.9% (at player-turn 53 on average), first out  31.9%
+  so far: 1500 games, the lone +x seat 29.1 1.21 (share, +- error)
+1500 games, 39 s, mean length 67 player-turns, 150596 battle line-ups estimated
+  ai+x     wins  29.9%   put out  70.1% (at player-turn 53 on average), first out  34.9%
+  ai       wins  35.3%   put out  64.7% (at player-turn 53 on average), first out  32.7%
+  ai       wins  32.7%   put out  67.3% (at player-turn 55 on average), first out  32.4%
+  so far: 3000 games, the lone +x seat 29.5 0.86 (share, +- error)
+  stopped early: behind
+  the second line-up is not played
+# 2026-12-14T04:06:53+00:00  efa5d14  192 threads
+== --x ground=0.3  ai+x,ai,ai  6000 games  
+1500 games, 39 s, mean length 67 player-turns, 151258 battle line-ups estimated
+  ai+x     wins  35.5%   put out  64.5% (at player-turn 53 on average), first out  33.5%
+  ai       wins  33.6%   put out  66.4% (at player-turn 53 on average), first out  33.5%
+  ai       wins  29.1%   put out  70.9% (at player-turn 54 on average), first out  33.0%
+  so far: 1500 games, the lone +x seat 35.5 1.21 (share, +- error)
+1500 games, 43 s, mean length 68 player-turns, 155597 battle line-ups estimated
+  ai+x     wins  38.0%   put out  62.0% (at player-turn 53 on average), first out  32.1%
+  ai       wins  30.5%   put out  69.5% (at player-turn 56 on average), first out  31.9%
+  ai       wins  29.2%   put out  70.8% (at player-turn 54 on average), first out  36.0%
+  so far: 3000 games, the lone +x seat 36.8 0.86 (share, +- error)
+1500 games, 39 s, mean length 69 player-turns, 156714 battle line-ups estimated
+  ai+x     wins  37.2%   put out  62.8% (at player-turn 54 on average), first out  33.6%
+  ai       wins  30.6%   put out  69.4% (at player-turn 55 on average), first out  33.3%
+  ai       wins  30.7%   put out  69.3% (at player-turn 55 on average), first out  33.1%
+  so far: 4500 games, the lone +x seat 36.9 0.70 (share, +- error)
+1500 games, 35 s, mean length 69 player-turns, 158840 battle line-ups estimated
+  ai+x     wins  39.5%   put out  60.5% (at player-turn 56 on average), first out  29.0%
+  ai       wins  30.1%   put out  69.9% (at player-turn 55 on average), first out  35.2%
+  ai       wins  28.0%   put out  72.0% (at player-turn 54 on average), first out  35.8%
+  so far: 6000 games, the lone +x seat 37.5 0.61 (share, +- error)
+== --x ground=0.3  ai+x,ai+x,ai  6000 games  
+1500 games, 45 s, mean length 68 player-turns, 164072 battle line-ups estimated
+  ai+x     wins  34.5%   put out  65.5% (at player-turn 53 on average), first out  33.0%
+  ai+x     wins  35.1%   put out  64.9% (at player-turn 54 on average), first out  30.9%
+  ai       wins  28.6%   put out  71.4% (at player-turn 55 on average), first out  36.1%
+  so far: 1500 games, the lone plain seat 28.6 1.21 (share, +- error)
+1500 games, 42 s, mean length 68 player-turns, 159603 battle line-ups estimated
+  ai+x     wins  34.8%   put out  65.2% (at player-turn 54 on average), first out  32.7%
+  ai+x     wins  37.0%   put out  63.0% (at player-turn 54 on average), first out  32.2%
+  ai       wins  26.3%   put out  73.7% (at player-turn 55 on average), first out  35.1%
+  so far: 3000 games, the lone plain seat 27.4 0.86 (share, +- error)
+1500 games, 40 s, mean length 68 player-turns, 160923 battle line-ups estimated
+  ai+x     wins  35.8%   put out  64.2% (at player-turn 53 on average), first out  32.6%
+  ai+x     wins  36.8%   put out  63.2% (at player-turn 55 on average), first out  31.2%
+  ai       wins  25.7%   put out  74.3% (at player-turn 56 on average), first out  36.2%
+  so far: 4500 games, the lone plain seat 26.9 0.70 (share, +- error)
+1500 games, 43 s, mean length 70 player-turns, 167813 battle line-ups estimated
+  ai+x     wins  36.3%   put out  63.7% (at player-turn 57 on average), first out  29.8%
+  ai+x     wins  33.1%   put out  66.9% (at player-turn 55 on average), first out  34.8%
+  ai       wins  28.7%   put out  71.3% (at player-turn 55 on average), first out  35.4%
+  so far: 6000 games, the lone plain seat 27.3 0.61 (share, +- error)
+# 2026-12-14T04:12:20+00:00  efa5d14  192 threads
+== --x ground=0.6  ai+x,ai,ai  6000 games  
+1500 games, 44 s, mean length 68 player-turns, 153396 battle line-ups estimated
+  ai+x     wins  35.3%   put out  64.7% (at player-turn 53 on average), first out  33.9%
+  ai       wins  30.9%   put out  69.1% (at player-turn 55 on average), first out  34.0%
+  ai       wins  31.7%   put out  68.3% (at player-turn 54 on average), first out  32.1%
+  so far: 1500 games, the lone +x seat 35.3 1.21 (share, +- error)
+1500 games, 50 s, mean length 69 player-turns, 160123 battle line-ups estimated
+  ai+x     wins  36.6%   put out  63.4% (at player-turn 55 on average), first out  32.2%
+  ai       wins  30.1%   put out  69.9% (at player-turn 57 on average), first out  31.9%
+  ai       wins  30.9%   put out  69.1% (at player-turn 54 on average), first out  35.9%
+  so far: 3000 games, the lone +x seat 36.0 0.86 (share, +- error)
+1500 games, 36 s, mean length 69 player-turns, 158831 battle line-ups estimated
+  ai+x     wins  35.4%   put out  64.6% (at player-turn 54 on average), first out  34.3%
+  ai       wins  28.5%   put out  71.5% (at player-turn 56 on average), first out  34.1%
+  ai       wins  33.9%   put out  66.1% (at player-turn 56 on average), first out  31.7%
+  so far: 4500 games, the lone +x seat 35.8 0.70 (share, +- error)
+1500 games, 40 s, mean length 70 player-turns, 158032 battle line-ups estimated
+  ai+x     wins  35.5%   put out  64.5% (at player-turn 55 on average), first out  31.4%
+  ai       wins  33.0%   put out  67.0% (at player-turn 56 on average), first out  33.9%
+  ai       wins  29.3%   put out  70.7% (at player-turn 56 on average), first out  34.7%
+  so far: 6000 games, the lone +x seat 35.7 0.61 (share, +- error)
+== --x ground=0.6  ai+x,ai+x,ai  6000 games  
+1500 games, 39 s, mean length 69 player-turns, 156269 battle line-ups estimated
+  ai+x     wins  35.4%   put out  64.6% (at player-turn 55 on average), first out  32.8%
+  ai+x     wins  33.1%   put out  66.9% (at player-turn 55 on average), first out  33.4%
+  ai       wins  29.5%   put out  70.5% (at player-turn 56 on average), first out  33.8%
+  so far: 1500 games, the lone plain seat 29.5 1.21 (share, +- error)
+1500 games, 47 s, mean length 70 player-turns, 161154 battle line-ups estimated
+  ai+x     wins  35.3%   put out  64.7% (at player-turn 56 on average), first out  32.5%
+  ai+x     wins  33.3%   put out  66.7% (at player-turn 55 on average), first out  32.7%
+  ai       wins  29.6%   put out  70.4% (at player-turn 56 on average), first out  34.8%
+  so far: 3000 games, the lone plain seat 29.6 0.86 (share, +- error)
+1500 games, 45 s, mean length 70 player-turns, 166131 battle line-ups estimated
+  ai+x     wins  35.1%   put out  64.9% (at player-turn 53 on average), first out  35.1%
+  ai+x     wins  33.5%   put out  66.5% (at player-turn 59 on average), first out  29.5%
+  ai       wins  29.1%   put out  70.9% (at player-turn 57 on average), first out  35.3%
+  so far: 4500 games, the lone plain seat 29.4 0.70 (share, +- error)
+1500 games, 34 s, mean length 71 player-turns, 162247 battle line-ups estimated
+  ai+x     wins  36.4%   put out  63.6% (at player-turn 56 on average), first out  31.5%
+  ai+x     wins  34.0%   put out  66.0% (at player-turn 55 on average), first out  33.0%
+  ai       wins  28.1%   put out  71.9% (at player-turn 57 on average), first out  35.5%
+  so far: 6000 games, the lone plain seat 29.1 0.61 (share, +- error)
+# 2026-12-14T04:17:56+00:00  efa5d14  192 threads
+== --x ground=0.3,support=1  ai+x,ai,ai  6000 games  
+1500 games, 39 s, mean length 68 player-turns, 155840 battle line-ups estimated
+  ai+x     wins  35.7%   put out  64.3% (at player-turn 53 on average), first out  34.5%
+  ai       wins  30.4%   put out  69.6% (at player-turn 54 on average), first out  35.3%
+  ai       wins  31.6%   put out  68.4% (at player-turn 56 on average), first out  30.1%
+  so far: 1500 games, the lone +x seat 35.7 1.21 (share, +- error)
+1500 games, 45 s, mean length 68 player-turns, 157767 battle line-ups estimated
+  ai+x     wins  36.1%   put out  63.9% (at player-turn 54 on average), first out  32.2%
+  ai       wins  30.6%   put out  69.4% (at player-turn 55 on average), first out  33.3%
+  ai       wins  31.4%   put out  68.6% (at player-turn 54 on average), first out  34.5%
+  so far: 3000 games, the lone +x seat 35.9 0.86 (share, +- error)
+1500 games, 47 s, mean length 68 player-turns, 155767 battle line-ups estimated
+  ai+x     wins  36.7%   put out  63.3% (at player-turn 52 on average), first out  34.3%
+  ai       wins  29.5%   put out  70.5% (at player-turn 55 on average), first out  32.5%
+  ai       wins  32.3%   put out  67.7% (at player-turn 55 on average), first out  33.1%
+  so far: 4500 games, the lone +x seat 36.2 0.70 (share, +- error)
+1500 games, 45 s, mean length 68 player-turns, 155549 battle line-ups estimated
+  ai+x     wins  36.5%   put out  63.5% (at player-turn 53 on average), first out  33.1%
+  ai       wins  30.2%   put out  69.8% (at player-turn 54 on average), first out  34.3%
+  ai       wins  31.3%   put out  68.7% (at player-turn 55 on average), first out  32.7%
+  so far: 6000 games, the lone +x seat 36.2 0.61 (share, +- error)
+== --x ground=0.3,support=1  ai+x,ai+x,ai  6000 games  
+1500 games, 41 s, mean length 67 player-turns, 155602 battle line-ups estimated
+  ai+x     wins  33.7%   put out  66.3% (at player-turn 53 on average), first out  31.9%
+  ai+x     wins  34.3%   put out  65.7% (at player-turn 55 on average), first out  32.1%
+  ai       wins  30.3%   put out  69.7% (at player-turn 54 on average), first out  35.9%
+  so far: 1500 games, the lone plain seat 30.3 1.21 (share, +- error)
+1500 games, 42 s, mean length 67 player-turns, 158936 battle line-ups estimated
+  ai+x     wins  33.9%   put out  66.1% (at player-turn 54 on average), first out  32.9%
+  ai+x     wins  33.8%   put out  66.2% (at player-turn 54 on average), first out  33.7%
+  ai       wins  30.1%   put out  69.9% (at player-turn 53 on average), first out  33.4%
+  so far: 3000 games, the lone plain seat 30.2 0.86 (share, +- error)
+1500 games, 38 s, mean length 66 player-turns, 154763 battle line-ups estimated
+  ai+x     wins  34.0%   put out  66.0% (at player-turn 53 on average), first out  34.0%
+  ai+x     wins  34.9%   put out  65.1% (at player-turn 53 on average), first out  31.7%
+  ai       wins  28.6%   put out  71.4% (at player-turn 54 on average), first out  34.3%
+  so far: 4500 games, the lone plain seat 29.7 0.70 (share, +- error)
+1500 games, 40 s, mean length 67 player-turns, 156666 battle line-ups estimated
+  ai+x     wins  35.0%   put out  65.0% (at player-turn 54 on average), first out  32.3%
+  ai+x     wins  33.6%   put out  66.4% (at player-turn 53 on average), first out  34.6%
+  ai       wins  29.7%   put out  70.3% (at player-turn 56 on average), first out  33.1%
+  so far: 6000 games, the lone plain seat 29.7 0.61 (share, +- error)
