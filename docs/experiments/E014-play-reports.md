@@ -285,6 +285,19 @@ file's own check rows, and gives the refit the 0.9198 the fit printed):
 The shipped model is 0.043 worse in log-loss and 1.1 points in accuracy: more
 than the 0.01 the queue names.
 
+**The refit in whole games** (`battle_model=1` as +x; build 40b59bb;
+`results/E014-refit.log`, 6,000 games a line-up, +- 0.6 a seat;
+`results/E014-refit-model.log`, stopped by `tools/trial.sh` as behind after
+15,000 of 20,000 games, +- 0.38, the second line-up not played):
+
+| Base player | Lone +x | Two plain | Pair of +x | Lone plain |
+|---|---|---|---|---|
+| `ai+r+h` (the refit inside the rollouts) | 32.6 | 31.8 / 33.0 | 32.8 / 32.9 | 31.9 |
+| `model+r` (the refit in every estimate) | 31.0 | 33.0 / 33.6 | not played | |
+
+On the real player every seat is within one standard error of an even 32.5.
+On the quick player the lone +x seat is 1.5 under it, four standard errors.
+
 **G. The Angel rule with reach over two turns** (`results/E014-reach2-angel.log`;
 build 566d0b9, 6,000 games a line-up, +- 0.6 a seat):
 
