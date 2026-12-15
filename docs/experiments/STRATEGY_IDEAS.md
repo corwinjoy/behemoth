@@ -163,3 +163,9 @@ defender, from the other side.
 12 and 3 are built as trial settings, off: **`feeds`** (the risk to a legion counts what its
 taker would muster there) and **`split_waits`** (a seven stays whole while no roll from its
 land musters anything as good as the five left would hold); queued as E017.
+
+**Found while building 15:** the planner's value of an attack had the points but not the
+hundreds they carry the score past (an Angel and a point of Titan power; only the flee rule
+counted them). **Trial settings `attack_line`** (the planner credits an attack with them, by a
+share of `line`) **and `line400`** (the fourth hundred counts more, there and in the flee
+rule), off; laptop trials running.

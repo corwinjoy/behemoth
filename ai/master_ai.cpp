@@ -530,6 +530,11 @@ MoveRecord MasterAi::fight_gain(const GameState& s) {
     return {-gains[1].gain, gains[1].error};
 }
 
+// The hundreds a score passes on gaining `points`; the fourth (the Titan's teleport) counts `fourth` more.
+static double hundreds(int score, int points, double fourth) {
+    return (score + points) / 100 - score / 100 + fourth * (score < 400 && score + points >= 400);
+}
+
 bool MasterAi::should_flee(const GameState& s) {
     const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
     const BattleEstimate e = (*estimator_)(setup);
@@ -537,7 +542,7 @@ bool MasterAi::should_flee(const GameState& s) {
     // a flee that keeps the attacker short of the next hundred is worth more than one that does not.
     const auto lines = [&](int legion, int points) {
         const int score = s.players[s.legions[legion].owner].score;
-        return config_.line * ((score + points) / 100 - score / 100);
+        return config_.line * hundreds(score, points, config_.line400);
     };
     const int mine = legion_value(s, s.defender), theirs = legion_value(s, s.attacker);
     const double dent = config_.enemy_loss * (1 + config_.titan_dent * (s.legions[s.attacker].count(C::Titan) > 0));
@@ -941,6 +946,10 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0);
         } else {
             // The attack as it would go against the defender as `w` has it.
+            // attack_line (STRATEGY_IDEAS 13, 15): the hundreds the attack's points carry the score past.
+            const auto lines = [&](double points) {
+                return config_.attack_line * config_.line * hundreds(s.players[l.owner].score, static_cast<int>(points), config_.line400);
+            };
             const auto attack_value = [&](const GameState& w) {
                 double value;
                 const Legion& d = w.legions[foe];
@@ -950,6 +959,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 if (flees) {
                     const double r = risk(l, mine, mine, a.land);
                     value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0);
+                    value += lines(theirs / 2);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
@@ -960,7 +970,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
-                    value += e.attacker_wins * (recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0));
+                    value += e.attacker_wins * (recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0) + lines(theirs));
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;
