@@ -53,3 +53,10 @@
 12-15 19:35  generation 9: promoted
 12-15 19:44    the new best against the built-in judge: lone trial seat 32.7 (the two others 32.6 / 32.0); lone other seat 30.1 (the two trial 33.0 / 34.5); margin +2.6, 4000 games a line-up
 12-15 19:44  # stopped after 7.4 hours and 10 generations; best: /home/corwin.joy/src/behemoth/train/data/loop/B/g9.net
+12-15 19:44  # B: 8.0 hours from now, build 6517a68, generation 10, best /home/corwin.joy/src/behemoth/train/data/loop/B/g9.net
+12-15 19:51    A-g4.net against the best here: lone trial seat 31.4 (the two others 33.9 / 31.8); lone other seat 32.8 (the two trial 32.1 / 31.8); margin -1.4, 3000 games a line-up
+12-15 20:19  generation 10: 29683 games recorded with g9.net
+12-15 20:21    fit extras-lam to 1771764 positions: held-out log-loss 0.8183
+12-15 20:28    the candidate against the best: lone trial seat 32.0 (the two others 33.4 / 31.8); lone other seat 30.1 (the two trial 32.8 / 34.0); margin +1.9, 3000 games a line-up
+12-15 20:28  generation 10: promoted
+12-15 20:37    the new best against the built-in judge: lone trial seat 32.5 (the two others 32.3 / 32.1); lone other seat 31.1 (the two trial 33.0 / 33.5); margin +1.4, 4000 games a line-up
