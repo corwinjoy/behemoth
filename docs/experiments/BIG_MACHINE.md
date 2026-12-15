@@ -119,7 +119,7 @@ that block's result files and write-up, and pulls with `git pull --rebase`
 before every push. Pull and rebuild first: the opening has changed (the
 Titan takes the Centaurs from Towers 100, 300 and 500).
 
-### E019 — the territory count corrected — the first machine
+### E019 — the territory count corrected — the first machine, running (15 December)
 
 `ground` (on, 0.6) was found to count the musters in every land a roll
 passes through, not where the move can end. `ground_ends=1` counts it as
@@ -144,7 +144,7 @@ done | tee -a docs/experiments/results/E019-bench.log
 
 One table of each in a new `docs/experiments/E019-ground-ends.md`.
 
-### E020 — the Titan's pair by Tower, four players — the second machine
+### E020 — the Titan's pair by Tower, four players — the second machine, running (15 December)
 
 E018's table again for four players, to see whether the three-player
 result holds: the Centaurs ahead from Towers 100, 300 and 500 (where a
@@ -162,6 +162,20 @@ difference, in standard errors, per seed), with one more pair of rows:
 Towers 100, 300 and 500 pooled, and 200, 400 and 600 pooled. In a new
 `docs/experiments/E020-opening-4p.md`. (A `+o` seat draws its own
 opening, so the new policy does not touch these games.)
+
+### Next, for whichever machine is free first: `mobility` (STRATEGY_IDEAS 29)
+
+Needs a pull and rebuild. A land is worth a little for each land a legion
+could go on to from it. The laptop is trying weights for the planner
+alone; if it has written a weight here by the time a machine is free, use
+that one, otherwise these:
+
+```
+tools/trial.sh E021-mobility "mobility=2" 6000 ai+r+h
+tools/trial.sh E021-mobility "mobility=5" 6000 ai+r+h
+```
+
+One table in a new `docs/experiments/E021-mobility.md`.
 
 ## When something is unclear
 

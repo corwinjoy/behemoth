@@ -353,3 +353,6 @@ scores; `decisive` and `hunt` are the second half.
 **Seen again:** defend in native land, and leave a Tower only for a very good reason (22, and
 the Tower 200 report); come at the Mountains from the Plains, where one legion cannot shut the
 way (6, from the other side).
+
+**Idea 29 built: `mobility`** (off): a land is worth this much for each land a legion could go
+on to from it, averaged over the six rolls. Laptop trials running; queued as E021.

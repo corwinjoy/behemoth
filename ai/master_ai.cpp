@@ -891,7 +891,17 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     // it; my own legions in the way and the enemy's moves before then are not looked at.
     const auto ground = [&](int legion, int land, bool taller) {
         const Legion& l = s.legions[legion];
-        if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return 0.0;
+        // mobility (STRATEGY_IDEAS 29): the lands the legion could go to from there, a roll's average.
+        double ways = 0;
+        if (config_.mobility > 0) {
+            for (int roll = 1; roll <= 6; ++roll) {
+                LandMask ends, fights;
+                normal_moves(land, roll, foes, ends, fights);
+                ways += static_cast<double>((ends | fights).count());
+            }
+            ways *= config_.mobility / 6;
+        }
+        if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
         const LandMask* in = entered(land);
         double sum = 0;
         for (int roll = 0; roll < 6; ++roll) {
@@ -905,7 +915,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             }
             sum += best;
         }
-        return config_.ground * sum / 6;
+        return config_.ground * sum / 6 + ways;
     };
     struct Scored {
         double value;
