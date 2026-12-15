@@ -114,7 +114,7 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-### E012 — the mined positions labelled for the benchmark — first
+### E012 — the mined positions labelled for the benchmark — done (15 December): all 90 through, 48 labelled
 
 Everything queued before 15 December (E014 F, E015, E016) has run and is
 written up; all of it was level or behind. What is left is the benchmark
@@ -161,6 +161,7 @@ hold.
 tools/trial.sh E017-feeds "feeds=1" 6000 ai+r+h
 tools/trial.sh E017-feeds "feeds=2" 6000 ai+r+h
 tools/trial.sh E017-split-waits "split_waits=1" 6000 ai+r+h
+tools/trial.sh E017-attack-line "attack_line=1" 6000 ai+r+h
 ```
 
 Results in a new `docs/experiments/E017-guide-rules-2.md`: one table, as E016.
