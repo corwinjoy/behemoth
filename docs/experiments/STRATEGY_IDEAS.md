@@ -372,3 +372,9 @@ was left uncommitted and is in now. E019 was played with the four-Tower form, ev
 alike. And the laptop's planner-alone figures for `ground_ends` (35.1) and `mobility` (36.2,
 35.5, 35.4) were set against a 33.7 measured before the opening changed, so those are not the
 same games: the baseline is being played again.
+
+**Laptop, planner alone (2,000 games, the lone +x seat; the same games unchanged give 32.8
+with either opening):** `risk_model=1` 26.9, `risk_model=0.5` 30.9 - behind; `bait=1` 32.4,
+level; `bait=3` 28.0, behind. Against the right baseline the earlier figures are
+`ground_ends=1` 35.1 and `mobility` 36.2 / 35.5 / 35.4 at 1 / 2 / 5: each two to three points
+ahead. E024 has the real player's word on `risk_model` and `bait`.
