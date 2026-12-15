@@ -133,6 +133,33 @@ the planner's by a wide gap, which may favour `joint=0` as a baseline.
 `stop_doubt=2` changing no turn on top of whole turns was not looked
 into.
 
+### The 90 positions labelled, and the benchmark scored (15 December)
+
+Build 90e6b56 (tests pass; lone-Titan check Red 0.0%, Blue 99.0%).
+`tools/label.py 1000` over the 74 positions the laptop had not been through
+(`results/E012-label.log`; run as four at once on disjoint files, through
+`python3` since the script is not executable; just under two hours). With the
+laptop's 16, of the 90:
+
+| Outcome | Positions |
+|---|---|
+| A label (43 `# want:`, 5 `# avoid:`) | 48 |
+| No one legion carries the gap | 31 |
+| The two noted turns are level now | 11 |
+
+The labelled positions of all four sets scored (`results/E012-bench.log`;
+`tools/bench.py 32 --player ai+r+x`, 59 positions, 32 samples each; the share
+of sampled turns that are right):
+
+| `--x` | Score |
+|---|---|
+| `doubt=1` (the standard player) | 65% |
+| `decisive=1,policy_decisive=0,hunt=0.5` | 66% |
+| `decisive=1,hunt=0.5` | 68% |
+| `horizon=6` | 64% |
+
+`bench.py` prints no error; the four are within 4 points of one another.
+
 ## Verified and labelled (13 December)
 The big machine played both turns of each find out again, 3,000 games a
 side ([results/E012-verify-planner.log](results/E012-verify-planner.log)):

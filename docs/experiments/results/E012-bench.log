@@ -1,0 +1,8 @@
+== doubt=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x doubt=1
+== decisive=1,policy_decisive=0,hunt=0.5
+  66%  of 59 positions, 32 samples each, ai+r+x --x decisive=1,policy_decisive=0,hunt=0.5
+== decisive=1,hunt=0.5
+  68%  of 59 positions, 32 samples each, ai+r+x --x decisive=1,hunt=0.5
+== horizon=6
+  64%  of 59 positions, 32 samples each, ai+r+x --x horizon=6
