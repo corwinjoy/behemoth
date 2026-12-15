@@ -158,6 +158,26 @@ tools/trial.sh E026-weights "mobility=3" 6000 ai+r+h
 One table, with the standard errors against 32.5 and 33.3 as E022 has
 them, in a new `docs/experiments/E026-weights.md`.
 
+### E027 — the self-play loop, overnight (both machines, branch `selfplay`)
+
+Read `docs/experiments/E027-selfplay-loop.md`. This is on a branch, and the loop itself commits
+and pushes its log and networks to that branch; nothing else is to be committed there.
+
+```
+git fetch origin && git checkout selfplay && git pull
+cmake --build --preset release && ctest --preset release
+train/.venv/bin/python -c "import torch, numpy"     # if this fails: python3 -m venv train/.venv && train/.venv/bin/pip install torch numpy
+tmux new -d -s loop 'tools/selfplay_loop.py --name A --hours 8'      # the second machine: --name B
+```
+
+It needs the whole machine: let a running block finish (or stop it and say so in its
+write-up) first. It writes `docs/experiments/results/E027-loop-A.log` as it goes and stops by
+itself. If it dies, the same command goes on from the last finished generation (give it the
+hours that are left). When it has stopped: add a "Big run" section to the E027 file with the
+log's figures as a table (generation, games recorded, held-out log-loss, margin against the
+best, promoted or not, margin against the built-in judge), the build, and anything that went
+wrong; go back to `main` afterwards (`git checkout main`).
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

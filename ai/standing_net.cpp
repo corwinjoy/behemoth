@@ -7,6 +7,8 @@
 #include <stdexcept>
 #include <vector>
 
+#include "ai/battle_model.h"
+
 namespace bh {
 namespace {
 
@@ -47,6 +49,7 @@ void affine_t(const float* wt, const float* bias, int rows, int cols, const floa
 // matrices that are run transposed.
 struct NetWeights {
     int layers = kNetLayers;
+    int inputs = kNetLegionInputs, edges = 4;  // + kNetExtras and 6 in a network fitted with --extras
     const float *w1 = kNetW1, *b1 = kNetB1, *w2 = kNetW2, *b2 = kNetB2, *wq = kNetWq, *wk = kNetWk, *wv = kNetWv,
                 *wo = kNetWo, *bo = kNetBo, *edge = kNetEdge, *wa = kNetWa, *ba = kNetBa, *wb = kNetWb, *bb = kNetBb,
                 *w3 = kNetW3, *b3 = kNetB3, *w4 = kNetW4;
@@ -81,14 +84,16 @@ const NetWeights* load_net_weights(const std::string& path) {
     std::FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) throw std::runtime_error("cannot open " + path);
     std::int32_t head[8];
-    const bool ok = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455431 && head[2] == kNetLegionInputs &&
+    const bool extras = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455432;  // "NET2": with --extras
+    const bool ok = (extras || head[0] == 0x4e455431) && head[2] == kNetLegionInputs + (extras ? kNetExtras : 0) &&
                     head[3] == kNetHidden && head[4] == D && head[5] == kNetHeads && head[6] == kNetFeed && head[7] == kNetPlayerInputs;
     static std::deque<NetWeights> kept;  // for the life of the program; a deque never moves its elements
     NetWeights* w = &kept.emplace_back();
     w->layers = head[1];
+    if (extras) w->inputs += kNetExtras, w->edges = 6;
     const std::size_t L = static_cast<std::size_t>(w->layers), sizes[] = {
-        std::size_t{kNetLegionInputs} * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
-        L * D * D, L * D * D, L * D * D, L * D * D, L * D, L * kNetHeads * 4, L * kNetFeed * D, L * kNetFeed,
+        static_cast<std::size_t>(w->inputs) * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
+        L * D * D, L * D * D, L * D * D, L * D * D, L * D, L * kNetHeads * static_cast<std::size_t>(w->edges), L * kNetFeed * D, L * kNetFeed,
         L * D * kNetFeed, L * D, std::size_t{kNetHidden} * (2 * D + kNetPlayerInputs), kNetHidden, kNetHidden, 1};
     std::size_t total = 0;
     for (std::size_t n : sizes) total += n;
@@ -105,7 +110,7 @@ const NetWeights* load_net_weights(const std::string& path) {
     return w;
 }
 
-void read_position(const GameState& s, NetPosition& out) {
+void read_position(const GameState& s, NetPosition& out, bool extras) {
     PositionRow& p = out.row;
     p = {};
     p.turn = s.turn;
@@ -115,11 +120,13 @@ void read_position(const GameState& s, NetPosition& out) {
         if (s.players[i].alive) p.alive = static_cast<std::uint8_t>(p.alive | (1u << i));
         p.score[i] = static_cast<std::uint16_t>(std::min(s.players[i].score, 65535));
     }
-    int land[kMaxLegions];
+    int land[kMaxLegions], index[kMaxLegions], at = -1;
     LandMask held[kMaxPlayers];
     for (const Legion& l : s.legions) {
+        ++at;
         if (l.owner < 0) continue;
         LegionRow& r = out.legions[p.legions] = {};
+        index[p.legions] = at;
         land[p.legions++] = l.land;
         held[l.owner].set(l.land);
         r.owner = static_cast<std::uint8_t>(l.owner);
@@ -133,21 +140,48 @@ void read_position(const GameState& s, NetPosition& out) {
     }
     const int n = p.legions;
     std::fill(out.reach, out.reach + n * n, std::uint8_t{0});
+    if (extras) std::fill(out.fight, out.fight + n * n, std::uint8_t{0}), std::fill(out.land, out.land + n * kNetExtras, std::uint8_t{0});
     for (int i = 0; i < n; ++i) {
+        std::uint32_t musters_in = 0;  // bit per terrain where legion i could muster
+        if (const Legion& l = s.legions[static_cast<std::size_t>(index[i])]; extras && l.height() < kMaxLegion)
+            for (int t = 0; t < kTerrainCount; ++t)
+                if (muster_options(l.creatures, static_cast<Terrain>(t), s.stock)) musters_in |= 1u << t;
         LandMask foes;
         for (int q = 0; q < s.player_count; ++q)
             if (q != out.legions[i].owner) foes |= held[q];
         for (int roll = 1; roll <= 6; ++roll) {
-            const LandMask hits = legion_moves(land[i], roll, foes, {}).engagements;
+            const Moves moves = legion_moves(land[i], roll, foes, {});
+            const LandMask& hits = moves.engagements;
+            if (extras) {
+                std::uint8_t* x = out.land + i * kNetExtras;
+                x[0] = static_cast<std::uint8_t>(x[0] + (moves.ends | hits).count());
+                bool muster = false, inner = false;
+                for (int a = 0; a < kLandCount; ++a) {
+                    if (!moves.ends[static_cast<std::size_t>(a)]) continue;
+                    const Terrain t = kLands[a].terrain;
+                    muster |= (musters_in >> static_cast<int>(t)) & 1;
+                    inner |= t == Terrain::Mountains || t == Terrain::Tundra;
+                }
+                x[1] = static_cast<std::uint8_t>(x[1] + muster), x[2] = static_cast<std::uint8_t>(x[2] + inner);
+            }
             if (hits.none()) continue;
-            for (int j = 0; j < n; ++j)
-                if (out.legions[j].owner != out.legions[i].owner && hits[static_cast<std::size_t>(land[j])]) ++out.reach[i * n + j];
+            for (int j = 0; j < n; ++j) {
+                if (out.legions[j].owner == out.legions[i].owner || !hits[static_cast<std::size_t>(land[j])]) continue;
+                ++out.reach[i * n + j];
+                if (!extras || out.fight[i * n + j]) continue;
+                // ponytail: one model call (it allocates) per pair in reach, in every judged position; cache by
+                // legion contents if the judge's time matters.
+                int side = 0;
+                while (side < 5 && !((moves.sides[static_cast<std::size_t>(land[j])] >> side) & 1)) ++side;
+                const double wins = model_estimate(battle_setup(s, index[i], index[j], static_cast<EntrySide>(side))).attacker_wins;
+                out.fight[i * n + j] = static_cast<std::uint8_t>(std::clamp(std::lround(wins * 255), 1L, 255L));
+            }
         }
     }
 }
 
 void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint8_t* reach, double out[kMaxPlayers],
-                  const NetWeights* weights) {
+                  const NetWeights* weights, const std::uint8_t* land, const std::uint8_t* fight) {
     const NetWeights& W = weights ? *weights : kBuiltIn;
     const int n = pos.legions;
     static thread_local float h[kMaxLegions][D], q[kMaxLegions][D], k[kMaxLegions][D], v[kMaxLegions][D];
@@ -172,6 +206,8 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         add(2 * kCreatureCount + r.terrain, 1);
         add(2 * kCreatureCount + kTerrainCount, r.titan_power);
         add(2 * kCreatureCount + kTerrainCount + 1, static_cast<float>(height));
+        if (W.inputs > kNetLegionInputs && land)
+            for (int e = 0; e < kNetExtras; ++e) add(kNetLegionInputs + e, static_cast<float>(land[i * kNetExtras + e]) / 6);
         for (float& x : a) x = std::max(x, 0.0f);
         affine_t(W.t2.data(), W.b2, D, kNetHidden, a, h[i]);
         for (float& x : h[i]) x = std::max(x, 0.0f);
@@ -189,13 +225,15 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         for (int i = 0; i < n; ++i) {
             float mixed[D] = {};
             for (int head = 0; head < kNetHeads; ++head) {
-                const float* u = W.edge + (layer * kNetHeads + head) * 4;
+                const float* u = W.edge + (layer * kNetHeads + head) * W.edges;
                 float weight[kMaxLegions], top = -1e30f, total = 0;
                 for (int j = 0; j < n; ++j) {
                     float z = 0;
                     for (int c = head * dh; c < (head + 1) * dh; ++c) z += q[i][c] * k[j][c];
                     z = z * scale + u[0] * static_cast<float>(reach[i * n + j]) / 6 + u[1] * static_cast<float>(reach[j * n + i]) / 6 +
                         (i == j ? u[3] : rows[i].owner == rows[j].owner ? u[2] : 0);
+                    if (W.edges > 4 && fight)
+                        z += u[4] * static_cast<float>(fight[i * n + j]) / 255 + u[5] * static_cast<float>(fight[j * n + i]) / 255;
                     weight[j] = z;
                     top = std::max(top, z);
                 }
@@ -248,9 +286,10 @@ double net_standing(const GameState& s, int me, const NetWeights* weights) {
     if (s.stage == Stage::Over) return s.winner == me ? 1 : 0;
     if (!s.players[me].alive) return 0;
     static thread_local NetPosition pos;
-    read_position(s, pos);
+    const bool extras = weights && weights->inputs > kNetLegionInputs;
+    read_position(s, pos, extras);
     double out[kMaxPlayers];
-    net_standing(pos.row, pos.legions, pos.reach, out, weights);
+    net_standing(pos.row, pos.legions, pos.reach, out, weights, extras ? pos.land : nullptr, extras ? pos.fight : nullptr);
     return out[me];
 }
 

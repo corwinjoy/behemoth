@@ -33,14 +33,23 @@ struct PositionRow {
     std::uint16_t score[kMaxPlayers];
 };
 
+// What a network fitted with --extras reads of a legion beyond its LegionRow, each summed over the
+// six rolls: lands it could go to, rolls that end where it could muster, rolls that end in the
+// Mountains or Tundra.
+inline constexpr int kNetExtras = 3;
+
 // A position as the network sees it. reach[i * legions + j]: how many of the
 // six rolls would let legion i attack legion j where it stands (0 for its own side's).
 struct NetPosition {
     PositionRow row;
     LegionRow legions[kMaxLegions];
     std::uint8_t reach[kMaxLegions * kMaxLegions];
+    // With extras: land[i * kNetExtras + e] as above; fight[i * legions + j]: where reach is not 0,
+    // the battle model's chance (1 to 255) that i wins attacking j.
+    std::uint8_t land[kMaxLegions * kNetExtras];
+    std::uint8_t fight[kMaxLegions * kMaxLegions];
 };
-void read_position(const GameState&, NetPosition& out);
+void read_position(const GameState&, NetPosition& out, bool extras = false);
 
 // A set of the network's weights. nullptr everywhere below: the built-in
 // ones (ai/standing_net_generated.inc).
@@ -53,6 +62,6 @@ const NetWeights* load_net_weights(const std::string& path);
 double net_standing(const GameState&, int player, const NetWeights* = nullptr);
 // The network itself: every player's chance from a recorded position (winner unused).
 void net_standing(const PositionRow&, const LegionRow* legions, const std::uint8_t* reach, double out[kMaxPlayers],
-                  const NetWeights* = nullptr);
+                  const NetWeights* = nullptr, const std::uint8_t* land = nullptr, const std::uint8_t* fight = nullptr);
 
 }  // namespace bh
