@@ -229,3 +229,11 @@ Behemoths, three Lions from Ranger, Griffon, Guardian. That is 14, from a second
 **Idea 14 built: `split_rung`** (off): a seven sheds three of a kind when the four left already
 hold what the three muster and neither half is threatened. (E010 shed any three of a kind, with
 neither condition: 1 point behind.) Queued in E018, two and three players.
+
+**Laptop, `attack_line` and `alone` (15 December): level, and a correction.** Planner alone,
+2,000 games, lone +x seat: `attack_line` 33.6 (1), 33.9 (0.5), 33.7 (with `line400=1`);
+`alone` 33.8 (1), 34.0 (0.5). The same 2,000 games with nothing changed give that seat **33.7**:
+the point over 32.5 was these games' own, not the settings'. Against that baseline every one
+is within 0.3. Full player, 1,000 games: `attack_line=1` 31.0, `alone=1` 30.8 (± 1.5; no
+baseline run). `line400` is dropped; the other two have their big-machine lines in E017.
+A laptop line with one line-up says nothing without the no-change run beside it.
