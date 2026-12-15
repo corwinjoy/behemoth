@@ -387,3 +387,7 @@ ahead. E024 has the real player's word on `risk_model` and `bait`.
 judge chooses the muster by the standing each creature on offer leaves (1), and may decline
 all of them (2). Planner alone, every seat judging by the E027 network B-g12, 1,500 games, the
 lone +x seat: 31.5 unchanged, 34.9 at 1, 32.9 at 2 (+- 1.2). Queued as E029.
+
+**Ideas 3, 17 and 18 built: `split_judge`** (off; branch `selfplay`): the rule's split of a seven
+is one candidate and holding it together the other, compared by the lookahead's rollouts; the
+split stands unless holding is better by the usual margin. Queued with E029.

@@ -89,6 +89,10 @@ struct MasterAiConfig {
     // one leaves (the player itself only, not the players its rollouts imagine). 1: which creature;
     // 2: also whether to muster at all (none, where every one on offer lowers the standing).
     double muster_judge = 0;
+    // On trial (STRATEGY_IDEAS 3, 17, 18), off: the split the rule chooses is made only if holding
+    // the seven together is not surely better by the lookahead's rollouts (the rule's split is the
+    // planner's choice there; the player itself only).
+    double split_judge = 0;
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left

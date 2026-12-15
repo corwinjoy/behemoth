@@ -237,7 +237,11 @@ planner alone, 1,500 games: the lone +x seat 31.5 unchanged, 34.9 at 1, 32.9 at 
 N=docs/experiments/results/E027-nets/B-g12.net
 tools/trial.sh E029-muster-1 "muster_judge=1" 6000 ai+r+h --net-base $N
 tools/trial.sh E029-muster-2 "muster_judge=2" 6000 ai+r+h --net-base $N
+tools/trial.sh E029-split "split_judge=1" 6000 ai+r+h --net-base $N
 ```
+
+`split_judge` (ideas 3, 17, 18): a seven is split as the rule says unless the lookahead's
+rollouts say that holding it together is surely better.
 
 Write-up `docs/experiments/E029-muster-judge.md`; no verdict.
 

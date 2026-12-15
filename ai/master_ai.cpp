@@ -1033,6 +1033,12 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
         if (score > best_score) best_score = score, best = &a;
     }
+    if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
+        std::vector<GameState> afters(2, s);  // split, or done splitting
+        apply(afters[0], *best);
+        apply(afters[1], actions.back());
+        if (best_position(afters, s.mover) == 1) return actions.back();
+    }
     return best ? *best : actions.back();  // DoneSplitting is last
 }
 
