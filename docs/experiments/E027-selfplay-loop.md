@@ -47,3 +47,44 @@ against the built-in judge, and their trend over generations. What would count a
 those margins rising with the generations, and the last above +3 (two standard errors).
 
 No verdict here: the laptop reads the logs.
+
+## Reading of the first night (15 December, laptop)
+
+Logs: `results/E027-loop-A.log` (5 generations in 7.2 hours; its fits took 30 to 50 minutes),
+`results/E027-loop-B.log` (10 generations in 7.4 hours, fits of 2 minutes, then started again:
+generations 10 to 12 so far). Build 92986ed, about 30,000 games a generation.
+
+**The recipe** (generation 0, 410,000 positions of the built-in player's games, margin against
+the built-in judge, 4,000 games a line-up, +- 1.5):
+
+| Recipe | A | B | Both |
+|---|---|---|---|
+| `plain` (E015's refit again) | -3.2 | -0.9 | -2.1 |
+| `extras` | -2.4 | -0.3 | -1.4 |
+| `extras-lam` | +0.3 | +0.7 | +0.5 |
+
+The same order on both machines; neither step is two standard errors by itself. The loop went
+on with `extras-lam` on both.
+
+**The promoted networks against the built-in judge** (4,000 games a line-up, +- 1.5):
+
+| | Generation: margin |
+|---|---|
+| A | 1: +2.5, 2: +5.2, 4: +2.4 |
+| B | 1: +1.5, 3: +3.1, 4: +3.2, 5: +4.2, 8: +1.6, 9: +2.6, 10: +1.4, 11: +5.4, 12: +4.9 |
+
+All twelve are ahead: on average the lone seat with a fitted network has 34.2 and the lone
+seat with the built-in one 31.0, a margin of +3.2. That is the size of what the territory and
+mobility terms gave together (E023).
+
+**It does not climb.** B's generations 1 to 5 average +3.0 and 8 to 12 +3.2; the scatter (1.4
+to 5.4) is what +- 1.5 gives. The gate ("above 0" at +- 1.7) promotes an equal network half
+the time, so "the best" wanders among equals. And the step from generation 0 (+0.5) to the
+later ones (+3) came with four times the positions (410,000 to 1.8 million): whether it is
+the self-play or only the data is not shown.
+
+**Verdict.** The judge with the new inputs and the smoother target, fitted to about 90,000
+games, is worth having: next it is confirmed on other games and with two and four players,
+and made the built-in one. The loop as it stands is not worth more nights: what limits it
+(the network's size, the target, the planner that plays the rollouts) is the next question,
+E028.
