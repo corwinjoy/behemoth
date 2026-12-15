@@ -38,3 +38,10 @@ In standard errors, the lone seats against an even 32.5 and against a third:
 one played (`tools/trial.sh` stopped it). The other five are level with the
 default in both line-ups, and no setting passes. All seven trials use seeds 1 to
 4, so they are not independent of one another.
+
+## Verdict (15 December, laptop)
+
+No change. `points` and `enemy_loss` at 0.8 and `caution=0.9` are behind; 0.35 and 0.65,
+`caution=0.5`, and `mobility` at 3 and 8 are level with the defaults (0.5, 0.5, 0.7, 5). The
+hand weights are where they should be for this judge; the next gains are looked for in the
+judge itself (E027, branch `selfplay`).
