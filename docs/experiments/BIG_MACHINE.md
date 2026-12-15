@@ -165,6 +165,30 @@ tools/trial.sh E017-split-waits "split_waits=1" 6000 ai+r+h
 
 Results in a new `docs/experiments/E017-guide-rules-2.md`: one table, as E016.
 
+### E018 — two ideas from the splitting thread ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 17 and 19) — after E017
+
+Needs a pull and rebuild.
+
+**1. A threatened seven stays whole** (`split_calm`: no split while an
+enemy in reach would beat the five left with this chance):
+
+```
+tools/trial.sh E018-split-calm "split_calm=0.5" 6000 ai+r+h
+tools/trial.sh E018-split-calm "split_calm=0.3" 6000 ai+r+h
+```
+
+**2. The Titan's pair by Tower.** No new play if the opening study's logs
+are still on this machine (the `--opening-log` rows behind
+`docs/opening-study/lookahead_*`): from the rows where the Gargoyles were
+split and the pairs kept (splits 0 and 5 of `kOpeningSplits`), tabulate
+the win share by home Tower and by which pair the Titan took, for 3 and 4
+players. If the logs are gone, record them again the way
+docs/opening-study/README.md says (lookahead player, `+o`, splits 0 and 5
+only if `--o-splits` allows it), 80,000 three-player games. The question:
+is there a Tower where one pair is ahead of the other by more than two
+standard errors? One table in a new `docs/experiments/E018-split-thread.md`,
+with the `split_calm` lines.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

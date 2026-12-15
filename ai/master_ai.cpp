@@ -1026,6 +1026,16 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
+        // split_calm (STRATEGY_IDEAS 17): a seven stays whole while an enemy that would beat the five
+        // left can reach it - seven are for the fight that is coming, or for the attack.
+        if (config_.split_calm > 0) {
+            Reach reach(s);
+            bool threatened = false;
+            for (int i = 0; i < kMaxLegions && !threatened; ++i)
+                if (const Legion& e = s.legions[i]; e.owner >= 0 && e.owner != l.owner)
+                    threatened = reach(i, l.land) > 0 && chance_to_beat(worth(s, e), worth(s, rest), kLands[idx(l.land)].terrain) >= config_.split_calm;
+            if (threatened) continue;
+        }
         // split_waits (STRATEGY_IDEAS 3): a seven stays whole until some roll from where it stands
         // musters, for the five that would be left, something no weaker than the best they hold.
         if (config_.split_waits > 0) {

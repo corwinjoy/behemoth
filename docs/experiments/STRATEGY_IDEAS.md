@@ -176,3 +176,47 @@ attack costs either counts this much more. Laptop trials after `attack_line`'s.
 **Laptop, planner alone** (lone +x seat; even about 32.5): `feeds=1` 32.4 (1,200 games, ± 1.3),
 level; `split_waits=1` 30.2 (1,200 games), under by 1.7 standard errors. The big machine's E017
 decides both with the real player.
+
+## From a BoardGameGeek thread on splitting (2006-07; Wilbur, desJardins, Darnell, Hope and others)
+
+Mostly agrees with what is measured here: split the Gargoyles (E013, the opening study), never
+one of each (the study's seventh split, worst), a seven sheds two and not three (E010), never
+below seven except for a blocker, and two-player games split more freely. What is new:
+
+**17. A seven stays whole when it is about to fight.** "If your Titan or Angel is in a crowd and
+full up to seven, don't split them. If you have good attack possibilities, don't split." "If
+splitting puts the bigger of your split stacks in danger, it's a bad idea." The AI splits every
+seven at once, whatever stands near. **Trial setting `split_calm`** (off): no split while an
+enemy in reach would beat the five left with this chance (0.5). The attacking half ("good attack
+possibilities") is not in it.
+
+**18. Split where both halves can move, not where the seventh was mustered.** The commonest
+mistake named: muster the seventh in the Tundra or Mountains and split there next turn - the
+pair is left in the inner ring to be taken, and on a bad roll neither half musters. Wait until
+the legion has come down (a 1 or a 3), split there, and half the rolls go back in. Stronger
+than `split_waits` (which asks only that some roll musters): trial, the split waits until the
+legion stands where at least two rolls muster for the five and the pair has somewhere to go.
+
+**19. The Titan's pair by Tower.** The opening policy draws which pair goes with the Titan at
+random; the study averaged over Towers. Darnell: the Titan takes the pair that matches the
+land at six o'clock (so a 4 musters a second-rank creature beside the next Tower); Towers 200
+and 500 favour the Gargoyle split more than the others; Wilbur: split the creature of the land
+at ten o'clock. Testable from the study's own logs if they hold the Tower: win share by Tower
+and split. No new play needed.
+
+**20. Two players: a five splits three and two early** (desJardins: Titan, Lion, Centaur,
+Centaur, Gargoyle "and then immediately split 3-2, in a 2-player game"; Woodson: when the
+other player is mostly in another region). E010's split at six was 4 to 6 points behind, in
+three-player games and with no test of distance. Trial: two players only, the nearest enemy
+more than two moves off.
+
+**21. With one other legion left, do not split it** (Wilbur's "very worst case": a 50-50 seven
+split while the Titan's legion is safe and strong). Small; the planner's `alone` is the same
+thought for attacks.
+
+**For the battle AI:** a defender may leave a creature off the board, so that nothing stands
+exposed and the attacker's Angel comes later (desJardins) - with the walkthrough's hanging
+back, the same passive-defender fix.
+
+**Mulligan:** Darnell takes one on any 2 and never on a 4; the measured policy here rolls again
+on 2 and 3, and on 5 (three players) or 4 (more). Measured; left.
