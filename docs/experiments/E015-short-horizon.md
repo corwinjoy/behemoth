@@ -102,3 +102,20 @@ that gave the same means:
 `horizon=6` is level with the shipped 3 on the positions; `horizon=8` is two
 standard errors under it. The worth of the turns made differs from the shipped player's in
 83 and 84 of the 90 positions.
+
+**2. The standing network fitted to today's play** (`results/E015-net.log`;
+commands as queued, binary dba1258). Recorded from `ai+r` self-play: 20,000
+three-player, 6,000 two-player and 6,000 four-player games (643,779 positions
+from 31,079 games). The fit (10 epochs, 11 minutes on the CPU): held-out
+log-loss 0.8293 against 0.9916 knowing nothing. `--check` was not run: the
+shipped network's own data is not on this machine. The weights are at
+`train/data/now.net` here (git-ignored, not pushed). The `+n` seats judge by
+it, 6,000 games a line-up, +- 0.6 a seat:
+
+| Line-up | `+n` (new network) | Plain (built-in) |
+|---|---|---|
+| One `+n` against two plain | 31.2 | 32.9 / 33.2 |
+| Two `+n` against one plain | 32.0 / 31.9 | 33.7 |
+
+The lone `+n` seat is 1.3 under an even 32.5 and the lone plain seat 1.2 over
+it, each two standard errors.

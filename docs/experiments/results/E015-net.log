@@ -1,0 +1,10 @@
+== --net now.net  ai+r+h+n,ai+r+h,ai+r+h  6000 games
+6000 games, 328 s, mean length 64 player-turns, 1199823 battle line-ups estimated
+  ai+r+h+n wins  31.2%   put out  68.8% (at player-turn 53 on average), first out  34.3%
+  ai+r+h   wins  32.9%   put out  67.1% (at player-turn 54 on average), first out  33.7%
+  ai+r+h   wins  33.2%   put out  66.8% (at player-turn 53 on average), first out  32.0%
+== --net now.net  ai+r+h+n,ai+r+h+n,ai+r+h  6000 games
+6000 games, 319 s, mean length 64 player-turns, 1191704 battle line-ups estimated
+  ai+r+h+n wins  32.0%   put out  68.0% (at player-turn 53 on average), first out  33.0%
+  ai+r+h+n wins  31.9%   put out  68.1% (at player-turn 53 on average), first out  34.3%
+  ai+r+h   wins  33.7%   put out  66.3% (at player-turn 53 on average), first out  32.7%
