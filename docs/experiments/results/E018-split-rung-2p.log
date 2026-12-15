@@ -1,0 +1,4 @@
+== --x split_rung=1  ai+r+h+x,ai+r+h  6000 games
+6000 games, 153 s, mean length 34 player-turns, 419564 battle line-ups estimated
+  ai+r+h+x wins  48.6%   put out  51.4% (at player-turn 34 on average), first out  50.5%
+  ai+r+h   wins  49.4%   put out  50.6% (at player-turn 34 on average), first out  49.5%
