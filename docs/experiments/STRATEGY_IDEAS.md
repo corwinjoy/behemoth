@@ -310,3 +310,11 @@ not summon the Angel out of the Titan's legion (`titan_keeps`); flee when beaten
 attacker's best creatures can be killed (`titan_dent`). **For the battle AI:** in a lost
 battle kill the creature the enemy musters with; rush a Titan; never let time run out with a
 Titan that could win.
+
+**The same thread, later (desJardins, Nielsen, Wolff, 2010).** "Everything is expendable": a
+Giant is for winning a hard battle, and losing it there is fine; "you don't win by recruiting,
+a legion of characters averaging 20-24 points plus a strong Titan is plenty to win any game";
+a teleporting Titan's legion worth about 160 is almost always enough. Warlocks are a recruit
+to take always, and a second makes Titan against Titan much safer. For 25 (attack more) and
+27, and against any term that shields a recruiter: it agrees with what was measured here
+(`recruiter`, `prospect`, `support` all level or behind).
