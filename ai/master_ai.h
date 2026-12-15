@@ -85,6 +85,10 @@ struct MasterAiConfig {
     // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
     // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
     double muster_set = 0.25;
+    // On trial (STRATEGY_IDEAS 7, 23), off: the position judge chooses the muster, by the standing each
+    // one leaves (the player itself only, not the players its rollouts imagine). 1: which creature;
+    // 2: also whether to muster at all (none, where every one on offer lowers the standing).
+    double muster_judge = 0;
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left

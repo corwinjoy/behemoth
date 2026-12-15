@@ -382,3 +382,8 @@ ahead. E024 has the real player's word on `risk_model` and `bait`.
 **15 December, after E021 to E024.** On by default: the territory count corrected
 (`ground_ends=1`) at 0.3, and `mobility=5` (29). Removed as behind: `risk_model` (22) and
 `bait` (30). Next: the weights on attack (25), and `caution`, fitted again on the new default.
+
+**16 December. Ideas 7 and 23 built: `muster_judge`** (off; branch `selfplay`): the position
+judge chooses the muster by the standing each creature on offer leaves (1), and may decline
+all of them (2). Planner alone, every seat judging by the E027 network B-g12, 1,500 games, the
+lone +x seat: 31.5 unchanged, 34.9 at 1, 32.9 at 2 (+- 1.2). Queued as E029.

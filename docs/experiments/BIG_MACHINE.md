@@ -227,6 +227,20 @@ cp $D/built-in-games.net $D/pooled.net docs/experiments/results/E027-nets/      
 Give for each the fit's held-out log-loss and the margin (lone `+n` share less the lone plain
 share), beside the loop's twelve (+3.2 on average).
 
+### E029 — the judge chooses the muster (branch `selfplay`; either machine, after its E028 part)
+
+`muster_judge` (STRATEGY_IDEAS 7 and 23): the position judge picks the creature mustered (1), or
+also whether to muster at all (2), in place of the fixed rule. Every seat judges by N. Laptop,
+planner alone, 1,500 games: the lone +x seat 31.5 unchanged, 34.9 at 1, 32.9 at 2 (+- 1.2).
+
+```
+N=docs/experiments/results/E027-nets/B-g12.net
+tools/trial.sh E029-muster-1 "muster_judge=1" 6000 ai+r+h --net-base $N
+tools/trial.sh E029-muster-2 "muster_judge=2" 6000 ai+r+h --net-base $N
+```
+
+Write-up `docs/experiments/E029-muster-judge.md`; no verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
