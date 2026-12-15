@@ -119,63 +119,47 @@ that block's result files and write-up, and pulls with `git pull --rebase`
 before every push. Pull and rebuild first: the opening has changed (the
 Titan takes the Centaurs from Towers 100, 300 and 500).
 
-### E019 — the territory count corrected — the first machine, running (15 December)
+E019 and E020 have run and are written up (15 December).
 
-`ground` (on, 0.6) was found to count the musters in every land a roll
-passes through, not where the move can end. `ground_ends=1` counts it as
-it was meant. The mistaken form measured as a gain, so the corrected one
-has to be measured, with the weight fitted again:
+### E021 — `mobility` (STRATEGY_IDEAS 29) — the first machine
 
-```
-tools/trial.sh E019-ground-ends "ground_ends=1" 6000 ai+r+h
-tools/trial.sh E019-ground-ends "ground_ends=1,ground=0.3" 6000 ai+r+h
-tools/trial.sh E019-ground-ends "ground_ends=1,ground=1" 6000 ai+r+h
-tools/trial.sh E019-ground-ends "ground_ends=1,ground=1.5" 6000 ai+r+h
-```
-
-Then the same four on the benchmark, with the standard player's line:
+A land is worth a little for each land a legion could go on to from it.
+For the planner alone on the laptop the lone +x seat had 36.2, 35.5 and
+35.4 at weights 1, 2 and 5, against 33.7 for the same 2,000 games
+unchanged. With the real player:
 
 ```
-L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
-for x in "doubt=1" "ground_ends=1" "ground_ends=1,ground=0.3" "ground_ends=1,ground=1" "ground_ends=1,ground=1.5"; do
-  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
-done | tee -a docs/experiments/results/E019-bench.log
-```
-
-One table of each in a new `docs/experiments/E019-ground-ends.md`.
-
-### E020 — the Titan's pair by Tower, four players — the second machine, running (15 December)
-
-E018's table again for four players, to see whether the three-player
-result holds: the Centaurs ahead from Towers 100, 300 and 500 (where a
-first roll of 3 ends in the Plains), level from 200, 400 and 600 (where it
-ends in the Marsh). As in E018, two runs with different seeds, every seat
-drawing its opening, splits 0 and 5 only:
-
-```
-build/release/game_sim --players model+r+o,model+r+o,model+r+o,model+r+o --games 40000 --rollouts 4 --seed 41 --o-splits 0,5 --opening-log train/data/E020_opening_4p_41.tsv
-build/release/game_sim --players model+r+o,model+r+o,model+r+o,model+r+o --games 40000 --rollouts 4 --seed 42 --o-splits 0,5 --opening-log train/data/E020_opening_4p_42.tsv
-```
-
-The same table as E018 section 2 (win share by home Tower and pair, the
-difference, in standard errors, per seed), with one more pair of rows:
-Towers 100, 300 and 500 pooled, and 200, 400 and 600 pooled. In a new
-`docs/experiments/E020-opening-4p.md`. (A `+o` seat draws its own
-opening, so the new policy does not touch these games.)
-
-### Next, for whichever machine is free first: `mobility` (STRATEGY_IDEAS 29)
-
-Needs a pull and rebuild. A land is worth a little for each land a legion
-could go on to from it. The laptop is trying weights for the planner
-alone; if it has written a weight here by the time a machine is free, use
-that one, otherwise these:
-
-```
+tools/trial.sh E021-mobility "mobility=1" 6000 ai+r+h
 tools/trial.sh E021-mobility "mobility=2" 6000 ai+r+h
 tools/trial.sh E021-mobility "mobility=5" 6000 ai+r+h
 ```
 
-One table in a new `docs/experiments/E021-mobility.md`.
+Then on the benchmark:
+
+```
+L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
+for x in "doubt=1" "mobility=1" "mobility=2" "mobility=5"; do
+  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
+done | tee -a docs/experiments/results/E021-bench.log
+```
+
+One table of each in a new `docs/experiments/E021-mobility.md`.
+
+### E022 — the corrected territory count at 0.3, again and with `mobility` — the second machine
+
+E019 had `ground_ends=1,ground=0.3` a little ahead (lone +x 33.2, lone
+plain 31.1). Once more with a different seed, and together with
+`mobility`:
+
+```
+TRIAL_SEED=7 tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3" 6000 ai+r+h
+tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h
+tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3,mobility=1" 6000 ai+r+h
+```
+
+If `tools/trial.sh` takes no seed from `TRIAL_SEED` (read its head), run
+the first line as it is and say so. One table in a new
+`docs/experiments/E022-ground-03.md`.
 
 ## When something is unclear
 

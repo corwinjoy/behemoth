@@ -261,7 +261,7 @@ settings together 68%). All of these are gone from the code.
 Centaurs wins 33.6%, with the Ogres 33.1% (+0.6 ± 0.2); at Tower 100 +1.7 ± 0.5, at 200 the
 other way (-0.7). The older four-player table leans the same way (+1.6). The policy draws the
 pair at random; always the Centaurs would be worth about 0.3 a seat. **On from 15 December**, by home Tower, at the
-user's word: Centaurs from 100, 300, 500 and 600, either pair from 200 and 400.
+user's word: Centaurs from 100, 300 and 500, either pair from 200, 400 and 600.
 
 **What this says.** Ten rules from three sources, each a sound guideline for a person, and none
 moves this player. Every split rule that holds a seven back loses: the fixed rule (a seven sheds

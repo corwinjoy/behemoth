@@ -43,3 +43,11 @@ The same pooling of E018's three-player rows, for comparison:
 
 The leads the old four-player table showed at Towers 400 and 600 (+3.3 and
 +4.8, +- 1.4; quoted in E018) are not here: -0.4 and +0.1, +- 0.4.
+
+## Verdict (15 December, the laptop)
+
+The four-player games agree with the three-player ones: the Centaurs ahead
+from Towers 100, 300 and 500, level from 200, 400 and 600. The opening
+turned on on 15 December (Centaurs from the three, a draw from the others)
+stands for both, and the Ogres are no better from the even Towers at either
+count.

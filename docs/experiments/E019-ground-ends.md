@@ -34,3 +34,15 @@ that are right; `bench.py` prints no error):
 | `ground_ends=1,ground=0.3` | 63% |
 | `ground_ends=1,ground=1` | 62% |
 | `ground_ends=1,ground=1.5` | 64% |
+
+## Verdict (15 December, the laptop)
+
+The corrected count is no better than the mistaken one at the same weight
+(0.6: level in both line-ups) and worse above it. At 0.3 it is the better
+of the two by the outnumbered plain seat (31.1, 2.3 standard errors under
+even) and level by the lone +x seat (33.2): the same strength of evidence
+`ground` itself was turned on with. The benchmark does not tell them apart.
+For the planner alone the corrected count at 0.6 gave the +x seat 35.1
+against 33.7 for the same 2,000 games unchanged. Not turned on: one more
+run of `ground_ends=1,ground=0.3` is queued (E022), alone and with
+`mobility`.

@@ -75,10 +75,22 @@ four-player games were played: the queue asks for three-player ones.
 
 `split_calm` behind, `split_rung` level: both gone from the code.
 
-**The Titan's pair is now chosen by home Tower** (at the user's word): the
-Centaurs from Towers 100, 300, 500 and 600, where they were ahead (+1.7,
-+1.1, +0.8, +0.6), and either pair at random from 200 and 400, where neither
-was (-0.7, -0.2). Worth about 0.4 of a point a seat by the table above; too
-little for a whole-game trial to show (± 0.33 at 20,000 games), so none is
-queued. From four Towers in six the opening now shows which legion holds
-the Titan to anyone who knows the rule.
+**The Titan's pair is now chosen by home Tower** (at the user's word, by
+their rule: the pair that musters on more first rolls). Where a first roll
+can end, from each Tower (P Plains, M Marsh, B Brush or Jungle):
+
+| Tower | 1 | 2 | 3 | 4 | 5 | 6 | Plains | Marsh |
+|---|---|---|---|---|---|---|---|---|
+| 100, 500 | PMB | - | PB | PM | B | PM | 4 | 3 |
+| 300 | PMB | B | PB | PM | B | PM | 4 | 3 |
+| 200, 400 | PMB | - | MB | PM | B | PM | 3 | 4 |
+| 600 | PMB | B | MB | PM | B | PM | 3 | 4 |
+
+The whole difference is the 3. From 100, 300 and 500 the rule says Centaurs,
+and the games agree at all three (+1.7, +1.1, +0.8; pooled +1.2 ± 0.27): the
+Titan takes the Centaurs there. From 200, 400 and 600 the rule says Ogres,
+and the games do not bear it out (-0.7, -0.2, +0.6 for the Centaurs; pooled
+-0.1 ± 0.27, level): there the pair is still drawn at random, which costs
+nothing by this table and keeps the Titan's legion hidden. Worth about 0.3
+of a point a seat over all Towers; too little for a whole-game trial to
+show, so none is queued.
