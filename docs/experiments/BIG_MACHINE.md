@@ -114,76 +114,41 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-### The refitted battle model in whole games — after E015
+### E012 — the mined positions labelled for the benchmark — the only item
 
-The refit fits the held-out battles better (0.920 against 0.963, 84.8%
-against 83.7%); the last refit also fitted better and played 2.1 points
-worse, so games decide. Both models are now in the binary:
-`battle_model=1` gives the +x seat the refit (inside its rollouts; for a
-`model` seat, in every estimate). Needs a pull and rebuild, so run it
-when E015 has finished, not in the middle:
+Everything queued before 15 December (E014 F, E015, E016) has run and is
+written up; all of it was level or behind. What is left is the benchmark
+itself: 90 verified mined positions, of which the laptop has been through
+16 (9 labelled, 7 with no one deciding move). The laptop has stopped; the
+other 74 are this machine's.
 
-```
-tools/trial.sh E014-refit "battle_model=1" 6000 ai+r+h
-tools/trial.sh E014-refit-model "battle_model=1" 20000 model+r
-```
-
-Results under *Third block*, F, in E014-play-reports.md.
-
-### E015 — the lookahead's short sight ([E015-short-horizon.md](E015-short-horizon.md)) — running (1, 1b, 2 in order)
-
-**1. Further ahead.** The +x seat looks 6 or 8 player-turns ahead where
-the others look 3; it thinks about 1.7 and 2.2 times as long, so the
-runs are slower:
+`tools/label.py` replays both noted turns of a position and, where the gap
+holds, each differing legion alone; the legion that carries the gap becomes
+a `# want:` or `# avoid:` note in the file. It writes a `# label:` note
+either way, so a rerun skips what is done and it can be stopped at any
+time. It takes the widest gaps first.
 
 ```
-tools/trial.sh E015-horizon "horizon=6" 6000 ai+r+h
-tools/trial.sh E015-horizon "horizon=8" 6000 ai+r+h
+tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth | tee -a docs/experiments/results/E012-label.log
 ```
 
-**1b. The same on the 90 mined positions** (quick; a second opinion, not
-a verdict: this screen put whole-turn search the wrong way round):
+Commit and push the position files and the log every twenty positions or
+so, and at the end. This is the one case where this machine changes files
+under `tests/positions/`: only the notes `label.py` writes.
+
+Then score the labelled ones, the standard player and the two settings
+kept for the benchmark:
 
 ```
-for x in "horizon=3" "horizon=6" "horizon=8"; do echo "== $x"; tools/screen.py /tmp/screen-cache.json "$x" tests/positions/mined-planner-big/*.behemoth; done | tee -a docs/experiments/results/E015-screen.log
+L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
+for x in "doubt=1" "decisive=1,policy_decisive=0,hunt=0.5" "decisive=1,hunt=0.5" "horizon=6"; do
+  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
+done | tee -a docs/experiments/results/E012-bench.log
 ```
 
-**2. The standing network fitted to today's play.** Record positions
-from the current standard player, fit, and set the new weights against
-the built-in ones (`+n` seats judge by `--net FILE`); nothing under `ai/`
-changes (`--no-inc`):
-
-```
-build/release/game_sim --players ai+r,ai+r,ai+r --games 20000 --record-net train/data/now3
-build/release/game_sim --players ai+r,ai+r --games 6000 --record-net train/data/now2
-build/release/game_sim --players ai+r,ai+r,ai+r,ai+r --games 6000 --record-net train/data/now4
-train/.venv/bin/python train/standing_net.py train/data/now3 train/data/now2 train/data/now4 --save train/data/now.net --no-inc
-for p in ai+r+h+n,ai+r+h,ai+r+h ai+r+h+n,ai+r+h+n,ai+r+h; do
-  echo "== --net now.net  $p  6000 games"; build/release/game_sim --players $p --net train/data/now.net --games 6000 | grep -E "games,|wins"
-done | tee -a docs/experiments/results/E015-net.log
-```
-
-Report the held-out loss it prints (and, with `--check`, the loss of
-both networks on the other's data if that is easy) and the two line-ups.
-If the options are not as written here (`standing_net.py` and
-`docs/design/history/6.5-evaluation.md` say how the shipped one was
-made), follow those and say what you ran.
-
-### Two rules from desJardins's guide ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 1 and 2) — last
-
-After E015 and the refit's trial; needs a pull and rebuild.
-
-```
-tools/trial.sh E016-teleport "teleport_risk=1" 6000 ai+r+h
-tools/trial.sh E016-full-flee "full_flee=1" 6000 ai+r+h
-tools/trial.sh E016-third-cyclops "third_cyclops=1" 6000 ai+r+h
-```
-
-Results in a new `docs/experiments/E016-guide-rules.md`: one table, as E014's blocks.
-
-Everything queued before this (item 17, E003, E004 / E006, E012, E014) has
-run and is written up in its experiment's file; `git log --
-docs/experiments/BIG_MACHINE.md` has the old blocks.
+(`doubt=1` is the default, so the first line is the standard player.)
+Report in E012-mined-positions.md: how many of the 90 took a label, how
+many had no one deciding move, and the four scores.
 
 ## When something is unclear
 

@@ -1,6 +1,7 @@
 # mined (E012): Red wins 27.6% after the shallow turn, 66.2% after the deep one (1000 games each)
 # shallow: Red 27 (Angel Cyclops Gargoyle Ranger Ranger Ranger): Move to 31, attacking from the right; Red 112 (Gargoyle Ogre Ogre Ranger Troll Troll): Move to 108, attacking from the left; Red 36 (Cyclops Ranger Ranger Titan Warlock): Move to 1000, attacking from the left; Red 113 (Cyclops Gargoyle Gargoyle): Move to 109; Red 36 (Ranger Ranger): Move to 40; Red: Done moving
 # deep: Red 36 (Cyclops Ranger Ranger Titan Warlock): Move to 40; Red 133 (Gargoyle Gargoyle): Move to 129; Red 27 (Angel Cyclops Gargoyle Ranger Ranger Ranger): Move to 31, attacking from the right; Red 400 (Troll Troll): Move to 27; Red 112 (Gargoyle Ogre Ogre Ranger Troll Troll): Move to 108, attacking from the left; Red 113 (Cyclops Gargoyle Gargoyle): Move to 109; Red: Done moving
+# label: Red wins 70.8% after the deep turn, 35.2% after the other (400 games, ai+r); none: no one legion carries the gap (35.2 to 70.8; alone: 34.2 Red 133 (Gargoyle Gargoyle), 37.0 Red 36 (Ranger Ranger), 39.0 Red 400 (Troll Troll))
 behemoth 1
 game turn=40 stage=Move mover=Red roll=4
 player Red tower=400 score=77 turns=13

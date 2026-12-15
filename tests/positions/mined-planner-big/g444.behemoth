@@ -1,6 +1,8 @@
 # mined (E012): Red wins 76.5% after the shallow turn, 44.5% after the deep one (1000 games each)
 # shallow: Red 23 (Ranger Ranger): Move to 29; Red 26 (Guardian Minotaur Minotaur Ogre Ranger): Move to 126; Red 107 (Lion Lion): Move to 105; Red 16 (Guardian Ranger Ranger Troll Troll Troll): Move to 22; Red 108 (Ranger Troll Troll Troll): Move to 6; Red 17 (Ogre Ogre Troll Troll Troll): Move to 13; Red 120 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 20; Red 400 (Gorgon Gorgon Titan Warlock Warlock Warlock): Move to 21; Red 141 (Cyclops Cyclops Gargoyle Gorgon Guardian): Move to 41; Red: Done moving
 # deep: Red 141 (Cyclops Cyclops Gargoyle Gorgon Guardian): Move to 139; Red 16 (Guardian Ranger Ranger Troll Troll Troll): Move to 18; Red 23 (Ranger Ranger): Move to 29; Red 26 (Guardian Minotaur Minotaur Ogre Ranger): Move to 126; Red 107 (Lion Lion): Move to 105; Red 400 (Gorgon Gorgon Titan Warlock Warlock Warlock): Move to 121; Red 120 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 20; Red 141 (Gargoyle Gargoyle): Move to 41; Red 108 (Ranger Troll Troll Troll): Move to 6; Red 17 (Ogre Ogre Troll Troll Troll): Move to 13; Red: Done moving
+# label: Red wins 86.8% after the shallow turn, 48.0% after the other (400 games, ai+r); Red 400 (Gorgon Gorgon Titan Warlock Warlock Warlock) moved as in the better turn gives 85.8 alone
+# want: Red 400 \(Gorgon Gorgon Titan Warlock Warlock Warlock\): Move to 21(,|$)
 behemoth 1
 game turn=40 stage=Move mover=Red roll=2
 player Red tower=500 score=39 turns=19 mulligan_used

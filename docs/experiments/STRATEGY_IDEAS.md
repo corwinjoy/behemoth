@@ -153,3 +153,8 @@ Angel, and to reach its own muster in round four; one creature is kept safe to m
 are massed on one creature, not spread; the Titan fights only where it cannot be pinned, with
 the ring closed round it as creatures fall. The first is the user's report of the passive
 defender, from the other side.
+
+## Results so far (15 December, [E016](E016-guide-rules.md))
+
+6,000 games a line-up, lone +x seat (even is about 32.5): `teleport_risk=1` 31.9,
+`full_flee=1` 32.2, `third_cyclops=1` 32.0. All three level; they stay off.
