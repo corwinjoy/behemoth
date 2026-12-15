@@ -318,3 +318,38 @@ a teleporting Titan's legion worth about 160 is almost always enough. Warlocks a
 to take always, and a second makes Titan against Titan much safer. For 25 (attack more) and
 27, and against any term that shields a recruiter: it agrees with what was measured here
 (`recruiter`, `prospect`, `support` all level or behind).
+
+## From Wilbur's article on movement (2006, with desJardins and Beauchamp)
+
+**28. Staying is a move.** "It's not about where to move so much as when"; only one legion has
+to move. The article's example: Centaur, Centaur, Lion in Brush 134 on a 4 - stay, and every
+roll but a 4 musters a Lion next turn. This is `ground` exactly, and exactly what its mistake
+(26) blurs: lands passed through were counted as if stopped on. A test position for
+`ground_ends`: that legion, that roll.
+
+**29. Movement options are worth something of themselves.** Towers and the lands beside them
+have the most ways out; the lands that only feed the outer ring, and the outer ring between
+exits, have one. A legion with one way out can be followed and caught, and its next land is
+known. `ground` values the musters ahead, not the choice. Trial: a small credit for the number
+of different lands the legion could stand in next turn (and the same, taken away, for an enemy
+it pins - the start of 6).
+
+**30. The bait and the ambush, as a rule.** A sacrificial legion in a land that only feeds the
+outer ring: whoever takes it must go down there. Or the bait in the exit below a strong legion
+of mine: an enemy coming round the ring must stop or take it, and the strong legion then
+attacks it and gains the exit. This is the user's first report (leave a weak legion in the way,
+come up behind). `support` credited any covered legion and was level; this is narrower: the
+credit only where the *taker's* landing has one way on and a legion of mine that beats what is
+left of it stands on that way. Needs the remnant from the battle estimate. Medium; the trap
+term, at last with a definite shape.
+
+**31. A spent seven blocks the ring** (seven Rangers at six o'clock of a Tower stop the traffic
+past it and give the legions behind room). With 6.
+
+**32. The Titan's teleport by standing.** A weak Titan's legion teleports onto small legions
+in good mustering land; a strong one goes for Titans. Both are attacks the planner already
+scores; `decisive` and `hunt` are the second half.
+
+**Seen again:** defend in native land, and leave a Tower only for a very good reason (22, and
+the Tower 200 report); come at the Mountains from the Plains, where one legion cannot shut the
+way (6, from the other side).
