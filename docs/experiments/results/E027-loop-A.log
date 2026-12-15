@@ -19,3 +19,9 @@
 12-15 16:08    the candidate against the best: lone trial seat 33.2 (the two others 32.6 / 31.6); lone other seat 31.6 (the two trial 32.7 / 33.6); margin +1.6, 3000 games a line-up
 12-15 16:08  generation 2: promoted
 12-15 16:17    the new best against the built-in judge: lone trial seat 35.3 (the two others 31.3 / 30.8); lone other seat 30.1 (the two trial 33.3 / 34.1); margin +5.2, 4000 games a line-up
+12-15 16:23    B-g4.net against the best here: lone trial seat 33.4 (the two others 32.5 / 31.3); lone other seat 31.4 (the two trial 31.9 / 34.3); margin +2.0, 3000 games a line-up
+12-15 16:23  generation 3: B-g4.net taken as the best
+12-15 16:52  generation 3: 30081 games recorded with B-g4.net
+12-15 17:44    fit extras-lam to 1781736 positions: held-out log-loss 0.8245
+12-15 17:50    the candidate against the best: lone trial seat 32.5 (the two others 32.2 / 32.2); lone other seat 33.8 (the two trial 32.2 / 32.0); margin -1.3, 3000 games a line-up
+12-15 17:50  generation 3: not promoted
