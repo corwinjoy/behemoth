@@ -119,47 +119,43 @@ that block's result files and write-up, and pulls with `git pull --rebase`
 before every push. Pull and rebuild first: the opening has changed (the
 Titan takes the Centaurs from Towers 100, 300 and 500).
 
-E019 and E020 have run and are written up (15 December).
+E019 to E022 have run and are written up (15 December). Pull and rebuild
+first: the opening changed again (Tower 600 draws its pair) and there are
+two new settings.
 
-### E021 — `mobility` (STRATEGY_IDEAS 29) — the first machine
+### E023 — the candidate default, on other games — the first machine
 
-A land is worth a little for each land a legion could go on to from it.
-For the planner alone on the laptop the lone +x seat had 36.2, 35.5 and
-35.4 at weights 1, 2 and 5, against 33.7 for the same 2,000 games
-unchanged. With the real player:
-
-```
-tools/trial.sh E021-mobility "mobility=1" 6000 ai+r+h
-tools/trial.sh E021-mobility "mobility=2" 6000 ai+r+h
-tools/trial.sh E021-mobility "mobility=5" 6000 ai+r+h
-```
-
-Then on the benchmark:
+`ground_ends=1,ground=0.3,mobility=2` passed in E022 on the seeds E019
+used. Again on other games (a `--seed` plays one part with no early stop),
+and at a heavier `mobility`:
 
 ```
-L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
-for x in "doubt=1" "mobility=1" "mobility=2" "mobility=5"; do
-  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
-done | tee -a docs/experiments/results/E021-bench.log
+tools/trial.sh E023-candidate "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h --seed 78
+tools/trial.sh E023-candidate "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h --seed 79
+tools/trial.sh E023-candidate "ground_ends=1,ground=0.3,mobility=5" 6000 ai+r+h --seed 78
 ```
 
-One table of each in a new `docs/experiments/E021-mobility.md`.
+Then the benchmark, as in E021, for `doubt=1`,
+`ground_ends=1,ground=0.3,mobility=2` and `ground_ends=1,ground=0.3,mobility=5`
+(to `results/E023-bench.log`). One table of each, with the standard errors
+against 32.5 and 33.3 as E022 has them and the two seeds of `mobility=2`
+pooled, in a new `docs/experiments/E023-candidate.md`.
 
-### E022 — the corrected territory count at 0.3, again and with `mobility` — the second machine
+### E024 — terrain in the risk, and the bait — the second machine
 
-E019 had `ground_ends=1,ground=0.3` a little ahead (lone +x 33.2, lone
-plain 31.1). Once more with a different seed, and together with
-`mobility`:
+Two new settings (STRATEGY_IDEAS 22 and 30), each alone:
 
 ```
-tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3" 6000 ai+r+h --seed 77
-tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h
-tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3,mobility=1" 6000 ai+r+h
+tools/trial.sh E024-risk-bait "risk_model=1" 6000 ai+r+h
+tools/trial.sh E024-risk-bait "risk_model=0.5" 6000 ai+r+h
+tools/trial.sh E024-risk-bait "bait=1" 6000 ai+r+h
+tools/trial.sh E024-risk-bait "bait=3" 6000 ai+r+h
 ```
 
-(The `--seed` makes the first line other games than E019's, in one part
-with no early stop; without it the same games would be played again.) One table in a new
-`docs/experiments/E022-ground-03.md`.
+Then the benchmark, as in E021, for `doubt=1` and the four settings (to
+`results/E024-bench.log`). `risk_model` asks the battle model many times a
+move: give the games a second from the log beside a plain run's. One table
+of each in a new `docs/experiments/E024-risk-bait.md`.
 
 ## When something is unclear
 
