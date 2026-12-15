@@ -130,3 +130,40 @@ games, is worth having: next it is confirmed on other games and with two and fou
 and made the built-in one. The loop as it stands is not worth more nights: what limits it
 (the network's size, the target, the planner that plays the rollouts) is the next question,
 E028.
+
+## Big run
+
+Machine A (192 threads), `tools/selfplay_loop.py --name A --hours 8`, 15 December 12:17 to
+19:26, build 92986ed (the later build names in the log are the loop's own log and network
+commits; no code changed). Raw lines: `results/E027-loop-A.log`. Margins are +- 1.7 at 3,000
+games a line-up (against the best) and +- 1.5 at 4,000 (against the built-in judge).
+
+| Generation | Games recorded | Recorded with | Held-out log-loss | Margin against the best | Promoted | Margin against the built-in judge |
+|---|---|---|---|---|---|---|
+| 0 `plain` | 20,000 | the built-in player | 0.8234 | (the built-in judge) | no | -3.2 |
+| 0 `extras` | the same games | | 0.8211 | (the built-in judge) | no | -2.4 |
+| 0 `extras-lam` | the same games | | 0.8192 | (the built-in judge) | yes, and the recipe from here on | +0.3 |
+| 1 | 30,081 | `g0-extras-lam.net` | 0.8257 | +2.4 | yes | +2.5 |
+| 2 | 30,081 | `g1.net` | 0.8187 | +1.6 | yes | +5.2 |
+| 3 | 30,081 | `B-g4.net` | 0.8245 | -1.3 | no | not measured |
+| 4 | 30,081 | `B-g4.net` | 0.8182 | +0.4 | yes | +2.4 |
+
+Machine B's networks against the best here, 3,000 games a line-up: `B-g0` -0.2, `B-g1` -0.9,
+`B-g4` +2.0 (taken as the best before generation 3; never measured here against the built-in
+judge), `B-g5` -0.3, `B-g8` -0.5 (against `g4.net`).
+
+What it shows: of the three recipes only `extras-lam` was not behind the built-in judge; the
+margins against the built-in judge went +0.3, +2.5, +5.2, +2.4, so only generation 2 is above
+two standard errors (3.0), and generation 4, promoted on a level gate (+0.4), is level with
+generation 1.
+
+What went wrong:
+
+- The first run stopped by itself after 7.2 hours and 5 generations (a sixth would not have
+  ended in time).
+- A second 8 hours were asked for. The session queued to start it waited on itself (tmux
+  matched `loop` to `loop2` by prefix), so the machine was idle from 19:26 to 22:16.
+- Started by hand at 22:16, the second run tried `B-g8.net` (-0.5) and was stopped on the
+  user's word at 22:39, during generation 5's recording. No generation of it finished; the
+  state is still at generation 5 with `g4.net` the best, so the same command goes on from
+  there.
