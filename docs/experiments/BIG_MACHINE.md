@@ -114,74 +114,10 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-**Two machines now run this queue** (15 December): the first takes E017,
-the second has E018. Each writes only its own block's result files and
-write-up, and pulls with `git pull --rebase` before every push.
-
-The labelling of the mined positions is done (48 of 90 labelled; the
-benchmark is 59 positions: standard player 65%, E012-mined-positions.md).
-
-### E017 — two more ideas from the guides ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 12 and 3) — after the labelling
-
-Needs a pull and rebuild. `feeds`: the risk to a legion counts what its
-taker would muster in that land. `split_waits`: a seven stays whole while
-no roll from its land musters anything as good as the five left would
-hold.
-
-```
-tools/trial.sh E017-feeds "feeds=1" 6000 ai+r+h
-tools/trial.sh E017-feeds "feeds=2" 6000 ai+r+h
-tools/trial.sh E017-split-waits "split_waits=1" 6000 ai+r+h
-tools/trial.sh E017-attack-line "attack_line=1" 6000 ai+r+h
-```
-
-Results in a new `docs/experiments/E017-guide-rules-2.md`: one table, as E016.
-
-Then the planner's settings among them on the benchmark (the split
-settings cannot show there: the positions are movement turns), with the
-standard player's line again for the same samples:
-
-```
-L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
-for x in "doubt=1" "feeds=1" "feeds=2" "attack_line=1" "alone=1" "feeds=1,attack_line=1,alone=1"; do
-  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
-done | tee -a docs/experiments/results/E017-bench.log
-```
-
-If the laptop has pushed a line for `alone` into this block by then, run
-it too; the benchmark lines go in the same write-up.
-
-### E018 — two ideas from the splitting thread ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 17 and 19) — after E017
-
-Needs a pull and rebuild.
-
-**1. A threatened seven stays whole** (`split_calm`: no split while an
-enemy in reach would beat the five left with this chance):
-
-```
-tools/trial.sh E018-split-calm "split_calm=0.5" 6000 ai+r+h
-tools/trial.sh E018-split-calm "split_calm=0.3" 6000 ai+r+h
-```
-
-**1b. Three of a kind that have done their job go off together**
-(`split_rung`; the source says two-player games, so both):
-
-```
-tools/trial.sh E018-split-rung "split_rung=1" 6000 ai+r+h
-for p in ai+r+h+x,ai+r+h; do echo "== --x split_rung=1  $p  6000 games"; build/release/game_sim --players $p --x split_rung=1 --games 6000 | grep -E "games,|wins"; done | tee -a docs/experiments/results/E018-split-rung-2p.log
-```
-
-**2. The Titan's pair by Tower.** No new play if the opening study's logs
-are still on this machine (the `--opening-log` rows behind
-`docs/opening-study/lookahead_*`): from the rows where the Gargoyles were
-split and the pairs kept (splits 0 and 5 of `kOpeningSplits`), tabulate
-the win share by home Tower and by which pair the Titan took, for 3 and 4
-players. If the logs are gone, record them again the way
-docs/opening-study/README.md says (lookahead player, `+o`, splits 0 and 5
-only if `--o-splits` allows it), 80,000 three-player games. The question:
-is there a Tower where one pair is ahead of the other by more than two
-standard errors? One table in a new `docs/experiments/E018-split-thread.md`,
-with the `split_calm` lines.
+**Nothing is queued** (15 December). E012's labelling, E017 and E018 have
+run and are written up; every setting in them was level or behind and is
+gone from the code. Two machines have run this queue: when both are
+given work again, each block will say whose it is.
 
 ## When something is unclear
 

@@ -91,13 +91,6 @@ struct MasterAiConfig {
     int titan_keeps = 5;
     double ground = 0.6;       // on from 14 December; > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
-    double feeds = 0;          // > 0 (STRATEGY_IDEAS 12): the risk to a legion counts, by this weight, what its taker would muster in that land
-    double split_waits = 0;    // > 0 (STRATEGY_IDEAS 3): a seven does not split while no roll from its land musters anything as good as it holds
-    double attack_line = 0;    // > 0: the planner credits an attack, by this share of `line`, with the hundreds its points carry the score past
-    double line400 = 0;        // > 0 (STRATEGY_IDEAS 15): the fourth hundred, the Titan's teleport, counts this much more than another (flee, attack_line)
-    double alone = 0;          // > 0 (STRATEGY_IDEAS 4): a player with two strong legions counts an attack's losses to either this much more
-    double split_calm = 0;     // > 0 (STRATEGY_IDEAS 17): a seven does not split while an enemy in reach would beat the five left with this chance (try 0.5)
-    double split_rung = 0;     // > 0 (STRATEGY_IDEAS 14): a seven sheds three of a kind when the four left hold what the three muster, unthreatened
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion

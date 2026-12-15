@@ -155,3 +155,5 @@ Share of games is the trial seat's, three players, level 33.3 unless said.
 | | Other battles drawn like played ones (`fuzzy_battles`) | dropped: +1 at most | §6.7 |
 | Speed | Reach once per decision, transposed network, and the rest | kept: 284 → 69 ms a player-turn | §6.4 |
 | | GPU or batching for the network | not worth it at this size | §6.4 |
+
+15 December, second pass: `feeds`, `split_waits`, `attack_line`, `line400`, `alone`, `split_calm`, `split_rung`, `teleport_risk`, `full_flee`, `third_cyclops` (E016 to E018, STRATEGY_IDEAS.md) were level or behind and their code is gone.

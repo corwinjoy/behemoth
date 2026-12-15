@@ -237,3 +237,34 @@ the point over 32.5 was these games' own, not the settings'. Against that baseli
 is within 0.3. Full player, 1,000 games: `attack_line=1` 31.0, `alone=1` 30.8 (± 1.5; no
 baseline run). `line400` is dropped; the other two have their big-machine lines in E017.
 A laptop line with one line-up says nothing without the no-change run beside it.
+
+## Where the list stands (15 December, after [E017](E017-guide-rules-2.md) and [E018](E018-split-thread.md))
+
+6,000 games a line-up with the real player, lone +x seat / lone plain seat (even about 32.5):
+
+| Idea | Setting | Lone +x | Lone plain | |
+|---|---|---|---|---|
+| 1 | `teleport_risk=1` | 31.9 | 32.1 | level |
+| 2 | `full_flee=1` | 32.2 | 32.5 | level |
+| 11 | `third_cyclops=1` | 32.0 | 33.2 | level |
+| 12 | `feeds=1` / `2` | 32.1 / 32.3 | 32.6 / 33.2 | level |
+| 3 | `split_waits=1` | 31.4 | 35.2 | behind |
+| 13, 15 | `attack_line=1` | 32.1 | 32.6 | level |
+| 17 | `split_calm=0.5` / `0.3` | 29.4 / 31.8 | - / 33.8 | behind |
+| 14 | `split_rung=1` | 32.4 (two players 48.6 of 49.0) | 31.7 | level |
+| 4 | `alone=1` | laptop only: level | | |
+
+On the 59-position benchmark none moves the score (64 to 66% against 65%; all three planner
+settings together 68%). All of these are gone from the code.
+
+**The one thing found: the Titan's pair (19).** 80,000 three-player games: the Titan with the
+Centaurs wins 33.6%, with the Ogres 33.1% (+0.6 ± 0.2); at Tower 100 +1.7 ± 0.5, at 200 the
+other way (-0.7). The older four-player table leans the same way (+1.6). The policy draws the
+pair at random; always the Centaurs would be worth about 0.3 a seat. Not changed: the user's
+call (it shows the Titan to anyone who knows the rule).
+
+**What this says.** Ten rules from three sources, each a sound guideline for a person, and none
+moves this player. Every split rule that holds a seven back loses: the fixed rule (a seven sheds
+two, at once) is hard to beat. The planner's terms change little once the lookahead decides.
+What is left of the list needs more than a term: blockers (6), the Angel's move (5), forcing the
+issue (8), and the battle AI (10).
