@@ -28,7 +28,7 @@ that CONTRIBUTING.md's test names:
 | `ground=0.3`, seed 77 | +1.8 | +0.4 | -1.3 | -2.7 |
 | `ground=0.3`, both runs | +2.1 | +0.2 | -2.6 | -4.5 |
 | with `mobility=2` | +4.5 | +3.2 | -1.2 | -2.6 |
-| with `mobility=1` | +3.0 | +1.7 | -1.8 | -3.2 |
+| with `mobility=1` | +3.0 | +1.7 | -1.9 | -3.2 |
 
 `mobility=2` passes the test as written (the lone +x seat two standard errors
 over a third, the lone plain seat under it); `mobility=1` and `ground=0.3` alone
