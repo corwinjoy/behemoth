@@ -70,3 +70,15 @@ minus Ogres there, from the rounded figures:
 With three players Tower 300 agrees and Tower 100 does not (-0.7 there). With
 four, Towers 400 and 600 are the ones past two standard errors. No new
 four-player games were played: the queue asks for three-player ones.
+
+## Verdict (15 December, the laptop)
+
+`split_calm` behind, `split_rung` level: both gone from the code.
+
+**The Titan's pair is now chosen by home Tower** (at the user's word): the
+Centaurs from Towers 100, 300, 500 and 600, where they were ahead (+1.7,
++1.1, +0.8, +0.6), and either pair at random from 200 and 400, where neither
+was (-0.7, -0.2). Worth about 0.4 of a point a seat by the table above; too
+little for a whole-game trial to show (± 0.33 at 20,000 games), so none is
+queued. From four Towers in six the opening now shows which legion holds
+the Titan to anyone who knows the rule.

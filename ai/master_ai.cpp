@@ -737,12 +737,15 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
 }
 
 // The measured opening (DESIGN.md 6.6; tables in docs/opening-study).
-Opening opening_policy(int players, std::mt19937_64& rng) {
+Opening opening_policy(int players, int tower, std::mt19937_64& rng) {
     Opening o;
     // Split the gargoyles and keep the Centaur pair and the Ogre pair whole,
     // the Titan with either pair at random: best or level with the best at
     // every player count, for the planner and the lookahead player alike.
-    o.split = rng() % 2 ? 0 : 5;
+    // By home Tower (E018, 80,000 three-player games): the Titan with the Centaurs is ahead from
+    // Towers 100, 300, 500 and 600 (+1.7, +1.1, +0.8, +0.6; ± 0.5), so it goes with them there; from
+    // 200 and 400 neither pair is ahead (-0.7, -0.2) and the draw stays.
+    o.split = tower != 200 && tower != 400 ? 0 : rng() % 2 ? 0 : 5;
     // Roll again on a 2 and a 3, and on a 5 with three players or a 4 with
     // more: once a 6 is used well, a weak first roll is worth trading for
     // another chance at one.
@@ -765,7 +768,7 @@ Opening MasterAi::opening_for(const GameState& s, int player) const {
         return o;  // six stays -1: a 6 like any other roll
     }
     std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + static_cast<std::uint64_t>(player) + 1);
-    const Opening policy = opening_policy(s.player_count, draw);
+    const Opening policy = opening_policy(s.player_count, kLands[s.players[idx(player)].tower].label, draw);
     if (o.split < 0) o.split = policy.split;
     if (o.mulligan < 0) o.mulligan = policy.mulligan;
     if (o.six < 0) o.six = policy.six;
@@ -866,7 +869,13 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const std::size_t i = idx(land);
         if (!from_known[i]) {
             from_known[i] = true;
-            for (int roll = 1; roll <= 6; ++roll) from[i][roll - 1] = lands_entered(land, roll, foes);
+            // ground_ends: only where the move can end. (As first written, and as trialled, every
+            // land the roll passes through counts - a mistake that measured as a gain all the same.)
+            for (int roll = 1; roll <= 6; ++roll) {
+                LandMask ends = lands_entered(land, roll, foes), fights;
+                if (config_.ground_ends > 0) normal_moves(land, roll, foes, ends, fights);
+                from[i][roll - 1] = ends;
+            }
         }
         return from[i];
     };

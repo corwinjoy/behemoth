@@ -260,11 +260,53 @@ settings together 68%). All of these are gone from the code.
 **The one thing found: the Titan's pair (19).** 80,000 three-player games: the Titan with the
 Centaurs wins 33.6%, with the Ogres 33.1% (+0.6 ± 0.2); at Tower 100 +1.7 ± 0.5, at 200 the
 other way (-0.7). The older four-player table leans the same way (+1.6). The policy draws the
-pair at random; always the Centaurs would be worth about 0.3 a seat. Not changed: the user's
-call (it shows the Titan to anyone who knows the rule).
+pair at random; always the Centaurs would be worth about 0.3 a seat. **On from 15 December**, by home Tower, at the
+user's word: Centaurs from 100, 300, 500 and 600, either pair from 200 and 400.
 
 **What this says.** Ten rules from three sources, each a sound guideline for a person, and none
 moves this player. Every split rule that holds a seven back loses: the fixed rule (a seven sheds
 two, at once) is hard to beat. The planner's terms change little once the lookahead decides.
 What is left of the list needs more than a term: blockers (6), the Angel's move (5), forcing the
 issue (8), and the battle AI (10).
+
+## From two more BoardGameGeek threads (Barton 2008; Wilbur's recruiting article 2006, with desJardins, Patterson, Wolff)
+
+**22. Native ground in the risk.** "Four native creatures in the Jungle are often a match for 6
+or 7 non-native"; do not move Brush creatures out of the Brush without reason; a moderately
+strong legion is weaker out of its terrain. The AI's own attacks go through the battle
+estimate, which knows terrain; the *risk* to a legion does not (`chance_to_beat` is a strength
+ratio, with only the Tower counted). Trial: the threat to a legion from each enemy by the
+fitted battle model, for the land it would stand in. The most concrete gap left; not built.
+
+**23. Do not muster into a legion that is going to die** (it only adds points for the taker),
+and do not muster what spoils the plan (a Gorgon when a Ranger or Behemoth is a roll away and
+nothing threatens). The AI always musters, the best on offer. Against it, Beauchamp: one more
+creature can cost the attacker its own recruiter. With 13 and 7: one trial of declining.
+
+**24. An attack that only weakens, with a third player to finish it** ("leaving it for one of
+your opponents"). The planner credits all the enemy's losses (`enemy_loss`) to the attacker,
+whoever collects. Three players and up only. Trial: the credit for a defender left alive is
+shared by who can reach it next.
+
+**25. Attack more.** Wolff, desJardins, Ken: an attacker can afford losses because it summons
+an Angel, earns one, and musters where it lands; "focused aggression", Rangers and Gorgons
+used now rather than Serpents waited for. `attack_line` (the Angel earned) was level; the
+weights on points and on the enemy's losses were fitted long ago and not since whole-turn
+search. Trial: `points` and `enemy_loss` up by a quarter and a half.
+
+**26. Where to stand.** The Brush beside a Tower and the Swamp or Desert on the inner chain
+return to themselves on a 6 ("breeding machines"); Plains 34 and Marsh 13 reach a Jungle on 3,
+4 and 6. This is what `ground` counts - and `ground` was found (15 December) to count every
+land a roll passes through, not where it ends. **Trial setting `ground_ends`** (off): the
+count as it was meant. Queued.
+
+**27. Warlocks and Guardians are nearly always good recruits** (desJardins, against the
+article), a Guardian above all for holding a Tower. To check: what the AI's `worth` gives them
+against a Ranger and a Gorgon, and how often it takes them.
+
+**Seen again:** no third Centaur or Ogre early, later it costs little (11, `muster_set`); the
+third Cyclops before a Gorgon (11, level); never muster down (7); two-high blockers (6); do
+not summon the Angel out of the Titan's legion (`titan_keeps`); flee when beaten unless the
+attacker's best creatures can be killed (`titan_dent`). **For the battle AI:** in a lost
+battle kill the creature the enemy musters with; rush a Titan; never let time run out with a
+Titan that could win.

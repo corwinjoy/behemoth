@@ -114,10 +114,54 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-**Nothing is queued** (15 December). E012's labelling, E017 and E018 have
-run and are written up; every setting in them was level or behind and is
-gone from the code. Two machines have run this queue: when both are
-given work again, each block will say whose it is.
+**Two machines run this queue.** Each has its own block below, writes only
+that block's result files and write-up, and pulls with `git pull --rebase`
+before every push. Pull and rebuild first: the opening has changed (the
+Titan takes the Centaurs from Towers 100, 300 and 500).
+
+### E019 — the territory count corrected — the first machine
+
+`ground` (on, 0.6) was found to count the musters in every land a roll
+passes through, not where the move can end. `ground_ends=1` counts it as
+it was meant. The mistaken form measured as a gain, so the corrected one
+has to be measured, with the weight fitted again:
+
+```
+tools/trial.sh E019-ground-ends "ground_ends=1" 6000 ai+r+h
+tools/trial.sh E019-ground-ends "ground_ends=1,ground=0.3" 6000 ai+r+h
+tools/trial.sh E019-ground-ends "ground_ends=1,ground=1" 6000 ai+r+h
+tools/trial.sh E019-ground-ends "ground_ends=1,ground=1.5" 6000 ai+r+h
+```
+
+Then the same four on the benchmark, with the standard player's line:
+
+```
+L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
+for x in "doubt=1" "ground_ends=1" "ground_ends=1,ground=0.3" "ground_ends=1,ground=1" "ground_ends=1,ground=1.5"; do
+  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
+done | tee -a docs/experiments/results/E019-bench.log
+```
+
+One table of each in a new `docs/experiments/E019-ground-ends.md`.
+
+### E020 — the Titan's pair by Tower, four players — the second machine
+
+E018's table again for four players, to see whether the three-player
+result holds: the Centaurs ahead from Towers 100, 300 and 500 (where a
+first roll of 3 ends in the Plains), level from 200, 400 and 600 (where it
+ends in the Marsh). As in E018, two runs with different seeds, every seat
+drawing its opening, splits 0 and 5 only:
+
+```
+build/release/game_sim --players model+r+o,model+r+o,model+r+o,model+r+o --games 40000 --rollouts 4 --seed 41 --o-splits 0,5 --opening-log train/data/E020_opening_4p_41.tsv
+build/release/game_sim --players model+r+o,model+r+o,model+r+o,model+r+o --games 40000 --rollouts 4 --seed 42 --o-splits 0,5 --opening-log train/data/E020_opening_4p_42.tsv
+```
+
+The same table as E018 section 2 (win share by home Tower and pair, the
+difference, in standard errors, per seed), with one more pair of rows:
+Towers 100, 300 and 500 pooled, and 200, 400 and 600 pooled. In a new
+`docs/experiments/E020-opening-4p.md`. (A `+o` seat draws its own
+opening, so the new policy does not touch these games.)
 
 ## When something is unclear
 

@@ -219,8 +219,7 @@ TEST_CASE("opening policy: gargoyles split, a 2 rolled again, a 1 kept, a 6 take
             }
         }
     }
-    CHECK(with_centaurs > 0);  // the Titan goes with either pair
-    CHECK(with_centaurs < 40);
+    CHECK(with_centaurs == 40);  // from Tower 100 the Titan goes with the Centaurs (E018)
     CHECK(titan_teleports == 40);
 
     MasterAiConfig old;
