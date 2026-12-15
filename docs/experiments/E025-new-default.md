@@ -31,3 +31,10 @@ Draws: 2.3% with two players, 3.0% with four.
 The old seat is under even in every game: by four standard errors with two
 players, three with three, two with four. The lone new seat among three old
 ones in the four-player game is 1.1 standard errors over even.
+
+## Verdict (15 December, laptop)
+
+The new default stays. The old player is under even with two, three and four
+players (4.1, 3.0 and 2.0 standard errors); the gain is clearest with two
+players (50.7 against 47.0) and smallest with four, where a lone new seat among
+three old ones is only 1.1 standard errors over even.
