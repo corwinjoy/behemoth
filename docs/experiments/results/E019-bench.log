@@ -1,0 +1,10 @@
+== doubt=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x doubt=1
+== ground_ends=1
+  63%  of 59 positions, 32 samples each, ai+r+x --x ground_ends=1
+== ground_ends=1,ground=0.3
+  63%  of 59 positions, 32 samples each, ai+r+x --x ground_ends=1,ground=0.3
+== ground_ends=1,ground=1
+  62%  of 59 positions, 32 samples each, ai+r+x --x ground_ends=1,ground=1
+== ground_ends=1,ground=1.5
+  64%  of 59 positions, 32 samples each, ai+r+x --x ground_ends=1,ground=1.5
