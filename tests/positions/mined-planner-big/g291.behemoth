@@ -1,6 +1,7 @@
 # mined (E012): Red wins 24.5% after the shallow turn, 15.0% after the deep one (1000 games each)
 # shallow: Red 141 (Lion Lion Minotaur Minotaur Ranger): Move to 136; Red 122 (Ranger Ranger Ranger Titan Warlock Warlock): Move to 27; Red 29 (Ranger Ranger Ranger Troll Wyvern): Move to 34; Red 25 (Gargoyle Gargoyle): Move to 120; Red 3 (Gargoyle Gargoyle): Move to 2; Red: Done moving
 # deep: Red 141 (Lion Lion Minotaur Minotaur Ranger): Move to 2; Red 122 (Ranger Ranger Ranger Titan Warlock Warlock): Move to 117; Red 29 (Ranger Ranger Ranger Troll Wyvern): Move to 34; Red 25 (Gargoyle Gargoyle): Move to 120; Red: Done moving
+# label: Red wins 19.1% after the deep turn, 18.5% after the other (1000 games, ai+r); none: the two turns are level now (18.5, 19.1)
 behemoth 1
 game turn=37 stage=Move mover=Red roll=5
 player Red tower=500 score=42 turns=12
