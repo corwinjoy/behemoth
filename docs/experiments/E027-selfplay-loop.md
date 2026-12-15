@@ -48,6 +48,48 @@ those margins rising with the generations, and the last above +3 (two standard e
 
 No verdict here: the laptop reads the logs.
 
+## Big run, machine B
+
+15 December, 192 threads and an H200 for the fits, build 92986ed (tests pass; lone-Titan check
+Red 0.0%, Blue 99.5%); log `results/E027-loop-B.log`. A first run of 8 hours stopped by itself
+after 7.4 hours and generation 9; a second went on from there (its log line says build 6517a68,
+which is the same code with the loop's own commits on top) and was stopped by hand at the
+user's word after 2.9 hours, at 22:39 UTC. Generation 13 had been recorded and was being fitted:
+it has no result. Nothing failed.
+
+Generation 0: 20,000 games by the built-in player. Margins +- 1.5 (4,000 games a line-up).
+
+| Recipe | Positions | Held-out log-loss | Margin against the built-in judge |
+|---|---|---|---|
+| `plain` | 410,136 | 0.8524 | -0.9 |
+| `extras` | 410,136 | 0.8511 | -0.3 |
+| `extras-lam` | 410,136 | 0.8492 | +0.7 |
+
+From generation 1, all with `extras-lam`. The margin against the best is +- 1.7 (3,000 games a
+line-up), that against the built-in judge +- 1.5; only promoted networks play the second.
+
+| Generation | Games recorded | Positions fitted | Held-out log-loss | Against the best | Promoted | Against the built-in judge |
+|---|---|---|---|---|---|---|
+| 1 | 29,683 | 990,748 | 0.8360 | +0.8 | yes | +1.5 |
+| 2 | 29,683 | 1,576,961 | 0.8309 | -1.2 | no | - |
+| 3 | 29,683 | 1,751,613 | 0.8241 | +1.1 | yes | +3.1 |
+| 4 | 29,683 | 1,764,174 | 0.8163 | +1.5 | yes | +3.2 |
+| 5 | 29,683 | 1,767,164 | 0.8166 | +2.0 | yes | +4.2 |
+| 6 | 29,683 | 1,770,462 | 0.8233 | -0.5 | no | - |
+| 7 | 29,683 | 1,768,135 | 0.8306 | -1.8 | no | - |
+| 8 | 29,683 | 1,768,340 | 0.8300 | +0.5 | yes | +1.6 |
+| 9 | 29,683 | 1,769,464 | 0.8271 | +1.1 | yes | +2.6 |
+| 10 | 29,683 | 1,771,764 | 0.8183 | +1.9 | yes | +1.4 |
+| 11 | 29,683 | 1,778,402 | 0.8193 | +0.5 | yes | +5.4 |
+| 12 | 29,683 | 1,781,875 | 0.8116 | +0.5 | yes | +4.9 |
+| 13 | 29,683 | stopped | - | - | - | - |
+
+The held-out games change with each generation, so the log-losses are not on one scale. The
+other machine's networks against the best here, +- 1.7, none taken: A-g0 -2.0, A-g1 -0.2, A-g2 -1.7, A-g4 -1.4.
+
+The errors above are the ones *Reading the log* gives. From the formula in BIG_MACHINE.md
+(47/sqrt(games) a share, and a margin is the difference of two) they would be 1.2 and 1.05.
+
 ## Reading of the first night (15 December, laptop)
 
 Logs: `results/E027-loop-A.log` (5 generations in 7.2 hours; its fits took 30 to 50 minutes),
