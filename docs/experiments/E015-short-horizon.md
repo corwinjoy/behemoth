@@ -100,5 +100,5 @@ that gave the same means:
 | `horizon=8` | 45.50 | -0.72 +- 0.36 |
 
 `horizon=6` is level with the shipped 3 on the positions; `horizon=8` is two
-standard errors under it. The turn made differs from the shipped player's in
+standard errors under it. The worth of the turns made differs from the shipped player's in
 83 and 84 of the 90 positions.
