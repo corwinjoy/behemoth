@@ -86,3 +86,19 @@ against two plain; each stopped by `tools/trial.sh` after 1,500 games as behind,
 
 Both are more than four standard errors under an even 32.5, the longer the
 further.
+
+**1b. The same on the 90 mined positions** (`results/E015-screen.log`;
+`tools/screen.py` with a fresh cache, since the player that plays the turns
+out has changed since the 14 December cache; 554 turns played out, 500 games
+each). The difference is paired by position, from a second pass with `-v`
+that gave the same means:
+
+| Setting | Mean worth of the turns made | Against `horizon=3` |
+|---|---|---|
+| `horizon=3` (as shipped) | 46.21 | |
+| `horizon=6` | 46.12 | -0.09 +- 0.27 |
+| `horizon=8` | 45.50 | -0.72 +- 0.36 |
+
+`horizon=6` is level with the shipped 3 on the positions; `horizon=8` is two
+standard errors under it. The turn made differs from the shipped player's in
+83 and 84 of the 90 positions.
