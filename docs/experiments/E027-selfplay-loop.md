@@ -125,6 +125,16 @@ the time, so "the best" wanders among equals. And the step from generation 0 (+0
 later ones (+3) came with four times the positions (410,000 to 1.8 million): whether it is
 the self-play or only the data is not shown.
 
+**The position benchmark** (laptop, 59 positions, 8 samples, `ai+r`): the built-in judge 67%;
+B's generation 12 64%, generation 11 65%, A's generation 2 64%. Level: these networks do not
+make the labelled turns more often.
+
+**Made shippable.** The built-in judge may now be a network with the extras:
+`train/standing_net.py PREFIX --extras --load FILE` writes a saved network as the built-in
+tables. Tried with B's generation 12: nine-digit agreement with the file on recorded positions
+and the same 32 games three times over. The built-in tables on the branch are still the old
+ones, so that "against the built-in judge" keeps its meaning while trials run.
+
 **Verdict.** The judge with the new inputs and the smoother target, fitted to about 90,000
 games, is worth having: next it is confirmed on other games and with two and four players,
 and made the built-in one. The loop as it stands is not worth more nights: what limits it

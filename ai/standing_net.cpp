@@ -14,7 +14,11 @@ namespace {
 
 #include "ai/standing_net_generated.inc"
 
-static_assert(2 * kCreatureCount + kTerrainCount + 2 == kNetLegionInputs, "retrain: train/standing_net.py and LegionRow disagree");
+// What every network reads of a legion; one fitted with --extras, the built-in one too if it was, reads kNetExtras more
+// and has 6 numbers on a pair, not 4.
+constexpr int kBaseInputs = 2 * kCreatureCount + kTerrainCount + 2;
+static_assert((kNetLegionInputs == kBaseInputs && kNetEdges == 4) || (kNetLegionInputs == kBaseInputs + kNetExtras && kNetEdges == 6),
+              "retrain: train/standing_net.py and LegionRow disagree");
 constexpr int D = kNetWidth;
 static_assert(kNetWidth % 16 == 0 && kNetHidden % 16 == 0 && kNetFeed % 16 == 0, "affine_t works in blocks of 16 answers");
 
@@ -49,7 +53,7 @@ void affine_t(const float* wt, const float* bias, int rows, int cols, const floa
 // matrices that are run transposed.
 struct NetWeights {
     int layers = kNetLayers;
-    int inputs = kNetLegionInputs, edges = 4;  // + kNetExtras and 6 in a network fitted with --extras
+    int inputs = kNetLegionInputs, edges = kNetEdges;
     const float *w1 = kNetW1, *b1 = kNetB1, *w2 = kNetW2, *b2 = kNetB2, *wq = kNetWq, *wk = kNetWk, *wv = kNetWv,
                 *wo = kNetWo, *bo = kNetBo, *edge = kNetEdge, *wa = kNetWa, *ba = kNetBa, *wb = kNetWb, *bb = kNetBb,
                 *w3 = kNetW3, *b3 = kNetB3, *w4 = kNetW4;
@@ -85,12 +89,12 @@ const NetWeights* load_net_weights(const std::string& path) {
     if (!f) throw std::runtime_error("cannot open " + path);
     std::int32_t head[8];
     const bool extras = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455432;  // "NET2": with --extras
-    const bool ok = (extras || head[0] == 0x4e455431) && head[2] == kNetLegionInputs + (extras ? kNetExtras : 0) &&
+    const bool ok = (extras || head[0] == 0x4e455431) && head[2] == kBaseInputs + (extras ? kNetExtras : 0) &&
                     head[3] == kNetHidden && head[4] == D && head[5] == kNetHeads && head[6] == kNetFeed && head[7] == kNetPlayerInputs;
     static std::deque<NetWeights> kept;  // for the life of the program; a deque never moves its elements
     NetWeights* w = &kept.emplace_back();
     w->layers = head[1];
-    if (extras) w->inputs += kNetExtras, w->edges = 6;
+    w->inputs = head[2], w->edges = extras ? 6 : 4;
     const std::size_t L = static_cast<std::size_t>(w->layers), sizes[] = {
         static_cast<std::size_t>(w->inputs) * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
         L * D * D, L * D * D, L * D * D, L * D * D, L * D, L * kNetHeads * static_cast<std::size_t>(w->edges), L * kNetFeed * D, L * kNetFeed,
@@ -206,8 +210,8 @@ void net_standing(const PositionRow& pos, const LegionRow* rows, const std::uint
         add(2 * kCreatureCount + r.terrain, 1);
         add(2 * kCreatureCount + kTerrainCount, r.titan_power);
         add(2 * kCreatureCount + kTerrainCount + 1, static_cast<float>(height));
-        if (W.inputs > kNetLegionInputs && land)
-            for (int e = 0; e < kNetExtras; ++e) add(kNetLegionInputs + e, static_cast<float>(land[i * kNetExtras + e]) / 6);
+        if (W.inputs > kBaseInputs && land)
+            for (int e = 0; e < kNetExtras; ++e) add(kBaseInputs + e, static_cast<float>(land[i * kNetExtras + e]) / 6);
         for (float& x : a) x = std::max(x, 0.0f);
         affine_t(W.t2.data(), W.b2, D, kNetHidden, a, h[i]);
         for (float& x : h[i]) x = std::max(x, 0.0f);
@@ -286,7 +290,7 @@ double net_standing(const GameState& s, int me, const NetWeights* weights) {
     if (s.stage == Stage::Over) return s.winner == me ? 1 : 0;
     if (!s.players[me].alive) return 0;
     static thread_local NetPosition pos;
-    const bool extras = weights && weights->inputs > kNetLegionInputs;
+    const bool extras = (weights ? *weights : kBuiltIn).inputs > kBaseInputs;
     read_position(s, pos, extras);
     double out[kMaxPlayers];
     net_standing(pos.row, pos.legions, pos.reach, out, weights, extras ? pos.land : nullptr, extras ? pos.fight : nullptr);

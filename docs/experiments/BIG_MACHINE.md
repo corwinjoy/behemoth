@@ -178,6 +178,55 @@ log's figures as a table (generation, games recorded, held-out log-loss, margin 
 best, promoted or not, margin against the built-in judge), the build, and anything that went
 wrong; go back to `main` afterwards (`git checkout main`).
 
+### E028 — after the loop: is the fitted judge real, and what made it (branch `selfplay`)
+
+For when a machine's loop has stopped (or is stopped: say so in the E027 file). Stay on the
+branch; pull and rebuild first. Write up in `docs/experiments/E028-fitted-judge.md`, logs in
+`results/E028-*.log`; no verdict, the laptop reads them. `N` is the network under test:
+
+```
+N=docs/experiments/results/E027-nets/B-g12.net
+```
+
+**First machine: the network on other games, and the hand terms with it.**
+
+```
+G=build/release/game_sim
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $N --games 12000 --seed 31           # -> results/E028-3p-lone-new.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $N --games 12000 --seed 31         # -> results/E028-3p-lone-old.log
+$G --players ai+r+h+n,ai+r+h --net $N --games 12000 --seed 31                  # -> results/E028-2p.log
+$G --players ai+r+h+n,ai+r+h,ai+r+h,ai+r+h --net $N --games 8000 --seed 31     # -> results/E028-4p-lone-new.log
+$G --players ai+r+h,ai+r+h+n,ai+r+h+n,ai+r+h+n --net $N --games 8000 --seed 31 # -> results/E028-4p-lone-old.log
+# Every seat judges by N; the +x seat is without a hand term, or looks further or less far:
+tools/trial.sh E028-no-terms "ground=0,mobility=0" 6000 ai+r+h --net-base $N
+tools/trial.sh E028-h2 "horizon=2" 6000 ai+r+h --net-base $N
+tools/trial.sh E028-h5 "horizon=5" 6000 ai+r+h --net-base $N
+```
+
+**Second machine (the one whose fits take two minutes): the data or the self-play?** The
+loop's networks had four times generation 0's positions *and* games played with fitted
+judges. Here the same number of games, all by the built-in judge:
+
+```
+D=train/data/loop/E028
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 18000 --seed 71 --record-net $D/b-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 54000 --seed 71 --record-net $D/b-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 18000 --seed 71 --record-net $D/b-4p
+train/.venv/bin/python train/standing_net.py $D/b-2p $D/b-3p $D/b-4p --no-inc --extras --lam 0.7 --save $D/built-in-games.net
+# and one fit to everything the loop recorded here, to see whether still more positions help
+# (if it does not fit in memory, the newest eight generations):
+train/.venv/bin/python train/standing_net.py $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//') --no-inc --extras --lam 0.7 --save $D/pooled.net
+for n in built-in-games pooled; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 6000 --seed 72      # -> results/E028-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 6000 --seed 72    # -> the same log
+done
+cp $D/built-in-games.net $D/pooled.net docs/experiments/results/E027-nets/         # commit them
+```
+
+Give for each the fit's held-out log-loss and the margin (lone `+n` share less the lone plain
+share), beside the loop's twelve (+3.2 on average).
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
