@@ -1,6 +1,8 @@
 # mined (E012): Red wins 23.7% after the shallow turn, 33.8% after the deep one (1000 games each)
 # shallow: Red 114 (Gorgon Ranger Ranger Titan Troll): Move to 108; Red 120 (Angel Cyclops Cyclops Ranger Ranger): Move to 119, attacking from the right; Red 136 (Gargoyle Gargoyle Lion Ranger Ranger): Move to 135, attacking from the right; Red: Done moving
 # deep: Red 136 (Gargoyle Gargoyle Lion Ranger Ranger): Move to 38; Red 114 (Gorgon Ranger Ranger Titan Troll): Move to 108; Red 120 (Ranger Ranger): Move to 24; Red 124 (Ogre Ogre Troll Troll): Move to 30, attacking from the left; Red 120 (Angel Cyclops Cyclops Ranger Ranger): Move to 119, attacking from the right; Red 136 (Lion Lion): Move to 135, attacking from the right; Red: Done moving
+# label: Red wins 30.5% after the deep turn, 24.3% after the other (1000 games, ai+r); Red 124 (Ogre Ogre Troll Troll) moved as in the better turn gives 29.6 alone
+# want: Red 124 \(Ogre Ogre Troll Troll\): Move to 30(,|$)
 behemoth 1
 game turn=37 stage=Move mover=Red roll=6
 player Red tower=400 score=0 turns=12 mulligan_used

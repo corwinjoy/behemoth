@@ -1,6 +1,8 @@
 # mined (E012): Red wins 20.5% after the shallow turn, 29.2% after the deep one (1000 games each)
 # shallow: Red 127 (Centaur Centaur Gorgon Gorgon Gorgon): Move to 123; Red 120 (Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 116; Red: Done moving
 # deep: Red 40 (Angel Cyclops Cyclops Gargoyle Titan): Move to 138; Red 119 (Ranger Ranger Troll Troll Troll): Move to 115; Red 120 (Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 22; Red 127 (Centaur Centaur Gorgon Gorgon Gorgon): Move to 123; Red: Done moving
+# label: Red wins 37.8% after the deep turn, 20.8% after the other (1000 games, ai+r); Red 40 (Angel Cyclops Cyclops Gargoyle Titan) moved as in the better turn gives 30.4 alone
+# want: Red 40 \(Angel Cyclops Cyclops Gargoyle Titan\): Move to 138(,|$)
 behemoth 1
 game turn=35 stage=Move mover=Red roll=4
 player Red tower=600 score=148 turns=13 mulligan_used

@@ -1,6 +1,8 @@
 # mined (E012): Green wins 15.9% after the shallow turn, 24.3% after the deep one (1000 games each)
 # shallow: Green 15 (Cyclops Gorgon Gorgon Guardian Ranger Ranger): Move to 17; Green 19 (Cyclops Cyclops Cyclops): Move to 119; Green 7 (Griffon Lion Lion Lion): Move to 9; Green 102 (Cyclops Cyclops): Move to 142; Green: Done moving
 # deep: Green 141 (Gorgon Gorgon Titan): Move to 41; Green 7 (Griffon Lion Lion Lion): Move to 2, attacking from the right; Green 15 (Cyclops Gorgon Gorgon Guardian Ranger Ranger): Move to 17; Green: Done moving
+# label: Green wins 19.5% after the deep turn, 11.5% after the other (1000 games, ai+r); Green 141 (Gorgon Gorgon Titan) moved as in the better turn gives 16.0 alone
+# want: Green 141 \(Gorgon Gorgon Titan\): Move to 41(,|$)
 behemoth 1
 game turn=45 stage=Move mover=Green roll=2
 player Red tower=400 score=238 turns=15 mulligan_used

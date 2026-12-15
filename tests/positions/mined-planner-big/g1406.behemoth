@@ -1,6 +1,7 @@
 # mined (E012): Red wins 80.6% after the shallow turn, 90.3% after the deep one (1000 games each)
 # shallow: Red 40 (Centaur Centaur Centaur Guardian Lion): Move to 140, attacking from the right; Red 117 (Ranger Ranger Ranger Ranger): Move to 112; Red 116 (Angel Angel Guardian Guardian Titan): Move to 111; Red 136 (Gargoyle Guardian Guardian Guardian Troll Troll): Move to 41; Red 124 (Cyclops Ranger Ranger Troll Troll): Move to 29; Red: Done moving
 # deep: Red 117 (Ranger Ranger Ranger Ranger): Move to 19, attacking from the left; Red 124 (Cyclops Ranger Ranger Troll Troll): Move to 119, attacking from the right; Red 17 (Cyclops Cyclops Gorgon Gorgon): Move to 16; Red 116 (Angel Angel Guardian Guardian Titan): Move to 111; Red 40 (Centaur Centaur Centaur Guardian Lion): Move to 140, attacking from the right; Red 136 (Gargoyle Guardian Guardian Guardian Troll Troll): Move to 41; Red 124 (Ogre Ogre): Move to 29; Red: Done moving
+# label: Red wins 89.5% after the deep turn, 73.0% after the other (1000 games, ai+r); none: no one legion carries the gap (73.0 to 89.5; alone: 78.1 Red 117 (Ranger Ranger Ranger Ranger), 80.0 Red 124 (Cyclops Ranger Ranger Troll Troll), 71.5 Red 17 (Cyclops Cyclops Gorgon Gorgon))
 behemoth 1
 game turn=42 stage=Move mover=Red roll=5
 player Red tower=400 score=257 turns=15 markers=16 mulligan_used
