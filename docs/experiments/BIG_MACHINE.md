@@ -114,20 +114,7 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-**Item 17** — the check of that default, the other way round (the +x
-seat is the old player, so it should come out *behind*), and whether
-`decisive` with the hunt adds to it:
-
-    tools/trial.sh E002-off "joint=0" 12000 ai+r+h
-    build/release/game_sim --players ai+r+h+x,ai+r+h --x joint=0 --games 20000 | grep -E "games,|wins" | tee -a docs/experiments/results/E002-off.log
-    tools/trial.sh E011-on-whole-turns "decisive=1,policy_decisive=0,hunt=0.5" 12000 ai+r+h
-
-For the first, run with `TRIAL_CHUNKS=1`: early stopping would stop it
-as "behind", which here is the expected answer and wants all its games.
-If the old player comes out *ahead* in the two-player run, say so at
-once: two players were never tried before it was turned on.
-
-### The refitted battle model — run next
+### The refitted battle model — run first
 
 The 14 December plan (A to G) is done and written up in
 [E014-play-reports.md](E014-play-reports.md), *Third block*. Left of it:
@@ -139,7 +126,7 @@ within 0.01 of the refit's 0.920, say so and stop: there is nothing to
 gain. If it is clearly worse, say by how much; the laptop then adds a
 switch so the two can meet in one game.
 
-### E015 — the lookahead's short sight ([E015-short-horizon.md](E015-short-horizon.md))
+### E015 — the lookahead's short sight ([E015-short-horizon.md](E015-short-horizon.md)) — then this, 1, 1b, 2 in order
 
 **1. Further ahead.** The +x seat looks 6 or 8 player-turns ahead where
 the others look 3; it thinks about 1.7 and 2.2 times as long, so the
@@ -148,6 +135,13 @@ runs are slower:
 ```
 tools/trial.sh E015-horizon "horizon=6" 6000 ai+r+h
 tools/trial.sh E015-horizon "horizon=8" 6000 ai+r+h
+```
+
+**1b. The same on the 90 mined positions** (quick; a second opinion, not
+a verdict: this screen put whole-turn search the wrong way round):
+
+```
+for x in "horizon=3" "horizon=6" "horizon=8"; do echo "== $x"; tools/screen.py /tmp/screen-cache.json "$x" tests/positions/mined-planner-big/*.behemoth; done | tee -a docs/experiments/results/E015-screen.log
 ```
 
 **2. The standing network fitted to today's play.** Record positions
@@ -171,74 +165,9 @@ If the options are not as written here (`standing_net.py` and
 `docs/design/history/6.5-evaluation.md` say how the shipped one was
 made), follow those and say what you ran.
 
-### E014 — reports from play ([E014-play-reports.md](E014-play-reports.md)) — run first
-
-Three settings from the 13 December game, 6,000 games a line-up each (early stopping as usual):
-
-    tools/trial.sh E014-recruiter-1   "recruiter=1"   6000 ai+r+h
-    tools/trial.sh E014-recruiter-05  "recruiter=0.5" 6000 ai+r+h
-    tools/trial.sh E014-recruiter-2   "recruiter=2"   6000 ai+r+h
-    tools/trial.sh E014-keeps-off     "titan_keeps=0" 6000 ai+r+h    # the old behaviour as +x: titan_keeps is on (5) now
-    tools/trial.sh E014-muster-off    "muster_set=0"  6000 ai+r+h    # likewise: the Tower muster rule is on now
-
-`recruiter` is the one that matters: it is off, and a pass turns it on. The other two check that
-what was turned on at the user's word costs nothing (in the last two, a +x seat *ahead* is the bad sign).
-
-### E004 / E006 — the planner values support and ground ([E004-support.md](E004-support.md))
-
-```sh
-for x in support=1 support=2 ground=0.3 ground=0.6 ground=0.3,support=1; do
-  tools/trial.sh E004-support "$x" 6000 ai+r+h
-done
-for x in support=1 support=2 ground=0.3 ground=0.6 ground=0.3,support=1; do
-  tools/trial.sh E004-support-planner "$x" 6000 ai
-done
-```
-
-Run this block next, before the rest of the queue. Two new terms in the
-planner's score: a legion my others can reach is dearer to attack, and a
-land is worth next turn's muster from it. `support=1` makes the planner
-find a covering move on the benchmark. The first loop is the real
-player; the second the planner alone (`ai`, no lookahead), which took
-the laptop half an hour a line-up.
-
-### E012 — how sure the lookahead must be ([E012-mined-positions.md](E012-mined-positions.md))
-
-```sh
-for x in stop_doubt=1.5 stop_doubt=2 stop_doubt=2.5 doubt=1.5 doubt=2; do
-  tools/trial.sh E012-doubt "$x" 6000 ai+r+h
-done
-```
-
-Two mined positions show the lookahead overruling the planner by luck:
-ending the movement, and a hopeless attack, each offered at every step
-of a turn. `stop_doubt` asks more only of ending the movement; `doubt`
-of every candidate. Trials now stop early when behind.
-
-### E003 — what is left of it ([E003-remnant-and-hunt.md](E003-remnant-and-hunt.md))
-
-```sh
-for p in 0.5 1 2; do tools/trial.sh E003-prospect "prospect=$p" 6000 ai+r+h; done
-tools/trial.sh E003-prospect-hunt "prospect=1,hunt=0.5" 6000 ai+r+h
-```
-
-Enemy legions with a muster ahead of them as targets (the user's idea):
-in the value of an attack, then also as something to close on.
-
-### E012 — more positions mined from self-play ([E012-mined-positions.md](E012-mined-positions.md))
-
-```sh
-mkdir -p /tmp/mine && build/release/game_sim --players ai+r,ai+r,ai+r --games 2000 --seed 12 --mine /tmp/mine | grep games,
-ls /tmp/mine/*.behemoth | MINE_SHALLOW=ai xargs -P 12 -n 40 tools/mine.py 2000 tests/positions/mined-planner > /dev/null
-```
-
-Each game stops at one movement phase of rounds 11 to 15. The planner
-alone and the lookahead player each make the turn; where they differ
-both are played out (2,000 games a side), and positions with a gap of 8
-points or more are copied to `tests/positions/mined-planner/` with both
-turns and the shares in their notes. Commit that directory. (`xargs -P`
-runs several at once; if `game_sim` already uses every thread, lower
-`-P`.) The laptop then isolates the deciding move and labels them.
+Everything queued before this (item 17, E003, E004 / E006, E012, E014) has
+run and is written up in its experiment's file; `git log --
+docs/experiments/BIG_MACHINE.md` has the old blocks.
 
 ## When something is unclear
 
