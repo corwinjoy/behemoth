@@ -93,6 +93,7 @@ struct MasterAiConfig {
                                // the best recruit each roll would carry the legion to, averaged over the rolls
     double teleport_risk = 0;  // > 0 (desJardins 16): the risk to a legion counts a Titan's teleport onto it (its player at 400 points, a 6)
     double full_flee = 0;      // > 0 (desJardins 12): fleeing from an attacker of seven gives it no Angel, so costs less
+    double third_cyclops = 0;  // > 0 (walkthrough, 15 December): a third Cyclops is mustered before a Gorgon, by this share of a Behemoth's worth
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion

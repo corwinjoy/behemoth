@@ -1038,11 +1038,14 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         // creature on offer is the better: a Lion before a third Centaur.)
         bool seen[kCreatureCount] = {};
         for (const MusterTree& tree : kMusterTrees)
-            for (int i = 1; i < tree.size && kLands[idx(l.land)].terrain == Terrain::Tower; ++i) {
+            for (int i = 1; i < tree.size; ++i) {
+                // third_cyclops: outside a Tower too, for the one step worth it - the third Cyclops (a Behemoth) before a Gorgon.
+                const bool tower = kLands[idx(l.land)].terrain == Terrain::Tower;
+                if (!tower && !(config_.third_cyclops > 0 && a.value == static_cast<int>(Creature::Cyclops))) break;
                 const int to = static_cast<int>(tree.step[i].creature);
                 if (static_cast<int>(tree.step[i - 1].creature) != a.value || seen[to] || l.creatures[a.value] + 1 != tree.step[i].needed) continue;
                 seen[to] = true;
-                score += config_.muster_set * worth(to, 0);
+                score += (tower ? config_.muster_set : config_.third_cyclops) * worth(to, 0);
             }
         if (!best || score > best_score) best_score = score, best = &a;
     }

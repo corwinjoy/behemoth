@@ -94,3 +94,62 @@ a change there means the battle model fitted again.
 **Not taken up:** splitting a spent legion into small ones late (blocking material and harder
 to kill): wait for 6. Deceptive splits to hide a doomed Titan: the AI's opponents here do not
 track lords.
+
+## From a two-player walkthrough (15 December)
+
+A commented game between two players who call themselves no experts (2010, nine battles
+written out, the user's copy). What they do that the AI does not, as ideas only; where it
+repeats desJardins it is marked. Numbered on from the list above.
+
+**11. The third Cyclops before a Gorgon.** Both players take it always ("pretty standard"),
+and do *not* take a third Lion or Troll before a Ranger. The AI takes the Gorgon: outside a
+Tower the higher creature wins, and the general form of `muster_set` lost. Three Cyclops are a
+Behemoth, and two Behemoths a Serpent: the one three-of-a-kind step that carried both players'
+games. **Trial setting `third_cyclops`** (off). Planner alone, 600 games: lone +x 34.7 (± 1.9),
+no loss; queued.
+
+**12. What my legion gives the enemy that takes it: the muster, not only the points.** Three
+times a player attacks at a loss, or will not split, because the legion sits where the enemy
+would muster by taking it ("I don't want her attacking me for a serpent next turn"; "I don't
+want to leave something behind to give the Spiral a minotaur"). The risk to a legion
+(`exposure`) counts its value and the attacker's strength, not what the attacker then musters
+in that land. Trial: add the enemy's best muster there to what is at risk. Cheap; the same
+count as `ground`, from the other side.
+
+**13. Room for the Angel.** A legion of seven earns no Angel: one player musters a Cyclops into
+a legion about to be attacked at 186 points and loses the Angel by it ("getting the Cyclops was
+dumb"); elsewhere a muster is declined at six to keep room for a Griffon, and the legion to
+attack with is chosen by where the Angel would land. The AI always musters. Trial: decline a
+first-rank muster that fills a legion when the player's score is within a battle of the next
+hundred. Goes with 2 and 7.
+
+**14. Split off what has done its job; hold the split until the next muster is near.** Their
+splits are neither "a seven sheds two" nor E010's: Minotaurs go once the Dragons are in, three
+Cyclops once the Behemoths are; and a full Titan's legion is *not* split "until I can get a
+Colossus". The second half is idea 3 again, from play. The first is a split by tree: shed the
+rung below one the legion already holds twice.
+
+**15. The 400 line.** "Being over 400 points is huge": the Titan teleports, and both players
+steer battles, flights and concessions by it, as by the hundreds. `line` values every hundred
+alike. Trial: the fourth hundred worth more, to the player crossing it and in what a flight or
+a stand gives the attacker. Goes with `teleport_risk`.
+
+**16. Standing behind.** "I want to stay behind the Die: if he moves up I can attack him, but
+can't be attacked myself." Movement runs one way round, so threat is not mutual. The risk side
+is in the planner; the threat side only for a Titan (`hunt`), and `prospect` (hunting
+recruiters) was level. No trial until the hunt has a judge that values a thinned stack (E015).
+
+**Seen again:** screens and sacrificial legions behind the Titan or in front of a better legion
+(6); a losing attack to take two creatures off a strong stack (`titan_dent`, and worth trying
+for any legion that musters high); fleeing two battles in one turn to hold the attacker at 98
+(`line` sees one battle at a time); conceding to a full attacker (2).
+
+**Legion markers** are counted as a resource throughout (attacking, conceding and declining to
+split "for a stack marker"); the engine has them (`markers`), the AI does not look. Small; late
+game only.
+
+**For the battle AI (10):** the defender hangs back so the attacker has no kill and so no
+Angel, and to reach its own muster in round four; one creature is kept safe to muster; strikes
+are massed on one creature, not spread; the Titan fights only where it cannot be pinned, with
+the ring closed round it as creatures fall. The first is the user's report of the passive
+defender, from the other side.

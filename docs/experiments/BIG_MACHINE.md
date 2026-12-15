@@ -176,6 +176,7 @@ After E015 and the refit's trial; needs a pull and rebuild.
 ```
 tools/trial.sh E016-teleport "teleport_risk=1" 6000 ai+r+h
 tools/trial.sh E016-full-flee "full_flee=1" 6000 ai+r+h
+tools/trial.sh E016-third-cyclops "third_cyclops=1" 6000 ai+r+h
 ```
 
 Results in a new `docs/experiments/E016-guide-rules.md`: one table, as E014's blocks.
