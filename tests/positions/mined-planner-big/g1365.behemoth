@@ -1,6 +1,7 @@
 # mined (E012): Red wins 52.6% after the shallow turn, 71.7% after the deep one (1000 games each)
 # shallow: Red 115 (Titan): Move to 300; Red 111 (Lion Lion Ranger Ranger Ranger): Move to 110; Red 124 (Lion Lion): Move to 25; Red 121 (Cyclops Ranger Ranger Ranger Ranger): Move to 120; Red 24 (Cyclops Gargoyle Gargoyle): Move to 400; Red: Done moving
 # deep: Red 124 (Lion Lion): Move to 123; Red 115 (Titan): Move to 300; Red 111 (Lion Lion Ranger Ranger Ranger): Move to 110; Red 121 (Cyclops Ranger Ranger Ranger Ranger): Move to 120; Red 24 (Cyclops Gargoyle Gargoyle): Move to 400; Red 124 (Angel Angel Centaur Guardian Ranger): Move to 25; Red: Done moving
+# label: Red wins 56.4% after the deep turn, 56.1% after the other (1000 games, ai+r); none: the two turns are level now (56.1, 56.4)
 behemoth 1
 game turn=31 stage=Move mover=Red roll=1
 player Red tower=500 score=243 turns=13 markers=17
