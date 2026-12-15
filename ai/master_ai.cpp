@@ -64,6 +64,7 @@ struct Reach {
     const GameState& s;
     std::uint8_t rolls[kMaxLegions][kLandCount];
     bool known[kMaxLegions] = {};
+    bool titan_teleport = false;
     explicit Reach(const GameState& state) : s(state) {}
     int operator()(int e, int land) {
         if (!known[e]) {
@@ -74,6 +75,9 @@ struct Reach {
             for (int roll = 1; roll <= 6; ++roll) {
                 const LandMask in = lands_entered(l.land, roll, foes);
                 for (int i = 0; i < kLandCount; ++i) rolls[e][i] = static_cast<std::uint8_t>(rolls[e][i] + in[idx(i)]);
+                // teleport_risk: on a 6 a Titan whose player has 400 points comes down on any enemy legion.
+                if (roll == 6 && titan_teleport && l.count(Creature::Titan) && s.players[l.owner].score >= 400)
+                    for (int i = 0; i < kLandCount; ++i) rolls[e][i] = static_cast<std::uint8_t>(rolls[e][i] + (foes[idx(i)] && !in[idx(i)]));
             }
         }
         return rolls[e][land];
@@ -538,7 +542,10 @@ bool MasterAi::should_flee(const GameState& s) {
     const double dent = config_.enemy_loss * (1 + config_.titan_dent * (s.legions[s.attacker].count(C::Titan) > 0));
     const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + dent * (theirs - e.attacker_left) +
                          e.defender_wins * lines(s.defender, theirs) - e.attacker_wins * lines(s.attacker, mine);
-    const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2);
+    // full_flee: an attacker of seven that is fled from has no room for the Angel its score earns, only
+    // the point of Titan power (4 of the line's 28); one that has fought has made room.
+    const bool full = config_.full_flee > 0 && s.legions[s.attacker].height() >= kMaxLegion;
+    const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2) * (full ? 4.0 / 28 : 1);
     return flee > fight;
 }
 
@@ -809,6 +816,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
     Reach reach(s);
+    reach.titan_teleport = config_.teleport_risk > 0;
     double enemy_worth[kMaxLegions] = {};
     int enemies[kMaxLegions], enemy_count = 0;
     int enemy_on[kLandCount];  // enemy_at(), for every land at once

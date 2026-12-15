@@ -22,16 +22,21 @@ cheap a trial setting would be, and what earlier experiments already say.
 ## Ideas, in order
 
 **1. Teleports in the risk (rule: be careful when a lord's legion is in a Tower).** The risk
-to a legion counts the lands an enemy can walk to (`Reach`, `lands_entered`). A legion with a
-lord in a Tower also arrives, on a 6, in any empty Tower or any land near its own
-(`tower_teleport_reach`), and that is not counted. The guide calls the lands beside an empty
-Tower the best on the board, and the worst once an enemy lord sits in a Tower. Trial: add the
-teleport's lands to an enemy's reach at one roll in six. Cheap, and a plain blind spot.
+to a legion counts the lands an enemy can walk to (`Reach`, `lands_entered`). Two teleports
+are not counted. A Titan whose player has 400 points comes down, on a 6, on any enemy legion
+anywhere: a direct attack, one roll in six. A legion with a lord in a Tower arrives, on a 6,
+in any empty Tower or land near its own, and attacks from there the turn after: the guide
+calls the lands beside an empty Tower the best on the board, and the worst once an enemy lord
+sits in a Tower. **Trial setting `teleport_risk`** (15 December, off): the Titan's teleport
+added to its reach. The Tower's is a threat two moves off, and counting those in the risk at
+large lost badly (`reach2`, E014 section 9): left until 6.
 
 **2. No Angel for a full attacker (rule: don't fight if you can't win, exception).** `should_flee`
-counts every hundred the attacker's score passes as an Angel (`line`, 28). A legion of seven
-cannot take one. Trial: the line is worth only its point of Titan power when the attacker is
-full, and nothing is lost by standing. A few lines.
+counts every hundred the attacker's score passes as an Angel (`line`, 28). An attacker of
+seven that is fled from has no room for one; one that has fought has made room.
+**Trial setting `full_flee`** (15 December, off): the line a flee gives a full attacker is
+worth only its point of Titan power. (The guide goes further, conceding outright to a full
+attacker; the AI never concedes, and a legion with a lord cannot flee.)
 
 **3. A seven that cannot improve does not split (rules: don't split legions which can't, or
 won't, improve).** The AI splits every seven at once. The guide: stay seven until some roll

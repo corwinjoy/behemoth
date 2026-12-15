@@ -169,6 +169,17 @@ If the options are not as written here (`standing_net.py` and
 `docs/design/history/6.5-evaluation.md` say how the shipped one was
 made), follow those and say what you ran.
 
+### Two rules from desJardins's guide ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 1 and 2) — last
+
+After E015 and the refit's trial; needs a pull and rebuild.
+
+```
+tools/trial.sh E016-teleport "teleport_risk=1" 6000 ai+r+h
+tools/trial.sh E016-full-flee "full_flee=1" 6000 ai+r+h
+```
+
+Results in a new `docs/experiments/E016-guide-rules.md`: one table, as E014's blocks.
+
 Everything queued before this (item 17, E003, E004 / E006, E012, E014) has
 run and is written up in its experiment's file; `git log --
 docs/experiments/BIG_MACHINE.md` has the old blocks.
