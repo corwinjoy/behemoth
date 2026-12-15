@@ -53,3 +53,18 @@ fault as Blue.)
    defenders that stand are new to it.
 
 ## Big run
+
+15 December, 192 threads, build dba1258 (tests pass; lone-Titan check Red 0.0%,
+Blue 99.0%).
+
+**1. Further ahead** (`results/E015-horizon.log`; `ai+r+h`, the lone +x seat
+against two plain; each stopped by `tools/trial.sh` after 1,500 games as behind,
++- 1.2, so the second line-up was not played):
+
+| +x setting | Lone +x | Two plain |
+|---|---|---|
+| `horizon=6` | 27.1 | 34.8 / 34.7 |
+| `horizon=8` | 25.9 | 34.7 / 37.0 |
+
+Both are more than four standard errors under an even 32.5, the longer the
+further.
