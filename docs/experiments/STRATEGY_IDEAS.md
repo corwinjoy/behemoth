@@ -220,3 +220,12 @@ back, the same passive-defender fix.
 
 **Mulligan:** Darnell takes one on any 2 and never on a 4; the measured policy here rolls again
 on 2 and 3, and on 5 (three players) or 4 (more). Measured; left.
+
+**Later in the same thread** (Nielsen 2010, Lundstrom 2014). Tower creatures end as points for
+the enemy ("more tower creatures = opponents earn Angels sooner"): for 7, against mustering
+down. And for two players, against the thread's own rule: split below seven early, and split
+off three of a kind "when there's no immediate threat" - three Cyclops from two Gorgons and two
+Behemoths, three Lions from Ranger, Griffon, Guardian. That is 14, from a second source.
+**Idea 14 built: `split_rung`** (off): a seven sheds three of a kind when the four left already
+hold what the three muster and neither half is threatened. (E010 shed any three of a kind, with
+neither condition: 1 point behind.) Queued in E018, two and three players.

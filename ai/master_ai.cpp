@@ -1025,17 +1025,31 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
-        if (a.part_size != 2 || l.height() != kMaxLegion) continue;
+        if (l.height() != kMaxLegion) continue;
+        // An enemy in reach that would beat `left` there, with this chance or better.
+        const auto threatened = [&](const Legion& left, double chance) {
+            Reach reach(s);
+            for (int i = 0; i < kMaxLegions; ++i)
+                if (const Legion& e = s.legions[i]; e.owner >= 0 && e.owner != l.owner)
+                    if (reach(i, l.land) > 0 && chance_to_beat(worth(s, e), worth(s, left), kLands[idx(l.land)].terrain) >= chance) return true;
+            return false;
+        };
+        // split_rung (STRATEGY_IDEAS 14): three of a kind that have done their job - the four left
+        // already hold what three of them muster - go off together to do it again, where neither
+        // half is threatened. (Three Cyclops from Gorgons and Behemoths; three Lions from a Griffon.)
+        if (a.part_size == 3) {
+            if (config_.split_rung <= 0 || a.part[0] != a.part[1] || a.part[1] != a.part[2]) continue;
+            bool done = false;
+            for (const MusterTree& tree : kMusterTrees)
+                for (int i = 1; i < tree.size; ++i)
+                    done |= tree.step[i - 1].creature == a.part[0] && tree.step[i].needed == 3 && rest.count(tree.step[i].creature) > 0;
+            if (!done || threatened(rest, 0.5) || threatened(part, 0.5)) continue;
+            return a;
+        }
+        if (a.part_size != 2) continue;
         // split_calm (STRATEGY_IDEAS 17): a seven stays whole while an enemy that would beat the five
         // left can reach it - seven are for the fight that is coming, or for the attack.
-        if (config_.split_calm > 0) {
-            Reach reach(s);
-            bool threatened = false;
-            for (int i = 0; i < kMaxLegions && !threatened; ++i)
-                if (const Legion& e = s.legions[i]; e.owner >= 0 && e.owner != l.owner)
-                    threatened = reach(i, l.land) > 0 && chance_to_beat(worth(s, e), worth(s, rest), kLands[idx(l.land)].terrain) >= config_.split_calm;
-            if (threatened) continue;
-        }
+        if (config_.split_calm > 0 && threatened(rest, config_.split_calm)) continue;
         // split_waits (STRATEGY_IDEAS 3): a seven stays whole until some roll from where it stands
         // musters, for the five that would be left, something no weaker than the best they hold.
         if (config_.split_waits > 0) {

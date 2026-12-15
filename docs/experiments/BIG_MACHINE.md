@@ -177,6 +177,14 @@ tools/trial.sh E018-split-calm "split_calm=0.5" 6000 ai+r+h
 tools/trial.sh E018-split-calm "split_calm=0.3" 6000 ai+r+h
 ```
 
+**1b. Three of a kind that have done their job go off together**
+(`split_rung`; the source says two-player games, so both):
+
+```
+tools/trial.sh E018-split-rung "split_rung=1" 6000 ai+r+h
+for p in ai+r+h+x,ai+r+h; do echo "== --x split_rung=1  $p  6000 games"; build/release/game_sim --players $p --x split_rung=1 --games 6000 | grep -E "games,|wins"; done | tee -a docs/experiments/results/E018-split-rung-2p.log
+```
+
 **2. The Titan's pair by Tower.** No new play if the opening study's logs
 are still on this machine (the `--opening-log` rows behind
 `docs/opening-study/lookahead_*`): from the rows where the Gargoyles were
