@@ -91,9 +91,8 @@ struct MasterAiConfig {
     int titan_keeps = 5;
     double ground = 0.6;       // on from 14 December; > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
-    double teleport_risk = 0;  // > 0 (desJardins 16): the risk to a legion counts a Titan's teleport onto it (its player at 400 points, a 6)
-    double full_flee = 0;      // > 0 (desJardins 12): fleeing from an attacker of seven gives it no Angel, so costs less
-    double third_cyclops = 0;  // > 0 (walkthrough, 15 December): a third Cyclops is mustered before a Gorgon, by this share of a Behemoth's worth
+    double feeds = 0;          // > 0 (STRATEGY_IDEAS 12): the risk to a legion counts, by this weight, what its taker would muster in that land
+    double split_waits = 0;    // > 0 (STRATEGY_IDEAS 3): a seven does not split while no roll from its land musters anything as good as it holds
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion

@@ -114,7 +114,7 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-### E012 — the mined positions labelled for the benchmark — the only item
+### E012 — the mined positions labelled for the benchmark — first
 
 Everything queued before 15 December (E014 F, E015, E016) has run and is
 written up; all of it was level or behind. What is left is the benchmark
@@ -149,6 +149,21 @@ done | tee -a docs/experiments/results/E012-bench.log
 (`doubt=1` is the default, so the first line is the standard player.)
 Report in E012-mined-positions.md: how many of the 90 took a label, how
 many had no one deciding move, and the four scores.
+
+### E017 — two more ideas from the guides ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 12 and 3) — after the labelling
+
+Needs a pull and rebuild. `feeds`: the risk to a legion counts what its
+taker would muster in that land. `split_waits`: a seven stays whole while
+no roll from its land musters anything as good as the five left would
+hold.
+
+```
+tools/trial.sh E017-feeds "feeds=1" 6000 ai+r+h
+tools/trial.sh E017-feeds "feeds=2" 6000 ai+r+h
+tools/trial.sh E017-split-waits "split_waits=1" 6000 ai+r+h
+```
+
+Results in a new `docs/experiments/E017-guide-rules-2.md`: one table, as E016.
 
 ## When something is unclear
 

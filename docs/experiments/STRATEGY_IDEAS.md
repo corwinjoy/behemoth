@@ -158,3 +158,8 @@ defender, from the other side.
 
 6,000 games a line-up, lone +x seat (even is about 32.5): `teleport_risk=1` 31.9,
 `full_flee=1` 32.2, `third_cyclops=1` 32.0. All three level; they stay off.
+
+`teleport_risk`, `full_flee` and `third_cyclops` are gone from the code (15 December). Ideas
+12 and 3 are built as trial settings, off: **`feeds`** (the risk to a legion counts what its
+taker would muster there) and **`split_waits`** (a seven stays whole while no roll from its
+land musters anything as good as the five left would hold); queued as E017.

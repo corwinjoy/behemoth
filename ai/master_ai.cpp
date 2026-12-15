@@ -64,7 +64,6 @@ struct Reach {
     const GameState& s;
     std::uint8_t rolls[kMaxLegions][kLandCount];
     bool known[kMaxLegions] = {};
-    bool titan_teleport = false;
     explicit Reach(const GameState& state) : s(state) {}
     int operator()(int e, int land) {
         if (!known[e]) {
@@ -75,9 +74,6 @@ struct Reach {
             for (int roll = 1; roll <= 6; ++roll) {
                 const LandMask in = lands_entered(l.land, roll, foes);
                 for (int i = 0; i < kLandCount; ++i) rolls[e][i] = static_cast<std::uint8_t>(rolls[e][i] + in[idx(i)]);
-                // teleport_risk: on a 6 a Titan whose player has 400 points comes down on any enemy legion.
-                if (roll == 6 && titan_teleport && l.count(Creature::Titan) && s.players[l.owner].score >= 400)
-                    for (int i = 0; i < kLandCount; ++i) rolls[e][i] = static_cast<std::uint8_t>(rolls[e][i] + (foes[idx(i)] && !in[idx(i)]));
             }
         }
         return rolls[e][land];
@@ -87,19 +83,24 @@ struct Reach {
 // How much `mine` (worth `value`, standing in `land`) should expect to lose
 // to attacks before its owner moves again.
 // `enemies` lists the legions not the owner's, `count` of them.
+// `feeds` (STRATEGY_IDEAS 12): the taker also musters in that land, and that counts as lost too.
+// ponytail: the muster is the best for the enemy legion as it stands, not as the battle leaves it.
 double exposure(const GameState& s, Reach& reach, const int* enemies, int count, double strength, double value, int land,
-                const double enemy_worth[kMaxLegions]) {
-    double survives = 1;
+                const double enemy_worth[kMaxLegions], double feeds) {
+    double survives = 1, gift = 0;
     const Terrain terrain = kLands[idx(land)].terrain;
     for (int n = 0; n < count; ++n) {
         const int i = enemies[n];
         if (s.legions[i].land == land) continue;
         const double win = chance_to_beat(enemy_worth[i], strength, terrain);
         if (win < 0.35) continue;
-        survives *= 1 - reach(i, land) / 6.0 * win * win;
+        const double taken = reach(i, land) / 6.0 * win * win;
+        if (feeds > 0 && taken > 0)
+            if (const int r = best_recruit(s, s.legions[i], terrain); r >= 0) gift = std::max(gift, taken * worth(r, 0));
+        survives *= 1 - taken;
     }
     // It can only be lost once, however many enemies are in reach.
-    return (1 - survives) * value;
+    return (1 - survives) * value + feeds * gift;
 }
 
 // Settles the battle that has just begun by a draw from the outcome model:
@@ -542,10 +543,7 @@ bool MasterAi::should_flee(const GameState& s) {
     const double dent = config_.enemy_loss * (1 + config_.titan_dent * (s.legions[s.attacker].count(C::Titan) > 0));
     const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + dent * (theirs - e.attacker_left) +
                          e.defender_wins * lines(s.defender, theirs) - e.attacker_wins * lines(s.attacker, mine);
-    // full_flee: an attacker of seven that is fled from has no room for the Angel its score earns, only
-    // the point of Titan power (4 of the line's 28); one that has fought has made room.
-    const bool full = config_.full_flee > 0 && s.legions[s.attacker].height() >= kMaxLegion;
-    const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2) * (full ? 4.0 / 28 : 1);
+    const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2);
     return flee > fight;
 }
 
@@ -816,7 +814,6 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     double stay[kMaxLegions];
     bool stay_known[kMaxLegions] = {};
     Reach reach(s);
-    reach.titan_teleport = config_.teleport_risk > 0;
     double enemy_worth[kMaxLegions] = {};
     int enemies[kMaxLegions], enemy_count = 0;
     int enemy_on[kLandCount];  // enemy_at(), for every land at once
@@ -841,7 +838,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const auto their_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * (1 - held()) : config_.titan_kill; };
     // Exposure before the weight of caution.
     const auto risk = [&](const Legion& l, double strength, double value, int land) {
-        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth);
+        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth, config_.feeds);
     };
     // The hunt: what standing in `land` is worth for the rolls that would carry a legion of this
     // strength from there onto an enemy Titan's legion it would beat.
@@ -1009,6 +1006,21 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
+        // split_waits (STRATEGY_IDEAS 3): a seven stays whole until some roll from where it stands
+        // musters, for the five that would be left, something no weaker than the best they hold.
+        if (config_.split_waits > 0) {
+            double held = 0;
+            for (int c = 0; c < kCreatureCount; ++c)
+                if (rest.creatures[idx(c)] && c != static_cast<int>(C::Titan) && c != static_cast<int>(C::Angel)) held = std::max(held, worth(c, 0));
+            bool improves = false;
+            for (int roll = 1; roll <= 6 && !improves; ++roll) {
+                const LandMask in = lands_entered(l.land, roll, LandMask{});
+                for (int d = 0; d < kLandCount && !improves; ++d)
+                    if (in[idx(d)])
+                        if (const int r = best_recruit(s, rest, kLands[idx(d)].terrain); r >= 0) improves = worth(r, 0) >= held;
+            }
+            if (!improves) continue;
+        }
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
@@ -1038,14 +1050,11 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         // creature on offer is the better: a Lion before a third Centaur.)
         bool seen[kCreatureCount] = {};
         for (const MusterTree& tree : kMusterTrees)
-            for (int i = 1; i < tree.size; ++i) {
-                // third_cyclops: outside a Tower too, for the one step worth it - the third Cyclops (a Behemoth) before a Gorgon.
-                const bool tower = kLands[idx(l.land)].terrain == Terrain::Tower;
-                if (!tower && !(config_.third_cyclops > 0 && a.value == static_cast<int>(Creature::Cyclops))) break;
+            for (int i = 1; i < tree.size && kLands[idx(l.land)].terrain == Terrain::Tower; ++i) {
                 const int to = static_cast<int>(tree.step[i].creature);
                 if (static_cast<int>(tree.step[i - 1].creature) != a.value || seen[to] || l.creatures[a.value] + 1 != tree.step[i].needed) continue;
                 seen[to] = true;
-                score += (tower ? config_.muster_set : config_.third_cyclops) * worth(to, 0);
+                score += config_.muster_set * worth(to, 0);
             }
         if (!best || score > best_score) best_score = score, best = &a;
     }
