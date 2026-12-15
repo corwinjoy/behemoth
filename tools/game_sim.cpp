@@ -115,7 +115,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw},
+        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;

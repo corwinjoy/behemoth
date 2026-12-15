@@ -1,0 +1,55 @@
+# E015 — why the lookahead turns down the attack at Tower 200
+
+Status: cause found (14 December, laptop); two cures queued for the big machine.
+
+`tests/positions/play-1214/tower-200.behemoth`: Green's Centaur, Centaur in a Tower, a roll of
+1. Played out (3,000 games an arm, E014 third block) the attack on Ogre, Ogre in 6 is the best
+turn: Green wins 33.9%, against 30.5% for the Brush and 27.3% holding. The planner puts it
+first (20.1). The standard lookahead holds in 33 turns of 48 and the strong one takes the
+Brush in 31 and never attacks.
+
+## What the lookahead sees
+
+Rollout gain over the attack, thousandths of standing, 128 rollouts (`--explain --horizon`):
+
+| Turns ahead | Marsh | Brush | End the movement | Chosen |
+|---|---|---|---|---|
+| 1 | -16 ± 3 | -19 ± 3 | -6 ± 3 | the attack |
+| 2 | -1 ± 5 | +3 ± 5 | +20 ± 4 | end |
+| 3 (standard) | +12 ± 6 | +24 ± 6 | 0 ± 8 | Brush |
+| 4 (strong) | +15 ± 6 | +17 ± 7 | +9 ± 6 | Brush |
+| 8 | +7 ± 11 | +6 ± 11 | -13 ± 11 | the attack |
+
+The attack is first one turn ahead, loses between two and four, and is back at eight.
+
+- **Not the judge.** The linear estimate (`net=0`) says the same at 2 and 3 turns (Brush +22
+  and +19).
+- **Not the battle.** Forced, 40 seeds: won 34 (the estimate says 0.88), 32 of them with the
+  Angel in the legion.
+- **It is the Angel's old legion.** The Angel comes from Gargoyle, Gargoyle, Troll, Troll(, Troll)
+  in 132. In the two player-turns after the attack (planner players, 40 seeds) Blue's
+  Titan legion (Cyclops, Gargoyle x2, Titan, Warlock x2) attacks that legion in 20; when Green
+  holds, in none (Blue's Ogres go for the Centaurs in the Tower instead, 20 of 40). With
+  `sampled_battles=0`, where the rollout's battle is drawn from the model and no Angel changes
+  legion, the attack is far ahead at 2 and 3 turns (the others -26 to -57 ± 5).
+- **That attack costs Blue**: of the 20, its Titan legion of six is down to three or four in
+  nine and not to be found in two. In the games played out the attack takes 5.0 from Blue's
+  share (44.4 to 39.4) and gives Green 6.6.
+
+So the lookahead is right about what happens and wrong about what it is worth: two to four
+turns on, Green has lost a legion and Blue has not yet paid for the Titan legion it thinned
+taking it. Neither judge counts a thinned Titan legion for what it turns out to cost - the
+user's point about whittling a Titan's legion down, which `titan_dent` made in the flee choice
+alone. (Not shown: that Blue's attack is itself a mistake, which would make it the planner's
+fault as Blue.)
+
+## Cures to try
+
+1. **Look further.** The benchmark's eleven labelled positions (8 samples, `ai+r`): 51% at 3
+   turns, 57% at 6, 59% at 8 (Tower 200: 38, 38, 62); about 1.7 and 2.2 times the time. Level
+   within the noise of 88 samples: whole games decide.
+2. **A judge fitted to today's play.** The network dates from 2 December, before whole-turn
+   search, `ground`, `titan_dent` and `titan_keeps`: positions with a Titan legion thinned by
+   defenders that stand are new to it.
+
+## Big run

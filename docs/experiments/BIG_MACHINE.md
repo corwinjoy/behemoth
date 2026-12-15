@@ -139,6 +139,38 @@ within 0.01 of the refit's 0.920, say so and stop: there is nothing to
 gain. If it is clearly worse, say by how much; the laptop then adds a
 switch so the two can meet in one game.
 
+### E015 — the lookahead's short sight ([E015-short-horizon.md](E015-short-horizon.md))
+
+**1. Further ahead.** The +x seat looks 6 or 8 player-turns ahead where
+the others look 3; it thinks about 1.7 and 2.2 times as long, so the
+runs are slower:
+
+```
+tools/trial.sh E015-horizon "horizon=6" 6000 ai+r+h
+tools/trial.sh E015-horizon "horizon=8" 6000 ai+r+h
+```
+
+**2. The standing network fitted to today's play.** Record positions
+from the current standard player, fit, and set the new weights against
+the built-in ones (`+n` seats judge by `--net FILE`); nothing under `ai/`
+changes (`--no-inc`):
+
+```
+build/release/game_sim --players ai+r,ai+r,ai+r --games 20000 --record-net train/data/now3
+build/release/game_sim --players ai+r,ai+r --games 6000 --record-net train/data/now2
+build/release/game_sim --players ai+r,ai+r,ai+r,ai+r --games 6000 --record-net train/data/now4
+train/.venv/bin/python train/standing_net.py train/data/now3 train/data/now2 train/data/now4 --save train/data/now.net --no-inc
+for p in ai+r+h+n,ai+r+h,ai+r+h ai+r+h+n,ai+r+h+n,ai+r+h; do
+  echo "== --net now.net  $p  6000 games"; build/release/game_sim --players $p --net train/data/now.net --games 6000 | grep -E "games,|wins"
+done | tee -a docs/experiments/results/E015-net.log
+```
+
+Report the held-out loss it prints (and, with `--check`, the loss of
+both networks on the other's data if that is easy) and the two line-ups.
+If the options are not as written here (`standing_net.py` and
+`docs/design/history/6.5-evaluation.md` say how the shipped one was
+made), follow those and say what you ran.
+
 ### E014 — reports from play ([E014-play-reports.md](E014-play-reports.md)) — run first
 
 Three settings from the 13 December game, 6,000 games a line-up each (early stopping as usual):
