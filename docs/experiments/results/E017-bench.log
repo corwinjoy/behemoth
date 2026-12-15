@@ -1,0 +1,12 @@
+== doubt=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x doubt=1
+== feeds=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x feeds=1
+== feeds=2
+  64%  of 59 positions, 32 samples each, ai+r+x --x feeds=2
+== attack_line=1
+  66%  of 59 positions, 32 samples each, ai+r+x --x attack_line=1
+== alone=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x alone=1
+== feeds=1,attack_line=1,alone=1
+  68%  of 59 positions, 32 samples each, ai+r+x --x feeds=1,attack_line=1,alone=1
