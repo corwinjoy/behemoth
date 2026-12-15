@@ -169,3 +169,10 @@ hundreds they carry the score past (an Angel and a point of Titan power; only th
 counted them). **Trial settings `attack_line`** (the planner credits an attack with them, by a
 share of `line`) **and `line400`** (the fourth hundred counts more, there and in the flee
 rule), off; laptop trials running.
+
+**Idea 4 built: `alone`** (off): with just two strong legions (within 0.6 of the best), what an
+attack costs either counts this much more. Laptop trials after `attack_line`'s.
+
+**Laptop, planner alone** (lone +x seat; even about 32.5): `feeds=1` 32.4 (1,200 games, ± 1.3),
+level; `split_waits=1` 30.2 (1,200 games), under by 1.7 standard errors. The big machine's E017
+decides both with the real player.

@@ -923,6 +923,15 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         for (int k = 0; k < config_.belief_draws; ++k) draws.push_back(tracker_.sample(*actual_, draw));
     }
 
+    // alone (STRATEGY_IDEAS 4): with just two strong legions (within 0.6 of the best), what an attack
+    // costs one of them counts more: it would leave a single strong legion and nothing to move with.
+    double strongest = 0;
+    int strong = 0;
+    if (config_.alone > 0) {
+        for (int i = 0; i < kMaxLegions; ++i)
+            if (s.legions[i].owner == me) strongest = std::max(strongest, worth(s, s.legions[i]));
+        for (int i = 0; i < kMaxLegions; ++i) strong += s.legions[i].owner == me && worth(s, s.legions[i]) >= 0.6 * strongest;
+    }
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
@@ -966,7 +975,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
                     const double r = left > 0 ? risk(l, left, left, a.land) : 0;
                     const double kept = left - legion_value(s, a.legion);
-                    value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
+                    const double pair = strong == 2 && mine >= 0.6 * strongest ? config_.alone * std::min(0.0, kept) : 0;
+                    value = kept + pair + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
