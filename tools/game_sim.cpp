@@ -110,7 +110,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"ground", &M::ground}, {"block", &M::block}, {"recruiter", &M::recruiter}, {"muster_set", &M::muster_set}, {"support", &M::support},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -630,7 +630,8 @@ int main(int argc, char** argv) {
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
-    const auto model = std::make_shared<BattleEstimator>(0);
+    const auto model = std::make_shared<BattleEstimator>(0), refit = std::make_shared<BattleEstimator>(0);
+    refit->model = 1;
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
@@ -691,7 +692,7 @@ int main(int argc, char** argv) {
                     config.opening.mulligan = o_mulligans[draw() % o_mulligans.size()];
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
-                seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? model : estimator);
+                seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? (config.battle_model ? refit : model) : estimator);
                 if (moves_file) seat.ai->move_samples = &seat.samples, seat.ai->move_states = &seat.states;
                 seat.rng.seed(config.seed);
             }

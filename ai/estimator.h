@@ -57,6 +57,7 @@ public:
     // One of the playouts behind a cached estimate, picked by `pick`; false if
     // the setup has not been estimated (nothing is played to answer).
     bool sample(const BattleSetup& setup, std::uint64_t pick, BattleSample& out);
+    int model = 0;  // with playouts = 0: which fitted model answers (ai/battle_model.h)
     static constexpr std::size_t kSamples = 8;  // kept per setup
 
 private:

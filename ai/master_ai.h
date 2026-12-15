@@ -134,6 +134,7 @@ struct MasterAiConfig {
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one
+    int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate

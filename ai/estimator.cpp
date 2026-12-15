@@ -123,7 +123,7 @@ std::string setup_key(const BattleSetup& setup) {
 }  // namespace
 
 BattleEstimate BattleEstimator::operator()(const BattleSetup& setup) {
-    if (playouts_ == 0) return model_estimate(setup);
+    if (playouts_ == 0) return model_estimate(setup, model);
     const std::string key = setup_key(setup);
     {
         const std::lock_guard<std::mutex> lock(mutex_);

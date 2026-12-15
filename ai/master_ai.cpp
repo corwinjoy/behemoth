@@ -118,9 +118,9 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
 // Settles the battle that has just begun by a draw from the outcome model:
 // the loser is destroyed and the winner loses creatures at random until it
 // keeps about the share of its value that the drawn class stands for.
-void sample_battle(GameState& s, std::mt19937_64& rng) {
+void sample_battle(GameState& s, std::mt19937_64& rng, int model) {
     double p[kOutcomeClasses];
-    battle_outcome_distribution(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)), p);
+    battle_outcome_distribution(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)), p, model);
     double u = uniform01(rng);
     int c = 0;
     while (c + 1 < kOutcomeClasses && (u -= p[c]) >= 0) ++c;
@@ -134,7 +134,7 @@ void sample_battle(GameState& s, std::mt19937_64& rng) {
         else total += unit.value();
     }
     if (c < 6) {
-        const double keep = outcome_share(c) * total;
+        const double keep = outcome_share(c, model) * total;
         double left = total;
         int order[kMaxUnits];
         for (int i = 0; i < b.unit_count; ++i) order[i] = i;
@@ -295,7 +295,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
                 const bool holds = played_by_ != 2 && estimator_->holds(battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side)));
                 play_battle(s, rng, played_by_ == 2 ? config_.flee_player : quick, holds);
             } else if (!config_.sampled_battles || !replay_battle(s, *estimator_, rng)) {
-                sample_battle(s, rng);
+                sample_battle(s, rng, config_.battle_model);
             }
         } else {
             apply(s, policy_->choose(s));
@@ -341,7 +341,9 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         plain.hidden = false;  // in its rollouts, the position imagined is the position
         plain.imagined = true;
         if (config_.policy_decisive >= 0) plain.decisive = config_.policy_decisive;  // the players imagined alone, or the root alone
-        policy_ = std::make_unique<MasterAi>(plain, config_.policy_playouts ? estimator_ : std::make_shared<BattleEstimator>(0));
+        const auto fitted = std::make_shared<BattleEstimator>(0);
+        fitted->model = config_.battle_model;
+        policy_ = std::make_unique<MasterAi>(plain, config_.policy_playouts ? estimator_ : fitted);
     }
     const std::uint64_t base = rng_();
     // The first is the planner's own choice. Another replaces it only if it

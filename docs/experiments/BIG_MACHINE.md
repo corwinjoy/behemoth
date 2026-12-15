@@ -114,19 +114,23 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-### The refitted battle model — run first
+### The refitted battle model in whole games — after E015
 
-The 14 December plan (A to G) is done and written up in
-[E014-play-reports.md](E014-play-reports.md), *Third block*. Left of it:
-the model on branch `refit` (95df08e) has no measure against the one on
-`main`. Two builds cannot share a game, so, cheaply first: score the
-*shipped* model on the same held-out battles (`train/data/battles/fast8.tsv`,
-the one setup in ten `battle_net.py` holds out). If its log-loss is
-within 0.01 of the refit's 0.920, say so and stop: there is nothing to
-gain. If it is clearly worse, say by how much; the laptop then adds a
-switch so the two can meet in one game.
+The refit fits the held-out battles better (0.920 against 0.963, 84.8%
+against 83.7%); the last refit also fitted better and played 2.1 points
+worse, so games decide. Both models are now in the binary:
+`battle_model=1` gives the +x seat the refit (inside its rollouts; for a
+`model` seat, in every estimate). Needs a pull and rebuild, so run it
+when E015 has finished, not in the middle:
 
-### E015 — the lookahead's short sight ([E015-short-horizon.md](E015-short-horizon.md)) — then this, 1, 1b, 2 in order
+```
+tools/trial.sh E014-refit "battle_model=1" 6000 ai+r+h
+tools/trial.sh E014-refit-model "battle_model=1" 20000 model+r
+```
+
+Results under *Third block*, F, in E014-play-reports.md.
+
+### E015 — the lookahead's short sight ([E015-short-horizon.md](E015-short-horizon.md)) — running (1, 1b, 2 in order)
 
 **1. Further ahead.** The +x seat looks 6 or 8 player-turns ahead where
 the others look 3; it thinks about 1.7 and 2.2 times as long, so the

@@ -10,7 +10,13 @@ namespace {
 
 constexpr int kBins = 3;  // classes per winner: keeping little, some, most
 
+namespace shipped {
 #include "ai/battle_net_generated.inc"
+}
+namespace refit {  // on trial (E014 F): MasterAiConfig::battle_model = 1
+#include "ai/battle_net_refit.inc"
+}
+using namespace shipped;
 
 constexpr int kProperties = 14;
 constexpr int kSideInputs = kProperties + 3;
@@ -67,13 +73,15 @@ double legion_points(const std::vector<Creature>& legion, int score) {
 static_assert(kOutcomeClasses == 2 * kBins + 2);
 static_assert(kBnetInputs == 2 * kSideInputs + kTerrainCount + 3 + 2 + 2 * kCreatureCount, "retrain: train/battle_net.py");
 static_assert(kBnetLayers == 2, "network_distribution runs two hidden layers");
+static_assert(refit::kBnetInputs == kBnetInputs && refit::kBnetHidden == kBnetHidden && refit::kBnetLayers == kBnetLayers);
 
 struct Net {
     int hidden;
     const float *w1, *b1, *w2, *b2, *out, *out_bias;
     const double* share;
 };
-constexpr Net kNet{kBnetHidden, kBnetW1, kBnetB1, kBnetW2, kBnetB2, kBnetOut, kBnetOutBias, kBnetShare};
+constexpr Net kNets[] = {{kBnetHidden, kBnetW1, kBnetB1, kBnetW2, kBnetB2, kBnetOut, kBnetOutBias, kBnetShare},
+                         {refit::kBnetHidden, refit::kBnetW1, refit::kBnetB1, refit::kBnetW2, refit::kBnetB2, refit::kBnetOut, refit::kBnetOutBias, refit::kBnetShare}};
 
 struct TransposedNet {
     std::vector<float> w1, w2, out;
@@ -112,7 +120,8 @@ void network_distribution(const BattleSetup& setup, double probability[kOutcomeC
     // Weights transposed once, input-major, so each layer is a run of
     // vector additions - and the inputs that are zero (most of the land,
     // side and creature-count ones) are skipped.
-    static const TransposedNet t = transpose(net);
+    static const TransposedNet both[] = {transpose(kNets[0]), transpose(kNets[1])};
+    const TransposedNet& t = both[&net - kNets];
     const int hidden = net.hidden;
     static_assert(kBnetHidden <= 256);
     alignas(32) float h1[256], h2[256];
@@ -147,15 +156,15 @@ void network_distribution(const BattleSetup& setup, double probability[kOutcomeC
 
 }  // namespace
 
-void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses]) {
-    network_distribution(setup, probability, kNet);
+void battle_outcome_distribution(const BattleSetup& setup, double probability[kOutcomeClasses], int model) {
+    network_distribution(setup, probability, kNets[model]);
 }
 
-double outcome_share(int outcome_class) { return kNet.share[outcome_class]; }
+double outcome_share(int outcome_class, int model) { return kNets[model].share[outcome_class]; }
 
-BattleEstimate model_estimate(const BattleSetup& setup) {
+BattleEstimate model_estimate(const BattleSetup& setup, int model) {
     double p[kOutcomeClasses];
-    battle_outcome_distribution(setup, p);
+    battle_outcome_distribution(setup, p, model);
     const double a_value = legion_points(setup.attacker, setup.attacker_score);
     const double d_value = legion_points(setup.defender, setup.defender_score);
     const auto has_titan = [](const std::vector<Creature>& l) { return std::find(l.begin(), l.end(), Creature::Titan) != l.end(); };
@@ -163,8 +172,8 @@ BattleEstimate model_estimate(const BattleSetup& setup) {
     for (int k = 0; k < kBins; ++k) {
         e.attacker_wins += p[k];
         e.defender_wins += p[kBins + k];
-        e.attacker_left += p[k] * outcome_share(k) * a_value;
-        e.defender_left += p[kBins + k] * outcome_share(kBins + k) * d_value;
+        e.attacker_left += p[k] * outcome_share(k, model) * a_value;
+        e.defender_left += p[kBins + k] * outcome_share(kBins + k, model) * d_value;
     }
     e.attacker_points = e.attacker_wins * d_value;
     e.defender_points = e.defender_wins * a_value;
