@@ -1,6 +1,8 @@
 # mined (E012): Green wins 14.3% after the shallow turn, 31.4% after the deep one (1000 games each)
 # shallow: Green 23 (Cyclops Cyclops Ranger Ranger Titan): Move to 25; Green 133 (Ranger Ranger Troll Troll): Move to 131; Green 129 (Lion Lion Ranger): Move to 27; Green 20 (Ranger Ranger): Move to 22; Green 32 (Minotaur Minotaur Ogre Troll Troll): Move to 130; Green: Done moving
 # deep: Green 20 (Ranger Ranger): Move to 24; Green 123 (Ranger Ranger Ranger): Move to 121; Green 32 (Ogre Ogre): Move to 130; Green 23 (Cyclops Cyclops Ranger Ranger Titan): Move to 25; Green 133 (Ranger Ranger Troll Troll): Move to 131; Green 129 (Lion Lion Ranger): Move to 31; Green 125 (Gorgon Gorgon Gorgon Ranger Ranger): Move to 123; Green 127 (Cyclops Cyclops Gorgon): Move to 125; Green: Done moving
+# label: Green wins 32.3% after the deep turn, 13.0% after the other (1000 games, ai+r); Green 20 (Ranger Ranger) moved as in the better turn gives 31.5 alone
+# want: Green 20 \(Ranger Ranger\): Move to 24(,|$)
 behemoth 1
 game turn=42 stage=Move mover=Green roll=2
 player Red tower=500 score=108 turns=14 mulligan_used
