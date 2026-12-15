@@ -1,0 +1,10 @@
+== doubt=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x doubt=1
+== risk_model=1
+  62%  of 59 positions, 32 samples each, ai+r+x --x risk_model=1
+== risk_model=0.5
+  60%  of 59 positions, 32 samples each, ai+r+x --x risk_model=0.5
+== bait=1
+  66%  of 59 positions, 32 samples each, ai+r+x --x bait=1
+== bait=3
+  66%  of 59 positions, 32 samples each, ai+r+x --x bait=3

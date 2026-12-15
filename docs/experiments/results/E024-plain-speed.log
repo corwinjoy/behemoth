@@ -1,0 +1,7 @@
+# 2026-12-15T09:10:58+00:00  3057453  192 threads
+== every seat plain, for the speed  ai+r+h,ai+r+h,ai+r+h  1500 games  --seed 1
+1500 games, 94 s, mean length 64 player-turns, 319329 battle line-ups estimated
+  ai+r+h   wins  31.7%   put out  68.3% (at player-turn 54 on average), first out  34.9%
+  ai+r+h   wins  32.6%   put out  67.4% (at player-turn 54 on average), first out  32.3%
+  ai+r+h   wins  33.2%   put out  66.8% (at player-turn 54 on average), first out  32.8%
+  whole-turn decisions 91134; changes per decision: one legion's move 0.52, a legion held 0.28, two legions' moves 0.00
