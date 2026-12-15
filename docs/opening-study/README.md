@@ -12,8 +12,8 @@ Three rules, the same at every player count except one detail of the
 mulligan:
 
 1. **Split:** one Gargoyle in each legion, the Centaur pair and the Ogre pair
-   kept whole; the Titan takes the Centaur pair from Towers 100, 300, 500
-   and 600, and either pair at random from 200 and 400 (from 15 December:
+   kept whole; the Titan takes the Centaur pair from Towers 100, 300 and
+   500, and either pair at random from 200, 400 and 600 (from 15 December:
    by home Tower, docs/experiments/E018-split-thread.md).
 2. **Mulligan:** roll again on a 2 or a 3, and on a 5 with three players or
    a 4 with more. Keep a 1 or a 6.

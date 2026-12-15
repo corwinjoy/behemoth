@@ -356,3 +356,19 @@ way (6, from the other side).
 
 **Idea 29 built: `mobility`** (off): a land is worth this much for each land a legion could go
 on to from it, averaged over the six rolls. Laptop trials running; queued as E021.
+
+**Idea 22 built: `risk_model`** (off): the risk to a legion takes the terrain from the fitted
+battle model. The model's chance for each enemy attacking the legion in the land it would
+stand in, against the plain strength ratio's chance, gives a factor on the legion's strength
+(held between a half and two), so a recruit or a battle's losses still count.
+
+**Idea 30 built: `bait`** (off): a legion an enemy can reach and beat earns credit when another
+legion of mine can reach that land and beat what the battle model says the taker has left:
+the taker's points, and its Titan if it has one.
+
+**A correction (15 December).** The opening pushed in d2d2720 sent the Titan with the Centaurs
+from Tower 600 as well (four Towers, not the three its message named); the three-Tower rule
+was left uncommitted and is in now. E019 was played with the four-Tower form, every seat
+alike. And the laptop's planner-alone figures for `ground_ends` (35.1) and `mobility` (36.2,
+35.5, 35.4) were set against a 33.7 measured before the opening changed, so those are not the
+same games: the baseline is being played again.
