@@ -7,3 +7,9 @@
 12-15 13:18    fit extras-lam to 410754 positions: held-out log-loss 0.8192
 12-15 13:26    extras-lam against the built-in judge: lone trial seat 31.7 (the two others 32.8 / 33.0); lone other seat 31.4 (the two trial 32.9 / 33.1); margin +0.3, 4000 games a line-up
 12-15 13:26  generation 0: recipe extras-lam (+0.3); its network is the best
+12-15 13:33    B-g0.net against the best here: lone trial seat 31.8 (the two others 32.9 / 32.8); lone other seat 32.0 (the two trial 31.7 / 33.6); margin -0.2, 3000 games a line-up
+12-15 14:01  generation 1: 30081 games recorded with g0-extras-lam.net
+12-15 14:30    fit extras-lam to 1003967 positions: held-out log-loss 0.8257
+12-15 14:37    the candidate against the best: lone trial seat 33.5 (the two others 30.7 / 33.2); lone other seat 31.1 (the two trial 33.5 / 33.0); margin +2.4, 3000 games a line-up
+12-15 14:37  generation 1: promoted
+12-15 14:45    the new best against the built-in judge: lone trial seat 34.2 (the two others 32.7 / 30.4); lone other seat 31.7 (the two trial 32.7 / 33.2); margin +2.5, 4000 games a line-up
