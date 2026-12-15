@@ -104,10 +104,10 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
         {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"race", &M::race},
-        {"doubt", &M::doubt}, {"stop_doubt", &M::stop_doubt}, {"titan_doubt", &M::titan_doubt},
-        {"split_recruits", &M::split_recruits}, {"split_safe", &M::split_safe}, {"split_six", &M::split_six}, {"split_check", &M::split_check},
-        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"prospect", &M::prospect},
-        {"ground", &M::ground}, {"block", &M::block}, {"recruiter", &M::recruiter}, {"muster_set", &M::muster_set}, {"support", &M::support},
+        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt},
+        {"split_recruits", &M::split_recruits},
+        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt},
+        {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
         {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},

@@ -93,6 +93,17 @@ git history keep them): `titan_keeps` (E003, level), the pairs of
 `joint=2` (E002, no gain), `bold_*` and `peace_*` (§6.9, level or
 worse). A `--x` of one of these is now an unknown weight.
 
+15 December, likewise, each with the result that dropped it: `angel_into`
+(E014: ahead at no share), `reach2` (E014: far behind in the risk, behind
+with `angel_into`), `hunt_angel` (E014: 31.6), `recruiter` (E014: 30.6 to
+19.3), `block` (E014: nothing at the position it was for), `support`
+(E004: not ahead, at 2 behind), `prospect` (E003: 32.5 to 31.4),
+`stop_doubt` (E012: level, changes no turn on the mined positions),
+`split_safe`, `split_six` (E010: behind) and `split_check` (E014: level at
+its position). Kept, though off: `hunt` and `decisive` /
+`policy_decisive`, the only cures of two benchmark positions (499, 578).
+`titan_keeps` is back and on (5).
+
 ### Before this series (in docs/design/history/, by section)
 
 Share of games is the trial seat's, three players, level 33.3 unless said.

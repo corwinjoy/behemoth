@@ -74,8 +74,6 @@ struct MasterAiConfig {
     double line = 28;          // should_flee: worth of a score passing a hundred, on top of its points - an Angel (24) and a point of Titan power (4)
     double titan = 1500;       // cost of losing one's own Titan: the game
     double titan_kill = 400;   // worth of killing another player's
-    double prospect = 0;       // > 0 (E003): worth, to its attacker, of what an enemy legion with room is on the way to
-                               // mustering (its ladder: three Centaurs are a Warbear waiting), times this
     double decisive = 0;       // > 0 (E011), with two players left: a Titan's death is the game, so an attack is worth this times
                                // titan times (chance it kills theirs x what I have yet to win - chance mine dies x what I hold):
                                // the player behind takes an even battle between the Titans, the player ahead does not
@@ -91,12 +89,8 @@ struct MasterAiConfig {
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
     // with four, attacked next turn and stripped bare). 0: off.
     int titan_keeps = 5;
-    double recruiter = 0;      // > 0: in battle, a creature is worth this share more of the musters its legion would lose with it
-    double block = 0;          // > 0 (E005): staying is credited with this share of the recruits its land shuts enemy legions off from
     double ground = 0.6;       // on from 14 December; > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
-    double support = 0;        // > 0 (E004): a legion my others can reach is dearer to attack: its risk falls by this times
-                               // the share of rolls that carry them onto it, and a move is credited with the risk it takes off others
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
@@ -117,10 +111,6 @@ struct MasterAiConfig {
     bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model; ~5x the time,
                                    // so only strong() (the GUI) has it (DESIGN 6.4)
     int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
-    double split_safe = 0;     // > 0 (E010): a seven may shed three of a kind, where neither half would expect to lose more than
-                               // this share of its worth to enemies in reach; with split_six > 0 a six may split likewise
-    double split_six = 0;
-    double split_check = 0;    // > 0, with rollouts: the rule's split is made only if rollouts do not prefer staying whole
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
@@ -142,8 +132,6 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
-    double stop_doubt = 0;     // > 0: the same for ending the movement while the planner would still move (E012: it is
-                               // offered at every step of a turn, so at 1 it gets through by luck). Not yet measured
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured

@@ -80,23 +80,6 @@ struct Reach {
     }
 };
 
-// What the legion `e` could muster in its next move from `at`, `foes` being the lands it must stop
-// and fight in (block).
-double musters(const GameState& s, const Legion& e, int at, const LandMask& foes) {
-    double sum = 0;
-    for (int roll = 1; roll <= 6; ++roll) {
-        const LandMask in = lands_entered(at, roll, foes);
-        double best = 0;
-        for (std::size_t i = 0; i < kLandCount; ++i) {
-            if (!in[i] || foes[i]) continue;
-            const int r = best_recruit(s, e, kLands[i].terrain);
-            if (r >= 0) best = std::max(best, worth(r, 0));
-        }
-        sum += best;
-    }
-    return sum / 6;
-}
-
 // How much `mine` (worth `value`, standing in `land`) should expect to lose
 // to attacks before its owner moves again.
 // `enemies` lists the legions not the owner's, `count` of them.
@@ -324,8 +307,7 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
     const bool attacks = s.stage == Stage::Move && config_.attack_battle > 0;
     if (attacks) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
     std::vector<char> wary;
-    // 2: ending the movement with moves the planner would make still unmade (stop_doubt).
-    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a) ? 1 : a.kind == GameAction::DoneMoving && config_.stop_doubt > 0 && &a != &candidates.front() ? 2 : 0);
+    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a));
     const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr, &wary);
     if (attacks) played_turn_ = -1;
     return candidates[best];
@@ -406,7 +388,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : config_.stop_doubt;
+        const double doubt = wary && (*wary)[c] ? config_.titan_doubt : config_.doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
@@ -511,23 +493,6 @@ Stakes MasterAi::stakes(const GameState& s) const {
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
         k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
-        // recruiter: a creature its legion musters from is worth what goes with it - one of two
-        // Warbears is half a Unicorn - to its owner to keep and to the enemy to kill.
-        if (config_.recruiter > 0 && u.type != C::Titan) {
-            Legion l = s.legions[u.side == Side::Attacker ? s.attacker : s.defender];
-            const double whole = ladder(l);
-            --l.creatures[idx(static_cast<int>(u.type))];
-            k.of[i] += config_.recruiter * (whole - ladder(l));
-            // The last of a kind above the first rank takes with it the right to muster more of
-            // that kind (one Warbear in the woods is another Warbear, and then a Unicorn): the
-            // first unit of each kind carries that, so that one at least is kept out of harm.
-            // ponytail: fixed on one unit at the battle's start, not on whichever is last alive.
-            bool first = true, mustered = false;
-            for (int j = 0; j < i; ++j) first &= s.battle.units[j].side != u.side || s.battle.units[j].type != u.type;
-            for (const MusterTree& tree : kMusterTrees)
-                for (int step = 1; step < tree.size; ++step) mustered |= tree.step[step].creature == u.type;
-            if (first && mustered) k.of[i] += config_.recruiter * u.value();
-        }
     }
     return k;
 }
@@ -881,8 +846,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         if (config_.hunt <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
-            // The prize: a Titan, or (prospect) what a legion with room would grow into.
-            const double prize = t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
+            const double prize = t.count(C::Titan) ? their_titan() : 0;
             if (prize <= 0 || t.land == land) continue;
             const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
             if (win < 0.5) continue;
@@ -934,62 +898,6 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         }
         return config_.ground * sum / 6;
     };
-    // Block (E005): what `legion` standing where it does costs the enemy legions that would pass
-    // that land: for each, the fall in the recruit it could move to next turn (as ground), the
-    // land being a battle to stop at and no longer a way through or a place to muster.
-    // ponytail: credited for staying only - the lands a move would block instead are not looked
-    // at - and the enemy's choice to attack the blocker is left to the risk term.
-    const auto block = [&](int legion) {
-        if (config_.block <= 0) return 0.0;
-        const int land = s.legions[legion].land;
-        double total = 0;
-        for (const Legion& e : s.legions) {
-            if (e.owner < 0 || e.owner == me || e.height() >= kMaxLegion) continue;
-            const LandMask shut = occupied(s, e.owner);
-            LandMask open = shut;
-            open[idx(land)] = false;
-            total += std::max(0.0, musters(s, e, e.land, open) - musters(s, e, e.land, shut));
-        }
-        return config_.block * total;
-    };
-    // Support (E004): a legion one of my others can reach is dearer to attack - whoever takes it
-    // stands there weakened. cover: the share of rolls that carry a legion from `a` onto `b`.
-    // ponytail: the others are taken where they stand now, moved or not; cover from several adds
-    // up, capped at all of the risk; "can avenge" is only being no weaker than what it covers.
-    const auto cover = [&](int a, int b) {
-        const LandMask* in = entered(a);
-        int rolls = 0;
-        for (int roll = 0; roll < 6; ++roll) rolls += in[roll][idx(b)];
-        return rolls / 6.0;
-    };
-    const auto weight = [&](int helper, int helped) {
-        prepare(helper), prepare(helped);
-        return std::min(1.0, my_worth[helper] / std::max(1.0, my_worth[helped]));
-    };
-    // The share of its risk `legion` keeps in `land`, with my others in reach of it.
-    const auto shield = [&](int legion, int land) {
-        if (config_.support <= 0) return 1.0;
-        double covered = 0;
-        for (int b = 0; b < kMaxLegions; ++b)
-            if (b != legion && s.legions[b].owner == me && s.legions[b].land != land) covered += weight(b, legion) * cover(s.legions[b].land, land);
-        return 1 - std::min(1.0, config_.support * covered);
-    };
-    // What my others' risk falls by when `legion` stands in `land` and not where it is.
-    double alone[kMaxLegions];  // each legion's risk where it stands, with no support
-    bool alone_known[kMaxLegions] = {};
-    const auto lends = [&](int legion, int land) {
-        double sum = 0;
-        if (config_.support <= 0) return sum;
-        for (int b = 0; b < kMaxLegions; ++b) {
-            const Legion& o = s.legions[b];
-            if (b == legion || o.owner != me || o.land == land) continue;
-            const double more = cover(land, o.land) - cover(s.legions[legion].land, o.land);
-            if (more == 0) continue;
-            if (!alone_known[b]) prepare(b), alone[b] = risk(o, my_worth[b], my_worth[b], o.land), alone_known[b] = true;
-            sum += weight(legion, b) * more * alone[b];
-        }
-        return config_.caution * std::min(1.0, config_.support) * sum;
-    };
     struct Scored {
         double value;
         GameAction a;
@@ -1011,8 +919,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         prepare(a.legion);
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
-            stay_risk[a.legion] = risk(l, mine, mine, l.land) * shield(a.legion, l.land);
-            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false) + block(a.legion);
+            stay_risk[a.legion] = risk(l, mine, mine, l.land);
+            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -1024,8 +932,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
-            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land) * shield(a.legion, a.land);
-            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0) + lends(a.legion, a.land);
+            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
+            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -1034,22 +942,20 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 const BattleEstimate e = (*estimator_)(battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value)));
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
-                // A short legion with a muster ahead of it is worth more dead than its creatures are.
-                const double growth = d.height() < kMaxLegion ? config_.prospect * ladder(d) : 0;
                 if (flees) {
-                    const double r = risk(l, mine, mine, a.land) * shield(a.legion, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + growth + recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0) + lends(a.legion, a.land);
+                    const double r = risk(l, mine, mine, a.land);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
-                    const double r = left > 0 ? risk(l, left, left, a.land) * shield(a.legion, a.land) : 0;
+                    const double r = left > 0 ? risk(l, left, left, a.land) : 0;
                     const double kept = left - legion_value(s, a.legion);
                     value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
-                    value += e.attacker_wins * (recruit_worth - config_.caution * r + growth + ground(a.legion, a.land, recruit >= 0) + lends(a.legion, a.land));
+                    value += e.attacker_wins * (recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0));
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;
@@ -1088,33 +994,13 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
-    // split_safe (E010): where no enemy in reach threatens either half, a seven may also shed three of a
-    // kind (a recruiter of its own) and, with split_six, a six may split. The Titan's legion never does.
-    // ponytail: "safe" is the exposure where the legion stands now, before either half moves; the lands
-    // the halves can reach would be the truer test.
-    Reach reach(s);
-    double enemy_worth[kMaxLegions] = {};
-    int enemies[kMaxLegions], enemy_count = 0;
-    if (config_.split_safe > 0)
-        for (int i = 0; i < kMaxLegions; ++i)
-            if (s.legions[i].owner >= 0 && s.legions[i].owner != s.mover) enemy_worth[i] = worth(s, s.legions[i]), enemies[enemy_count++] = i;
-    const auto safe = [&](const Legion& half, int land) {
-        const double value = worth(s, half);
-        return exposure(s, reach, enemies, enemy_count, value, value, land, enemy_worth) <= config_.split_safe * value;
-    };
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
-        const bool triple = a.part_size == 3 && a.part[0] == a.part[1] && a.part[1] == a.part[2];
-        const bool rule = a.part_size == 2 && l.height() == kMaxLegion;
-        if (!rule) {
-            const bool shape = (l.height() == kMaxLegion && triple) || (config_.split_six > 0 && l.height() == kMaxLegion - 1 && (a.part_size == 2 || triple));
-            if (config_.split_safe <= 0 || !shape || l.count(C::Titan) || !safe(rest, l.land) || !safe(part, l.land)) continue;
-        }
-        // A triple pays for two creatures as a pair does: what it is weighed by is what the halves muster.
+        if (a.part_size != 2 || l.height() != kMaxLegion) continue;
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
@@ -1125,14 +1011,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             for (int t = 0; t < kTerrainCount; ++t)
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
-        // Three of a kind split off whole stay a recruiter (three Lions a Griffon's); a pair shed from them does not.
-        // ponytail: credited with the best creature the three can muster anywhere; tune if the trial is close.
-        if (triple) {
-            double top = 0;
-            for (int t = 0; t < kTerrainCount; ++t)
-                if (const int r = best_recruit(s, part, static_cast<Terrain>(t)); r >= 0) top = std::max(top, worth(r, 0));
-            score += top;
-        }
         if (score > best_score) best_score = score, best = &a;
     }
     return best ? *best : actions.back();  // DoneSplitting is last
@@ -1192,13 +1070,7 @@ GameAction MasterAi::choose(const GameState& actual) {
                 return a;
         break;
     }
-    case Stage::Split: {
-        // split_check: the split the rule would make is played out against not splitting at all
-        // (a full legion that has a battle to win this turn may do better whole).
-        const GameAction split = choose_split(s, actions);
-        if (config_.split_check > 0 && config_.rollouts > 0 && split.kind == GameAction::Split) return best_by_rollout(s, {split, actions.back()});
-        return split;
-    }
+    case Stage::Split: return choose_split(s, actions);
     case Stage::Move: return s.players[s.mover].turns == 0 ? choose_first_move(s, actions) : choose_move(s, actions);
     case Stage::PickEngagement: {
         // One Angel may be summoned in a turn, and it belongs in the battle with the most at stake:
