@@ -2,8 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <functional>
-#include <map>
 #include <limits>
 
 #include "ai/battle_model.h"
@@ -86,14 +84,13 @@ struct Reach {
 // to attacks before its owner moves again.
 // `enemies` lists the legions not the owner's, `count` of them.
 double exposure(const GameState& s, Reach& reach, const int* enemies, int count, double strength, double value, int land,
-                const double enemy_worth[kMaxLegions], const std::function<double(int)>& native = {}) {
+                const double enemy_worth[kMaxLegions]) {
     double survives = 1;
     const Terrain terrain = kLands[idx(land)].terrain;
     for (int n = 0; n < count; ++n) {
         const int i = enemies[n];
         if (s.legions[i].land == land) continue;
-        // `native`: how much stronger than its worth the legion stands in this land against enemy i.
-        const double win = chance_to_beat(enemy_worth[i], native && reach(i, land) > 0 ? strength * native(i) : strength, terrain);
+        const double win = chance_to_beat(enemy_worth[i], strength, terrain);
         if (win < 0.35) continue;
         survives *= 1 - reach(i, land) / 6.0 * win * win;
     }
@@ -839,67 +836,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const auto my_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * held() : config_.titan; };
     const auto their_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * (1 - held()) : config_.titan_kill; };
     // Exposure before the weight of caution.
-    // What the fitted battle model makes of enemy `i` attacking my `legion` in `terrain`, asked once.
-    std::map<std::array<int, 3>, BattleEstimate> fights;
-    const auto fight = [&](int i, int legion, Terrain terrain) -> const BattleEstimate& {
-        const auto [it, fresh] = fights.try_emplace({i, legion, static_cast<int>(terrain)});
-        if (fresh) {
-            BattleSetup setup = battle_setup(s, i, legion, EntrySide::Bottom);
-            setup.terrain = terrain;
-            setup.reinforcements = 0;
-            it->second = model_estimate(setup, config_.battle_model);
-        }
-        return it->second;
-    };
-    // risk_model (STRATEGY_IDEAS 22): the strength ratio knows no terrain but the Tower. The battle
-    // model does: by how much it puts the legion above (natives in their Brush) or below (Ogres in
-    // a Jungle) its plain worth is carried into the ratio, so that a recruit or a battle's losses
-    // still count. ponytail: the legion as it stands now, entered from the bottom, no reinforcement.
     const auto risk = [&](const Legion& l, double strength, double value, int land) {
-        std::function<double(int)> native;
-        if (config_.risk_model > 0)
-            native = [&, land](int i) {
-                const int legion = static_cast<int>(&l - &s.legions[0]);
-                const Terrain terrain = kLands[idx(land)].terrain;
-                const double model = std::clamp(fight(i, legion, terrain).attacker_wins, 0.02, 0.98);
-                const double plain = std::clamp(chance_to_beat(enemy_worth[i], worth(s, l), terrain), 0.02, 0.98);
-                // win = 1 / (1 + r^3): r is the defender's strength over the attacker's.
-                const double k = std::cbrt((1 - model) / model) / std::cbrt((1 - plain) / plain);
-                return 1 + config_.risk_model * (std::clamp(k, 0.5, 2.0) - 1);
-            };
-        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth, native);
-    };
-    // bait (STRATEGY_IDEAS 30): an enemy that takes this legion in `land` stands there with what the
-    // battle leaves it, until its next turn. If another legion of mine can reach the land and beat
-    // that remnant, the taking is worth something to me: its points, and its Titan if it has one.
-    // ponytail: my other legions where they stand now; the enemy is taken to attack as exposure has it.
-    const auto bait = [&](int legion, double strength, int land) {
-        double credit = 0;
-        if (config_.bait <= 0) return credit;
-        const Terrain terrain = kLands[idx(land)].terrain;
-        const LandMask blocked = occupied(s, me);
-        for (int n = 0; n < enemy_count; ++n) {
-            const int i = enemies[n];
-            const Legion& e = s.legions[i];
-            if (e.land == land) continue;
-            const double win = chance_to_beat(enemy_worth[i], strength, terrain);
-            if (win < 0.5 || reach(i, land) <= 0) continue;
-            const double whole = std::max(1, legion_value(s, i));
-            const double share = std::clamp(fight(i, legion, terrain).attacker_left / whole, 0.0, 1.0);
-            double kill = 0;
-            for (int m = 0; m < kMaxLegions; ++m) {
-                const Legion& mine = s.legions[m];
-                if (mine.owner != me || m == legion || mine.land == land) continue;
-                const double beats = chance_to_beat(worth(s, mine), enemy_worth[i] * share, terrain);
-                if (beats < 0.6) continue;
-                int rolls = 0;
-                for (int roll = 1; roll <= 6; ++roll) rolls += lands_entered(mine.land, roll, blocked)[idx(land)];
-                kill = std::max(kill, rolls / 6.0 * beats * beats);
-            }
-            credit += config_.bait * reach(i, land) / 6.0 * win * win * kill *
-                      ((config_.points + config_.enemy_loss) * whole * share + (e.count(C::Titan) ? their_titan() : 0));
-        }
-        return credit;
+        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth);
     };
     // The hunt: what standing in `land` is worth for the rolls that would carry a legion of this
     // strength from there onto an enemy Titan's legion it would beat.
@@ -1002,7 +940,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay_risk[a.legion] = risk(l, mine, mine, l.land);
-            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false) + bait(a.legion, mine, l.land);
+            stay[a.legion] = -config_.caution * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -1015,8 +953,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         double value;
         if (foe < 0) {
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
-            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0) +
-                    bait(a.legion, mine + recruit_worth, a.land);
+            value = recruit_worth - config_.caution * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {

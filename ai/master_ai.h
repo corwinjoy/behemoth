@@ -62,8 +62,8 @@ struct Opening {
 };
 // The measured opening (DESIGN.md 6.6) for a game of `players`, drawn with
 // `rng`, from the home Tower numbered `tower`: the Titan takes the Centaur
-// pair from Towers 100, 300 and 500, either pair at random from 200, 400
-// and 600 (E018).
+// pair from Towers 100, 300, 500 and 600, either pair at random from 200
+// and 400 (E018).
 Opening opening_policy(int players, int tower, std::mt19937_64& rng);
 // Centaurs, Gargoyles, Ogres that start with the Titan; the Angel has the rest.
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
@@ -90,12 +90,10 @@ struct MasterAiConfig {
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
     // with four, attacked next turn and stripped bare). 0: off.
     int titan_keeps = 5;
-    double ground = 0.6;       // on from 14 December; > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
+    double ground = 0.3;       // on from 14 December (0.6 until E023); > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
-    double ground_ends = 0;    // > 0: ground counts the musters where a roll can end, not in every land it passes through
-    double mobility = 0;       // > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
-    double risk_model = 0;     // > 0 (STRATEGY_IDEAS 22): the risk to a legion takes the terrain from the fitted battle model, by this share (try 1)
-    double bait = 0;           // > 0 (STRATEGY_IDEAS 30): credit for a legion whose taker another of mine could then reach and beat (try 1)
+    double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
+    double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion

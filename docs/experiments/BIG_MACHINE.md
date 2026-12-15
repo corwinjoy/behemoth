@@ -119,43 +119,44 @@ that block's result files and write-up, and pulls with `git pull --rebase`
 before every push. Pull and rebuild first: the opening has changed (the
 Titan takes the Centaurs from Towers 100, 300 and 500).
 
-E019 to E022 have run and are written up (15 December). Pull and rebuild
-first: the opening changed again (Tower 600 draws its pair) and there are
-two new settings.
+E019 to E024 have run and are written up (15 December). Pull and rebuild
+first: **the default player has changed** (`ground_ends=1`, `ground=0.3`,
+`mobility=5`), and `risk_model` and `bait` are gone.
 
-### E023 — the candidate default, on other games — the first machine
+### E025 — the new default against the old, two and four players — the first machine
 
-`ground_ends=1,ground=0.3,mobility=2` passed in E022 on the seeds E019
-used. Again on other games (a `--seed` plays one part with no early stop),
-and at a heavier `mobility`:
-
-```
-tools/trial.sh E023-candidate "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h --seed 78
-tools/trial.sh E023-candidate "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h --seed 79
-tools/trial.sh E023-candidate "ground_ends=1,ground=0.3,mobility=5" 6000 ai+r+h --seed 78
-```
-
-Then the benchmark, as in E021, for `doubt=1`,
-`ground_ends=1,ground=0.3,mobility=2` and `ground_ends=1,ground=0.3,mobility=5`
-(to `results/E023-bench.log`). One table of each, with the standard errors
-against 32.5 and 33.3 as E022 has them and the two seeds of `mobility=2`
-pooled, in a new `docs/experiments/E023-candidate.md`.
-
-### E024 — terrain in the risk, and the bait — the second machine
-
-Two new settings (STRATEGY_IDEAS 22 and 30), each alone:
+Here the +x seat is the *old* player (the settings put back), so read the
+tables the other way round: the new default is ahead where +x is behind.
 
 ```
-tools/trial.sh E024-risk-bait "risk_model=1" 6000 ai+r+h
-tools/trial.sh E024-risk-bait "risk_model=0.5" 6000 ai+r+h
-tools/trial.sh E024-risk-bait "bait=1" 6000 ai+r+h
-tools/trial.sh E024-risk-bait "bait=3" 6000 ai+r+h
+OLD="ground_ends=0,ground=0.6,mobility=0"
+build/release/game_sim --players ai+r+h+x,ai+r+h --x $OLD --games 12000 | tee docs/experiments/results/E025-2p.log
+build/release/game_sim --players ai+r+h+x,ai+r+h,ai+r+h,ai+r+h --x $OLD --games 8000 | tee docs/experiments/results/E025-4p-lone-old.log
+build/release/game_sim --players ai+r+h,ai+r+h+x,ai+r+h+x,ai+r+h+x --x $OLD --games 8000 | tee docs/experiments/results/E025-4p-lone-new.log
+tools/trial.sh E025-3p "$OLD" 6000 ai+r+h
 ```
 
-Then the benchmark, as in E021, for `doubt=1` and the four settings (to
-`results/E024-bench.log`). `risk_model` asks the battle model many times a
-move: give the games a second from the log beside a plain run's. One table
-of each in a new `docs/experiments/E024-risk-bait.md`.
+One table (win share a seat type, its standard error, the distance from
+even in standard errors) in a new `docs/experiments/E025-new-default.md`.
+
+### E026 — the weights fitted again on the new default — the second machine
+
+STRATEGY_IDEAS 25 (attack more: the worth of points and of an enemy's
+losses, both 0.5 now) and `caution` (0.7 now), which was fitted before the
+territory and mobility terms existed:
+
+```
+tools/trial.sh E026-weights "points=0.65,enemy_loss=0.65" 6000 ai+r+h
+tools/trial.sh E026-weights "points=0.8,enemy_loss=0.8" 6000 ai+r+h
+tools/trial.sh E026-weights "points=0.35,enemy_loss=0.35" 6000 ai+r+h
+tools/trial.sh E026-weights "caution=0.5" 6000 ai+r+h
+tools/trial.sh E026-weights "caution=0.9" 6000 ai+r+h
+tools/trial.sh E026-weights "mobility=8" 6000 ai+r+h
+tools/trial.sh E026-weights "mobility=3" 6000 ai+r+h
+```
+
+One table, with the standard errors against 32.5 and 33.3 as E022 has
+them, in a new `docs/experiments/E026-weights.md`.
 
 ## When something is unclear
 
