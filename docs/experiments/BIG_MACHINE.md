@@ -114,41 +114,12 @@ every trial below measures a setting *on top of* it. Results from
 earlier builds are not comparable with later ones seat for seat. The
 old player is `--x joint=0`.
 
-### E012 — the mined positions labelled for the benchmark — done (15 December): all 90 through, 48 labelled
+**Two machines now run this queue** (15 December): the first takes E017,
+the second has E018. Each writes only its own block's result files and
+write-up, and pulls with `git pull --rebase` before every push.
 
-Everything queued before 15 December (E014 F, E015, E016) has run and is
-written up; all of it was level or behind. What is left is the benchmark
-itself: 90 verified mined positions, of which the laptop has been through
-16 (9 labelled, 7 with no one deciding move). The laptop has stopped; the
-other 74 are this machine's.
-
-`tools/label.py` replays both noted turns of a position and, where the gap
-holds, each differing legion alone; the legion that carries the gap becomes
-a `# want:` or `# avoid:` note in the file. It writes a `# label:` note
-either way, so a rerun skips what is done and it can be stopped at any
-time. It takes the widest gaps first.
-
-```
-tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth | tee -a docs/experiments/results/E012-label.log
-```
-
-Commit and push the position files and the log every twenty positions or
-so, and at the end. This is the one case where this machine changes files
-under `tests/positions/`: only the notes `label.py` writes.
-
-Then score the labelled ones, the standard player and the two settings
-kept for the benchmark:
-
-```
-L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
-for x in "doubt=1" "decisive=1,policy_decisive=0,hunt=0.5" "decisive=1,hunt=0.5" "horizon=6"; do
-  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
-done | tee -a docs/experiments/results/E012-bench.log
-```
-
-(`doubt=1` is the default, so the first line is the standard player.)
-Report in E012-mined-positions.md: how many of the 90 took a label, how
-many had no one deciding move, and the four scores.
+The labelling of the mined positions is done (48 of 90 labelled; the
+benchmark is 59 positions: standard player 65%, E012-mined-positions.md).
 
 ### E017 — two more ideas from the guides ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 12 and 3) — after the labelling
 
@@ -165,6 +136,20 @@ tools/trial.sh E017-attack-line "attack_line=1" 6000 ai+r+h
 ```
 
 Results in a new `docs/experiments/E017-guide-rules-2.md`: one table, as E016.
+
+Then the planner's settings among them on the benchmark (the split
+settings cannot show there: the positions are movement turns), with the
+standard player's line again for the same samples:
+
+```
+L=$(grep -l "^# \(want\|avoid\):" tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth tests/positions/ethan1/*.behemoth tests/positions/play-1214/*.behemoth)
+for x in "doubt=1" "feeds=1" "feeds=2" "attack_line=1" "alone=1" "feeds=1,attack_line=1,alone=1"; do
+  echo "== $x"; python3 tools/bench.py 32 --x "$x" --player ai+r+x -- $L | tail -1
+done | tee -a docs/experiments/results/E017-bench.log
+```
+
+If the laptop has pushed a line for `alone` into this block by then, run
+it too; the benchmark lines go in the same write-up.
 
 ### E018 — two ideas from the splitting thread ([STRATEGY_IDEAS.md](STRATEGY_IDEAS.md), 17 and 19) — after E017
 
