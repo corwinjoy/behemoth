@@ -152,13 +152,13 @@ plain 31.1). Once more with a different seed, and together with
 `mobility`:
 
 ```
-TRIAL_SEED=7 tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3" 6000 ai+r+h
+tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3" 6000 ai+r+h --seed 77
 tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3,mobility=2" 6000 ai+r+h
 tools/trial.sh E022-ground-03 "ground_ends=1,ground=0.3,mobility=1" 6000 ai+r+h
 ```
 
-If `tools/trial.sh` takes no seed from `TRIAL_SEED` (read its head), run
-the first line as it is and say so. One table in a new
+(The `--seed` makes the first line other games than E019's, in one part
+with no early stop; without it the same games would be played again.) One table in a new
 `docs/experiments/E022-ground-03.md`.
 
 ## When something is unclear
