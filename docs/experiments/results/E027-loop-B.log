@@ -60,3 +60,8 @@
 12-15 20:28    the candidate against the best: lone trial seat 32.0 (the two others 33.4 / 31.8); lone other seat 30.1 (the two trial 32.8 / 34.0); margin +1.9, 3000 games a line-up
 12-15 20:28  generation 10: promoted
 12-15 20:37    the new best against the built-in judge: lone trial seat 32.5 (the two others 32.3 / 32.1); lone other seat 31.1 (the two trial 33.0 / 33.5); margin +1.4, 4000 games a line-up
+12-15 21:06  generation 11: 29683 games recorded with g10.net
+12-15 21:08    fit extras-lam to 1778402 positions: held-out log-loss 0.8193
+12-15 21:15    the candidate against the best: lone trial seat 32.2 (the two others 31.1 / 33.7); lone other seat 31.7 (the two trial 33.3 / 33.0); margin +0.5, 3000 games a line-up
+12-15 21:15  generation 11: promoted
+12-15 21:24    the new best against the built-in judge: lone trial seat 35.8 (the two others 31.4 / 30.1); lone other seat 30.4 (the two trial 33.6 / 33.4); margin +5.4, 4000 games a line-up
