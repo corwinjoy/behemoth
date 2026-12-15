@@ -1,0 +1,7 @@
+12000 games, 316 s, mean length 34 player-turns, 831228 battle line-ups estimated
+  ai+r+h+x wins  47.0%   put out  53.0% (at player-turn 35 on average), first out  51.8%
+  ai+r+h   wins  50.7%   put out  49.3% (at player-turn 34 on average), first out  48.2%
+  ai+r+h+x put out in its Titan's own attack  12.5%, within a round after one   2.1% (of games)
+  ai+r+h   put out in its Titan's own attack  11.6%, within a round after one   1.9% (of games)
+  whole-turn decisions 387431; changes per decision: one legion's move 0.51, a legion held 0.27, two legions' moves 0.00
+  draws 2.3%, unfinished after 600 turns 0.0%
