@@ -1,0 +1,8 @@
+== doubt=1
+  65%  of 59 positions, 32 samples each, ai+r+x --x doubt=1
+== mobility=1
+  64%  of 59 positions, 32 samples each, ai+r+x --x mobility=1
+== mobility=2
+  64%  of 59 positions, 32 samples each, ai+r+x --x mobility=2
+== mobility=5
+  66%  of 59 positions, 32 samples each, ai+r+x --x mobility=5
