@@ -42,3 +42,8 @@
 12-15 18:07    fit extras-lam to 1768135 positions: held-out log-loss 0.8306
 12-15 18:14    the candidate against the best: lone trial seat 30.8 (the two others 32.6 / 34.2); lone other seat 32.6 (the two trial 32.0 / 32.8); margin -1.8, 3000 games a line-up
 12-15 18:14  generation 7: not promoted
+12-15 18:41  generation 8: 29683 games recorded with g5.net
+12-15 18:43    fit extras-lam to 1768340 positions: held-out log-loss 0.8300
+12-15 18:50    the candidate against the best: lone trial seat 32.9 (the two others 32.5 / 31.6); lone other seat 32.4 (the two trial 32.4 / 32.1); margin +0.5, 3000 games a line-up
+12-15 18:50  generation 8: promoted
+12-15 18:59    the new best against the built-in judge: lone trial seat 34.2 (the two others 30.8 / 32.0); lone other seat 32.6 (the two trial 33.1 / 31.6); margin +1.6, 4000 games a line-up
