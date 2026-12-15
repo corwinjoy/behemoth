@@ -43,6 +43,24 @@ user's point about whittling a Titan's legion down, which `titan_dent` made in t
 alone. (Not shown: that Blue's attack is itself a mistake, which would make it the planner's
 fault as Blue.)
 
+## Is Blue's attack a mistake? No (15 December)
+
+`tests/positions/hand/titan-132.behemoth`: made by hand from Tower 200 after the attack went
+well (Angel, Centaur, Centaur, Lion in 6; the Titan's legion with its Cyclops; Red's turn left
+out), Blue to move on a 3. The planner and the lookahead send Blue's Titan legion onto
+Gargoyle, Gargoyle, Troll, Troll, Troll in 16 turns of 16 (planner's score 52.2). Played out,
+600 games an arm (± 1.7 for Blue, ± 2.0 for Green):
+
+| Blue's Titan legion | Red | Blue | Green |
+|---|---|---|---|
+| Attacks 132 | 19.8 | 21.8 | 56.7 |
+| Moves away, to 35 | 13.5 | 23.5 | 61.0 |
+
+Level for Blue; it costs Green about four points and gives Red six. So the planner as Blue is
+not at fault, and the lookahead is right that the donor's loss hurts Green: what it has wrong
+is only the size, against what the attack on 6 gained. (Green stands far higher here than at
+Tower 200 because the position takes the battle's best outcome.)
+
 ## Cures to try
 
 1. **Look further.** The benchmark's eleven labelled positions (8 samples, `ai+r`): 51% at 3

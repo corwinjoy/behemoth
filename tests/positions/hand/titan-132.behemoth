@@ -1,0 +1,16 @@
+behemoth 1
+# hand-made from play-1214/tower-200 (E015): Green's Centaurs have taken 6 with the Angel from 132; Red's turn skipped; Blue to move
+game turn=17 stage=Move mover=Blue roll=3
+player Red tower=600 score=0 turns=6
+player Blue tower=500 score=0 turns=5
+player Green tower=100 score=24 turns=5
+legion Red 5000: Centaur Centaur Cyclops Lion Lion Minotaur Titan
+legion Red 141: Angel Gargoyle Gargoyle Ogre Ogre Troll Troll
+legion Blue 134: Cyclops Gargoyle Gargoyle Titan Warlock Warlock
+legion Blue 15: Angel Cyclops Gargoyle Gargoyle Lion Lion Ranger
+legion Green 104: Cyclops Gargoyle Gargoyle Lion Lion Titan Warlock
+legion Green 132: Gargoyle Gargoyle Troll Troll Troll
+legion Red 122: Cyclops Gargoyle Gargoyle
+legion Blue 113: Centaur Centaur
+legion Green 38: Ogre Ogre Ogre
+legion Green 6: Angel Centaur Centaur Lion
