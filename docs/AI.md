@@ -35,7 +35,7 @@ sequence of single actions (one split, one legion's move, one muster), and
 | Split | Fixed rule (`choose_split`): a seven-high sheds its two cheapest, by preference a pair | no |
 | **Move** | Planner ranks, lookahead picks (`choose_move`) | **yes** |
 | PickEngagement | Biggest stake first if an Angel can be summoned there, else the lesser battles | no |
-| Flee | Formula (`should_flee`); under `strong()` the lookahead, fighting the battle out | partly |
+| Flee | The lookahead (`flee_battle = 1`), except where the formula flees and the defence neither wins nor destroys a quarter of the attacker's worth (`hopeless_dent`); under `strong()` every rollout fights the battle out | yes |
 | Battle | `BattleAi`, with per-creature stakes from the position judge (`stakes`) | (its own search) |
 | Muster / Reinforce | Most valuable creature on offer (`choose_muster`) | no |
 | Summon (masterboard), Concede | Never | no |
@@ -212,7 +212,7 @@ AI values *keeping* something hidden or finding something out (§6.7).
 | Rollouts × horizon | 16 × 3 | 128 × 4 |
 | Battle player | light (4 playouts) | deep (16, formations) |
 | Rollout policy's battle estimates | model | playouts (`policy_playouts`) |
-| Flee | formula | lookahead, battle fought (`flee_battle = 2`) |
+| Flee | lookahead, battle drawn by the quick players (`flee_battle = 1`) | lookahead, battle fought (`flee_battle = 2`) |
 | This turn's battles in rollouts | replayed/drawn | fought by quick players (`attack_battle = 1`) |
 | Titan attacks | like any | must be sure (`titan_doubt = 2`) |
 | Time per player-turn | ~70 ms | ~1–2 s |

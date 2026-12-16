@@ -489,6 +489,55 @@ tools/trial.sh E039-always "flee_battle=1,hopeless=-1" 6000 ai+r+h              
 tools/trial.sh E039-rollouts-128-v-64 "rollouts=128" 3000 ai+r+h --rollouts 64   # does it go on? (slow)
 ```
 
+### E040 — games by a stronger player, and a fit to them (second machine, the GPU; branch `selfplay`)
+
+E037 is read: a deeper judge is no better, so the judge's size, target and length are settled
+and what is left is the games. E035 and E039: a seat with 64 rollouts is 9 points ahead of one
+with 16. So record games by the present default with every seat at 64 rollouts (a stronger
+player, whose games end as stronger play ends them), and fit to those together with all the
+games `all.net` had. Pull and **rebuild** (the default now flees by lookahead). Say how long the
+recording took. Write-up `docs/experiments/E040-stronger-games.md`, logs `results/E040-*.log`;
+commit the networks to `results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E040
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --rollouts 64 --games 30000 --seed 51 --record-net $D/s-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --rollouts 64 --games 90000 --seed 51 --record-net $D/s-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --rollouts 64 --games 30000 --seed 51 --record-net $D/s-4p
+O=train/data/loop/E030
+F="$O/n-2p $O/n-3p $O/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+train/.venv/bin/python train/standing_net.py $D/s-2p $D/s-3p $D/s-4p $F --no-inc --extras --lam 0.7 --save $D/all2.net     # everything
+train/.venv/bin/python train/standing_net.py $D/s-2p $D/s-3p $D/s-4p --no-inc --extras --lam 0.7 --save $D/strong.net      # the new games alone
+for n in all2 strong; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 12000 --seed 52          # -> results/E040-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 52        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
+If the recording would take more than five hours, halve the three `--games` and say so.
+
+### E041 — the lookahead's shape under the new judge (first machine; branch `selfplay`)
+
+E039 is read: fleeing by lookahead with the narrowed guard is now the default
+(`flee_battle=1`, `hopeless_dent=0.25`), so pull and **rebuild**. The lookahead's horizon and the
+number of moves and turns it weighs were set under the old judge. A better judge may need less
+play before it is asked (a shorter horizon is faster, and the time buys rollouts) and may tell
+more candidates apart. Say the seconds a part for each. Write-up
+`docs/experiments/E041-lookahead-shape.md`, logs `results/E041-*.log`; no verdict.
+
+```
+tools/trial.sh E041-horizon-2 "horizon=2" 6000 ai+r+h
+tools/trial.sh E041-horizon-1 "horizon=1" 6000 ai+r+h
+tools/trial.sh E041-horizon-2-r24 "horizon=2,rollouts=24" 6000 ai+r+h
+tools/trial.sh E041-candidates-24 "candidates=24" 6000 ai+r+h
+tools/trial.sh E041-joint-wide "joint_top=8,joint_finalists=8" 6000 ai+r+h
+tools/trial.sh E041-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
+tools/trial.sh E041-race-off "race=0" 6000 ai+r+h
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

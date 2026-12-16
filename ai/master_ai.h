@@ -103,14 +103,14 @@ struct MasterAiConfig {
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
-    int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
+    int flee_battle = 1;       // 1 from 16 December (E033, E035, E039: the lone seat +1.2 to +1.5 in every trial, at no cost in time); > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
                                // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a
                                // sixth of the formula's expected loss (DESIGN 6.7), but stands in the test's hopeless defence, so for
                                // now only strong() (the GUI) has it
     double hopeless = 0;       // with flee_battle: a flee by the formula stands, unasked of the lookahead, if the defender wins at most
                                // this share of six battles played by flee_player (< 0: the lookahead always decides)
-    double hopeless_dent = 0;  // > 0 (trial, E039): and then only if it also destroys less than this share of the attacker's worth -
+    double hopeless_dent = 0.25;  // on from 16 December (E039: 33.7 / 31.1); > 0: and then only if it also destroys less than this share of the attacker's worth -
                                // a defence that cannot win but takes creatures with it is put to the lookahead
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
