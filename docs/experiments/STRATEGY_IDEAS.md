@@ -391,3 +391,8 @@ lone +x seat: 31.5 unchanged, 34.9 at 1, 32.9 at 2 (+- 1.2). Queued as E029.
 **Ideas 3, 17 and 18 built: `split_judge`** (off; branch `selfplay`): the rule's split of a seven
 is one candidate and holding it together the other, compared by the lookahead's rollouts; the
 split stands unless holding is better by the usual margin. Queued with E029.
+
+**Laptop, the full player (`ai+r+h`, every seat judging by B-g12, 1,000 games, the lone +x seat,
++- 1.5; the same games unchanged 32.1):** `muster_judge=1` 33.1, `muster_judge=2` 31.6: level.
+**`split_judge=1` 39.1** (the two plain seats 31.3 and 26.5): seven points ahead, the first
+split rule of any kind to be ahead at all. E029 has the 6,000-game word on all three.
