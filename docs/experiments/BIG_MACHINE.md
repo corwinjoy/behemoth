@@ -538,6 +538,21 @@ tools/trial.sh E041-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
 tools/trial.sh E041-race-off "race=0" 6000 ai+r+h
 ```
 
+### E042 — a finished imagined battle valued by the judge (first machine, after E041; branch `selfplay`)
+
+E038 is read: the battle player's budget is not what limits it. What its playouts are judged
+by may be: a battle played to its end is counted as the sum of the survivors' worths, each
+creature on its own. With `outcome` (new, off) the judge is asked how the player stands in the
+position the battle would leave - the legions as they would then be - so a pair of Warbears
+kept counts as a pair. 1: unless a Titan died in the playout (then the sum, as now); 2: always.
+Pull and **rebuild**. Say the seconds a part (the judge is asked once a playout). Write-up
+`docs/experiments/E042-battle-outcome.md`, logs `results/E042-*.log`; no verdict.
+
+```
+tools/trial.sh E042-outcome-1 "outcome=1" 6000 ai+r+h
+tools/trial.sh E042-outcome-2 "outcome=2" 6000 ai+r+h
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

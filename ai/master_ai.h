@@ -133,6 +133,9 @@ struct MasterAiConfig {
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one
+    int outcome = 0;           // > 0 (on trial, E042): a battle the battle player imagines to its end is valued by the judge on the
+                               // position it leaves - the legions as they would then be - not by the sum of the survivors' stakes
+                               // (1: unless a Titan died in it, 2: always)
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)

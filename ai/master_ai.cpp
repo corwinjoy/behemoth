@@ -490,9 +490,33 @@ Stakes MasterAi::stakes(const GameState& s) const {
     }
     if (changes <= 0) return k;
     k.count = s.battle_units;
+    double mine = 0;  // my side's stakes less the other's: what the battle is worth to me as it begins
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
         k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
+        mine += s.legions[u.side == Side::Attacker ? s.attacker : s.defender].owner == me ? k.of[i] : -k.of[i];
+    }
+    if (config_.outcome > 0) {
+        // The battle ended as the playout ended it, and the judge asked how I stand then; in the
+        // stakes' units, and about the same figure as their sum where the judge is linear.
+        const Side my_side = s.legions[s.attacker].owner == me ? Side::Attacker : Side::Defender;
+        k.outcome = [start = std::make_shared<const GameState>(s), now, mine, my_side, me, scale = values / changes,
+                     always = config_.outcome > 1, net = config_.net, weights = config_.net_weights](const BattleState& b, Side side) {
+            GameState after = *start;
+            after.battle = b;
+            for (int i = 0; i < b.unit_count; ++i) {
+                const Unit& u = b.units[i];
+                if (u.type == C::Titan && !u.alive && !always) return std::numeric_limits<double>::quiet_NaN();
+                if (i < after.battle_units || u.side != Side::Attacker || after.donor >= 0) continue;
+                for (int l = 0; l < kMaxLegions && after.donor < 0; ++l)  // an Angel summoned in the playout: from whichever legion has one
+                    if (l != after.attacker && after.legions[l].owner == after.legions[after.attacker].owner && after.legions[l].creatures[idx(static_cast<int>(u.type))] > 0)
+                        after.donor = static_cast<std::int8_t>(l);
+                if (after.donor < 0) return std::numeric_limits<double>::quiet_NaN();
+            }
+            end_battle(after, b.time_loss);
+            const double v = mine + scale * ((net ? net_standing(after, me, weights) : standing(after, me)) - now);
+            return side == my_side ? v : -v;
+        };
     }
     return k;
 }

@@ -353,6 +353,8 @@ SideValues material_scorer(const BattleState& s) {
 // With stakes: what the survivors are worth to their owners, and the points.
 double BattleAi::finished(const BattleState& s, Side me) const {
     if (stakes_.count == 0) return material_scorer(s).of(me);
+    if (stakes_.outcome)
+        if (const double v = stakes_.outcome(s, me); !std::isnan(v)) return v;
     const BattleResult r = result(s);
     double a = r.attacker_points - r.defender_points;
     for (int i = 0; i < s.unit_count; ++i) {

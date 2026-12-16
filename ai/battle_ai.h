@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <random>
 #include <vector>
 
@@ -34,6 +35,10 @@ inline constexpr double kTitanBonus = 1000;
 struct Stakes {
     int count = 0;
     double of[kMaxUnits] = {};
+    // Set (MasterAiConfig::outcome, on trial): what a finished battle is worth to a side, the
+    // whole of what is left judged at once - two Warbears kept are a pair, not twice one.
+    // NaN: not judged, the sum of the survivors' stakes as before.
+    std::function<double(const BattleState&, Side)> outcome;
 };
 
 // The evaluation's hand-set weights (ai/battle_ai.cpp says what each is).
