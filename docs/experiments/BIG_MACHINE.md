@@ -639,6 +639,33 @@ tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth tests/positions
 python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046-bench.log
 ```
 
+### Read this first (16 December, after E041): the default horizon is now 1
+
+E041 is read: one player-turn ahead is far better than three under the new judge, and the
+default is changed (`f3d4b1b` plus one). **Pull and rebuild before every block below that has
+not been started**; a trial in hand finishes on its build. E042, E044, E047 and E050 are then
+measured at the new default, which is what is wanted. In E049 the saving will be smaller (there
+is one turn of the policy's play where there were three): run it all the same.
+
+### E051 — what was settled at three turns ahead, at one (first machine, next; branch `selfplay`)
+
+More rollouts paid at every doubling at three turns (E035, E039), and the doubt of one
+standard error was best (E032, E033). At one turn the rollouts are a third as long and there
+is less noise for them to average away, so neither need hold. Also the old horizon again, at
+the GUI player's sort of budget, to be sure the change is right for it. Pull and **rebuild**.
+Write-up `docs/experiments/E051-at-one-turn.md`, logs `results/E051-*.log`; say the seconds a
+part; no verdict.
+
+```
+tools/trial.sh E051-rollouts-32 "rollouts=32" 6000 ai+r+h
+tools/trial.sh E051-rollouts-64 "rollouts=64" 6000 ai+r+h
+tools/trial.sh E051-rollouts-8 "rollouts=8" 6000 ai+r+h
+tools/trial.sh E051-doubt-0 "doubt=0" 6000 ai+r+h
+tools/trial.sh E051-doubt-2 "doubt=2" 6000 ai+r+h
+tools/trial.sh E051-horizon-3-at-64 "horizon=3" 3000 ai+r+h --rollouts 64
+tools/trial.sh E051-horizon-2-at-64 "horizon=2" 3000 ai+r+h --rollouts 64
+```
+
 ### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
 
 The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the

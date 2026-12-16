@@ -46,3 +46,16 @@ What it shows, against even and by the two-standard-error rule (1.2):
   -1.3 (2.1 standard errors): the two line-ups point opposite ways.
 - `joint_rounds=6`: level (+0.8; the lone plain seat -0.6), on the ahead side in both.
 - `race=0`: level in both (-0.3 and -0.4).
+
+## Verdict (16 December, laptop)
+
+- **The horizon is 1 from now on** (`MasterAiConfig::horizon`, 3 until today; `strong()`, the
+  GUI's player, had 4 and now has the default). One player-turn ahead is 6.3 points above even
+  as the lone seat and leaves the lone seat with three turns 6.6 below, the largest margin of
+  any setting since the judge itself, and it is the quickest. Under the old judge three turns
+  were best: the judge fitted by self-play knows more about a position than three turns of the
+  planner's play add to it, and the play adds noise.
+- The other shapes (more candidates, a wider or longer joint search, no racing) are level:
+  nothing changed.
+- E045 asks whether no turns ahead is better still. What was measured at three turns and may
+  not hold at one - more rollouts, the doubt, the planner's own weights - is E051's and E048's.

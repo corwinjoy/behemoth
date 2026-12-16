@@ -97,7 +97,7 @@ With `rollouts > 0` the planner only proposes. Per action:
 1. **Candidates**: the planner's top `candidates` (12) single-legion moves
    plus "done moving". The planner's own choice goes first.
 2. **Rollouts**: each candidate is applied, then the game is played on for
-   `horizon` player-turns (3; 4 under `strong()`), `rollouts` times (16;
+   `horizon` player-turns (1 from 16 December, E041; 3 before), `rollouts` times (16;
    128 under `strong()`):
    - every player, the mover's remaining legions included, follows the
      one-turn planner (`policy_`, a `MasterAi` with `rollouts = 0`);
@@ -209,7 +209,7 @@ AI values *keeping* something hidden or finding something out (§6.7).
 
 | | Default (self-play) | `MasterAiConfig::strong()` (GUI) |
 |---|---|---|
-| Rollouts × horizon | 16 × 3 | 128 × 4 |
+| Rollouts × horizon | 16 × 1 | 128 × 1 |
 | Battle player | light (4 playouts) | deep (16, formations) |
 | Rollout policy's battle estimates | model | playouts (`policy_playouts`) |
 | Flee | lookahead, battle drawn by the quick players (`flee_battle = 1`) | lookahead, battle fought (`flee_battle = 2`) |
@@ -281,7 +281,7 @@ Each of these follows from the structure above rather than from a weight.
    reach, the lands a legion can get to on most rolls, towers as refuges,
    being ahead of or behind an enemy on a one-way track — is not a term,
    and not an input to the judge.
-6. **Horizon.** Three or four player-turns is about one round. A trap, a
+6. **Horizon.** One player-turn (three until E041: under the judge fitted by self-play, asking it sooner is better). A trap, a
    march to the centre or a tall legion's two-round climb to a better
    recruiter pays off later than that, and the judge at the horizon was
    trained on games in which nobody did such things, so it cannot credit a

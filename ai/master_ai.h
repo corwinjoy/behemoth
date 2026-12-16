@@ -139,7 +139,8 @@ struct MasterAiConfig {
     int rank_once = 0;         // > 0 (on trial, E049): the rollout policy scores a movement phase's moves once, as the phase begins, and
                                // makes them in that order - not again after every legion that moves (nearly half a game's time)
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
-    int horizon = 3;           // player-turns simulated beyond the current one
+    int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
+                               // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one
@@ -157,16 +158,13 @@ struct MasterAiConfig {
                                  // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
 
-    // For play against people, where time is plentiful: four player-turns
-    // ahead, 64 rollouts (+8.9 points against the default lookahead of 3
-    // and 16 in three-player games, DESIGN.md 6.4; about 0.4 s of one core
-    // per turn). Its battles are fought by the deep battle player: one seat
+    // For play against people, where time is plentiful: 128 rollouts against the default's 16
+    // (E035, E039: every doubling up to 128 is ahead). Its battles are fought by the deep battle player: one seat
     // with it beat one with the one-ply player 64.6% to 28.6% (9,000 games),
     // for 2.25 times the time per game. The defaults stay cheap for self-play.
     static MasterAiConfig strong() {
         MasterAiConfig c;
         c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
-        c.horizon = 4;
         c.battle = BattleAiConfig::deep();
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
         // (DESIGN 6.7). With 64 rollouts and the deep player that took 13 s (worst 58 s); as

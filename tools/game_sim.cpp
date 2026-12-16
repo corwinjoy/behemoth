@@ -610,7 +610,7 @@ int main(int argc, char** argv) {
     const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
     MasterAiConfig trial;  // what the +x players use
     MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
-    int rollouts = 16, horizon = 3, candidates = 12;
+    int rollouts = 16, horizon = 1, candidates = 12;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto next = [&]() -> std::string {
