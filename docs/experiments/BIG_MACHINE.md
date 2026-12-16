@@ -578,7 +578,7 @@ done
 measured under the present judge: the battles a move leads to are fought in its rollouts
 (`attack_battle=1`), the Titan's own legion attacks only when the lookahead is sure
 (`titan_doubt=2`), and the rollout policy judges attacks by playouts, not the model
-(`policy_playouts=1`, about five times the time: 3,000 games, and say the seconds a part). Each
+(`policy_playouts=1`, many times the time: 1,000 games, and say the seconds a part). Each
 against the default at the trial budget. Write-up `docs/experiments/E044-gui-settings.md`, logs
 `results/E044-*.log`; no verdict.
 
@@ -586,7 +586,7 @@ against the default at the trial budget. Write-up `docs/experiments/E044-gui-set
 tools/trial.sh E044-attack-battle "attack_battle=1" 6000 ai+r+h
 tools/trial.sh E044-titan-doubt "titan_doubt=2" 6000 ai+r+h
 tools/trial.sh E044-titan-doubt-1 "titan_doubt=1" 6000 ai+r+h
-tools/trial.sh E044-policy-playouts "policy_playouts=1" 3000 ai+r+h
+tools/trial.sh E044-policy-playouts "policy_playouts=1" 1000 ai+r+h     # last: slow (16 games took nine minutes on the laptop's 16 threads); stop it if it passes two hours
 ```
 
 ## When something is unclear
