@@ -38,3 +38,10 @@ more on wins: `threat=0.7` (-1.4, and -12.8 in score), `threat=0.5` (-0.8), `nat
 (-0.5), `titan_danger=1200` (-0.4). At two standard errors on one measure only: `elevation=2`
 in score (+1.2 +- 0.6; +0.1 +- 0.1 in wins). The rest are within two standard errors of zero
 on both, `threat=0.2` and `depth=0.5` on the ahead side (+0.5 +- 0.3 in wins each).
+
+## Verdict (16 December, laptop)
+
+The hand-set weights sit on a flat top: no single change is ahead, and the ones that move
+anything move it down (more fear of what the enemy can reach, `threat=0.5` and `0.7`). Nothing
+changed. With E038 (budget) this leaves the form of the battle player, not its figures: how the
+placements are built and who plays the imagined battles (E047).
