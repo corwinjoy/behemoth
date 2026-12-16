@@ -347,6 +347,22 @@ $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/all.net --games 12000 --seed 44  
 cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
 ```
 
+### E033 — fleeing by lookahead, and the lookahead's settings, under the new judge (first machine; branch `selfplay`)
+
+E032's first part is read (`split_judge=2` level and removed; `hunt=0.5` and `doubt=0.5` level;
+`doubt=2` behind). Pull and **rebuild**. `flee_battle` is the old setting by which the lookahead,
+not the formula, decides whether a defender flees, its rollouts fighting the battle out (1: quick
+players, 2: the light battle AI); it is slower, so say the seconds a part. Write-up
+`docs/experiments/E033-flee.md`, logs `results/E033-*.log`; no verdict.
+
+```
+tools/trial.sh E033-flee-2 "flee_battle=2" 6000 ai+r+h
+tools/trial.sh E033-flee-1 "flee_battle=1" 6000 ai+r+h
+tools/trial.sh E033-flee-2-always "flee_battle=2,hopeless=-1" 6000 ai+r+h    # the lookahead asked even where the formula flees a hopeless defence
+tools/trial.sh E033-doubt-0 "doubt=0" 6000 ai+r+h
+tools/trial.sh E033-rollouts-32 "rollouts=32" 6000 ai+r+h
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

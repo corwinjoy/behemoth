@@ -24,3 +24,11 @@ and the lone plain seat is 0.6 over, so level by the two-standard-error rule, on
 side in both line-ups; `hunt=0.5` (+1.0, and the lone plain seat -0.2) and `doubt=0.5` (+1.1,
 and the lone plain seat -0.5) are level, on the ahead side in both line-ups; `doubt=2` was 5.1
 under even after 1,500 games (4.2 standard errors) and was stopped by the script.
+
+## Verdict on the first machine's part (16 December, laptop)
+
+- **`split_judge=2` is level, on the behind side in both line-ups, and is removed.** Showing the
+  lookahead three more splits (three off a seven, a six splitting) gains nothing over choosing
+  between the rule's split and none: at this horizon it cannot see what a split of a six pays.
+- **`hunt=0.5` and `doubt=0.5` are level**, each about one point on the ahead side; neither is
+  turned on. `doubt=2` is behind. `doubt=0` is queued (E033) to see whether the side continues.
