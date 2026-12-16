@@ -43,3 +43,11 @@ many positions as `all.net` (13.8 million).
 Logs: `results/E040-recording.log`, `E040-all2.log`, `E040-strong.log`. Networks:
 `results/E027-nets/all2.net`, `strong.net`. The recordings are on the second machine only
 (`train/data/loop/E040`).
+
+## Verdict (16 December, laptop)
+
+Level: `all.net` stays. Two things to carry on. The 150,000 games at 64 rollouts alone give a
+judge as good as the 676,000 earlier games did, so games by a stronger player are worth about
+four of the others each. And these matches were played three turns ahead (the build was made
+before E041 was read); at one turn ahead the judge is nearly the whole lookahead, so E053 plays
+`all2` again on its own build beside its two new networks.
