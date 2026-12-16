@@ -52,3 +52,22 @@ What it shows, against even and by the two-standard-error rule (1.2 at 6,000 gam
 
 The laptop's own screen of two of these (480 games a line-up) agrees: `rollouts=32` 34.2 as
 the lone seat with it and 29.8 as the lone seat without; `doubt=0` 32.3 and 36.2.
+
+## E052 big run (first machine, 16 December)
+
+192 threads, 15:36 to 16:31, binary built at ac81303 (the commit that brings `split_judge=2`
+back; tests passed). The later logs' headers name c903065, which adds only a write-up. Plain
+seats are the default (one turn ahead, 16 rollouts); 6,000 games a line-up, each share ± 0.6,
+even 32.5. Nothing failed and nothing stopped early.
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Seconds a part of 1,500 |
+|---|---|---|---|
+| `candidates=24` | 33.6 | 31.5 | 75 to 84 |
+| `joint_top=8,joint_finalists=8` | 33.1 | 32.0 | 76 to 82 |
+| `joint_rounds=6` | 32.7 | 32.2 | 76 to 82 |
+| all three and `rollouts=32` | 34.6 | 30.5 | 81 to 92 |
+| `split_judge=2` | 32.6 | 32.5 | 85 to 90 |
+
+What it shows: none of the three wider searches is two standard errors from even in either
+line-up (`candidates=24` is nearest, +1.1 and -1.0), `split_judge=2` is level, and all three
+with 32 rollouts (34.6 / 30.5) is about where 32 rollouts alone were in E051 (35.1 / 31.7).

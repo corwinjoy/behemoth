@@ -1,0 +1,16 @@
+# 2026-12-16T16:31:23+00:00  built at ac81303  192 threads  build/release/battle_lab --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep ...
+== --batch 10 --samples 4 --x-nested 1
+3000 battles each way over 300 scenarios, 45 s
+  attacker wins: first player 48.7%, second player 46.0%
+  first player's edge: +1.4% wins (s.e. 0.4), +5.7 outcome score (s.e. 3.8)
+  44 s
+== --batch 10 --samples 4 --x-nested 2
+3000 battles each way over 300 scenarios, 63 s
+  attacker wins: first player 49.5%, second player 47.8%
+  first player's edge: +0.8% wins (s.e. 0.4), +8.1 outcome score (s.e. 4.0)
+  63 s
+== --batch 5 --samples 16 --x-nested 1
+1500 battles each way over 300 scenarios, 108 s
+  attacker wins: first player 48.9%, second player 45.0%
+  first player's edge: +2.0% wins (s.e. 0.6), +11.5 outcome score (s.e. 5.2)
+  108 s

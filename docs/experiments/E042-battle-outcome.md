@@ -25,3 +25,18 @@ The judge is asked (144 times in one such battle) and answers in figures like th
 replaces, but the play hardly changes: the judge does not think the pair worth much more than
 two Warbears. `recruiter` (E014, since removed) kept both 40 times of 60 here and was behind in
 whole games. 160 games on the laptop say nothing either way; the trial is the big machine's.
+
+## Big run (first machine, 16 December)
+
+192 threads, 16:34 to 16:47, binary built at ac81303 (tests passed; the logs' headers name
+c903065, which adds only a write-up). Plain seats are the default (one turn ahead, 16
+rollouts); even 32.5.
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Games a line-up | Seconds a part of 1,500 |
+|---|---|---|---|---|
+| `outcome=1` | 33.1 ± 0.6 | 32.2 ± 0.6 | 6,000 | 75 to 86 |
+| `outcome=2` | 27.9 ± 1.2 | not played | 1,500, stopped early: behind | 83 |
+
+What it shows: `outcome=1` is level in both line-ups and costs no time that shows (E052's
+trials at the default's settings took 75 to 84 seconds a part); `outcome=2` was 4.6 under even
+(3.8 standard errors) after the first part and the script stopped it.

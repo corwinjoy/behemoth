@@ -86,3 +86,21 @@ like any other). 600 battles each way against the deep player as it is:
 Two standard errors on both measures, for about a fifth more time. On the 134 battle itself
 the defender does no better with it (the attacker loses 58.3 with W = 0.3, 59.4 without, 200
 battles each). The big machine measures it properly and in whole games (E050).
+
+## Big run: playouts by planning players (first machine, 16 December)
+
+192 threads, 16:31 to 16:34, binary built at ac81303 (tests passed);
+`battle_lab --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep`
+over 300 scenarios, both players with the same `--samples`. The edge is the `+x` player's.
+No run came near the hour and a half, so no `--batch` was lowered. Log
+`results/E047-nested.log`.
+
+| Run | Battles each way | Edge in wins, % | s.e. | Edge in outcome score | s.e. | Seconds |
+|---|---|---|---|---|---|---|
+| `--samples 4 --x-nested 1` | 3,000 | +1.4 | 0.4 | +5.7 | 3.8 | 44 |
+| `--samples 4 --x-nested 2` | 3,000 | +0.8 | 0.4 | +8.1 | 4.0 | 63 |
+| `--samples 16 --x-nested 1` | 1,500 | +2.0 | 0.6 | +11.5 | 5.2 | 108 |
+
+What it shows: playouts played by planning players are ahead in wins by 0.8 to 2.0 points (two
+to three and a half standard errors) and in outcome score by one and a half to a little over
+two standard errors; two inner playouts are no further ahead than one.
