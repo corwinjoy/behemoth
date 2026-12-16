@@ -213,3 +213,35 @@ and at the games' budget), though level in whole games (33.1 / 31.1). The laptop
 600 battles and mostly ganging up. The idea was for enemies that cannot strike at range, and
 the placement was offered against all: `standoff=2` offers it only where no enemy has a
 rangestrike (E055). If that is not ahead the setting goes.
+
+## E055 big run: `standoff=2` (first machine, 16 December)
+
+192 threads, 19:01 to 19:15, binary built at 79ced6b (tests passed). Battles as in E054, 6,000
+each way over 300 scenarios; the edge is the `+x` player's. Log `results/E055-battles.log`.
+
+**Read this first: on this build `standoff=2` is not what the queue meant.** The condition in
+`ai/battle_ai.cpp` is `config_.standoff > (ranged ? 1 : 0)`: 2 passes it whether or not an
+enemy strikes at range, so 2 offers the placement in every battle (what 1 did in E054), and it
+is 1 that offers it only where no enemy strikes at range. The battle figures for 2 below are
+E054's to the last digit. The code was not changed here (the big machine does not change the
+AI). To see the intended setting, the two battle runs were made again with `--x-standoff 1` on
+the same binary; that is not in the queue, it ran beside an E048 trial (so its seconds are not
+given) and is in `results/E055-battles-level-1.log`. No whole-game trial of 1 was run.
+
+| Run | Offers the placement | Edge in wins, % | s.e. | Edge in outcome score | s.e. | Seconds |
+|---|---|---|---|---|---|---|
+| `--x-standoff 2` | in every battle | -1.0 | 0.2 | -7.3 | 1.6 | 37 |
+| `--x-standoff 2 --samples 4` | in every battle | -0.7 | 0.2 | -7.0 | 1.5 | 10 |
+| `--x-standoff 1` | only where no enemy strikes at range | -1.0 | 0.2 | -8.0 | 1.6 | - |
+| `--x-standoff 1 --samples 4` | only where no enemy strikes at range | -0.7 | 0.2 | -6.7 | 1.5 | - |
+
+Whole games, 6,000 a line-up, plain seats the default, each share ± 0.6, even 32.5:
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Seconds a part of 1,500 |
+|---|---|---|---|
+| `battle_standoff=2` (in every battle, as E054's 1) | 32.8 | 31.8 | 100 to 106 |
+
+What it shows: the trial as queued repeated E054's setting on a build with `rank_once` on, and
+is level in both line-ups (+0.3; the lone plain seat -0.7). In battles, offering the placement
+only where no enemy strikes at range is behind by as much as offering it always (-1.0 and
+-0.7% wins, four to five standard errors).

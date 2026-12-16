@@ -1,0 +1,9 @@
+# 2026-12-16T19:16:20+00:00  built at 79ced6b  192 threads, shared with a running E048 trial (the seconds are not comparable)  build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep ...  NOT in the queue: level 1 on the E055 build, run to check what level 2 does
+== --x-standoff 1
+6000 battles each way over 300 scenarios, 72 s
+  attacker wins: first player 46.8%, second player 48.9%
+  first player's edge: -1.0% wins (s.e. 0.2), -8.0 outcome score (s.e. 1.6)
+== --x-standoff 1 --samples 4
+6000 battles each way over 300 scenarios, 20 s
+  attacker wins: first player 47.3%, second player 48.8%
+  first player's edge: -0.7% wins (s.e. 0.2), -6.7 outcome score (s.e. 1.5)
