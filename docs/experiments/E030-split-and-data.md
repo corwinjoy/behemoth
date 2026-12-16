@@ -62,3 +62,15 @@ What it shows: both networks are ahead of B-g12, `pooled` by 3.0 standard errors
 `all` by 3.8. The two margins differ by 0.5 +- 0.9: level. They were also measured with different
 settings and seeds, and `all` and `pooled` have not played each other, so this run does not say
 whether the further 5.8 million positions helped.
+
+## Verdict on the second machine's part (16 December, laptop)
+
+**`all.net` becomes the built-in judge.** Against B-g12 it is +2.3 +- 0.61 with three players,
+and `pooled` +1.8 (+1.5 again in E032): more games still help, but 7.5 times B-g12's games buy
+two points and the last 200,000 about half a point (level with `pooled`). Recording more is no
+longer the cheap gain; E034 varies the fit instead and checks `all.net` with two and four
+players. The unit tests pass with the new tables (the C++ judge reproduces the fit's own check
+rows). A same-games check against the file was not exact: on this laptop, under load, two runs
+of the same command differ by a game or two in 24 with either network, so `game_sim` is not
+repeatable run to run - which also means such checks prove less than earlier write-ups took
+them to.

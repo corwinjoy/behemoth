@@ -153,7 +153,7 @@ Fitted (`train/standing_net.py --extras --lam 0.7`) to positions written by
 `game_sim --record-net`: first to the **winner**, then half as long again
 towards a smoother target that mixes the winner with the network's own
 answer on the game's later positions. The built-in one (16 December) is
-E027's `B-g12.net`, fitted to about 90,000 games: against the judge of 2
+`all.net` (from 16 December; E030: +2.3 over E027's `B-g12.net`, which it replaced), fitted to 676,000 games: against the judge of 2
 December it wins 35.1 to 30.9 with three players, 51.7 to 46.0 with two
 (E028). What made it was the inputs, the target and the number of games;
 rounds of self-play added nothing more games would not have (E028).
