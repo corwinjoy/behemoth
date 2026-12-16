@@ -245,6 +245,50 @@ rollouts say that holding it together is surely better.
 
 Write-up `docs/experiments/E029-muster-judge.md`; no verdict.
 
+### E030 — the split choice with two and four players; a judge fitted to more (branch `selfplay`)
+
+E027 to E029 have run and are read. Pull, but **do not rebuild for this block if the build is
+1945872 or later and before the laptop's "new default" commit**: the commands below name every
+setting themselves, and run the same on either side of that commit only as long as `N` is
+given. Write-up `docs/experiments/E030-split-and-data.md`, logs `results/E030-*.log`; no verdict.
+
+```
+G=build/release/game_sim
+N=docs/experiments/results/E027-nets/B-g12.net
+```
+
+**First machine: `split_judge=1` (ahead with three players, E029) with two and four.** Every
+seat judges by N.
+
+```
+$G --players ai+r+h+x,ai+r+h --x split_judge=1 --net-base $N --games 12000 --seed 41                    # -> results/E030-split-2p.log
+$G --players ai+r+h+x,ai+r+h,ai+r+h,ai+r+h --x split_judge=1 --net-base $N --games 8000 --seed 41       # -> results/E030-split-4p-lone-new.log
+$G --players ai+r+h,ai+r+h+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 8000 --seed 41   # -> results/E030-split-4p-lone-old.log
+```
+
+**Second machine: more games, by the player as it will be, and one fit to all of them.** E028:
+a network fitted to built-in games alone has the loop's margin (+3.2) and one fitted to 4.4
+times as much has +5.0, so it is the games that count, not who judged them. First, `pooled`
+against B-g12 directly; then 200,000 more games by the coming default (B-g12 judging, the
+split choice on), and a fit to everything on this machine.
+
+```
+P=docs/experiments/results/E027-nets/pooled.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $P --net-base $N --games 12000 --seed 42          # -> results/E030-pooled-v-g12.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $P --net-base $N --games 12000 --seed 42        # -> the same log
+D=train/data/loop/E030
+mkdir -p $D
+$G --players ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 40000 --seed 43 --record-net $D/n-2p
+$G --players ai+r+h+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 120000 --seed 43 --record-net $D/n-3p
+$G --players ai+r+h+x,ai+r+h+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 40000 --seed 43 --record-net $D/n-4p
+train/.venv/bin/python train/standing_net.py $D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p \
+    $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//') --no-inc --extras --lam 0.7 --save $D/all.net
+# if that does not fit in memory, leave out loop B's oldest generations and say which
+$G --players ai+r+h+n+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net $D/all.net --net-base $N --games 12000 --seed 44      # -> results/E030-all-v-g12.log
+$G --players ai+r+h+n+x,ai+r+h+n+x,ai+r+h+x --x split_judge=1 --net $D/all.net --net-base $N --games 12000 --seed 44    # -> the same log
+cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
