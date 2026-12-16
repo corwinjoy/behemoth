@@ -5,7 +5,6 @@
 #pragma once
 
 #include <cstdint>
-#include <functional>
 #include <random>
 #include <vector>
 
@@ -35,10 +34,6 @@ inline constexpr double kTitanBonus = 1000;
 struct Stakes {
     int count = 0;
     double of[kMaxUnits] = {};
-    // Set (MasterAiConfig::outcome, on trial): what a finished battle is worth to a side, the
-    // whole of what is left judged at once - two Warbears kept are a pair, not twice one.
-    // NaN: not judged, the sum of the survivors' stakes as before.
-    std::function<double(const BattleState&, Side)> outcome;
 };
 
 // The evaluation's hand-set weights (ai/battle_ai.cpp says what each is).
@@ -65,7 +60,6 @@ struct BattleAiConfig {
     int playouts = 0;
     double focus = 0;  // > 0 (on trial, battle_lab --x-focus): one more placement for each enemy creature on the field, built to bring
                        // as many as can be to strike that one - each that can counts this share of its worth
-    int nested = 0;  // > 0 (a diagnostic, battle_lab --x-nested): the playouts' players plan by this many playouts of their own, over four placements
     std::uint64_t seed = 1;
     // Deep planning, defending: also weigh taking up a position where the ground lets few
     // strike at once and on bad terms, and standing there (ai/formations.h).

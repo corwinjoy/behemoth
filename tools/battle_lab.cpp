@@ -52,7 +52,6 @@ const char* const kUsage =
     "  --formations        print where the defender would best stand to be attacked\n"
     "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
-    "  --x-nested N        the +x player's playouts are played by players that plan by N playouts of their own\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
     "                      players swap sides, same dice seed) and print how much\n"
@@ -421,7 +420,7 @@ int main(int argc, char** argv) {
     std::string scenario;
     bool formations = false;
     bool positions_trial = false;
-    int x_samples = 0, x_candidates = 0, x_nested = 0;
+    int x_samples = 0, x_candidates = 0;
     double x_focus = 0;  // the +x deep player's own budget (0: as the other's)
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -473,7 +472,6 @@ int main(int argc, char** argv) {
         else if (arg == "--positions-trial") positions_trial = true;
         else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
         else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
-        else if (arg == "--x-nested") x_nested = std::atoi(value().c_str());
         else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
@@ -527,7 +525,7 @@ int main(int argc, char** argv) {
         if (positions_trial && !p.experiment) c.positions = false;
         if (p.experiment && x_samples > 0) c.playouts = x_samples;
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
-        if (p.experiment) c.nested = x_nested, c.focus = x_focus;
+        if (p.experiment) c.focus = x_focus;
         return c;
     };
     if (comparing) {

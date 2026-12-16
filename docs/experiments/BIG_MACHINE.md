@@ -713,6 +713,13 @@ for n in gen2 all3; do
 done
 ```
 
+### Read this too (16 December, after E052, E047, E042, E044)
+
+All four are read. `attack_battle=1` is now the default; `outcome`, `--x-nested` and
+`split_judge=2` are removed. **Pull and rebuild** before the next block. What is left, in this
+order: E050 (ganging up), E049 (the rollout policy scores once), E048 (the planner's weights)
+on the first machine; E040, E053, E046 on the second.
+
 ### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
 
 The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the

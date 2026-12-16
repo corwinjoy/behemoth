@@ -89,7 +89,6 @@ struct MasterAiConfig {
     // chooses is made only if holding the seven together is not surely better by the lookahead's
     // rollouts (the rule's split is the planner's choice there; the player itself only). 0: off.
     double split_judge = 1;
-                               // 2 (trial, E032): it is also shown the likeliest three other splits (three off a seven, two or three off a six)
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
@@ -120,7 +119,7 @@ struct MasterAiConfig {
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
     bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model; ~5x the time,
                                    // so only strong() (the GUI) has it (DESIGN 6.4)
-    int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
+    int attack_battle = 1;     // 1 from 16 December (E044: the lone seat 34.0, the lone seat without 30.6); > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
@@ -134,9 +133,6 @@ struct MasterAiConfig {
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one
-    int outcome = 0;           // > 0 (on trial, E042): a battle the battle player imagines to its end is valued by the judge on the
-                               // position it leaves - the legions as they would then be - not by the sum of the survivors' stakes
-                               // (1: unless a Titan died in it, 2: always)
     int rank_once = 0;         // > 0 (on trial, E049): the rollout policy scores a movement phase's moves once, as the phase begins, and
                                // makes them in that order - not again after every legion that moves (nearly half a game's time)
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
@@ -172,11 +168,6 @@ struct MasterAiConfig {
         // self-play measured it, 16 rollouts with the light player: about 1 s.
         c.flee_battle = 2;
         c.flee_rollouts = 16;
-        // Moves likewise fight the battles they lead to (quick players: about as fast as drawing
-        // them). Not yet measured in self-play (tools/played_battle_trial.sh); on for the GUI
-        // because the drawn outcomes sent small legions and Titans into coin-flip attacks in
-        // three positions from games, and the fought ones do not (DESIGN 6.7).
-        c.attack_battle = 1;
         // The rollout policy judges attacks by this player's playouts, not the model: +2.8 one
         // against two, the lone plain seat -2.6, at about five times the time (DESIGN 6.4).
         c.policy_playouts = true;

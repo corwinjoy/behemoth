@@ -490,33 +490,9 @@ Stakes MasterAi::stakes(const GameState& s) const {
     }
     if (changes <= 0) return k;
     k.count = s.battle_units;
-    double mine = 0;  // my side's stakes less the other's: what the battle is worth to me as it begins
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
         k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
-        mine += s.legions[u.side == Side::Attacker ? s.attacker : s.defender].owner == me ? k.of[i] : -k.of[i];
-    }
-    if (config_.outcome > 0) {
-        // The battle ended as the playout ended it, and the judge asked how I stand then; in the
-        // stakes' units, and about the same figure as their sum where the judge is linear.
-        const Side my_side = s.legions[s.attacker].owner == me ? Side::Attacker : Side::Defender;
-        k.outcome = [start = std::make_shared<const GameState>(s), now, mine, my_side, me, scale = values / changes,
-                     always = config_.outcome > 1, net = config_.net, weights = config_.net_weights](const BattleState& b, Side side) {
-            GameState after = *start;
-            after.battle = b;
-            for (int i = 0; i < b.unit_count; ++i) {
-                const Unit& u = b.units[i];
-                if (u.type == C::Titan && !u.alive && !always) return std::numeric_limits<double>::quiet_NaN();
-                if (i < after.battle_units || u.side != Side::Attacker || after.donor >= 0) continue;
-                for (int l = 0; l < kMaxLegions && after.donor < 0; ++l)  // an Angel summoned in the playout: from whichever legion has one
-                    if (l != after.attacker && after.legions[l].owner == after.legions[after.attacker].owner && after.legions[l].creatures[idx(static_cast<int>(u.type))] > 0)
-                        after.donor = static_cast<std::int8_t>(l);
-                if (after.donor < 0) return std::numeric_limits<double>::quiet_NaN();
-            }
-            end_battle(after, b.time_loss);
-            const double v = mine + scale * ((net ? net_standing(after, me, weights) : standing(after, me)) - now);
-            return side == my_side ? v : -v;
-        };
     }
     return k;
 }
@@ -1056,25 +1032,13 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
-    // split_judge >= 2: other splits the lookahead is also shown (three of a kind off a seven, two
-    // or three off a six), the likeliest few by what the two halves could muster.
-    const bool wide = config_.split_judge >= 2 && config_.rollouts > 0 && !config_.imagined;
-    std::vector<std::pair<double, const GameAction*>> others;
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
-        if (a.part_size != 2 || l.height() != kMaxLegion) {
-            if (!wide || l.height() < kMaxLegion - 1 || a.part_size > 3) continue;
-            double score = 0;
-            for (int t = 0; t < kTerrainCount; ++t)
-                for (const Legion* half : {&rest, &part})
-                    if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0) score += worth(r, 0);
-            others.emplace_back(score, &a);
-            continue;
-        }
+        if (a.part_size != 2 || l.height() != kMaxLegion) continue;
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
@@ -1086,17 +1050,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
         if (score > best_score) best_score = score, best = &a;
-    }
-    if (wide && !others.empty()) {
-        // The rule's own choice first (its split of a seven, or none): another must beat it by `doubt`.
-        std::partial_sort(others.begin(), others.begin() + std::min<std::ptrdiff_t>(3, std::ssize(others)), others.end(), std::greater<>());
-        others.resize(std::min<std::size_t>(3, others.size()));
-        std::vector<const GameAction*> pick{best ? best : &actions.back()};
-        if (best) pick.push_back(&actions.back());
-        for (const auto& o : others) pick.push_back(o.second);
-        std::vector<GameState> afters(pick.size(), s);
-        for (std::size_t i = 0; i < pick.size(); ++i) apply(afters[i], *pick[i]);
-        return *pick[best_position(afters, s.mover)];
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
         std::vector<GameState> afters(2, s);  // split, or done splitting

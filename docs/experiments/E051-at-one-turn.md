@@ -71,3 +71,9 @@ even 32.5. Nothing failed and nothing stopped early.
 What it shows: none of the three wider searches is two standard errors from even in either
 line-up (`candidates=24` is nearest, +1.1 and -1.0), `split_judge=2` is level, and all three
 with 32 rollouts (34.6 / 30.5) is about where 32 rollouts alone were in E051 (35.1 / 31.7).
+
+## Verdict on E052 (16 December, laptop)
+
+More candidates, a wider or longer joint search and the wider split choice are all level at
+one turn ahead as they were at three; the four together with 32 rollouts (34.6 / 30.5) are what
+32 rollouts are alone (35.1 / 31.7). Nothing changed; `split_judge=2` is removed again.

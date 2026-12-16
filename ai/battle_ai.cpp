@@ -353,8 +353,6 @@ SideValues material_scorer(const BattleState& s) {
 // With stakes: what the survivors are worth to their owners, and the points.
 double BattleAi::finished(const BattleState& s, Side me) const {
     if (stakes_.count == 0) return material_scorer(s).of(me);
-    if (stakes_.outcome)
-        if (const double v = stakes_.outcome(s, me); !std::isnan(v)) return v;
     const BattleResult r = result(s);
     double a = r.attacker_points - r.defender_points;
     for (int i = 0; i < s.unit_count; ++i) {
@@ -532,7 +530,6 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     quick.weights = config_.weights;  // a trial's weights reach the playouts too: their players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
-    if (config_.nested > 0) quick.playouts = config_.nested, quick.candidates = 4;
     BattleAiConfig held = quick;
     held.hold = hold;  // the side whose plan this is stands where the plan put it
     BattleAi attacker(me == Side::Attacker ? held : quick), defender(me == Side::Defender ? held : quick);

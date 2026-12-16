@@ -40,3 +40,9 @@ rollouts); even 32.5.
 What it shows: `outcome=1` is level in both line-ups and costs no time that shows (E052's
 trials at the default's settings took 75 to 84 seconds a part); `outcome=2` was 4.6 under even
 (3.8 standard errors) after the first part and the script stopped it.
+
+## Verdict (16 December, laptop)
+
+Level where a Titan's death is still counted the old way (33.1 / 32.2) and well behind where
+the judge counts that too (27.9, stopped). As the Tower battle suggested, the judge sees no
+more in what is left of a legion than the creatures' own stakes do. `outcome` is removed.

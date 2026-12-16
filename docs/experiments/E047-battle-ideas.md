@@ -104,3 +104,9 @@ No run came near the hour and a half, so no `--batch` was lowered. Log
 What it shows: playouts played by planning players are ahead in wins by 0.8 to 2.0 points (two
 to three and a half standard errors) and in outcome score by one and a half to a little over
 two standard errors; two inner playouts are no further ahead than one.
+
+## Verdict (16 December, laptop)
+
+Playouts played by planning players win 0.8 to 2.0% more battles, at many times the cost. That
+is about the most a learned battle evaluation could bring, and it is too little to build one
+for: `nested` is removed. Of the three ideas only ganging up (E050) is left.

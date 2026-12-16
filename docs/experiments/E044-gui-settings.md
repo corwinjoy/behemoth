@@ -21,3 +21,13 @@ plain seat -1.9, 3.1) for some ten seconds a part more; both `titan_doubt` setti
 (`titan_doubt=1`'s lone plain seat, -1.1, is 1.8 standard errors); `policy_playouts=1` is level
 at 1,000 games (+2.3, 1.5 standard errors; +0.2) and takes about as long for 250 games as the
 others take for 1,500.
+
+## Verdict (16 December, laptop)
+
+- **`attack_battle=1` is on for every player** (34.0 as the lone seat, 30.6 as the lone seat
+  without): the battles a move leads to are fought in its rollouts by the quick players, not
+  drawn from the model. About a tenth more time.
+- `titan_doubt` is level at 1 and 2, on the ahead side: it stays as it is, on for the GUI's
+  player only (a person punishes a thinned Titan where self-play does not).
+- `policy_playouts=1` is level at 1,000 games (+- 1.5) for several times the time. Not enough
+  to take it from the GUI's player or to give it to the others.
