@@ -602,6 +602,24 @@ tools/trial.sh E044-titan-doubt-1 "titan_doubt=1" 6000 ai+r+h
 tools/trial.sh E044-policy-playouts "policy_playouts=1" 1000 ai+r+h     # last: slow (16 games took nine minutes on the laptop's 16 threads); stop it if it passes two hours
 ```
 
+### E046 — the benchmark's labels made again by the present player (second machine, after E040; branch `selfplay`)
+
+The benchmark's mined positions were labelled by the player of 13 to 15 December. The present
+player scores 68% on them, and one of the five it never gets is no longer a mistake: in `g444`
+(Red's Titan in Tower 400, Blue's Titan legion near) the label has Red at 86.8% if the Titan
+leaves and 48.0% if it stays; played out by the present player (laptop, 200 games each) Red
+wins 83.0% leaving and 92.0% staying. So the labels are stale and the score says little.
+Label them again from nothing. Same build as E040's. `label.py` can be stopped and started
+again. Then the benchmark's score. Commit the position files; write-up
+`docs/experiments/E046-relabel.md` (how many positions kept a label, how many changed the legion
+or the side, how many lost theirs), log `results/E046-bench.log`; no verdict.
+
+```
+sed -i '/^# \(label\|want\|avoid\):/d' tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth
+tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth
+python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046-bench.log
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
