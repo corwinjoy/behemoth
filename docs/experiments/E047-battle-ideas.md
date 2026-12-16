@@ -111,7 +111,6 @@ Playouts played by planning players win 0.8 to 2.0% more battles, at many times 
 is about the most a learned battle evaluation could bring, and it is too little to build one
 for: `nested` is removed. Of the three ideas only ganging up (E050) is left.
 
-<<<<<<< Updated upstream
 ## Most valuable creature first (laptop, 16 December)
 
 The greedy placements are built in several creature orders: fastest first, most valuable
@@ -144,7 +143,7 @@ Together they are three standard errors ahead, the most of anything tried on the
 player. On the two battles of the user's own (134, and the Marsh in 36) the defender does no
 better with them: there the attacker has Gorgons or Warlocks, which strike at range, so there
 is nowhere to stand off. E054 measures both properly and in whole games.
-=======
+
 ## E050 big run: ganging up (first machine, 16 December)
 
 192 threads, 17:41 to 18:13, binary built at 0aad8dc (`attack_battle=1` the default; tests
@@ -175,4 +174,3 @@ What it shows: in battles the edge grows with W to about 1 and is flat from ther
 +1.3% wins, six standard errors; nothing at 0.1), and it is there at the games' budget of 4
 playouts; in whole games both settings are ahead in both line-ups (+1.6 and +1.9 as the lone
 `+x` seat, 2.6 and 3.1 standard errors; the lone plain seat -1.8 and -2.1, 3.0 and 3.4).
->>>>>>> Stashed changes
