@@ -36,3 +36,36 @@ big machine measures that one properly (it is a ceiling for a learned evaluation
 
 The one-ply player is 8.7% of battles behind the deep one (E038) and nothing tried since is
 worth 2%: on battles taken from games, most are decided by who meets whom.
+
+## A person's battles against the playouts (laptop, 16 December)
+
+`game_sim --battles FILE.behemoth` (new) sets every battle of a saved game against 64 playouts
+of it by the deep battle player on both sides. The margin is the value the attacker has left
+less the defender's, from the person's side. The person's ten battles in `saves/Ethan1.behemoth`
+(Blue):
+
+| Move | Battle | Played | Playouts | Playouts as good |
+|---|---|---|---|---|
+| 195 | Red Cyclops, Gargoyle x2 on Blue the same | -18 | -1 +- 22 | 89% |
+| 492 | Blue Titan, Minotaur x2, Ranger x3, Unicorn on Red Angel, Cyclops x3, Gorgon x2 | 56 | 32 +- 34 | 34% |
+| 572 | Red Troll x3 on Blue Titan, Angel x2, Minotaur, Ranger | 92 | 93 +- 12 | 67% |
+| 640 | Blue Guardian, Ranger x4 on Red Centaur x3 | 88 | 76 +- 9 | 28% |
+| 789 | Blue Angel, Guardian, Ranger x4 on Red Gargoyle x3, Gorgon x4 | 0 | 32 +- 35 | 89% |
+| 860 | Red Gargoyle, Gorgon x3, Ranger on Blue Angel, Guardian | -64 | -56 +- 10 | 86% |
+| 920 | Blue Dragon x2, Minotaur x2, Ogre, Troll on Red Cyclops x2 | 98 | 107 +- 8 | 100% |
+| 1124 | Red Cyclops x2, Gargoyle, Gorgon x2 on Blue Guardian, Lion x3, Warbear x2 | -30 | -30 +- 20 | 53% |
+| 1268 | Red Titan, Cyclops x2, Gorgon x3 on Blue Guardian, Ranger x3, Wyvern | -8 | -63 +- 22 | 3% |
+| 1386 | Red Cyclops x2, Gorgon x2 on Blue Lion x3, Minotaur x2, Ranger | -12 | -18 +- 24 | 42% |
+
+(The played margin is taken one action before the battle's end, so the last creature killed
+still counts.) In nine of ten the person is inside what the battle player does with the same
+creatures. The tenth is a defence against a Titan's legion (as the Marsh battle of 14 December
+was, E036): the person lost but killed both Cyclops and all three Gorgons, 90 of the legion's
+122; the deep defender kills 59 on average. The person stood back for a round and then came
+on together, two creatures to each of the forward enemies.
+
+That battle 200 times in `battle_lab`, deep attacker, value the attacker loses: deep defender
+59.4; without fear of what the enemy reaches (`--xw threat=0`) 49.0; one-ply defender 52.4;
+100 times with 4 playouts: 57.8, and with playouts by planning players (`--x-nested 1`, `2`)
+55.0 and 58.4. Nothing tried finds what the person did - or the person had the dice: it is one
+battle.
