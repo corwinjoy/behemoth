@@ -111,6 +111,7 @@ Playouts played by planning players win 0.8 to 2.0% more battles, at many times 
 is about the most a learned battle evaluation could bring, and it is too little to build one
 for: `nested` is removed. Of the three ideas only ganging up (E050) is left.
 
+<<<<<<< Updated upstream
 ## Most valuable creature first (laptop, 16 December)
 
 The greedy placements are built in several creature orders: fastest first, most valuable
@@ -143,3 +144,35 @@ Together they are three standard errors ahead, the most of anything tried on the
 player. On the two battles of the user's own (134, and the Marsh in 36) the defender does no
 better with them: there the attacker has Gorgons or Warlocks, which strike at range, so there
 is nowhere to stand off. E054 measures both properly and in whole games.
+=======
+## E050 big run: ganging up (first machine, 16 December)
+
+192 threads, 17:41 to 18:13, binary built at 0aad8dc (`attack_battle=1` the default; tests
+passed). Battles: `battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt
+--attacker deep+x --defender deep`, 6,000 battles each way over 300 scenarios; the edge is the
+`+x` player's. Log `results/E050-battles.log`.
+
+| Run | Edge in wins, % | s.e. | Edge in outcome score | s.e. | Seconds |
+|---|---|---|---|---|---|
+| `--x-focus 0.1` | -0.1 | 0.1 | -0.0 | 0.9 | 36 |
+| `--x-focus 0.3` | +0.6 | 0.2 | +4.3 | 1.3 | 36 |
+| `--x-focus 1` | +1.2 | 0.2 | +8.4 | 1.6 | 36 |
+| `--x-focus 3` | +1.3 | 0.2 | +10.2 | 1.7 | 37 |
+| `--x-focus 0.3 --x-candidates 24` | +0.5 | 0.2 | +6.9 | 1.7 | 39 |
+| `--samples 4 --x-focus 0.3` (the games' budget) | +0.7 | 0.2 | +4.3 | 1.2 | 11 |
+
+Whole games, 6,000 a line-up, plain seats the default, each share ± 0.6, even 32.5:
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Seconds a part of 1,500 |
+|---|---|---|---|
+| `battle_focus=0.3` | 34.1 | 30.7 | 104 to 114 |
+| `battle_focus=1` | 34.4 | 30.4 | 100 to 112 |
+
+No trial with every seat plain was run on this build; E049's `rank_once=1` trial, run straight
+after on the same binary, took 100 to 105 seconds a part.
+
+What it shows: in battles the edge grows with W to about 1 and is flat from there (+1.2 and
++1.3% wins, six standard errors; nothing at 0.1), and it is there at the games' budget of 4
+playouts; in whole games both settings are ahead in both line-ups (+1.6 and +1.9 as the lone
+`+x` seat, 2.6 and 3.1 standard errors; the lone plain seat -1.8 and -2.1, 3.0 and 3.4).
+>>>>>>> Stashed changes

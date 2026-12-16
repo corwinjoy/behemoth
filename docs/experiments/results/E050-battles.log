@@ -1,0 +1,31 @@
+# 2026-12-16T17:41:25+00:00  built at 0aad8dc  192 threads  build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep ...
+== --x-focus 0.1
+6000 battles each way over 300 scenarios, 36 s
+  attacker wins: first player 47.9%, second player 48.1%
+  first player's edge: -0.1% wins (s.e. 0.1), -0.0 outcome score (s.e. 0.9)
+  36 s
+== --x-focus 0.3
+6000 battles each way over 300 scenarios, 36 s
+  attacker wins: first player 48.5%, second player 47.3%
+  first player's edge: +0.6% wins (s.e. 0.2), +4.3 outcome score (s.e. 1.3)
+  36 s
+== --x-focus 1
+6000 battles each way over 300 scenarios, 36 s
+  attacker wins: first player 49.4%, second player 47.0%
+  first player's edge: +1.2% wins (s.e. 0.2), +8.4 outcome score (s.e. 1.6)
+  36 s
+== --x-focus 3
+6000 battles each way over 300 scenarios, 37 s
+  attacker wins: first player 49.5%, second player 46.9%
+  first player's edge: +1.3% wins (s.e. 0.2), +10.2 outcome score (s.e. 1.7)
+  37 s
+== --x-focus 0.3 --x-candidates 24
+6000 battles each way over 300 scenarios, 39 s
+  attacker wins: first player 48.6%, second player 47.6%
+  first player's edge: +0.5% wins (s.e. 0.2), +6.9 outcome score (s.e. 1.7)
+  39 s
+== --samples 4 --x-focus 0.3
+6000 battles each way over 300 scenarios, 10 s
+  attacker wins: first player 48.5%, second player 47.1%
+  first player's edge: +0.7% wins (s.e. 0.2), +4.3 outcome score (s.e. 1.2)
+  11 s
