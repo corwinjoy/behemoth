@@ -553,6 +553,25 @@ tools/trial.sh E042-outcome-1 "outcome=1" 6000 ai+r+h
 tools/trial.sh E042-outcome-2 "outcome=2" 6000 ai+r+h
 ```
 
+### E043 — the battle player's evaluation weights, one at a time (first machine, a quarter of an hour; branch `selfplay`)
+
+E038: the battle player gains little from a bigger budget, so what is left is what its one-ply
+evaluation says, which both builds the placements and plays the playouts. Its eight weights
+(`BattleWeights`, `ai/battle_ai.h`) were set by hand. Each run below is the deep player with one
+weight changed against the deep player as it is, 6,000 battles each way round (about 40 seconds
+a run, E038). Run it whenever the trial in hand ends; no rebuild is needed if the build is at
+`dc616c0` or later. Write-up `docs/experiments/E043-battle-weights.md` with the table as E038
+has it (edge in wins and in outcome score, each with its standard error), log
+`results/E043-battle-weights.log`; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+for w in healthy=0.3 kill_points=0.25 kill_points=1 threat=0.2 threat=0.5 threat=0.7 elevation=0.5 elevation=2 \
+         native_ground=1 native_ground=4 titan_danger=300 titan_danger=1200 titan_exposure=1500 titan_exposure=6000 depth=0 depth=0.5; do
+  echo "== $w"; $B --xw $w
+done
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
