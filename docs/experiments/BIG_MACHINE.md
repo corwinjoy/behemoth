@@ -639,6 +639,24 @@ tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth tests/positions
 python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046-bench.log
 ```
 
+### E048 — the planner's weights one at a time, under the new judge (whichever machine is free first; branch `selfplay`)
+
+The one-turn planner's weights (`MasterAiConfig`) were set by self-play under the old judge,
+several of them weeks ago. The planner both proposes the turns the lookahead weighs and plays
+every rollout, and the judge that ends the rollouts has changed, so the best weights may have
+moved. Each trial is one weight moved down or up from its default. Pull and **rebuild** first
+(at `58c3d46` or later the default flees by lookahead). `trial.sh` stops a trial early that is
+clearly behind or level. Write-up `docs/experiments/E048-planner-weights.md`, one table as E039
+has it with the default beside each weight, logs `results/E048-*.log`; no verdict.
+
+```
+for x in caution=0.5 caution=1 points=0.3 points=0.8 enemy_loss=0.25 enemy_loss=1 titan_dent=0 titan_dent=4 \
+         ground=0 ground=0.6 mobility=0 mobility=10 muster_set=0 muster_set=0.5 split_recruits=0 split_recruits=1 \
+         titan_keeps=0 titan_kill=200 titan_kill=800; do
+  tools/trial.sh E048-$(echo $x | tr '=.' '--') "$x" 6000 ai+r+h
+done
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
