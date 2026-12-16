@@ -50,6 +50,7 @@ const char* const kUsage =
     "  --suite FILE        with --batch: play N battles of every scenario in FILE\n"
     "                      (one per line, # for comments) and print the totals\n"
     "  --formations        print where the defender would best stand to be attacked\n"
+    "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
     "                      players swap sides, same dice seed) and print how much\n"
@@ -418,6 +419,7 @@ int main(int argc, char** argv) {
     std::string scenario;
     bool formations = false;
     bool positions_trial = false;
+    int x_samples = 0, x_candidates = 0;  // the +x deep player's own budget (0: as the other's)
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto value = [&]() -> std::string {
@@ -466,6 +468,8 @@ int main(int argc, char** argv) {
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
         else if (arg == "--formations") formations = true;
         else if (arg == "--positions-trial") positions_trial = true;
+        else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
+        else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
@@ -516,6 +520,8 @@ int main(int argc, char** argv) {
         c.seed = seed;
         if (p.experiment) c.weights = x_weights;
         if (positions_trial && !p.experiment) c.positions = false;
+        if (p.experiment && x_samples > 0) c.playouts = x_samples;
+        if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         return c;
     };
     if (comparing) {

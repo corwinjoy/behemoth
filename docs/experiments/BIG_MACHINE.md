@@ -444,6 +444,34 @@ under the old one):
 tools/trial.sh E037-battle-model "battle_model=1" 6000 ai+r+h
 ```
 
+### E038 — what limits the battle AI: playouts, candidates, or neither (second machine; branch `selfplay`; after E037)
+
+A diagnostic, not a trial of a setting. `battle_lab --compare` plays every battle both ways
+round with the same dice (the two players swap sides), so luck cancels; `+x` is the player
+whose budget differs (`--x-samples`: playouts a candidate placement, `--x-candidates`: placements
+played out). The other player is the deep one as it is (16 playouts, 12 candidates). The 300
+battles are from real games. Pull and **rebuild** (`battle_lab` has the two new options). Write-up
+`docs/experiments/E038-battle-budget.md` with each run's two result lines and its seconds; log
+`results/E038-battle-budget.log`; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --defender deep"
+$B --attacker deep+x --x-samples 16                         # a check: must print an edge of exactly 0
+$B --attacker fast                                          # the one-ply player, for scale
+$B --attacker deep+x --x-samples 1
+$B --attacker deep+x --x-samples 4                          # what the games' own battles are fought with
+$B --attacker deep+x --x-samples 64
+$B --attacker deep+x --x-samples 256
+$B --attacker deep+x --x-candidates 2
+$B --attacker deep+x --x-candidates 4
+$B --attacker deep+x --x-candidates 24
+$B --attacker deep+x --x-candidates 48
+$B --attacker deep+x --x-samples 64 --x-candidates 48
+$B --attacker deep+x --positions-trial                      # the deep player with and without holding a position
+```
+
+If the last ones are too slow to finish in an hour each, lower `--batch` for them and say so.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
