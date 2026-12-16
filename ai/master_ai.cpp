@@ -1144,7 +1144,9 @@ GameAction MasterAi::choose(const GameState& actual) {
             // Titan's power. Whether there is a chance is the battle player's to say, not the quick one's.
             if (flee && config_.hopeless >= 0) {
                 const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
-                if (estimate_battle(setup, 6, config_.seed, config_.flee_player).defender_wins <= config_.hopeless) return *find(GameAction::Flee);
+                const BattleEstimate e = estimate_battle(setup, 6, config_.seed, config_.flee_player);
+                const double whole = legion_value(s, s.attacker);
+                if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || whole - e.attacker_left < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
             }
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
             const int rollouts = config_.rollouts;

@@ -37,3 +37,16 @@ What it shows, against even and by the two-standard-error rule (1.2):
   plain seat -1.0 (1.6), at no cost in time that can be seen.
 - `horizon=4` with every seat at 32 rollouts: level in both line-ups (-0.6, and the lone
   plain seat +0.3).
+
+## Verdict (16 December, laptop)
+
+- **Rollouts go on paying**: 64 against 16 is +5.0 (the lone seat without -3.9), 64 against 32
+  +1.4 (-2.0). No change in the code: 16 is the trial player's figure and the GUI's player has
+  128. E039 asks whether 128 is ahead of 64. A longer horizon at 32 rollouts is level.
+- **Fleeing by lookahead, always asked, is ahead over the three trials taken together**: the
+  lone seat with it +1.3, +1.0, +1.5 (mean +1.3 +- 0.35) and the lone seat without -1.7, -0.9,
+  -1.0; the cheap form (`flee_battle=1`) costs no time. **Not on**: with it the unit test's two
+  Ogres stand against six creatures and hand over full points for nothing. So the guard is
+  narrowed instead of removed (`hopeless_dent`, new, off): the flee stands only where the
+  defence neither wins nor destroys that share of the attacker's worth. E039 tries it at three
+  shares beside the always-asked form.

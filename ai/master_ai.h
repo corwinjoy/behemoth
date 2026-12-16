@@ -110,6 +110,8 @@ struct MasterAiConfig {
                                // now only strong() (the GUI) has it
     double hopeless = 0;       // with flee_battle: a flee by the formula stands, unasked of the lookahead, if the defender wins at most
                                // this share of six battles played by flee_player (< 0: the lookahead always decides)
+    double hopeless_dent = 0;  // > 0 (trial, E039): and then only if it also destroys less than this share of the attacker's worth -
+                               // a defence that cannot win but takes creatures with it is put to the lookahead
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)

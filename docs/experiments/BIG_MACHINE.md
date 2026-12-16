@@ -472,6 +472,23 @@ $B --attacker deep+x --positions-trial                      # the deep player wi
 
 If the last ones are too slow to finish in an hour each, lower `--batch` for them and say so.
 
+### E039 — the flee guard narrowed; rollouts past 64 (first machine; branch `selfplay`)
+
+E035 is read. Pull and **rebuild**. Write-up `docs/experiments/E039-flee-guard.md`, logs
+`results/E039-*.log`, the seconds a part for each; no verdict.
+
+Fleeing by lookahead is ahead when always asked, but then it stands two Ogres against six (a
+unit test). `hopeless_dent` keeps the flee only where the defence can neither win nor destroy
+that share of the attacker's worth, and asks the lookahead otherwise.
+
+```
+tools/trial.sh E039-dent-25 "flee_battle=1,hopeless_dent=0.25" 6000 ai+r+h
+tools/trial.sh E039-dent-15 "flee_battle=1,hopeless_dent=0.15" 6000 ai+r+h
+tools/trial.sh E039-dent-40 "flee_battle=1,hopeless_dent=0.4" 6000 ai+r+h
+tools/trial.sh E039-always "flee_battle=1,hopeless=-1" 6000 ai+r+h              # E035's again, for the same games
+tools/trial.sh E039-rollouts-128-v-64 "rollouts=128" 3000 ai+r+h --rollouts 64   # does it go on? (slow)
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
