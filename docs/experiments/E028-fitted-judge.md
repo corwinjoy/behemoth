@@ -56,3 +56,41 @@ judge too: the judge's new inputs have not made them redundant.
 
 **The horizon stays at 3.** Five is behind as before (E015). Two is level in both line-ups, at
 about two thirds of the time: worth remembering for the GUI's speed, not a gain.
+
+## Big run, second machine: the data or the self-play
+
+Machine B (192 threads, an H200 for the fits), 15 December 22:43 to 16 December 00:48 UTC, build
+f12636b (tests pass; lone-Titan check Red 0.0%, Blue 99.5%), the commands as the queue has them.
+The loop here had been stopped by hand before it (see E027, *Big run, machine B*). Nothing failed.
+
+- `built-in-games.net`: fitted to 90,000 games with the built-in judge in every seat (18,000 with
+  two players, 54,000 with three, 18,000 with four; `--seed 71`).
+- `pooled.net`: fitted to everything loop B recorded, generations 0 to 13. It fitted in memory, so
+  no generation was left out. It includes generation 0's 20,000 games by the built-in player and
+  generation 13's, which the loop recorded but never fitted.
+
+Both with `--no-inc --extras --lam 0.7`. Matches of 6,000 games a line-up, `--seed 72`, against
+the built-in judge. One seat's share is +- 0.61, a margin (lone `+n` share less lone plain share)
++- 0.86. Logs: `results/E028-built-in-games.log`, `results/E028-pooled.log`; the networks are in
+`results/E027-nets/`.
+
+| Network | Positions | Games fitted | Held-out log-loss | Knowing nothing |
+|---|---|---|---|---|
+| `built-in-games` | 1,842,359 | 87,534 | 0.8291 | 0.9981 |
+| `pooled` | 8,074,569 | 394,417 | 0.8201 | 0.9853 |
+
+| Network | Lone new: `+n` / plain | Lone old: `+n` / plain | Margin |
+|---|---|---|---|
+| `built-in-games` | **34.0** / 32.4, 31.0 | 33.9, 33.0 / **30.8** | +3.2 |
+| `pooled` | **35.0** / 30.9, 31.6 | 33.9, 33.1 / **30.0** | +5.0 |
+| the loop's twelve, average (E027) | | | +3.2 |
+
+What it shows: both networks are ahead of the built-in judge, `built-in-games` by 3.7 standard
+errors and `pooled` by 5.8. `built-in-games`, which saw no game played with a fitted judge, has
+the same margin as the loop's average. `pooled` is 1.8 +- 1.2 above `built-in-games`: level by the
+two-standard-error rule.
+
+To keep in mind when reading it: the two held-out log-losses are on different games, so they are
+not on one scale (nor with the loop's). `pooled` differs from `built-in-games` in two ways at
+once, 4.4 times the positions and games mostly played with fitted judges, so this run does not
+separate those two. The loop's margins were measured with 4,000 games a line-up and other seeds.
