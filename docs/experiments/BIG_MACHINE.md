@@ -642,7 +642,7 @@ python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046
 ### Read this first (16 December, after E041): the default horizon is now 1
 
 E041 is read: one player-turn ahead is far better than three under the new judge, and the
-default is changed (`f3d4b1b` plus one). **Pull and rebuild before every block below that has
+default is changed (`738890a`). **Pull and rebuild before every block below that has
 not been started**; a trial in hand finishes on its build. E042, E044, E047 and E050 are then
 measured at the new default, which is what is wanted. In E049 the saving will be smaller (there
 is one turn of the policy's play where there were three): run it all the same.
