@@ -49,3 +49,11 @@ margin from it. The held-out losses span 0.0005.
 What it shows: with two players the two are level (0.0 +- 0.9). With four, one seat's share is
 +- 0.53, and the lone new seat less the lone old one is +1.8 +- 0.75, 2.4 standard errors. With
 three it was +2.3 +- 0.61.
+
+## Verdict (16 December, laptop)
+
+**The fit is at its limit for this network and these games.** A shorter or longer target and
+twice the epochs are all level with `all.net` (within one standard error), and the held-out
+losses span 0.0005. `all.net` stays the built-in judge: level with B-g12 with two players, +2.3
+with three, +1.8 with four. Next for the judge is its size (E037: three and four layers);
+after that the gains have to come from elsewhere.

@@ -413,6 +413,37 @@ tools/trial.sh E035-flee-1-always "flee_battle=1,hopeless=-1" 6000 ai+r+h       
 tools/trial.sh E035-h4-at-32 "horizon=4" 6000 ai+r+h --rollouts 32                         # a longer look, now that there are rollouts to carry it
 ```
 
+### E037 — a deeper judge; the refitted battle model again (second machine, the GPU; branch `selfplay`)
+
+E034 is read: the target and the length of the fit make no difference (all level with
+`all.net`), and `all.net` stays the built-in judge (level with two players, ahead with three and
+four). What is left to vary in the judge is its size. A network file may have any number of
+layers (the width is fixed). Pull and **rebuild** (the built-in judge is now `all.net`, so plain
+seats judge by it). Fit to exactly the files `all.net` was fitted to; say each fit's held-out
+loss and the seconds a part of each match (a deeper judge is slower). Write-up
+`docs/experiments/E037-deeper.md`, logs `results/E037-*.log`; commit the networks to
+`results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E030
+F="$D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.7 --layers 3 --save $D/deep3.net
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.7 --layers 4 --save $D/deep4.net
+for n in deep3 deep4; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 12000 --seed 47          # -> results/E037-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 47        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
+Then the battle model fitted on 14 December, in the rollouts, under the new judge (E014: level
+under the old one):
+
+```
+tools/trial.sh E037-battle-model "battle_model=1" 6000 ai+r+h
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
