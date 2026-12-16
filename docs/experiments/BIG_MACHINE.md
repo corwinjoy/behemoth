@@ -363,6 +363,41 @@ tools/trial.sh E033-doubt-0 "doubt=0" 6000 ai+r+h
 tools/trial.sh E033-rollouts-32 "rollouts=32" 6000 ai+r+h
 ```
 
+### E034 — the fit's target and length, on the games in hand (second machine, the GPU; branch `selfplay`)
+
+E030 and E032 are read: `all.net` is ahead of B-g12 by 2.3 and becomes the built-in judge. More
+games now buy little (676,000 games for +0.5 over `pooled`), so this block varies the fit, not
+the data: no recording. Pull; no rebuild is needed (every seat is given its network by file).
+Fit each network to exactly the files `all.net` was fitted to, changing only the option named;
+then play it against `all.net`, 12,000 games a line-up. Write-up
+`docs/experiments/E034-fit.md` (held-out loss and the two lines of each match), logs
+`results/E034-*.log`; commit the networks to `results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+A=docs/experiments/results/E027-nets/all.net
+D=train/data/loop/E030
+F="$D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.5 --save $D/lam50.net
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.9 --save $D/lam90.net
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.7 --epochs 20 --save $D/ep20.net
+for n in lam50 lam90 ep20; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --net-base $A --games 12000 --seed 45          # -> results/E034-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --net-base $A --games 12000 --seed 45        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
+Then, with what is left of the time, `all.net` against B-g12 with two and four players (the
+three-player match is E030's): here the `+n` seat is `all.net` and the others B-g12.
+
+```
+B=docs/experiments/results/E027-nets/B-g12.net
+$G --players ai+r+h+n,ai+r+h --net $A --net-base $B --games 12000 --seed 46                          # -> results/E034-all-2p.log
+$G --players ai+r+h+n,ai+r+h,ai+r+h,ai+r+h --net $A --net-base $B --games 8000 --seed 46             # -> results/E034-all-4p-lone-new.log
+$G --players ai+r+h,ai+r+h+n,ai+r+h+n,ai+r+h+n --net $A --net-base $B --games 8000 --seed 46         # -> results/E034-all-4p-lone-old.log
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
