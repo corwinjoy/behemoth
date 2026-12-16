@@ -744,6 +744,20 @@ tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
 (E050 is read and ganging up is now the default, at W = 1, for both players above: so this
 measures standing off on top of it. **Pull and rebuild first.**)
 
+### E055 — standing off only where no enemy strikes at range (first machine, before E048; branch `selfplay`)
+
+E054 is read: offered in every battle the stand-off placement is behind. The user's condition
+was "against creatures that cannot rangestrike"; `standoff=2` (new) offers it only then. Pull
+and **rebuild**. Append to `docs/experiments/E047-battle-ideas.md`; logs `results/E055-*.log`;
+no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+$B --x-standoff 2
+$B --x-standoff 2 --samples 4
+tools/trial.sh E055-standoff2 "battle_standoff=2" 6000 ai+r+h
+```
+
 ### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
 
 The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the

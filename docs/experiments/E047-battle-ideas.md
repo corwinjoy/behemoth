@@ -205,3 +205,11 @@ What it shows: with ganging up already on, standing off is behind in battles on 
 at both budgets (-1.0 and -0.7% wins, four to five standard errors), where the laptop's 600
 battles had it ahead; in whole games it is +0.6 as the lone `+x` seat (level) and the lone
 plain seat is -1.4 (2.3 standard errors).
+
+## Verdict on E054 (16 December, laptop)
+
+Weighed in every battle, standing off is behind on top of ganging up (-1.0% of battles +- 0.2,
+and at the games' budget), though level in whole games (33.1 / 31.1). The laptop's +1.8 was
+600 battles and mostly ganging up. The idea was for enemies that cannot strike at range, and
+the placement was offered against all: `standoff=2` offers it only where no enemy has a
+rangestrike (E055). If that is not ahead the setting goes.

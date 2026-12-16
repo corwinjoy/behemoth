@@ -629,7 +629,11 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     // way (+10% in a Swamp of Ogres and Trolls with an Angel against them); level on the suite
     // of large battles (+0.2 +- 0.2); the defender's maneuvers take up to 2.4 times as long.
     // Standing off (E047): out of their reach, within mine.
-    if (config_.standoff > 0) one_ply_plans(start, Style{1, 1, true}, 2, plans);
+    // E054: weighed in every battle it is behind (-1.0% +- 0.2); 2 (E055) weighs it only where no enemy strikes at range.
+    bool ranged = false;
+    for (int i = 0; i < start.unit_count; ++i)
+        ranged |= start.units[i].side != me && fighting(start.units[i]) && info(start.units[i].type).rangestrikes;
+    if (config_.standoff > (ranged ? 1 : 0)) one_ply_plans(start, Style{1, 1, true}, 2, plans);
     // Ganging up (E047): the greedy placements bring creatures to whatever each likes best; these bring them to one enemy.
     if (config_.focus > 0)
         for (int i = 0; i < start.unit_count; ++i)
