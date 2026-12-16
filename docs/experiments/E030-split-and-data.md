@@ -27,3 +27,22 @@ difference is 9.8, and with four the lone new seat is 5.1 above the mean of the 
 lone seat with it 28.1 against 21.2 for the lone seat without. With E029's three-player result
 (37.1 against 28.0) that settles it; it is in the default (b038306). The second machine's part
 did not run; it is queued again as E032, with the commands for the new build.
+
+## Big run, second machine: in progress (16 December, 03:52 UTC)
+
+This part **is running** on machine B; it started at 01:17 UTC, build 11d32c2 (the code of
+d4792b5, before the "New default" commit), the commands as the E030 block has them. E032's second
+part was queued as if it had not run. At 03:52 the two-player and three-player games (40,000 and
+120,000) were recorded and the four-player games were under way; the fit and the matches of
+`all.net` follow.
+
+**`pooled.net` (`+n`) against `B-g12.net`, 12,000 games a line-up, `--seed 42`.** No split choice
+in any seat (`split_judge` off, as the block has it). One seat's share is +- 0.43, the margin
++- 0.61. Log: `results/E030-pooled-v-g12.log`.
+
+| Line-up | `+n` seats | B-g12 seats |
+|---|---|---|
+| lone new | **33.3** | 32.7 / 31.3 |
+| lone old | 33.0 / 33.0 | **31.5** |
+
+Margin (lone new less lone old): +1.8.
