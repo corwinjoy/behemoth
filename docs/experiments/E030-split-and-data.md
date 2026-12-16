@@ -28,21 +28,37 @@ lone seat with it 28.1 against 21.2 for the lone seat without. With E029's three
 (37.1 against 28.0) that settles it; it is in the default (b038306). The second machine's part
 did not run; it is queued again as E032, with the commands for the new build.
 
-## Big run, second machine: in progress (16 December, 03:52 UTC)
+## Big run, second machine: more games, and one fit to all of them
 
-This part **is running** on machine B; it started at 01:17 UTC, build 11d32c2 (the code of
-d4792b5, before the "New default" commit), the commands as the E030 block has them. E032's second
-part was queued as if it had not run. At 03:52 the two-player and three-player games (40,000 and
-120,000) were recorded and the four-player games were under way; the fit and the matches of
-`all.net` follow.
+Machine B (192 threads, an H200 for the fit), 16 December 01:17 to 05:08 UTC, build 11d32c2 (the
+code of d4792b5, before the "New default" commit; not rebuilt during the run), the commands as the
+E030 block has them. Nothing failed; no game was unfinished. (E032's second part was queued as if
+this had not run; see `E032-next.md`.)
 
-**`pooled.net` (`+n`) against `B-g12.net`, 12,000 games a line-up, `--seed 42`.** No split choice
-in any seat (`split_judge` off, as the block has it). One seat's share is +- 0.43, the margin
-+- 0.61. Log: `results/E030-pooled-v-g12.log`.
+**The games recorded** (`--seed 43`, every seat `split_judge=1` and judging by B-g12): 40,000 with
+two players (17 minutes), 120,000 with three (107 minutes), 40,000 with four (43 minutes); draws
+2.6%, 2.5%, 2.7%. They are in `train/data/loop/E030` on this machine only.
 
-| Line-up | `+n` seats | B-g12 seats |
-|---|---|---|
-| lone new | **33.3** | 32.7 / 31.3 |
-| lone old | 33.0 / 33.0 | **31.5** |
+**The fit**, `all.net`: these 200,000 games, E028's 90,000 and everything loop B recorded
+(generations 0 to 13). It fitted in memory, so nothing was left out; 16 minutes.
 
-Margin (lone new less lone old): +1.8.
+| Network | Positions | Games fitted | Held-out log-loss | Knowing nothing |
+|---|---|---|---|---|
+| `pooled` (E028) | 8,074,569 | 394,417 | 0.8201 | 0.9853 |
+| `all` | 13,828,255 | 676,498 | 0.8231 | 0.9868 |
+
+The held-out games are not the same, so the log-losses are not on one scale.
+
+**Each against `B-g12.net`**, 12,000 games a line-up. One seat's share is +- 0.43, the margin (lone
+new less lone old) +- 0.61. Logs: `results/E030-pooled-v-g12.log`, `results/E030-all-v-g12.log`;
+`all.net` is in `results/E027-nets/`.
+
+| Network (`+n`) | `split_judge` in every seat | Seed | Lone new: `+n` / B-g12 | Lone old: `+n` / B-g12 | Margin |
+|---|---|---|---|---|---|
+| `pooled` | off | 42 | **33.3** / 32.7, 31.3 | 33.0, 33.0 / **31.5** | +1.8 |
+| `all` | on | 44 | **33.5** / 32.2, 31.9 | 33.1, 32.9 / **31.2** | +2.3 |
+
+What it shows: both networks are ahead of B-g12, `pooled` by 3.0 standard errors of the margin and
+`all` by 3.8. The two margins differ by 0.5 +- 0.9: level. They were also measured with different
+settings and seeds, and `all` and `pooled` have not played each other, so this run does not say
+whether the further 5.8 million positions helped.
