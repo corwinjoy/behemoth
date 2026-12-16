@@ -398,6 +398,21 @@ $G --players ai+r+h+n,ai+r+h,ai+r+h,ai+r+h --net $A --net-base $B --games 8000 -
 $G --players ai+r+h,ai+r+h+n,ai+r+h+n,ai+r+h+n --net $A --net-base $B --games 8000 --seed 46         # -> results/E034-all-4p-lone-old.log
 ```
 
+### E035 — more rollouts, and fleeing by lookahead with them (first machine; branch `selfplay`)
+
+E033 is read: `rollouts=32` ahead (34.5 / 30.1), `flee_battle=2,hopeless=-1` ahead (33.8 /
+30.8), the rest level. Pull and **rebuild** (the built-in judge is now `all.net`). Say the
+seconds a part for each. Write-up `docs/experiments/E035-rollouts-flee.md`, logs
+`results/E035-*.log`; no verdict.
+
+```
+tools/trial.sh E035-rollouts-64 "rollouts=64" 6000 ai+r+h                                  # does it go on past 32?
+tools/trial.sh E035-rollouts-64-v-32 "rollouts=64" 6000 ai+r+h --rollouts 32               # 64 against 32, not against 16
+tools/trial.sh E035-flee-always-at-32 "flee_battle=2,hopeless=-1" 6000 ai+r+h --rollouts 32   # E033's flee result again, every seat at 32 rollouts
+tools/trial.sh E035-flee-1-always "flee_battle=1,hopeless=-1" 6000 ai+r+h                  # the cheap form, always asked
+tools/trial.sh E035-h4-at-32 "horizon=4" 6000 ai+r+h --rollouts 32                         # a longer look, now that there are rollouts to carry it
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

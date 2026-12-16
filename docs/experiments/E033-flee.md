@@ -35,3 +35,17 @@ What it shows, against even and by the two-standard-error rule (1.2):
   side in both, and the quickest.
 - `rollouts=32`: ahead in both line-ups (+2.0, 3.3 standard errors; the lone plain seat -2.4,
   3.9), at about a fifth more time with one such seat and nearly a half more with two.
+
+## Verdict (16 December, laptop)
+
+- **More rollouts pay under the new judge**: `rollouts=32` against 16 is +2.0 as the lone seat
+  and the lone seat without it -2.4, for a fifth to a half more time. Nothing changes in the
+  code: 16 is the trial player's figure, chosen for speed, and the GUI's strong player already
+  has 128. E035 asks whether 64 goes on, and trials from now on may be run at 32.
+- **Fleeing by lookahead is ahead only when it is always asked** (`flee_battle=2,hopeless=-1`:
+  +1.3, the lone seat without it -1.7); with the formula's hopeless flees left standing it is
+  level, as on the laptop (33.5 / 32.5 and 33.7 / 33.2 of 1,000). Two standard errors, and the
+  slowest of the five, so not on yet: E035 runs it again with every seat at 32 rollouts, and
+  the cheap form (`flee_battle=1`) always asked. If it holds, `hopeless=-1` goes into the
+  GUI's strong player, which already has `flee_battle=2`.
+- **`doubt=0` is level, on the behind side; `doubt` stays 1.**
