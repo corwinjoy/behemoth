@@ -560,8 +560,8 @@ placements. It is far too slow to play with; what it says is how much a better i
 opponent and self are worth, which is the most a learned battle evaluation could bring. Both
 players have the same number of outer playouts (`--samples`). On the laptop 30 battles at
 `--samples 4 --x-nested 1` took 20 seconds on 16 threads; if a run would pass an hour and a
-half, lower its `--batch` and say so. Append to `E043-battle-weights.md` under its own heading,
-log `results/E047-nested.log`; no verdict.
+half, lower its `--batch` and say so. Append to `docs/experiments/E047-battle-ideas.md` (the laptop's
+first looks are there), log `results/E047-nested.log`; no verdict.
 
 ```
 B="build/release/battle_lab --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
