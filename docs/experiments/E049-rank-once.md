@@ -22,3 +22,10 @@ What it shows: `rank_once=1` at the same rollouts is not behind: +1.1 as the lon
 the lone plain seat -1.1, each 1.8 standard errors, so level by the rule and on the ahead side
 in both line-ups. With 21 rollouts it is the same as the lone `+x` seat (+1.1) and the lone
 plain seat is -1.7 (2.8 standard errors).
+
+## Verdict (16 December, laptop)
+
+On (`rank_once = 1`): the play it imagines is no worse - 33.6 as the lone seat with it and 31.4
+as the lone seat without, 1.8 standard errors on the ahead side in each line-up - and it does
+less work. At one turn ahead the time saved is a few seconds a part, not the quarter measured
+at three turns, so there is nothing to spend on more rollouts (21 for 16: 33.6 / 30.8).

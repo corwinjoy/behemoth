@@ -133,7 +133,7 @@ struct MasterAiConfig {
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one
-    int rank_once = 0;         // > 0 (on trial, E049): the rollout policy scores a movement phase's moves once, as the phase begins, and
+    int rank_once = 1;         // on from 16 December (E049: 33.6 / 31.4, and a little quicker); > 0: the rollout policy scores a movement phase's moves once, as the phase begins, and
                                // makes them in that order - not again after every legion that moves (nearly half a game's time)
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
