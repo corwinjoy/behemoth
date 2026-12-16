@@ -551,6 +551,25 @@ tools/trial.sh E045-horizon-0 "horizon=0" 6000 ai+r+h
 tools/trial.sh E045-horizon-0-r4 "horizon=0,rollouts=4" 6000 ai+r+h
 ```
 
+### E047 — imagined battles played by a planning player (first machine, with E043; branch `selfplay`)
+
+E038: more playouts buy little. What the playouts are *played by* has not been varied: both
+sides are the one-ply player. `--x-nested N` (a diagnostic, new: pull and **rebuild**) has the
+`+x` player's playouts played by players that themselves plan by N playouts over four
+placements. It is far too slow to play with; what it says is how much a better imagined
+opponent and self are worth, which is the most a learned battle evaluation could bring. Both
+players have the same number of outer playouts (`--samples`). On the laptop 30 battles at
+`--samples 4 --x-nested 1` took 20 seconds on 16 threads; if a run would pass an hour and a
+half, lower its `--batch` and say so. Append to `E043-battle-weights.md` under its own heading,
+log `results/E047-nested.log`; no verdict.
+
+```
+B="build/release/battle_lab --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+$B --batch 10 --samples 4 --x-nested 1
+$B --batch 10 --samples 4 --x-nested 2
+$B --batch 5 --samples 16 --x-nested 1
+```
+
 ### E042 — a finished imagined battle valued by the judge (first machine, after E041; branch `selfplay`)
 
 E038 is read: the battle player's budget is not what limits it. What its playouts are judged

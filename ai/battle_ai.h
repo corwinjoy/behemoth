@@ -63,6 +63,7 @@ struct BattleAiConfig {
     // same dice. playouts = 0 gives the fast one-ply player.
     int candidates = 12;
     int playouts = 0;
+    int nested = 0;  // > 0 (a diagnostic, battle_lab --x-nested): the playouts' players plan by this many playouts of their own, over four placements
     std::uint64_t seed = 1;
     // Deep planning, defending: also weigh taking up a position where the ground lets few
     // strike at once and on bad terms, and standing there (ai/formations.h).
