@@ -181,3 +181,27 @@ playouts; in whole games both settings are ahead in both line-ups (+1.6 and +1.9
 to 3 and nothing at 0.1; in whole games ahead in both line-ups at both weights (34.1 / 30.7 at
 0.3, 34.4 / 30.4 at 1). The first change to the battle player to pay in games since the deep
 player itself. Standing off (E054) is now measured on top of it.
+
+## E054 big run: standing off on top of ganging up (first machine, 16 December)
+
+192 threads, 18:42 to 18:57, binary built at 886e2f2 (ganging up the default at W = 1 for both
+players; `rank_once` not yet the default; tests passed). The trial log's header names 7ed045c,
+a later commit that was pulled but not built. Battles: `battle_lab --batch 20 --compare --suite
+tests/scenarios/sampled.txt --attacker deep+x --defender deep`, 6,000 battles each way over 300
+scenarios; the edge is the `+x` player's. Log `results/E054-battles.log`.
+
+| Run | Edge in wins, % | s.e. | Edge in outcome score | s.e. | Seconds |
+|---|---|---|---|---|---|
+| `--x-standoff 1` | -1.0 | 0.2 | -7.3 | 1.6 | 36 |
+| `--x-standoff 1 --samples 4` (the games' budget) | -0.7 | 0.2 | -7.0 | 1.5 | 10 |
+
+Whole games, 6,000 a line-up, plain seats the default, each share ± 0.6, even 32.5:
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Seconds a part of 1,500 |
+|---|---|---|---|
+| `battle_standoff=1` | 33.1 | 31.1 | 106 to 112 |
+
+What it shows: with ganging up already on, standing off is behind in battles on both measures
+at both budgets (-1.0 and -0.7% wins, four to five standard errors), where the laptop's 600
+battles had it ahead; in whole games it is +0.6 as the lone `+x` seat (level) and the lone
+plain seat is -1.4 (2.3 standard errors).
