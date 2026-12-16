@@ -89,6 +89,7 @@ struct MasterAiConfig {
     // chooses is made only if holding the seven together is not surely better by the lookahead's
     // rollouts (the rule's split is the planner's choice there; the player itself only). 0: off.
     double split_judge = 1;
+                               // 2 (trial, E032): it is also shown the likeliest three other splits (three off a seven, two or three off a six)
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left

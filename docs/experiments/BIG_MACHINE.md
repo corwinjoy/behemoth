@@ -670,7 +670,9 @@ tools/trial.sh E051-horizon-2-at-64 "horizon=2" 3000 ai+r+h --rollouts 64
 
 E041's wider searches were level at three turns ahead, where a candidate's rollouts were noisy
 enough that the best of many was luck. At one turn they are less so. The same three again, on
-the new default (pull and **rebuild** if not done since `738890a`). Write-up: append to
+the new default (pull and **rebuild**). The last line is the lookahead shown other splits too
+(three of a kind off a seven, two or three off a six), level at three turns ahead (E032) and
+brought back for this. Write-up: append to
 `docs/experiments/E051-at-one-turn.md`; logs `results/E052-*.log`; say the seconds a part; no
 verdict.
 
@@ -679,6 +681,7 @@ tools/trial.sh E052-candidates-24 "candidates=24" 6000 ai+r+h
 tools/trial.sh E052-joint-wide "joint_top=8,joint_finalists=8" 6000 ai+r+h
 tools/trial.sh E052-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
 tools/trial.sh E052-all-wide "candidates=24,joint_top=8,joint_finalists=8,joint_rounds=6,rollouts=32" 6000 ai+r+h
+tools/trial.sh E052-split-wide "split_judge=2" 6000 ai+r+h      # needs a build at the commit that brings split_judge=2 back ("split_judge=2 again")
 ```
 
 ### E053 — the next generation: games by the new default, and a fit to them (second machine, after E040, before E046; branch `selfplay`)
