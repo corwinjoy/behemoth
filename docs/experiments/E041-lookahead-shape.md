@@ -1,0 +1,48 @@
+# E041 — the lookahead's shape under the new judge
+
+Branch `selfplay`. The queue entry is in `BIG_MACHINE.md`. Plain seats are the default of
+16 December (`all.net` built in, `split_judge=1`, `flee_battle=1`, `hopeless_dent=0.25`).
+
+## Big run
+
+Machine A (192 threads), 16 December 12:13 to 14:08, the seven commands as the queue has
+them: `tools/trial.sh`, 6,000 games a line-up in four parts, `ai+r+h`. Even is 32.5; one
+seat's share is +- 0.61 at 6,000 games. Nothing failed and no trial stopped early. Logs:
+`results/E041-horizon-2.log`, `E041-horizon-1.log`, `E041-horizon-2-r24.log`,
+`E041-candidates-24.log`, `E041-joint-wide.log`, `E041-joint-rounds-6.log`,
+`E041-race-off.log`.
+
+The binary was built once, at 58c3d46 (tests pass), and not rebuilt until E045 had ended. The
+later logs' first lines name 4a9c3f4 and 614d849: those are what was checked out when the trial
+began (pulled for the queue), not what was built. After `horizon=1` the run was interrupted
+for E043 (ten minutes of `battle_lab`, as its block asks) and went on with the same binary; no
+part of a trial was lost.
+
+| `+x` | Lone `+x` seat (the two plain) | Lone plain seat (the two `+x`) | Seconds a part of 1,500: one `+x` seat; two |
+|---|---|---|---|
+| `horizon=2` | 36.4 (30.1 / 31.0) | 29.4 (33.7 / 34.2) | 102 to 117; 97 to 112 |
+| `horizon=1` | 38.8 (28.4 / 30.1) | 25.9 (36.7 / 34.8) | 99 to 109; 85 to 89 |
+| `horizon=2,rollouts=24` | 36.5 (30.7 / 29.9) | 28.1 (34.5 / 34.9) | 109 to 121; 108 to 118 |
+| `candidates=24` | 33.0 (32.5 / 31.9) | 31.4 (32.5 / 33.3) | 111 to 123; 110 to 123 |
+| `joint_top=8,joint_finalists=8` | 32.1 (33.0 / 32.3) | 31.2 (32.2 / 33.9) | 114 to 135; 115 to 123 |
+| `joint_rounds=6` | 33.3 (32.5 / 31.5) | 31.9 (32.8 / 32.7) | 113 to 120; 113 to 126 |
+| `race=0` | 32.2 (32.6 / 32.3) | 32.1 (32.6 / 32.7) | 115 to 132; 114 to 130 |
+
+The shares in brackets are the means of the four parts' lines in the log. The machine has
+other users, so a part's time varies by some seconds; `race=0`, which changes little in the
+play, gives the time of a trial at the default on this build: 114 to 132.
+
+What it shows, against even and by the two-standard-error rule (1.2):
+
+- `horizon=2`: ahead in both line-ups (+3.9, 6.3 standard errors; the lone plain seat -3.1,
+  5.0). Under B-g12 (E028) it was level.
+- `horizon=1`: ahead in both, and further (+6.3, 10.3 standard errors; the lone plain seat
+  -6.6, 10.8); with two such seats a part took 85 to 89 seconds, the quickest here.
+- `horizon=2,rollouts=24`: ahead in both (+4.0 and -4.4); as the lone `+x` seat the same as
+  `horizon=2` at 16 rollouts (36.5 against 36.4), the lone plain seat 1.3 lower (28.1 against
+  29.4, a difference of 1.5 standard errors of a difference).
+- `candidates=24`: level (+0.5; the lone plain seat -1.1, 1.8 standard errors).
+- `joint_top=8,joint_finalists=8`: -0.4 as the lone `+x` seat (level), and the lone plain seat
+  -1.3 (2.1 standard errors): the two line-ups point opposite ways.
+- `joint_rounds=6`: level (+0.8; the lone plain seat -0.6), on the ahead side in both.
+- `race=0`: level in both (-0.3 and -0.4).
