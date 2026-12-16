@@ -50,3 +50,12 @@ What it shows, by the two-standard-error rule (1.2 from even):
   way, `mobility` either way, `muster_set=0.5`, `split_recruits=1`, `titan_keeps=0`,
   `titan_kill=200`.
 - With 38 line-ups played, one or two past two standard errors are to be expected by chance.
+
+## Verdict (16 December, laptop)
+
+A flat top, as in battle (E043): with the judge choosing among the planner's candidates one
+turn ahead, the planner's weights hardly show. `split_recruits` must stay (off is behind).
+`ground`, `mobility`, `muster_set` and `titan_keeps` are level when off; they stay, since each
+went in on evidence or at the user's word and none costs time. Only `titan_dent=4` leans ahead
+(33.5 / 31.0: +1.0 and -1.5, 1.6 and 2.5 standard errors): E056 plays it and 6 over twice the
+games.

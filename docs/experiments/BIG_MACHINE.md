@@ -744,6 +744,16 @@ tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
 (E050 is read and ganging up is now the default, at W = 1, for both players above: so this
 measures standing off on top of it. **Pull and rebuild first.**)
 
+### E056 — standing harder against a Titan's legion (first machine; branch `selfplay`)
+
+E048 is read: the one weight that leaned ahead. Pull and **rebuild**. Append to
+`docs/experiments/E048-planner-weights.md`; logs `results/E056-*.log`; no verdict.
+
+```
+tools/trial.sh E056-dent4 "titan_dent=4" 12000 ai+r+h
+tools/trial.sh E056-dent6 "titan_dent=6" 12000 ai+r+h
+```
+
 ### E055 — standing off only where no enemy strikes at range (first machine, before E048; branch `selfplay`)
 
 E054 is read: offered in every battle the stand-off placement is behind. The user's condition
