@@ -1045,17 +1045,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
-    if (config_.muster_judge > 0 && config_.net && !config_.imagined) {
-        const double stay = judge(s, s.mover);
-        for (const GameAction& a : actions) {
-            if (a.kind != GameAction::Muster) continue;
-            GameState after = s;
-            apply(after, a);
-            const double gain = judge(after, s.mover) - stay;
-            if (!best || gain > best_score) best_score = gain, best = &a;
-        }
-        return best && (best_score > 0 || config_.muster_judge < 2) ? *best : actions.back();
-    }
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Muster) continue;
         // Between equals, the one the legion already holds: pairs recruit.

@@ -25,3 +25,13 @@ with the planner alone is not seen here); `muster_judge=2` is behind in both, by
 two standard errors each time; `split_judge=1` is ahead in both, the lone `+x` seat 4.6 above
 even and the lone plain seat 4.5 below, each over seven standard errors, and ahead in all eight
 parts.
+
+## Verdict (16 December, laptop)
+
+**`split_judge=1` is on by default.** The lone seat 37.1 and the lone seat without it 28.0, a
+margin of 9: more than the fitted judge's own gain, from one decision made by the lookahead
+where a fixed rule made it. Ten hand rules for the same decision were level or behind (E010,
+E017, E018). It costs no measurable time. E030 checks it with two and four players.
+
+**`muster_judge` is removed.** Choosing the creature is level; declining is behind. The laptop's
+planner-alone 34.9 did not carry over to the real player, once more.

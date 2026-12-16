@@ -138,27 +138,39 @@ for improving it:
 
 ### 3.3 The position judge (`ai/standing_net`)
 
-Each legion is a token (creature counts, what it could muster where it
-stands, terrain, Titan power). Two layers of attention between all legions
-on the board, each pair biased by four facts: rolls out of six that carry
-A onto B, the same for B onto A, same owner, same legion. Tokens are summed
+Each legion is a token: creature counts, what it could muster where it
+stands, terrain, Titan power, and three numbers of its ground summed over
+the six rolls (lands it could go to, rolls that end where it could muster,
+rolls that end in the Mountains or Tundra). Two layers of attention between
+all legions on the board, each pair biased by six facts: rolls out of six
+that carry A onto B and B onto A, the battle model's chance that A wins
+attacking B and B attacking A, same owner, same legion. Tokens are summed
 by player; a head turns (own sum, others' sum, score, legion count, turns
 until it moves) into a score, softmax over living players. About 50,000
-weights, 0.06 ms a position, a hand-written forward pass over generated
-tables.
+weights, a hand-written forward pass over generated tables.
 
-Trained (`train/standing_net.py`) to predict the **winner** of self-play
-games, from positions written by `game_sim --record-net`. It therefore
-knows what tends to win *between these players*. The only geometry it is
-given is pairwise legion-to-legion reach. It has no input for a land as
-such (no notion of the centre, towers, or the lands a legion could reach
-that hold nobody), and no input for what stands *between* two legions
-other than through the reach counts.
+Fitted (`train/standing_net.py --extras --lam 0.7`) to positions written by
+`game_sim --record-net`: first to the **winner**, then half as long again
+towards a smoother target that mixes the winner with the network's own
+answer on the game's later positions. The built-in one (16 December) is
+E027's `B-g12.net`, fitted to about 90,000 games: against the judge of 2
+December it wins 35.1 to 30.9 with three players, 51.7 to 46.0 with two
+(E028). What made it was the inputs, the target and the number of games;
+rounds of self-play added nothing more games would not have (E028).
+`--load FILE` writes a saved network as the built-in tables; `game_sim
+--net FILE` (`+n` seats) and `--net-base FILE` field others.
+
+It still has no input for what stands *between* two legions other than
+through the reach counts, and the hand terms for territory and mobility in
+the planner still earn their place beside it (E028).
 
 ### 3.4 Splits, musters, fleeing
 
-Fixed recipes (§6.4, §6.7). Splitting by rollout was tried and was no
-better: a split pays off beyond the horizon. Fleeing by formula gives up
+A seven is split as a fixed recipe says (it sheds its two least valuable
+creatures) unless the lookahead's rollouts say holding it together is
+surely better (`split_judge`, on from 16 December: 37.1 against 28.0,
+E029). Musters and fleeing are fixed recipes (§6.4, §6.7). (Choosing *which* split by rollout, with the old judge, was no better
+than the recipe.) Fleeing by formula gives up
 too easily; `flee_battle = 2` (lookahead that fights the battle in every
 rollout) loses a sixth as much and is on under `strong()`.
 

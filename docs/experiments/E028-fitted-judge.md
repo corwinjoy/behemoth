@@ -94,3 +94,18 @@ To keep in mind when reading it: the two held-out log-losses are on different ga
 not on one scale (nor with the loop's). `pooled` differs from `built-in-games` in two ways at
 once, 4.4 times the positions and games mostly played with fitted judges, so this run does not
 separate those two. The loop's margins were measured with 4,000 games a line-up and other seeds.
+
+## Verdict on the second machine's part (16 December, laptop)
+
+**It is the recipe and the games, not the self-play.** A network that saw only the built-in
+judge's games has the loop's margin exactly (+3.2, with the same 1.8 million positions a loop
+generation was fitted to), and one fitted to 4.4 times as many has +5.0. The loop's turns of
+"record with the best, fit again" added nothing that the same number of games by any decent
+player would not have: so games are recorded in bulk from now on, by the current player, and
+fitted once (E030).
+
+**B-g12 is the built-in judge from 16 December** (the network with the most games behind it:
+two, three and four players, and E029's trials). `pooled` is 1.8 +- 1.2 above the network
+fitted to built-in games and may be better still; E030 sets it against B-g12 directly. The
+judge of 2 December is kept as `results/E027-nets/built-in-dec02.net`, so the old player can
+still be fielded (`--net` with `+n`).

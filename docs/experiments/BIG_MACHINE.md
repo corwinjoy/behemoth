@@ -292,6 +292,25 @@ $G --players ai+r+h+n+x,ai+r+h+n+x,ai+r+h+x --x split_judge=1 --net $D/all.net -
 cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
 ```
 
+### E031 — the new default against the old (branch `selfplay`; after E030, either machine)
+
+Pull and **rebuild**: the build must have the laptop's "New default" commit (B-g12 built in,
+`split_judge=1`). Here the `+n+x` seat is the *old* player: the judge of 2 December and no
+split choice. So the new default is ahead where that seat is behind, as in E025.
+
+```
+G=build/release/game_sim
+O="--net docs/experiments/results/E027-nets/built-in-dec02.net --x split_judge=0"
+$G --players ai+r+h+n+x,ai+r+h $O --games 12000 --seed 51                         # -> results/E031-2p.log
+$G --players ai+r+h+n+x,ai+r+h,ai+r+h $O --games 12000 --seed 51                  # -> results/E031-3p-lone-old.log
+$G --players ai+r+h+n+x,ai+r+h+n+x,ai+r+h $O --games 12000 --seed 51              # -> results/E031-3p-lone-new.log
+$G --players ai+r+h+n+x,ai+r+h,ai+r+h,ai+r+h $O --games 8000 --seed 51            # -> results/E031-4p-lone-old.log
+$G --players ai+r+h,ai+r+h+n+x,ai+r+h+n+x,ai+r+h+n+x $O --games 8000 --seed 51    # -> results/E031-4p-lone-new.log
+python3 tools/bench.py 16 -- tests/positions/*/*.behemoth | tail -1               # the benchmark with the new default
+```
+
+Write-up `docs/experiments/E031-new-default.md`; no verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
