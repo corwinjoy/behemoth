@@ -58,6 +58,8 @@ struct BattleAiConfig {
     // same dice. playouts = 0 gives the fast one-ply player.
     int candidates = 12;
     int playouts = 0;
+    int standoff = 0;  // > 0 (on trial, battle_lab --x-standoff): one more placement, standing off - every creature where no enemy can
+                       // come to strike it next turn, and as many as can be where they could come to strike: the side that moves in chooses the fight
     double focus = 0;  // > 0 (on trial, battle_lab --x-focus): one more placement for each enemy creature on the field, built to bring
                        // as many as can be to strike that one - each that can counts this share of its worth
     std::uint64_t seed = 1;
@@ -92,6 +94,7 @@ struct BattleAiConfig {
 struct Style {
     double close = 1;   // eagerness to close with the enemy
     double threat = 1;  // fear of what the enemy can reach next
+    bool standoff = false;  // keep every creature out of the enemy's reach and within its own (BattleAiConfig::standoff)
     int focus = -1;     // an enemy unit to gang up on: each of mine that can strike it counts for more (BattleAiConfig::focus)
 };
 

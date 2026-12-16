@@ -124,3 +124,22 @@ order dropped), and most valuable first alone. 600 battles each way against the 
 
 The value order is already one of the orders tried, and on its own it is worse: it is having
 several orders that counts, not which is first. Not kept.
+
+## Standing off (laptop, 16 December)
+
+The user's way of fighting: whoever moves in chooses the fight. Against creatures that cannot
+strike at range, stand where none can reach you next turn, then come on together where you
+choose; it works best against slower attackers. `standoff` (off) adds that placement to the
+candidates: each creature counts against the placement if an enemy could come to strike it next
+turn, and for it if it could itself come to strike. 600 battles each way against the deep
+player as it is:
+
+| Added | Edge in wins, % | s.e. | Edge in outcome score | s.e. |
+|---|---|---|---|---|
+| standing off | +0.4 | 0.3 | +3.1 | 2.6 |
+| standing off and ganging up (W = 0.3) | +1.8 | 0.6 | +12.4 | 5.2 |
+
+Together they are three standard errors ahead, the most of anything tried on the battle
+player. On the two battles of the user's own (134, and the Marsh in 36) the defender does no
+better with them: there the attacker has Gorgons or Warlocks, which strike at range, so there
+is nowhere to stand off. E054 measures both properly and in whole games.

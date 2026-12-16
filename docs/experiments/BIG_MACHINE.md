@@ -720,6 +720,25 @@ All four are read. `attack_battle=1` is now the default; `outcome`, `--x-nested`
 order: E050 (ganging up), E049 (the rollout policy scores once), E048 (the planner's weights)
 on the first machine; E040, E053, E046 on the second.
 
+### E054 — standing off, then ganging up (first machine, straight after E050 or with it; branch `selfplay`)
+
+The user's way of fighting: the side that moves in chooses the fight, so stand where no enemy
+can come to strike next turn and as many of yours as possible could, then come on together.
+`BattleAiConfig::standoff` (new, off; `battle_lab --x-standoff 1`, `battle_standoff=1` in games)
+adds that placement to the candidates; the playouts judge it like any other. Laptop, 600
+battles each way: alone +0.4% wins +- 0.3; with `focus` 0.3, +1.8% +- 0.6 (focus alone +1.1).
+Pull and **rebuild**. Write-up: append to `docs/experiments/E047-battle-ideas.md`; logs
+`results/E054-*.log`; say the seconds; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+$B --x-standoff 1
+$B --x-standoff 1 --x-focus 0.3
+$B --x-standoff 1 --x-focus 0.3 --samples 4        # the games' budget
+tools/trial.sh E054-standoff-focus "battle_standoff=1,battle_focus=0.3" 6000 ai+r+h
+tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
+```
+
 ### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
 
 The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the
