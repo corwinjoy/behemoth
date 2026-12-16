@@ -174,3 +174,10 @@ What it shows: in battles the edge grows with W to about 1 and is flat from ther
 +1.3% wins, six standard errors; nothing at 0.1), and it is there at the games' budget of 4
 playouts; in whole games both settings are ahead in both line-ups (+1.6 and +1.9 as the lone
 `+x` seat, 2.6 and 3.1 standard errors; the lone plain seat -1.8 and -2.1, 3.0 and 3.4).
+
+## Verdict on E050 (16 December, laptop)
+
+**Ganging up is on** (`BattleAiConfig::focus = 1`): +1.2% of battles at W = 1, flat from there
+to 3 and nothing at 0.1; in whole games ahead in both line-ups at both weights (34.1 / 30.7 at
+0.3, 34.4 / 30.4 at 1). The first change to the battle player to pay in games since the deep
+player itself. Standing off (E054) is now measured on top of it.

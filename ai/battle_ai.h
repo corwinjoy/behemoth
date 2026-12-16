@@ -60,7 +60,7 @@ struct BattleAiConfig {
     int playouts = 0;
     int standoff = 0;  // > 0 (on trial, battle_lab --x-standoff): one more placement, standing off - every creature where no enemy can
                        // come to strike it next turn, and as many as can be where they could come to strike: the side that moves in chooses the fight
-    double focus = 0;  // > 0 (on trial, battle_lab --x-focus): one more placement for each enemy creature on the field, built to bring
+    double focus = 1;  // on from 16 December (E050: +1.2% of battles; in games the lone seat 34.4, the lone seat without 30.4); > 0: one more placement for each enemy creature on the field, built to bring
                        // as many as can be to strike that one - each that can counts this share of its worth
     std::uint64_t seed = 1;
     // Deep planning, defending: also weigh taking up a position where the ground lets few

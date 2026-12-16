@@ -733,11 +733,12 @@ Pull and **rebuild**. Write-up: append to `docs/experiments/E047-battle-ideas.md
 ```
 B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
 $B --x-standoff 1
-$B --x-standoff 1 --x-focus 0.3
-$B --x-standoff 1 --x-focus 0.3 --samples 4        # the games' budget
-tools/trial.sh E054-standoff-focus "battle_standoff=1,battle_focus=0.3" 6000 ai+r+h
+$B --x-standoff 1 --samples 4        # the games' budget
 tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
 ```
+
+(E050 is read and ganging up is now the default, at W = 1, for both players above: so this
+measures standing off on top of it. **Pull and rebuild first.**)
 
 ### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
 
