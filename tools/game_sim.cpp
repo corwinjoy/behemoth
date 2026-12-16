@@ -106,7 +106,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt},
         {"split_recruits", &M::split_recruits},
-        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"mobility", &M::mobility}, {"ground_ends", &M::ground_ends},
+        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
@@ -535,6 +535,7 @@ int main(int argc, char** argv) {
     int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
+    const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
     MasterAiConfig trial;  // what the +x players use
     MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
     int rollouts = 16, horizon = 3, candidates = 12;
@@ -578,6 +579,33 @@ int main(int argc, char** argv) {
         else if (arg == "--eval-mode") eval_mode = std::atoi(next().c_str());  // the reference's battles: 2 the battle AI, 1 the quick players
         else if (arg == "--eval-horizon") eval_horizon = std::atoi(next().c_str());  // the reference's horizon (default: --horizon)
         else if (arg == "--net") other_net = load_net_weights(next());
+        else if (arg == "--net-base") base_net = load_net_weights(next());
+        else if (arg == "--net-check") {  // PREFIX: the --net network's answers on the first 8 recorded positions,
+            const std::string prefix = next();  // to hold beside the "check:" lines train/standing_net.py --save prints
+            const auto slurp = [&](const char* ext) {
+                std::vector<unsigned char> bytes;
+                if (std::FILE* f = std::fopen((prefix + ext).c_str(), "rb")) {
+                    bytes.resize(1 << 20);  // the first 8 positions are well within a megabyte
+                    bytes.resize(std::fread(bytes.data(), 1, bytes.size(), f));
+                    std::fclose(f);
+                }
+                return bytes;
+            };
+            const auto pos = slurp(".pos"), leg = slurp(".leg"), reach = slurp(".reach"), land = slurp(".land"), fight = slurp(".fight");
+            std::size_t l = 0, r = 0;
+            for (int i = 0; i < 8; ++i) {
+                PositionRow row;
+                std::memcpy(&row, pos.data() + static_cast<std::size_t>(i) * sizeof row, sizeof row);
+                double p[kMaxPlayers];
+                net_standing(row, reinterpret_cast<const LegionRow*>(leg.data()) + l, reach.data() + r, p, other_net,
+                             land.data() + l * kNetExtras, fight.data() + r);
+                std::printf("check:");
+                for (double v : p) std::printf(" %.4f", v);
+                std::printf("\n");
+                l += row.legions, r += static_cast<std::size_t>(row.legions) * row.legions;
+            }
+            return 0;
+        }
         else if (arg == "--opening-log") opening_log = next();
         else if (arg == "--o-first-six") first_six = true;  // seat g % n's first roll is a 6 (and its plan for one is measured)
         else if (arg == "--o-splits" || arg == "--o-six" || arg == "--o-mulligans") {  // what +o players draw from
@@ -616,7 +644,7 @@ int main(int argc, char** argv) {
                 "                [--at N]  (with --explain: the position after N moves of the file's game record, seen as its player saw it)\n"
                                  "                [--rollouts N] [--horizon TURNS] [--candidates N]\n"
                                  "                [--record FILE]  (each player's standing inputs every turn, and whether it won)\n"
-                                 "                [--net FILE]  (the network +n players judge by)\n");
+                                 "                [--net FILE]  (the network +n players judge by)  [--net-base FILE]  (the others', not the built-in)\n");
             return 2;
         }
     }
@@ -645,6 +673,8 @@ int main(int argc, char** argv) {
     std::FILE* pos_file = record_net.empty() ? nullptr : std::fopen((record_net + ".pos").c_str(), "wb");
     std::FILE* leg_file = record_net.empty() ? nullptr : std::fopen((record_net + ".leg").c_str(), "wb");
     std::FILE* reach_file = record_net.empty() ? nullptr : std::fopen((record_net + ".reach").c_str(), "wb");
+    std::FILE* land_file = record_net.empty() ? nullptr : std::fopen((record_net + ".land").c_str(), "wb");    // the extras
+    std::FILE* fight_file = record_net.empty() ? nullptr : std::fopen((record_net + ".fight").c_str(), "wb");
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
     std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen((record_moves + ".tsv").c_str(), "w");
@@ -682,7 +712,7 @@ int main(int argc, char** argv) {
                 config.seed = config.battle.seed = seed * 1000003ull + static_cast<std::uint64_t>(g * n + k);
                 config.experiment = x;
                 config.net = seat.type.find("+l") == std::string::npos;
-                if (seat.type.find("+n") != std::string::npos) config.net_weights = other_net;  // +n: the --net network
+                config.net_weights = seat.type.find("+n") != std::string::npos ? other_net : base_net;  // +n: the --net network
                 config.policy_opening = seat.type.find("+0") == std::string::npos;  // +0: the opening before the study
                 config.hidden = seat.type.find("+h") != std::string::npos;          // +h: sees only what the rules show
                 config.me = k;
@@ -731,6 +761,7 @@ int main(int argc, char** argv) {
             std::vector<LegionRow> legion_rows;
             int net_recorded = 0;
             std::vector<std::uint8_t> reaches;
+            std::vector<std::uint8_t> lands, fights;
             std::string battle_rows;  // --record-battles
             std::vector<GameState> flee_states;  // --record-flee
             NetPosition np;
@@ -767,8 +798,10 @@ int main(int argc, char** argv) {
                 if (pos_file && s.turn != net_recorded && s.stage != Stage::Setup) {
                     net_recorded = s.turn;
                     if (dice() % 3 == 0) {
-                        read_position(s, np);
+                        read_position(s, np, true);
                         np.row.game = static_cast<std::uint32_t>(g);
+                        lands.insert(lands.end(), np.land, np.land + np.row.legions * kNetExtras);
+                        fights.insert(fights.end(), np.fight, np.fight + np.row.legions * np.row.legions);
                         positions.push_back(np.row);
                         legion_rows.insert(legion_rows.end(), np.legions, np.legions + np.row.legions);
                         reaches.insert(reaches.end(), np.reach, np.reach + np.row.legions * np.row.legions);
@@ -929,6 +962,8 @@ int main(int argc, char** argv) {
                 std::fwrite(positions.data(), sizeof(PositionRow), positions.size(), pos_file);
                 std::fwrite(legion_rows.data(), sizeof(LegionRow), legion_rows.size(), leg_file);
                 std::fwrite(reaches.data(), 1, reaches.size(), reach_file);
+                std::fwrite(lands.data(), 1, lands.size(), land_file);
+                std::fwrite(fights.data(), 1, fights.size(), fight_file);
             }
             if (moves_file) {
                 // Each decision's position goes to PREFIX.pos/.leg/.reach as --record-net writes them, numbered
@@ -996,7 +1031,7 @@ int main(int argc, char** argv) {
     if (flee_file) std::fclose(flee_file);
     if (moves_file) std::fclose(moves_file), std::fclose(move_pos), std::fclose(move_leg), std::fclose(move_reach);
     if (opening_file) std::fclose(opening_file);
-    if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file);
+    if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file), std::fclose(land_file), std::fclose(fight_file);
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     std::printf("%ld games, %.0f s, mean length %.0f player-turns, %zu battle line-ups estimated\n", games, seconds,

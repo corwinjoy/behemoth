@@ -86,12 +86,13 @@ TEST_CASE("standing network: the C++ forward pass reproduces the trained network
     std::memcpy(positions, kNetCheckPositions, sizeof positions);
     const LegionRow* legions = reinterpret_cast<const LegionRow*>(kNetCheckLegions);
     const unsigned char* reach = kNetCheckReach;
+    const unsigned char *land = kNetCheckLand, *fight = kNetCheckFight;  // read only by a network with the extras
     for (int i = 0; i < 8; ++i) {
         double p[kMaxPlayers];
-        net_standing(positions[i], legions, reach, p);
+        net_standing(positions[i], legions, reach, p, nullptr, land, fight);
         for (int k = 0; k < 3; ++k) CHECK(p[k] == doctest::Approx(kNetChecks[i][k]).epsilon(0.002));
-        legions += positions[i].legions;
-        reach += positions[i].legions * positions[i].legions;
+        legions += positions[i].legions, land += positions[i].legions * kNetExtras;
+        reach += positions[i].legions * positions[i].legions, fight += positions[i].legions * positions[i].legions;
     }
 }
 
@@ -100,7 +101,7 @@ TEST_CASE("standing network: weights loaded from a file give the built-in networ
     const std::string path = "standing_net_weights_test.bin";
     std::FILE* f = std::fopen(path.c_str(), "wb");
     REQUIRE(f);
-    const std::int32_t head[8] = {0x4e455431, kNetLayers, kNetLegionInputs, kNetHidden, kNetWidth, kNetHeads, kNetFeed, kNetPlayerInputs};
+    const std::int32_t head[8] = {kNetEdges == 6 ? 0x4e455432 : 0x4e455431, kNetLayers, kNetLegionInputs, kNetHidden, kNetWidth, kNetHeads, kNetFeed, kNetPlayerInputs};
     std::fwrite(head, sizeof head, 1, f);
     const auto put = [&](const auto& table) { std::fwrite(table, sizeof table, 1, f); };
     put(kNetW1), put(kNetB1), put(kNetW2), put(kNetB2), put(kNetWq), put(kNetWk), put(kNetWv), put(kNetWo), put(kNetBo);
@@ -114,13 +115,14 @@ TEST_CASE("standing network: weights loaded from a file give the built-in networ
     std::memcpy(positions, kNetCheckPositions, sizeof positions);
     const LegionRow* legions = reinterpret_cast<const LegionRow*>(kNetCheckLegions);
     const unsigned char* reach = kNetCheckReach;
+    const unsigned char *land = kNetCheckLand, *fight = kNetCheckFight;  // read only by a network with the extras
     for (int i = 0; i < 8; ++i) {
         double a[kMaxPlayers], b[kMaxPlayers];
-        net_standing(positions[i], legions, reach, a);
-        net_standing(positions[i], legions, reach, b, loaded);
+        net_standing(positions[i], legions, reach, a, nullptr, land, fight);
+        net_standing(positions[i], legions, reach, b, loaded, land, fight);
         for (int k = 0; k < kMaxPlayers; ++k) CHECK(a[k] == b[k]);
-        legions += positions[i].legions;
-        reach += positions[i].legions * positions[i].legions;
+        legions += positions[i].legions, land += positions[i].legions * kNetExtras;
+        reach += positions[i].legions * positions[i].legions, fight += positions[i].legions * positions[i].legions;
     }
     CHECK_THROWS(load_net_weights("no such file"));
 }

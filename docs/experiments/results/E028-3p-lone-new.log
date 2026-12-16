@@ -1,0 +1,10 @@
+# 2026-12-15T22:42:46+00:00  f12636b  192 threads  build/release/game_sim --players ai+r+h+n,ai+r+h,ai+r+h --net docs/experiments/results/E027-nets/B-g12.net --games 12000 --seed 31
+12000 games, 751 s, mean length 64 player-turns, 2512778 battle line-ups estimated
+  ai+r+h+n wins  35.1%   put out  64.9% (at player-turn 53 on average), first out  32.7%
+  ai+r+h   wins  31.0%   put out  69.0% (at player-turn 54 on average), first out  34.1%
+  ai+r+h   wins  31.6%   put out  68.3% (at player-turn 55 on average), first out  33.2%
+  ai+r+h+n put out in its Titan's own attack   8.9%, within a round after one  12.4% (of games)
+  ai+r+h   put out in its Titan's own attack   7.6%, within a round after one  11.0% (of games)
+  ai+r+h   put out in its Titan's own attack   8.2%, within a round after one  10.2% (of games)
+  whole-turn decisions 733412; changes per decision: one legion's move 0.48, a legion held 0.29, two legions' moves 0.00
+  draws 2.3%, unfinished after 600 turns 0.0%

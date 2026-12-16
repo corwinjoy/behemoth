@@ -382,3 +382,25 @@ ahead. E024 has the real player's word on `risk_model` and `bait`.
 **15 December, after E021 to E024.** On by default: the territory count corrected
 (`ground_ends=1`) at 0.3, and `mobility=5` (29). Removed as behind: `risk_model` (22) and
 `bait` (30). Next: the weights on attack (25), and `caution`, fitted again on the new default.
+
+**16 December. Ideas 7 and 23 built: `muster_judge`** (off; branch `selfplay`): the position
+judge chooses the muster by the standing each creature on offer leaves (1), and may decline
+all of them (2). Planner alone, every seat judging by the E027 network B-g12, 1,500 games, the
+lone +x seat: 31.5 unchanged, 34.9 at 1, 32.9 at 2 (+- 1.2). Queued as E029.
+
+**Ideas 3, 17 and 18 built: `split_judge`** (off; branch `selfplay`): the rule's split of a seven
+is one candidate and holding it together the other, compared by the lookahead's rollouts; the
+split stands unless holding is better by the usual margin. Queued with E029.
+
+**Laptop, the full player (`ai+r+h`, every seat judging by B-g12, 1,000 games, the lone +x seat,
++- 1.5; the same games unchanged 32.1):** `muster_judge=1` 33.1, `muster_judge=2` 31.6: level.
+**`split_judge=1` 39.1** (the two plain seats 31.3 and 26.5): seven points ahead, the first
+split rule of any kind to be ahead at all. E029 has the 6,000-game word on all three.
+
+**16 December, after E027 to E029.** The built-in judge is a fitted network with the new land and
+battle inputs (three players 35.1 against 30.9; two 51.7 against 46.0; four 28.5 against 20.7),
+and `split_judge=1` is on (37.1 against 28.0): a seven splits unless the lookahead says holding
+is surely better (ideas 3, 17, 18). `muster_judge` (7, 23) level or behind, removed. The lesson
+for the rest of the list: a decision handed to the lookahead moved more than every hand term
+for it together. Next of that kind: which creatures a split sheds and whether a six splits
+(14, 20), and fleeing.

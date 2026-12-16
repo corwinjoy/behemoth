@@ -158,6 +158,195 @@ tools/trial.sh E026-weights "mobility=3" 6000 ai+r+h
 One table, with the standard errors against 32.5 and 33.3 as E022 has
 them, in a new `docs/experiments/E026-weights.md`.
 
+### E027 — the self-play loop, overnight (both machines, branch `selfplay`)
+
+Read `docs/experiments/E027-selfplay-loop.md`. This is on a branch, and the loop itself commits
+and pushes its log and networks to that branch; nothing else is to be committed there.
+
+```
+git fetch origin && git checkout selfplay && git pull
+cmake --build --preset release && ctest --preset release
+train/.venv/bin/python -c "import torch, numpy"     # if this fails: python3 -m venv train/.venv && train/.venv/bin/pip install torch numpy
+tmux new -d -s loop 'tools/selfplay_loop.py --name A --hours 8'      # the second machine: --name B
+```
+
+It needs the whole machine: let a running block finish (or stop it and say so in its
+write-up) first. It writes `docs/experiments/results/E027-loop-A.log` as it goes and stops by
+itself. If it dies, the same command goes on from the last finished generation (give it the
+hours that are left). When it has stopped: add a "Big run" section to the E027 file with the
+log's figures as a table (generation, games recorded, held-out log-loss, margin against the
+best, promoted or not, margin against the built-in judge), the build, and anything that went
+wrong; go back to `main` afterwards (`git checkout main`).
+
+### E028 — after the loop: is the fitted judge real, and what made it (branch `selfplay`)
+
+For when a machine's loop has stopped (or is stopped: say so in the E027 file). Stay on the
+branch; pull and rebuild first. Write up in `docs/experiments/E028-fitted-judge.md`, logs in
+`results/E028-*.log`; no verdict, the laptop reads them. `N` is the network under test:
+
+```
+N=docs/experiments/results/E027-nets/B-g12.net
+```
+
+**First machine: the network on other games, and the hand terms with it.**
+
+```
+G=build/release/game_sim
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $N --games 12000 --seed 31           # -> results/E028-3p-lone-new.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $N --games 12000 --seed 31         # -> results/E028-3p-lone-old.log
+$G --players ai+r+h+n,ai+r+h --net $N --games 12000 --seed 31                  # -> results/E028-2p.log
+$G --players ai+r+h+n,ai+r+h,ai+r+h,ai+r+h --net $N --games 8000 --seed 31     # -> results/E028-4p-lone-new.log
+$G --players ai+r+h,ai+r+h+n,ai+r+h+n,ai+r+h+n --net $N --games 8000 --seed 31 # -> results/E028-4p-lone-old.log
+# Every seat judges by N; the +x seat is without a hand term, or looks further or less far:
+tools/trial.sh E028-no-terms "ground=0,mobility=0" 6000 ai+r+h --net-base $N
+tools/trial.sh E028-h2 "horizon=2" 6000 ai+r+h --net-base $N
+tools/trial.sh E028-h5 "horizon=5" 6000 ai+r+h --net-base $N
+```
+
+**Second machine (the one whose fits take two minutes): the data or the self-play?** The
+loop's networks had four times generation 0's positions *and* games played with fitted
+judges. Here the same number of games, all by the built-in judge:
+
+```
+D=train/data/loop/E028
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 18000 --seed 71 --record-net $D/b-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 54000 --seed 71 --record-net $D/b-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 18000 --seed 71 --record-net $D/b-4p
+train/.venv/bin/python train/standing_net.py $D/b-2p $D/b-3p $D/b-4p --no-inc --extras --lam 0.7 --save $D/built-in-games.net
+# and one fit to everything the loop recorded here, to see whether still more positions help
+# (if it does not fit in memory, the newest eight generations):
+train/.venv/bin/python train/standing_net.py $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//') --no-inc --extras --lam 0.7 --save $D/pooled.net
+for n in built-in-games pooled; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 6000 --seed 72      # -> results/E028-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 6000 --seed 72    # -> the same log
+done
+cp $D/built-in-games.net $D/pooled.net docs/experiments/results/E027-nets/         # commit them
+```
+
+Give for each the fit's held-out log-loss and the margin (lone `+n` share less the lone plain
+share), beside the loop's twelve (+3.2 on average).
+
+### E029 — the judge chooses the muster (branch `selfplay`; either machine, after its E028 part)
+
+`muster_judge` (STRATEGY_IDEAS 7 and 23): the position judge picks the creature mustered (1), or
+also whether to muster at all (2), in place of the fixed rule. Every seat judges by N. Laptop,
+planner alone, 1,500 games: the lone +x seat 31.5 unchanged, 34.9 at 1, 32.9 at 2 (+- 1.2).
+
+```
+N=docs/experiments/results/E027-nets/B-g12.net
+tools/trial.sh E029-muster-1 "muster_judge=1" 6000 ai+r+h --net-base $N
+tools/trial.sh E029-muster-2 "muster_judge=2" 6000 ai+r+h --net-base $N
+tools/trial.sh E029-split "split_judge=1" 6000 ai+r+h --net-base $N
+```
+
+`split_judge` (ideas 3, 17, 18): a seven is split as the rule says unless the lookahead's
+rollouts say that holding it together is surely better.
+
+Write-up `docs/experiments/E029-muster-judge.md`; no verdict.
+
+### E030 — the split choice with two and four players; a judge fitted to more (branch `selfplay`)
+
+E027 to E029 have run and are read. **Build once at the start and do not rebuild until the
+block is done**: the laptop is about to make `split_judge=1` and B-g12 the default on this
+branch, and with that build the plain seats below would no longer be the plain player. If the
+log's first line shows the pull already has that commit ("New default: ..."), build
+`d4792b5` instead (`git checkout d4792b5 -- ai engine tools && cmake --build --preset release
+&& git checkout HEAD -- ai engine tools`) and say so in the write-up.
+Write-up `docs/experiments/E030-split-and-data.md`, logs `results/E030-*.log`; no verdict.
+
+```
+G=build/release/game_sim
+N=docs/experiments/results/E027-nets/B-g12.net
+```
+
+**First machine: `split_judge=1` (ahead with three players, E029) with two and four.** Every
+seat judges by N.
+
+```
+$G --players ai+r+h+x,ai+r+h --x split_judge=1 --net-base $N --games 12000 --seed 41                    # -> results/E030-split-2p.log
+$G --players ai+r+h+x,ai+r+h,ai+r+h,ai+r+h --x split_judge=1 --net-base $N --games 8000 --seed 41       # -> results/E030-split-4p-lone-new.log
+$G --players ai+r+h,ai+r+h+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 8000 --seed 41   # -> results/E030-split-4p-lone-old.log
+```
+
+**Second machine: more games, by the player as it will be, and one fit to all of them.** E028:
+a network fitted to built-in games alone has the loop's margin (+3.2) and one fitted to 4.4
+times as much has +5.0, so it is the games that count, not who judged them. First, `pooled`
+against B-g12 directly; then 200,000 more games by the coming default (B-g12 judging, the
+split choice on), and a fit to everything on this machine.
+
+```
+P=docs/experiments/results/E027-nets/pooled.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $P --net-base $N --games 12000 --seed 42          # -> results/E030-pooled-v-g12.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $P --net-base $N --games 12000 --seed 42        # -> the same log
+D=train/data/loop/E030
+mkdir -p $D
+$G --players ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 40000 --seed 43 --record-net $D/n-2p
+$G --players ai+r+h+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 120000 --seed 43 --record-net $D/n-3p
+$G --players ai+r+h+x,ai+r+h+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net-base $N --games 40000 --seed 43 --record-net $D/n-4p
+train/.venv/bin/python train/standing_net.py $D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p \
+    $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//') --no-inc --extras --lam 0.7 --save $D/all.net
+# if that does not fit in memory, leave out loop B's oldest generations and say which
+$G --players ai+r+h+n+x,ai+r+h+x,ai+r+h+x --x split_judge=1 --net $D/all.net --net-base $N --games 12000 --seed 44      # -> results/E030-all-v-g12.log
+$G --players ai+r+h+n+x,ai+r+h+n+x,ai+r+h+x --x split_judge=1 --net $D/all.net --net-base $N --games 12000 --seed 44    # -> the same log
+cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
+```
+
+### E031 — the new default against the old (branch `selfplay`; after E030, either machine)
+
+Pull and **rebuild**: the build must have the laptop's "New default" commit (B-g12 built in,
+`split_judge=1`). Here the `+n+x` seat is the *old* player: the judge of 2 December and no
+split choice. So the new default is ahead where that seat is behind, as in E025.
+
+```
+G=build/release/game_sim
+O="--net docs/experiments/results/E027-nets/built-in-dec02.net --x split_judge=0"
+$G --players ai+r+h+n+x,ai+r+h $O --games 12000 --seed 51                         # -> results/E031-2p.log
+$G --players ai+r+h+n+x,ai+r+h,ai+r+h $O --games 12000 --seed 51                  # -> results/E031-3p-lone-old.log
+$G --players ai+r+h+n+x,ai+r+h+n+x,ai+r+h $O --games 12000 --seed 51              # -> results/E031-3p-lone-new.log
+$G --players ai+r+h+n+x,ai+r+h,ai+r+h,ai+r+h $O --games 8000 --seed 51            # -> results/E031-4p-lone-old.log
+$G --players ai+r+h,ai+r+h+n+x,ai+r+h+n+x,ai+r+h+n+x $O --games 8000 --seed 51    # -> results/E031-4p-lone-new.log
+python3 tools/bench.py 16 -- tests/positions/*/*.behemoth | tail -1               # the benchmark with the new default
+```
+
+Write-up `docs/experiments/E031-new-default.md`; no verdict.
+
+### E032 — what to run now (branch `selfplay`; 16 December)
+
+E030's first part and E031 have run and are read (the new default stands). Pull and **rebuild**
+first. The built-in judge is now B-g12 and `split_judge=1` is on, so plain seats are the new
+default and no `--net-base` is needed. Write-up `docs/experiments/E032-next.md`, logs
+`results/E032-*.log`; no verdict.
+
+**First machine: settings tried again under the new judge.** 6,000 games a line-up each.
+
+```
+tools/trial.sh E032-split-wide "split_judge=2" 6000 ai+r+h     # the lookahead also shown three other splits (three off a seven, a six splitting)
+tools/trial.sh E032-hunt "hunt=0.5" 6000 ai+r+h
+tools/trial.sh E032-doubt-half "doubt=0.5" 6000 ai+r+h
+tools/trial.sh E032-doubt-2 "doubt=2" 6000 ai+r+h
+```
+
+**Second machine (the one with the GPU): E030's second part, which did not run, on this build.**
+
+```
+G=build/release/game_sim
+P=docs/experiments/results/E027-nets/pooled.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $P --games 12000 --seed 42          # -> results/E032-pooled-v-g12.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $P --games 12000 --seed 42        # -> the same log
+D=train/data/loop/E032
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 40000 --seed 43 --record-net $D/n-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 120000 --seed 43 --record-net $D/n-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 40000 --seed 43 --record-net $D/n-4p
+train/.venv/bin/python train/standing_net.py $D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p \
+    $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//') --no-inc --extras --lam 0.7 --save $D/all.net
+# if that does not fit in memory, leave out loop B's oldest generations and say which
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/all.net --games 12000 --seed 44      # -> results/E032-all-v-g12.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/all.net --games 12000 --seed 44    # -> the same log
+cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

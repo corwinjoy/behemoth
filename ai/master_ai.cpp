@@ -1014,13 +1014,25 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
+    // split_judge >= 2: other splits the lookahead is also shown (three of a kind off a seven, two
+    // or three off a six), the likeliest few by what the two halves could muster.
+    const bool wide = config_.split_judge >= 2 && config_.rollouts > 0 && !config_.imagined;
+    std::vector<std::pair<double, const GameAction*>> others;
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
-        if (a.part_size != 2 || l.height() != kMaxLegion) continue;
+        if (a.part_size != 2 || l.height() != kMaxLegion) {
+            if (!wide || l.height() < kMaxLegion - 1 || a.part_size > 3) continue;
+            double score = 0;
+            for (int t = 0; t < kTerrainCount; ++t)
+                for (const Legion* half : {&rest, &part})
+                    if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0) score += worth(r, 0);
+            others.emplace_back(score, &a);
+            continue;
+        }
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
@@ -1032,6 +1044,23 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
         if (score > best_score) best_score = score, best = &a;
+    }
+    if (wide && !others.empty()) {
+        // The rule's own choice first (its split of a seven, or none): another must beat it by `doubt`.
+        std::partial_sort(others.begin(), others.begin() + std::min<std::ptrdiff_t>(3, std::ssize(others)), others.end(), std::greater<>());
+        others.resize(std::min<std::size_t>(3, others.size()));
+        std::vector<const GameAction*> pick{best ? best : &actions.back()};
+        if (best) pick.push_back(&actions.back());
+        for (const auto& o : others) pick.push_back(o.second);
+        std::vector<GameState> afters(pick.size(), s);
+        for (std::size_t i = 0; i < pick.size(); ++i) apply(afters[i], *pick[i]);
+        return *pick[best_position(afters, s.mover)];
+    }
+    if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
+        std::vector<GameState> afters(2, s);  // split, or done splitting
+        apply(afters[0], *best);
+        apply(afters[1], actions.back());
+        if (best_position(afters, s.mover) == 1) return actions.back();
     }
     return best ? *best : actions.back();  // DoneSplitting is last
 }

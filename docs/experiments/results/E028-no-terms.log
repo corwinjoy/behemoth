@@ -1,0 +1,22 @@
+# 2026-12-15T23:33:58+00:00  f12636b  192 threads
+== --x ground=0,mobility=0  ai+r+h+x,ai+r+h,ai+r+h  6000 games  --net-base docs/experiments/results/E027-nets/B-g12.net
+1500 games, 102 s, mean length 65 player-turns, 337740 battle line-ups estimated
+  ai+r+h+x wins  30.8%   put out  69.2% (at player-turn 53 on average), first out  32.3%
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 53 on average), first out  33.7%
+  ai+r+h   wins  34.9%   put out  65.1% (at player-turn 55 on average), first out  34.0%
+  whole-turn decisions 92254; changes per decision: one legion's move 0.51, a legion held 0.28, two legions' moves 0.00
+  so far: 1500 games, the lone +x seat 30.8 1.21 (share, +- error)
+1500 games, 93 s, mean length 63 player-turns, 321106 battle line-ups estimated
+  ai+r+h+x wins  30.5%   put out  69.5% (at player-turn 54 on average), first out  34.1%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 54 on average), first out  33.3%
+  ai+r+h   wins  34.5%   put out  65.5% (at player-turn 52 on average), first out  32.6%
+  whole-turn decisions 90518; changes per decision: one legion's move 0.51, a legion held 0.28, two legions' moves 0.00
+  so far: 3000 games, the lone +x seat 30.6 0.86 (share, +- error)
+1500 games, 96 s, mean length 63 player-turns, 324587 battle line-ups estimated
+  ai+r+h+x wins  29.3%   put out  70.7% (at player-turn 53 on average), first out  33.5%
+  ai+r+h   wins  33.5%   put out  66.5% (at player-turn 51 on average), first out  34.8%
+  ai+r+h   wins  34.1%   put out  65.9% (at player-turn 53 on average), first out  31.7%
+  whole-turn decisions 89359; changes per decision: one legion's move 0.51, a legion held 0.27, two legions' moves 0.00
+  so far: 4500 games, the lone +x seat 30.2 0.70 (share, +- error)
+  stopped early: behind
+  the second line-up is not played

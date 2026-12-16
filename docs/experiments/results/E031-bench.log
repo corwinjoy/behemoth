@@ -1,0 +1,2 @@
+# 2026-12-16T02:30:53+00:00  79f86a0  python3 tools/bench.py 16 -- tests/positions/*/*.behemoth | tail -1
+  63%  of 59 positions, 16 samples each, ai+r 
