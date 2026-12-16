@@ -711,6 +711,10 @@ for n in gen2 all3; do
   $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 62        # -> the same log
   cp $D/$n.net docs/experiments/results/E027-nets/$n.net
 done
+# E040's all2 again, on this build (one turn ahead; in E040 it was level at three turns)
+A=docs/experiments/results/E027-nets/all2.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $A --games 12000 --seed 62          # -> results/E053-all2.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $A --games 12000 --seed 62        # -> the same log
 ```
 
 ### Read this too (16 December, after E052, E047, E042, E044)
