@@ -639,6 +639,22 @@ tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth tests/positions
 python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046-bench.log
 ```
 
+### E049 — the rollout policy scores a phase's moves once (whichever machine is free first, before E048; branch `selfplay`)
+
+A profile of a game (laptop): the one-turn planner inside the rollouts is 46% of the time, and
+it scores every legion's moves again after each legion that moves. With `rank_once=1` (new,
+off; pull and **rebuild**) the rollout policy scores a movement phase once, as it begins, and
+makes the moves in that order while they stay legal. On the laptop 96 games with every seat
+took 126 seconds against 176. The question is whether the play it imagines is as good: first at
+the same rollouts (level is a pass, and say the seconds a part against the plain trials'),
+then with the time it saves spent on rollouts (21 against 16). Write-up
+`docs/experiments/E049-rank-once.md`, logs `results/E049-*.log`; no verdict.
+
+```
+tools/trial.sh E049-rank-once "rank_once=1" 6000 ai+r+h
+tools/trial.sh E049-rank-once-r21 "rank_once=1,rollouts=21" 6000 ai+r+h
+```
+
 ### E048 — the planner's weights one at a time, under the new judge (whichever machine is free first; branch `selfplay`)
 
 The one-turn planner's weights (`MasterAiConfig`) were set by self-play under the old judge,

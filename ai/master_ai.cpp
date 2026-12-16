@@ -726,12 +726,30 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
 
 GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameAction>& actions) {
     if (config_.rollouts > 0 && config_.joint > 0 && !move_samples && !move_log && s.players[s.mover].turns > 0) return choose_turn(s, actions);
-    std::vector<std::pair<double, GameAction>> ranked;
-    std::vector<MoveFeatures> features;
-    rank_moves(s, actions, ranked, move_samples && config_.rollouts > 0 ? &features : nullptr);
     const GameAction* done = nullptr;
     for (const GameAction& a : actions)
         if (a.kind == GameAction::DoneMoving) done = &a;
+    // rank_once: what one legion does hardly changes what a move of another is worth, only whether
+    // it can still be made. So within a phase the first scoring serves: the best move still legal.
+    // ponytail: a land a legion has just left is not thought of for the others until the next phase.
+    const bool once = config_.imagined && config_.rank_once > 0 && config_.rollouts == 0;
+    if (once && s.turn == phase_turn_ && s.mover == phase_mover_) {
+        bool begun = false;
+        for (const Legion& l : s.legions) begun |= l.owner == s.mover && l.moved;
+        if (begun) {
+            for (const auto& [value, was] : phase_ranked_)
+                for (const GameAction& a : actions)
+                    if (a.kind == GameAction::Move && a.legion == was.legion && a.land == was.land && a.value == was.value) {
+                        if (value > 0 || !done) return a;
+                        return *done;
+                    }
+            if (done) return *done;
+        }
+    }
+    std::vector<std::pair<double, GameAction>> ranked;
+    std::vector<MoveFeatures> features;
+    rank_moves(s, actions, ranked, move_samples && config_.rollouts > 0 ? &features : nullptr);
+    if (once) phase_ranked_ = ranked, phase_turn_ = s.turn, phase_mover_ = s.mover;
     if (config_.rollouts > 0) {
         // The planner's own choice goes first, so that it wins ties.
         std::vector<GameAction> candidates;

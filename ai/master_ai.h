@@ -136,6 +136,8 @@ struct MasterAiConfig {
     int outcome = 0;           // > 0 (on trial, E042): a battle the battle player imagines to its end is valued by the judge on the
                                // position it leaves - the legions as they would then be - not by the sum of the survivors' stakes
                                // (1: unless a Titan died in it, 2: always)
+    int rank_once = 0;         // > 0 (on trial, E049): the rollout policy scores a movement phase's moves once, as the phase begins, and
+                               // makes them in that order - not again after every legion that moves (nearly half a game's time)
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 3;           // player-turns simulated beyond the current one
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
@@ -280,6 +282,8 @@ private:
     // this land (-1: any), by these players (flee_battle's 1 or 2).
     int played_turn_ = -1, played_land_ = -1, played_by_ = 0;
     std::unique_ptr<MasterAi> policy_;
+    std::vector<std::pair<double, GameAction>> phase_ranked_;  // rank_once: the phase in hand as first scored
+    int phase_turn_ = -1, phase_mover_ = -1;
     int decisions_ = 0;  // move decisions recorded in move_samples
     const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout
