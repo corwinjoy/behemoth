@@ -313,6 +313,7 @@ void play(const BattleSetup& setup, Table& table) {
 
 void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table) {
     long attacker = 0, defender = 0, mutual = 0, time_loss = 0, actions_total = 0;
+    long reinforced = 0, rounds = 0, attacker_dead = 0, defender_dead = 0, attacker_value = 0;
     double attacker_points = 0, defender_points = 0, attacker_score = 0;
     std::vector<Action> actions;
     const auto start = std::chrono::steady_clock::now();
@@ -321,10 +322,18 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
         BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
         while (s.phase != Phase::Over) {
             legal_actions(s, actions);
-            apply(s, table.choose(s, actions));
+            const Action a = table.choose(s, actions);
+            reinforced += a.kind == Action::Reinforce;
+            apply(s, a);
             ++actions_total;
         }
         const BattleResult r = result(s);
+        rounds += s.round;
+        for (int u = 0; u < s.unit_count; ++u)
+            if (const Unit& unit = s.units[static_cast<std::size_t>(u)]; !unit.alive) {
+                ++(unit.side == Side::Attacker ? attacker_dead : defender_dead);
+                if (unit.side == Side::Attacker) attacker_value += unit.value();
+            }
         if (r.time_loss) ++time_loss;
         else if (r.attacker_eliminated && r.defender_eliminated) ++mutual;
         else if (r.defender_eliminated) ++attacker;
@@ -342,6 +351,8 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     std::printf("  time loss      %6.2f%%\n", percent(time_loss));
     std::printf("  mutual         %6.2f%%\n", percent(mutual));
     std::printf("  mean outcome score for the attacker %+.1f\n", attacker_score / n);
+    std::printf("  defender reinforced %.1f%%, mean last round %.2f, creatures lost: attacker %.2f (worth %.1f), defender %.2f\n", percent(reinforced),
+                static_cast<double>(rounds) / n, static_cast<double>(attacker_dead) / n, static_cast<double>(attacker_value) / n, static_cast<double>(defender_dead) / n);
     std::printf("  %.0f battles/s, %.1f actions per battle\n", n / seconds, static_cast<double>(actions_total) / n);
 }
 
