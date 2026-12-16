@@ -1,0 +1,16 @@
+# 2026-12-16T18:02:04+00:00  58c3d46  192 threads
+fit: 16697797 positions, 201942341 legions, 822085 games; epoch 5: held-out log-loss 0.8264
+== --players ai+r+h+n,ai+r+h,ai+r+h --net train/data/loop/E040/all2.net --games 12000 --seed 52
+12000 games, 775 s, mean length 63 player-turns, 2061672 battle line-ups estimated
+  ai+r+h+n wins  33.1%   put out  66.9% (at player-turn 53 on average), first out  32.8%
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 53 on average), first out  33.9%
+  ai+r+h   wins  31.8%   put out  68.2% (at player-turn 53 on average), first out  33.3%
+  whole-turn decisions 719578; changes per decision: one legion's move 0.46, a legion held 0.26, two legions' moves 0.00
+  draws 2.8%, unfinished after 600 turns 0.0%
+== --players ai+r+h+n,ai+r+h+n,ai+r+h --net train/data/loop/E040/all2.net --games 12000 --seed 52
+12000 games, 788 s, mean length 63 player-turns, 2085055 battle line-ups estimated
+  ai+r+h+n wins  32.6%   put out  67.4% (at player-turn 53 on average), first out  33.3%
+  ai+r+h+n wins  32.5%   put out  67.5% (at player-turn 53 on average), first out  32.6%
+  ai+r+h   wins  32.4%   put out  67.6% (at player-turn 53 on average), first out  34.1%
+  whole-turn decisions 718603; changes per decision: one legion's move 0.46, a legion held 0.26, two legions' moves 0.00
+  draws 2.5%, unfinished after 600 turns 0.0%
