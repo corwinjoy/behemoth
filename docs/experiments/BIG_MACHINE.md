@@ -572,6 +572,23 @@ for w in healthy=0.3 kill_points=0.25 kill_points=1 threat=0.2 threat=0.5 threat
 done
 ```
 
+### E044 — what only the GUI's player has, measured (first machine, after E043; branch `selfplay`)
+
+`MasterAiConfig::strong()`, the player a person meets, has three settings self-play never
+measured under the present judge: the battles a move leads to are fought in its rollouts
+(`attack_battle=1`), the Titan's own legion attacks only when the lookahead is sure
+(`titan_doubt=2`), and the rollout policy judges attacks by playouts, not the model
+(`policy_playouts=1`, about five times the time: 3,000 games, and say the seconds a part). Each
+against the default at the trial budget. Write-up `docs/experiments/E044-gui-settings.md`, logs
+`results/E044-*.log`; no verdict.
+
+```
+tools/trial.sh E044-attack-battle "attack_battle=1" 6000 ai+r+h
+tools/trial.sh E044-titan-doubt "titan_doubt=2" 6000 ai+r+h
+tools/trial.sh E044-titan-doubt-1 "titan_doubt=1" 6000 ai+r+h
+tools/trial.sh E044-policy-playouts "policy_playouts=1" 3000 ai+r+h
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
