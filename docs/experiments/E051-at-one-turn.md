@@ -40,3 +40,15 @@ What it shows, against even and by the two-standard-error rule (1.2 at 6,000 gam
 - `doubt=2`: behind in both (-1.8, 3.0 standard errors; the lone plain seat +2.4, 3.9).
 - With every seat at 64 rollouts, `horizon=3` (-3.1) and `horizon=2` (-3.2) were each over
   three standard errors under even after 2,250 games, and the script stopped them.
+
+## Verdict (16 December, laptop)
+
+- **The horizon of 1 holds at the GUI player's budget**: with every seat at 64 rollouts, three
+  turns and two turns ahead are both behind and were stopped early.
+- **Rollouts still pay, and flatten sooner**: 32 are ahead of 16 (35.1 / 31.7) and 64 are no
+  further ahead than 32 (35.3 / 30.6); 8 are behind. The trial player stays at 16 and the GUI's
+  at 128, which is now more than it needs.
+- **The doubt stays at one standard error**: none is level, two is behind.
+
+The laptop's own screen of two of these (480 games a line-up) agrees: `rollouts=32` 34.2 as
+the lone seat with it and 29.8 as the lone seat without; `doubt=0` 32.3 and 36.2.
