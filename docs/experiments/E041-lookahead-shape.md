@@ -59,3 +59,27 @@ What it shows, against even and by the two-standard-error rule (1.2):
   nothing changed.
 - E045 asks whether no turns ahead is better still. What was measured at three turns and may
   not hold at one - more rollouts, the doubt, the planner's own weights - is E051's and E048's.
+
+## Big run, E045: the judge asked straight after the move (horizon 0)
+
+Machine A (192 threads), 16 December 14:09 to 14:34, straight after E041 and on its binary
+(built at 58c3d46; the logs' first lines name f3d4b1b and d63d164, which were checked out but
+not built). So the plain seats here still look three turns ahead, as in E041, not one as the
+default has been since. The two commands as the queue has them: `tools/trial.sh`, 6,000 games
+a line-up in four parts, `ai+r+h`. Even is 32.5; one seat's share is +- 0.61. Nothing failed
+and neither trial stopped early. Logs: `results/E045-horizon-0.log`,
+`results/E045-horizon-0-r4.log`.
+
+| `+x` | Lone `+x` seat (the two plain) | Lone plain seat (the two `+x`) | Seconds a part of 1,500: one `+x` seat; two |
+|---|---|---|---|
+| `horizon=0` | 39.3 (29.1 / 28.5) | 26.4 (35.5 / 34.5) | 98 to 112; 83 to 92 |
+| `horizon=0,rollouts=4` | 34.5 (30.9 / 31.8) | 30.4 (32.7 / 33.7) | 98 to 108; 85 to 92 |
+| `horizon=1` (E041, for comparison) | 38.8 (28.4 / 30.1) | 25.9 (36.7 / 34.8) | 99 to 109; 85 to 89 |
+
+What it shows: against seats that look three turns ahead, `horizon=0` is ahead in both
+line-ups (+6.8, 11.2 standard errors; the lone plain seat -6.1, 10.0), within one standard
+error of a difference (0.86) of `horizon=1` in each (39.3 against 38.8, 26.4 against 25.9),
+and no quicker than `horizon=1` here. With 4 rollouts in place of 16 it is still ahead of
+those seats in both line-ups (+2.0, 3.3 standard errors; the lone plain seat -2.1, 3.4), and
+4.8 lower as the lone `+x` seat than at 16 rollouts, at the same seconds a part. Horizon 0 was
+not set against horizon 1 directly.
