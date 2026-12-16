@@ -666,6 +666,50 @@ tools/trial.sh E051-horizon-3-at-64 "horizon=3" 3000 ai+r+h --rollouts 64
 tools/trial.sh E051-horizon-2-at-64 "horizon=2" 3000 ai+r+h --rollouts 64
 ```
 
+### E052 — more turns put to the judge, at one turn ahead (first machine, after E051; branch `selfplay`)
+
+E041's wider searches were level at three turns ahead, where a candidate's rollouts were noisy
+enough that the best of many was luck. At one turn they are less so. The same three again, on
+the new default (pull and **rebuild** if not done since `738890a`). Write-up: append to
+`docs/experiments/E051-at-one-turn.md`; logs `results/E052-*.log`; say the seconds a part; no
+verdict.
+
+```
+tools/trial.sh E052-candidates-24 "candidates=24" 6000 ai+r+h
+tools/trial.sh E052-joint-wide "joint_top=8,joint_finalists=8" 6000 ai+r+h
+tools/trial.sh E052-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
+tools/trial.sh E052-all-wide "candidates=24,joint_top=8,joint_finalists=8,joint_rounds=6,rollouts=32" 6000 ai+r+h
+```
+
+### E053 — the next generation: games by the new default, and a fit to them (second machine, after E040, before E046; branch `selfplay`)
+
+The player is much stronger than the one whose games the judge was fitted to (E041: one turn
+ahead), and the judge is now nearly the whole of its lookahead (E045). So the loop's next
+turn: games by the player as it is now, a fit to them with everything before, and the match.
+Pull and **rebuild** (at `738890a` or later). If E040 gave a network that is ahead, say so in
+the write-up but do not wait for the laptop: record with the built-in judge as it is. Write-up
+`docs/experiments/E053-next-generation.md`, logs `results/E053-*.log`; commit the networks to
+`results/E027-nets/`; say how long the recording took; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E053
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 60000 --seed 61 --record-net $D/h1-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 61 --record-net $D/h1-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 61 --record-net $D/h1-4p
+O=train/data/loop/E030
+F="$O/n-2p $O/n-3p $O/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+S="train/data/loop/E040/s-2p train/data/loop/E040/s-3p train/data/loop/E040/s-4p"
+train/.venv/bin/python train/standing_net.py $D/h1-2p $D/h1-3p $D/h1-4p --no-inc --extras --lam 0.7 --save $D/gen2.net          # the new games alone
+train/.venv/bin/python train/standing_net.py $D/h1-2p $D/h1-3p $D/h1-4p $S $F --no-inc --extras --lam 0.7 --save $D/all3.net    # everything
+for n in gen2 all3; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 12000 --seed 62          # -> results/E053-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 62        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
 ### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
 
 The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the

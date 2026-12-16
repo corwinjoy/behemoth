@@ -83,3 +83,12 @@ and no quicker than `horizon=1` here. With 4 rollouts in place of 16 it is still
 those seats in both line-ups (+2.0, 3.3 standard errors; the lone plain seat -2.1, 3.4), and
 4.8 lower as the lone `+x` seat than at 16 rollouts, at the same seconds a part. Horizon 0 was
 not set against horizon 1 directly.
+
+## Verdict on E045 (16 December, laptop)
+
+No turns ahead is as good as one (39.3 / 26.4 against 38.8 / 25.9 on the same footing; set
+against each other directly on the laptop, 480 games a line-up, the lone seat with none 32.1
+and the lone seat with one 31.0: level) and no quicker. The horizon stays 1. What the 16
+rollouts still buy at no turns ahead (4 are 4.8 lower) is the drawing of what cannot be seen
+and of the battles the turn starts, not play: so the judge is now nearly the whole of the
+lookahead, and the way on is a better judge (E040, E053) and better turns to put to it (E052).
