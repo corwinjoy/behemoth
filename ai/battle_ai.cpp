@@ -488,25 +488,6 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 
         const auto judged = [&](const BattleState& t) {
             double v = evaluate(t, me, style) - stranded(t, me, stakes_);
-            if (style.standoff)
-                for (int i = 0; i < t.unit_count; ++i) {
-                    const Unit& u = t.units[i];
-                    if (u.side != me || !fighting(u) || u.hex < 0) continue;
-                    bool reached = false, reaches = false;
-                    for (int e = 0; e < t.unit_count; ++e) {
-                        const Unit& foe = t.units[e];
-                        if (foe.side == me || !fighting(foe)) continue;
-                        // ponytail: range for reach, as threat() has it; an enemy still to come on is counted from its entry hexes.
-                        int range = 99;
-                        if (foe.hex >= 0) range = hex_range(foe.hex, u.hex);
-                        else
-                            for (int h : kEntryHexes[static_cast<std::size_t>(t.entry_side(foe.side))])
-                                if (h >= 0) range = std::min(range, hex_range(h, u.hex) + 1);
-                        reached |= range - 2 <= info(foe.type).skill;
-                        reaches |= foe.hex >= 0 && range - 2 <= info(u.type).skill;
-                    }
-                    v += (reached ? -2.0 : reaches ? 0.5 : 0) * worth(t, u, stakes_);
-                }
             if (style.focus >= 0 && fighting(t.units[style.focus]))
                 for (int i = 0; i < t.unit_count; ++i)
                     if (t.units[i].side == me && fighting(t.units[i]) && t.units[i].hex >= 0 &&
@@ -628,16 +609,10 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     // wait for: +1.8% wins +- 0.4 and +2.5 +- 0.5 of outcome over ten such battles, 1500 each
     // way (+10% in a Swamp of Ogres and Trolls with an Angel against them); level on the suite
     // of large battles (+0.2 +- 0.2); the defender's maneuvers take up to 2.4 times as long.
-    // Standing off (E047): out of their reach, within mine.
-    // E054: weighed in every battle it is behind (-1.0% +- 0.2); 2 (E055) weighs it only where no enemy strikes at range.
-    bool ranged = false;
-    for (int i = 0; i < start.unit_count; ++i)
-        ranged |= start.units[i].side != me && fighting(start.units[i]) && info(start.units[i].type).rangestrikes;
-    if (config_.standoff > (ranged ? 1 : 0)) one_ply_plans(start, Style{1, 1, true}, 2, plans);
     // Ganging up (E047): the greedy placements bring creatures to whatever each likes best; these bring them to one enemy.
     if (config_.focus > 0)
         for (int i = 0; i < start.unit_count; ++i)
-            if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, false, i}, 1, plans);
+            if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, i}, 1, plans);
     const std::size_t free_plans = plans.size();
     if (config_.positions && me == Side::Defender) {
         BattleState t = start;

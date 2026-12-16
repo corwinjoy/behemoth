@@ -245,3 +245,12 @@ What it shows: the trial as queued repeated E054's setting on a build with `rank
 is level in both line-ups (+0.3; the lone plain seat -0.7). In battles, offering the placement
 only where no enemy strikes at range is behind by as much as offering it always (-1.0 and
 -0.7% wins, four to five standard errors).
+
+## Verdict on E055 (16 December, laptop)
+
+The laptop wrote the condition the wrong way round, as the machine found; its extra run of the
+intended setting settles it all the same. Offered only where no enemy strikes at range, the
+stand-off placement is as far behind as offered everywhere (-1.0% of battles +- 0.2), so the
+loss is in just the battles it was meant for. `standoff` is removed. What was built is a
+placement by distance; the user's idea is also a matter of timing (hold a round, then come on
+together), which a one-turn placement does not express.
