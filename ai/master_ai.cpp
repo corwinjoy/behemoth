@@ -1054,7 +1054,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         for (const auto& o : others) pick.push_back(o.second);
         std::vector<GameState> afters(pick.size(), s);
         for (std::size_t i = 0; i < pick.size(); ++i) apply(afters[i], *pick[i]);
-        return *pick[idx(best_position(afters, s.mover))];
+        return *pick[best_position(afters, s.mover)];
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
         std::vector<GameState> afters(2, s);  // split, or done splitting
