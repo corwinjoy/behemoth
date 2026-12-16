@@ -639,6 +639,26 @@ tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth tests/positions
 python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046-bench.log
 ```
 
+### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
+
+The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the
+battle player cannot match): beside the greedy placements, one more for each enemy creature on
+the field, built to bring as many as can be to strike that one (`BattleAiConfig::focus`, off;
+`battle_lab --x-focus W`). Laptop, 600 battles each way: +1.1% wins +- 0.5 at W = 0.3 and at 1.
+Pull and **rebuild**. First the battles, 6,000 each way a run; then whole games with the battle
+player the games use (`battle_focus` is the same setting for the `+x` seat's battles). Say the
+seconds of each. Write-up: append to `docs/experiments/E047-battle-ideas.md`; logs
+`results/E050-*.log`; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+for w in 0.1 0.3 1 3; do echo "== focus $w"; $B --x-focus $w; done
+$B --x-focus 0.3 --x-candidates 24
+build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --samples 4 --x-focus 0.3    # the games' budget
+tools/trial.sh E050-focus-03 "battle_focus=0.3" 6000 ai+r+h
+tools/trial.sh E050-focus-1 "battle_focus=1" 6000 ai+r+h
+```
+
 ### E049 — the rollout policy scores a phase's moves once (whichever machine is free first, before E048; branch `selfplay`)
 
 A profile of a game (laptop): the one-turn planner inside the rollouts is 46% of the time, and

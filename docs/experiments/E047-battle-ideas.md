@@ -69,3 +69,20 @@ That battle 200 times in `battle_lab`, deep attacker, value the attacker loses: 
 100 times with 4 playouts: 57.8, and with playouts by planning players (`--x-nested 1`, `2`)
 55.0 and 58.4. Nothing tried finds what the person did - or the person had the dice: it is one
 battle.
+
+## Ganging up (laptop, 16 December)
+
+What the person did in 134 was to bring two creatures to each forward enemy. The greedy
+placements send each creature where it likes best; `focus` (off) adds one placement for each
+enemy creature on the field, built so that as many as can be strike that one (each that can
+counts W times the target's worth while the placement is built; the playouts then judge it
+like any other). 600 battles each way against the deep player as it is:
+
+| W | Edge in wins, % | s.e. | Edge in outcome score | s.e. |
+|---|---|---|---|---|
+| 0.3 | +1.1 | 0.5 | +9.8 | 5.0 |
+| 1 | +1.1 | 0.6 | +9.0 | 5.7 |
+
+Two standard errors on both measures, for about a fifth more time. On the 134 battle itself
+the defender does no better with it (the attacker loses 58.3 with W = 0.3, 59.4 without, 200
+battles each). The big machine measures it properly and in whole games (E050).
