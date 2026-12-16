@@ -39,3 +39,20 @@ old seat 4.8 below the mean of the new.
 What it shows: with the fitted judge, the seat without the two hand terms is behind (2.3 under
 even, over three standard errors), `horizon=2` is level in both line-ups, and `horizon=5` is
 behind (2.4 under even, over three standard errors).
+
+## Verdict on the first machine's part (16 December, laptop)
+
+**The fitted judge is real.** On games it never saw, `B-g12.net` is ahead with every number of
+players: three, 35.1 against 30.9 (ten standard errors apart); two, 51.7 against 46.0; four,
+28.5 for the lone new seat and 20.7 for the lone old one, where even is about 24.3. That is
+the largest single gain of the project, and it holds outside three-player games, which the
+hand terms' gain barely did (E025: four players within a standard error or two).
+
+It becomes the built-in judge once the second machine's part is in: that part measures new
+networks "against the built-in judge", so the built-in one stays as it is until then.
+
+**The hand terms stay.** Without `ground` and `mobility` the seat is 2.3 under even with this
+judge too: the judge's new inputs have not made them redundant.
+
+**The horizon stays at 3.** Five is behind as before (E015). Two is level in both line-ups, at
+about two thirds of the time: worth remembering for the GUI's speed, not a gain.
