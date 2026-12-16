@@ -247,10 +247,13 @@ Write-up `docs/experiments/E029-muster-judge.md`; no verdict.
 
 ### E030 — the split choice with two and four players; a judge fitted to more (branch `selfplay`)
 
-E027 to E029 have run and are read. Pull, but **do not rebuild for this block if the build is
-1945872 or later and before the laptop's "new default" commit**: the commands below name every
-setting themselves, and run the same on either side of that commit only as long as `N` is
-given. Write-up `docs/experiments/E030-split-and-data.md`, logs `results/E030-*.log`; no verdict.
+E027 to E029 have run and are read. **Build once at the start and do not rebuild until the
+block is done**: the laptop is about to make `split_judge=1` and B-g12 the default on this
+branch, and with that build the plain seats below would no longer be the plain player. If the
+log's first line shows the pull already has that commit ("New default: ..."), build
+`d4792b5` instead (`git checkout d4792b5 -- ai engine tools && cmake --build --preset release
+&& git checkout HEAD -- ai engine tools`) and say so in the write-up.
+Write-up `docs/experiments/E030-split-and-data.md`, logs `results/E030-*.log`; no verdict.
 
 ```
 G=build/release/game_sim
