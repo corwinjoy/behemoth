@@ -110,3 +110,17 @@ two standard errors; two inner playouts are no further ahead than one.
 Playouts played by planning players win 0.8 to 2.0% more battles, at many times the cost. That
 is about the most a learned battle evaluation could bring, and it is too little to build one
 for: `nested` is removed. Of the three ideas only ganging up (E050) is left.
+
+## Most valuable creature first (laptop, 16 December)
+
+The greedy placements are built in several creature orders: fastest first, most valuable
+first, then random ones. Tried: most valuable first and then random orders (the fastest-first
+order dropped), and most valuable first alone. 600 battles each way against the player as it is:
+
+| Player | Value first, then random | Value first alone |
+|---|---|---|
+| deep | -0.2% +- 0.8 | -3.0% +- 0.9 |
+| one-ply | +1.2% +- 0.8 | -1.1% +- 0.8 |
+
+The value order is already one of the orders tried, and on its own it is worse: it is having
+several orders that counts, not which is first. Not kept.
