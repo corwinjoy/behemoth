@@ -20,3 +20,10 @@ at 12,000 games and +- 0.53 at 8,000.
 What it shows: the `+x` seats have the larger share in all three line-ups; with two players the
 difference is 9.8, and with four the lone new seat is 5.1 above the mean of the plain seats
 (23.0) and the lone old seat 4.2 below the mean of the new (25.4).
+
+## Verdict on the first machine's part (16 December, laptop)
+
+**The split choice is ahead at every player count**: 9.8 with two players, and with four the
+lone seat with it 28.1 against 21.2 for the lone seat without. With E029's three-player result
+(37.1 against 28.0) that settles it; it is in the default (b038306). The second machine's part
+did not run; it is queued again as E032, with the commands for the new build.

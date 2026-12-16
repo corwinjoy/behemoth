@@ -311,6 +311,42 @@ python3 tools/bench.py 16 -- tests/positions/*/*.behemoth | tail -1             
 
 Write-up `docs/experiments/E031-new-default.md`; no verdict.
 
+### E032 — what to run now (branch `selfplay`; 16 December)
+
+E030's first part and E031 have run and are read (the new default stands). Pull and **rebuild**
+first. The built-in judge is now B-g12 and `split_judge=1` is on, so plain seats are the new
+default and no `--net-base` is needed. Write-up `docs/experiments/E032-next.md`, logs
+`results/E032-*.log`; no verdict.
+
+**First machine: settings tried again under the new judge.** 6,000 games a line-up each.
+
+```
+tools/trial.sh E032-split-wide "split_judge=2" 6000 ai+r+h     # the lookahead also shown three other splits (three off a seven, a six splitting)
+tools/trial.sh E032-hunt "hunt=0.5" 6000 ai+r+h
+tools/trial.sh E032-doubt-half "doubt=0.5" 6000 ai+r+h
+tools/trial.sh E032-doubt-2 "doubt=2" 6000 ai+r+h
+```
+
+**Second machine (the one with the GPU): E030's second part, which did not run, on this build.**
+
+```
+G=build/release/game_sim
+P=docs/experiments/results/E027-nets/pooled.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $P --games 12000 --seed 42          # -> results/E032-pooled-v-g12.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $P --games 12000 --seed 42        # -> the same log
+D=train/data/loop/E032
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 40000 --seed 43 --record-net $D/n-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 120000 --seed 43 --record-net $D/n-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 40000 --seed 43 --record-net $D/n-4p
+train/.venv/bin/python train/standing_net.py $D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p \
+    $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//') --no-inc --extras --lam 0.7 --save $D/all.net
+# if that does not fit in memory, leave out loop B's oldest generations and say which
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/all.net --games 12000 --seed 44      # -> results/E032-all-v-g12.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/all.net --games 12000 --seed 44    # -> the same log
+cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

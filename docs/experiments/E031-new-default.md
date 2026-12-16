@@ -24,3 +24,13 @@ The benchmark with the new default (`python3 tools/bench.py 16 -- tests/position
 What it shows: the old player has the smaller share in all five line-ups; the lone new seat
 less the lone old seat is 39.0 - 27.2 = +11.8 with three players and 32.1 - 19.3 = +12.8 with
 four, and with two the new default is 11.1 ahead.
+
+## Verdict (16 December, laptop)
+
+**The new default stands.** The old player is behind in all five line-ups by many standard
+errors: 11.1 with two players, lone seat against lone seat +11.8 with three and +12.8 with
+four. That is the largest single step so far (E025's was 3.7 with two players). The benchmark
+does not show it (63% against 67% before, 16 and 8 samples): the labelled positions are about
+single moves the old lookahead already found or missed, and neither the judge nor the split
+choice changes many of them. The benchmark stays a check for regressions, not a measure of
+strength.
