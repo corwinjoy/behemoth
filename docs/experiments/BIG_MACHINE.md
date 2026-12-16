@@ -538,6 +538,19 @@ tools/trial.sh E041-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
 tools/trial.sh E041-race-off "race=0" 6000 ai+r+h
 ```
 
+### E045 — the judge asked straight after the move (first machine, right after E041; branch `selfplay`)
+
+E041 shortens the lookahead's horizon to 2 and 1. The end of that line is 0: the turn in hand
+is finished (its battles and musters) and the judge asked at once, nobody else moving. If that
+is level, a move needs no rollouts at all unless it fights, and every turn that can be made
+could be put to the judge. Same build as E041. Append to `E041-lookahead-shape.md`; logs
+`results/E045-*.log`; say the seconds a part.
+
+```
+tools/trial.sh E045-horizon-0 "horizon=0" 6000 ai+r+h
+tools/trial.sh E045-horizon-0-r4 "horizon=0,rollouts=4" 6000 ai+r+h
+```
+
 ### E042 — a finished imagined battle valued by the judge (first machine, after E041; branch `selfplay`)
 
 E038 is read: the battle player's budget is not what limits it. What its playouts are judged
