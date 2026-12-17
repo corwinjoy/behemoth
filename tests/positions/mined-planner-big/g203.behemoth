@@ -1,7 +1,7 @@
 # mined (E012): Red wins 69.4% after the shallow turn, 84.8% after the deep one (1000 games each)
 # shallow: Red 36 (Gorgon Gorgon Ranger Titan Warlock): Move to 1000; Red 135 (Angel Angel Behemoth Cyclops Gorgon): Move to 129; Red 36 (Ranger Ranger): Move to 5000; Red 13 (Lion Lion Ranger Ranger Ranger Ranger): Move to 21; Red 25 (Centaur Centaur Centaur): Move to 119; Red 27 (Lion Lion Ranger Ranger Ranger Ranger): Move to 34, attacking from the right; Red: Done moving
 # deep: Red 36 (Gorgon Gorgon Ranger Titan Warlock): Move to 5000; Red 141 (Minotaur Minotaur Ogre Ogre Ogre Troll): Move to 3; Red 13 (Lion Lion Ranger Ranger Ranger Ranger): Move to 19; Red 29 (Ranger Ranger Ranger): Move to 34, attacking from the right; Red 36 (Ranger Ranger): Move to 1000; Red 135 (Angel Angel Behemoth Cyclops Gorgon): Move to 129; Red 25 (Centaur Centaur Centaur): Move to 119; Red 27 (Lion Lion Ranger Ranger Ranger Ranger): Move to 126, attacking from the right; Red: Done moving
-# label: Red wins 84.5% after the deep turn, 69.7% after the other (1000 games, ai+r); Red 27 (Lion Lion Ranger Ranger Ranger Ranger) moved as in the better turn gives 81.6 alone
+# label: Red wins 80.8% after the deep turn, 66.5% after the other (1000 games, ai+r); Red 27 (Lion Lion Ranger Ranger Ranger Ranger) moved as in the better turn gives 77.4 alone
 # want: Red 27 \(Lion Lion Ranger Ranger Ranger Ranger\): Move to 126(,|$)
 behemoth 1
 game turn=39 stage=Move mover=Red roll=6

@@ -1,7 +1,7 @@
 # mined (E012): Green wins 43.7% after the shallow turn, 60.8% after the deep one (1000 games each)
 # shallow: Green 11 (Centaur Centaur Centaur Lion): Move to 109, attacking from the right; Green 128 (Angel Cyclops Cyclops Gorgon Ranger Ranger): Move to 123; Green 134 (Ogre Ogre Troll Troll): Move to 37; Green: Done moving
 # deep: Green 19 (Cyclops Cyclops Griffon Lion Titan Warlock): Move to 119, attacking from the right; Green 134 (Ogre Ogre Troll Troll): Move to 129; Green 11 (Centaur Centaur Centaur Lion): Move to 109, attacking from the right; Green 128 (Angel Cyclops Cyclops Gorgon Ranger Ranger): Move to 123; Green: Done moving
-# label: Green wins 59.9% after the deep turn, 46.8% after the other (1000 games, ai+r); Green 19 (Cyclops Cyclops Griffon Lion Titan Warlock) moved as in the better turn gives 59.7 alone
+# label: Green wins 69.4% after the deep turn, 48.7% after the other (1000 games, ai+r); Green 19 (Cyclops Cyclops Griffon Lion Titan Warlock) moved as in the better turn gives 68.6 alone
 # want: Green 19 \(Cyclops Cyclops Griffon Lion Titan Warlock\): Move to 119(,|$)
 behemoth 1
 game turn=33 stage=Move mover=Green roll=5

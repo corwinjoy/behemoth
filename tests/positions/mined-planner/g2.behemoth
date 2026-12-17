@@ -1,7 +1,8 @@
-# want: Green 118 \(Angel Griffon Titan\): Move to 113$
 # mined (E012): Green wins 47.3% after the shallow turn, 55.7% after the deep one (300 games each)
 # shallow: Green 103 (Angel Angel Behemoth Cyclops Troll Troll): Move to 8; Green 38 (Centaur Centaur Cyclops Lion Lion): Move to 1; Green 5 (Cyclops Cyclops): Move to 102; Green 40 (Cyclops Gargoyle Gargoyle): Move to 137; Green: Done moving
 # deep: Green 103 (Angel Angel Behemoth Cyclops Troll Troll): Move to 8; Green 38 (Centaur Centaur Cyclops Lion Lion): Move to 133; Green 118 (Angel Griffon Titan): Move to 113; Green 5 (Cyclops Cyclops): Move to 102; Green 40 (Cyclops Gargoyle Gargoyle): Move to 137; Green: Done moving
+# label: Green wins 53.7% after the deep turn, 43.1% after the other (1000 games, ai+r); Green 118 (Angel Griffon Titan) moved as in the better turn gives 52.8 alone
+# want: Green 118 \(Angel Griffon Titan\): Move to 113(,|$)
 behemoth 1
 game turn=33 stage=Move mover=Green roll=5
 player Red tower=600 score=27 turns=11 mulligan_used

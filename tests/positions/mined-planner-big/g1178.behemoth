@@ -1,7 +1,7 @@
 # mined (E012): Green wins 36.9% after the shallow turn, 18.9% after the deep one (1000 games each)
 # shallow: Green 140 (Angel Ranger Ranger Titan Warlock): Move to 135; Green 27 (Ranger Ranger Troll Troll): Move to 34; Green 126 (Cyclops Ranger Ranger Ranger Ranger): Move to 121; Green 115 (Centaur Centaur Centaur Lion Lion): Move to 19, attacking from the left; Green 109 (Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 104; Green 122 (Cyclops Cyclops): Move to 23; Green: Done moving
 # deep: Green 140 (Cyclops Cyclops): Move to 135; Green 115 (Centaur Centaur Centaur Lion Lion): Move to 110; Green 118 (Griffon Lion Lion Lion Ranger): Move to 113; Green 27 (Ranger Ranger Troll Troll): Move to 34; Green 122 (Cyclops Cyclops): Move to 117; Green 126 (Cyclops Ranger Ranger Ranger Ranger): Move to 121; Green 109 (Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 104; Green: Done moving
-# label: Green wins 49.6% after the shallow turn, 19.6% after the other (1000 games, ai+r); none: no one legion carries the gap (19.6 to 49.6; alone: 20.9 Green 115 (Centaur Centaur Centaur Lion Lion), 22.9 Green 118 (Griffon Lion Lion Lion Ranger), 20.5 Green 122 (Cyclops Cyclops))
+# label: Green wins 47.0% after the shallow turn, 21.1% after the other (1000 games, ai+r); none: no one legion carries the gap (21.1 to 47.0; alone: 18.6 Green 115 (Centaur Centaur Centaur Lion Lion), 18.8 Green 118 (Griffon Lion Lion Lion Ranger), 20.9 Green 122 (Cyclops Cyclops))
 behemoth 1
 game turn=39 stage=Move mover=Green roll=5
 player Red tower=500 score=84 turns=13

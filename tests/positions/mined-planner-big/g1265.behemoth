@@ -1,7 +1,8 @@
 # mined (E012): Green wins 36.2% after the shallow turn, 27.8% after the deep one (1000 games each)
 # shallow: Green 7 (Cyclops Cyclops): Move to 10; Green 137 (Cyclops Gargoyle Gargoyle): Move to 134; Green 140 (Gorgon Titan Warlock Warlock Warlock): Move to 137; Green: Done moving
 # deep: Green 7 (Cyclops Cyclops): Move to 10; Green 137 (Cyclops Gargoyle Gargoyle): Move to 134; Green: Done moving
-# label: Green wins 33.5% after the shallow turn, 29.3% after the other (1000 games, ai+r); none: the two turns are level now (29.3, 33.5)
+# label: Green wins 35.5% after the shallow turn, 29.9% after the other (1000 games, ai+r); Green 140 (Gorgon Titan Warlock Warlock Warlock) moved as in the better turn gives 35.3 alone
+# want: Green 140 \(Gorgon Titan Warlock Warlock Warlock\): Move to 137(,|$)
 behemoth 1
 game turn=36 stage=Move mover=Green roll=3
 player Red tower=600 score=21 turns=10 markers=0 dead

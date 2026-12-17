@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 61.7% after the shallow turn, 49.3% after the deep one (1000 games each)
 # shallow: Blue 300 (Gorgon Guardian Titan Warlock Warlock Warlock): Move to 15, attacking from the right; Blue 13 (Ranger Troll Troll): Move to 20; Blue 104 (Cyclops Cyclops Cyclops Gorgon): Move to 141; Blue 400 (Ranger Ranger): Move to 118, attacking from the right; Blue 17 (Cyclops Cyclops Gargoyle Gargoyle): Move to 22; Blue: Done moving
 # deep: Blue 300 (Gorgon Guardian Titan Warlock Warlock Warlock): Move to 15, attacking from the right; Blue 13 (Ranger Troll Troll): Move to 20; Blue: Done moving
-# label: Blue wins 47.5% after the shallow turn, 45.7% after the other (1000 games, ai+r); none: the two turns are level now (45.7, 47.5)
+# label: Blue wins 44.3% after the shallow turn, 42.9% after the other (1000 games, ai+r); none: the two turns are level now (42.9, 44.3)
 behemoth 1
 game turn=41 stage=Move mover=Blue roll=5
 player Red tower=600 score=48 turns=14 mulligan_used

@@ -1,6 +1,7 @@
 # mined (E012): Red wins 24.7% after the shallow turn, 34.3% after the deep one (300 games each)
 # shallow: Red 104 (Minotaur Ranger Ranger Ranger Ranger): Move to 101, attacking from the left; Red 120 (Cyclops Cyclops Ogre Ogre Troll Troll): Move to 23; Red: Done moving
 # deep: Red 104 (Minotaur Ranger Ranger Ranger Ranger): Move to 101, attacking from the left; Red: Done moving
+# label: Red wins 23.5% after the shallow turn, 23.3% after the other (1000 games, ai+r); none: the two turns are level now (23.3, 23.5)
 behemoth 1
 game turn=37 stage=Move mover=Red roll=5
 player Red tower=500 score=117 turns=12 mulligan_used

@@ -1,7 +1,7 @@
 # mined (E012): Red wins 14.4% after the shallow turn, 43.9% after the deep one (1000 games each)
 # shallow: Red 600 (Centaur Guardian Guardian Titan Warlock): Move to 35; Red 124 (Ranger Ranger Ranger Ranger Warbear Warbear): Move to 122; Red 102 (Cyclops Cyclops): Move to 142; Red 129 (Ogre Ogre Troll): Move to 27; Red 132 (Centaur Centaur): Move to 130; Red: Done moving
 # deep: Red 102 (Angel Gorgon Ranger Ranger Ranger): Move to 142; Red: Done moving
-# label: Red wins 42.8% after the deep turn, 12.5% after the other (400 games, ai+r); Red 600 (Centaur Guardian Guardian Titan Warlock) left where it is gives 52.5 alone
+# label: Red wins 44.8% after the deep turn, 10.9% after the other (1000 games, ai+r); Red 600 (Centaur Guardian Guardian Titan Warlock) left where it is gives 41.1 alone
 # avoid: Red 600 \(Centaur Guardian Guardian Titan Warlock\): Move to 
 behemoth 1
 game turn=34 stage=Move mover=Red roll=2

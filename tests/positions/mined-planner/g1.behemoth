@@ -1,6 +1,7 @@
 # mined (E012): Blue wins 65.0% after the shallow turn, 73.3% after the deep one (300 games each)
 # shallow: Blue 102 (Gorgon Ranger Titan Warlock Warlock): Move to 141; Blue 138 (Ogre Ogre Troll): Move to 41; Blue 133 (Angel Gargoyle Ranger Ranger Ranger): Move to 130; Blue: Done moving
 # deep: Blue 15 (Ranger Ranger Troll Troll): Move to 18; Blue 102 (Gorgon Ranger Titan Warlock Warlock): Move to 141; Blue 139 (Cyclops Cyclops): Move to 136; Blue 12 (Cyclops): Move to 111; Blue 140 (Lion Lion Ranger Ranger): Move to 137; Blue 138 (Ogre Ogre Troll): Move to 41; Blue 133 (Angel Gargoyle Ranger Ranger Ranger): Move to 130; Blue: Done moving
+# label: Blue wins 79.4% after the deep turn, 77.3% after the other (1000 games, ai+r); none: the two turns are level now (77.3, 79.4)
 behemoth 1
 game turn=32 stage=Move mover=Blue roll=3
 player Red tower=400 score=24 turns=11

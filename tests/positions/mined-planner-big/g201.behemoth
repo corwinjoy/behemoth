@@ -1,7 +1,8 @@
 # mined (E012): Green wins 50.2% after the shallow turn, 69.0% after the deep one (1000 games each)
 # shallow: Green 13 (Angel Guardian Ranger Ranger Ranger Ranger): Move to 115, attacking from below; Green 34 (Ranger Ranger Ranger Ranger Ranger): Move to 135, attacking from the right; Green 141 (Cyclops Cyclops Guardian Ranger Titan): Move to 3; Green 126 (Cyclops Gorgon Ranger Ranger Ranger Troll): Move to 120; Green: Done moving
 # deep: Green 34 (Ranger Ranger Ranger Ranger Ranger): Move to 39, attacking from the left; Green 141 (Cyclops Cyclops Guardian Ranger Titan): Move to 135, attacking from the right; Green 2000 (Ranger Troll Troll Warbear): Move to 11, attacking from the left; Green 13 (Angel Guardian Ranger Ranger Ranger Ranger): Move to 115, attacking from below; Green 141 (Ranger Ranger): Move to 3; Green 126 (Cyclops Gorgon Ranger Ranger Ranger Troll): Move to 120; Green 105 (Ranger Ranger Ranger): Move to 141; Green: Done moving
-# label: Green wins 63.5% after the deep turn, 58.4% after the other (1000 games, ai+r); none: the two turns are level now (58.4, 63.5)
+# label: Green wins 63.5% after the deep turn, 51.1% after the other (1000 games, ai+r); Green 34 (Ranger Ranger Ranger Ranger Ranger) moved as in the better turn gives 57.7 alone
+# want: Green 34 \(Ranger Ranger Ranger Ranger Ranger\): Move to 39(,|$)
 behemoth 1
 game turn=37 stage=Move mover=Green roll=6
 player Red tower=600 score=266 turns=16 markers=17

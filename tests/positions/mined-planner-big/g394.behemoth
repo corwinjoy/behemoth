@@ -1,7 +1,7 @@
 # mined (E012): Green wins 17.8% after the shallow turn, 31.8% after the deep one (1000 games each)
 # shallow: Green 106 (Gargoyle Gargoyle Gargoyle): Move to 102, attacking from the right; Green 300 (Guardian Ranger Ranger Ranger): Move to 20, attacking from the right; Green 113 (Cyclops Gorgon Gorgon Ranger Ranger Titan): Move to 109; Green 400 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle): Move to 119; Green: Done moving
 # deep: Green 300 (Guardian Ranger Ranger Ranger): Move to 20, attacking from the right; Green 12 (Cyclops Cyclops Cyclops Gorgon): Move to 110; Green: Done moving
-# label: Green wins 38.0% after the deep turn, 18.5% after the other (1000 games, ai+r); Green 106 (Gargoyle Gargoyle Gargoyle) left where it is gives 38.1 alone
+# label: Green wins 38.4% after the deep turn, 21.0% after the other (1000 games, ai+r); Green 106 (Gargoyle Gargoyle Gargoyle) left where it is gives 36.1 alone
 # avoid: Green 106 \(Gargoyle Gargoyle Gargoyle\): Move to 
 behemoth 1
 game turn=35 stage=Move mover=Green roll=4
