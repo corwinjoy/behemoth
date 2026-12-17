@@ -744,6 +744,28 @@ tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
 (E050 is read and ganging up is now the default, at W = 1, for both players above: so this
 measures standing off on top of it. **Pull and rebuild first.**)
 
+### E058 — the Angel by the judge, sets in battle, the hunt again (second machine after E046, or whichever is free first; branch `selfplay`)
+
+Three ideas from the user's play reports, each tried once as a rule and dropped (E003, E014),
+now put to the judge or tried again under it. Pull and **rebuild**. Write-up
+`docs/experiments/E058-angel-sets-hunt.md`, logs `results/E058-*.log`; no verdict.
+
+- `summon_judge=1`: an Angel is summoned only if the judge likes the game better with it moved,
+  and from the legion the judge likes best to take it from (in place of `titan_keeps`).
+- `stake_sets=1`: in battle a creature is worth no less than its share of what all of its kind
+  in the legion are worth together - two Warbears are a Giant waiting.
+- `hunt`, `prospect`: the planner's credit for standing where the next roll may carry a legion
+  onto an enemy Titan, or (prospect) onto a short legion with a strong muster ahead of it.
+
+```
+tools/trial.sh E058-summon "summon_judge=1" 6000 ai+r+h
+tools/trial.sh E058-sets "stake_sets=1" 6000 ai+r+h
+tools/trial.sh E058-both "summon_judge=1,stake_sets=1" 6000 ai+r+h
+tools/trial.sh E058-hunt "hunt=0.5" 6000 ai+r+h
+tools/trial.sh E058-prospect "prospect=0.5" 6000 ai+r+h
+tools/trial.sh E058-hunt-prospect "hunt=0.5,prospect=0.5" 6000 ai+r+h
+```
+
 ### E057 — generation three (first machine, now; branch `selfplay`)
 
 E053 is read and `gen2.net` is the built-in judge. The same turn again: games by the player
