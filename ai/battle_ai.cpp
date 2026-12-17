@@ -1,7 +1,6 @@
 #include "ai/battle_ai.h"
 #include "ai/formations.h"
 
-#include <bit>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -96,19 +95,7 @@ double strike_gain(const BattleState& s, int ui, int ti, double absorbed, double
     const double kill = at_least(dice, p, static_cast<int>(left + 0.999));
     const double wound = std::min(dice * p, left) / t.power * (1 - W().healthy) * worth(s, t, k);
     const double keeps = t.side == Side::Attacker ? 1 - clock : 1;
-    // deny: killing the creature that makes up the number for the defender's muster in round 4 is also worth
-    // (this share of) the creature that then never comes. Without it no strike is aimed at the set.
-    // ponytail: copies the state to ask the engine; count the living here if playouts slow measurably.
-    double denied = 0;
-    if (W().deny > 0 && t.side == Side::Defender && s.round < 4 && s.reinforcements) {
-        BattleState without = s;
-        without.units[ti].alive = false;
-        for (std::uint32_t lost = reinforcements_now(s) & ~reinforcements_now(without); lost; lost &= lost - 1) {
-            const CreatureInfo& c = info(static_cast<Creature>(std::countr_zero(lost)));
-            denied = std::max<double>(denied, c.power * c.skill);
-        }
-    }
-    return kill * (worth(s, t, k) * health(t) * keeps + W().kill_points * t.value() + W().deny * denied) + (1 - kill) * wound * keeps;
+    return kill * (worth(s, t, k) * health(t) * keeps + W().kill_points * t.value()) + (1 - kill) * wound * keeps;
 }
 
 // What the coming strike phase is expected to be worth to `me`: every unit

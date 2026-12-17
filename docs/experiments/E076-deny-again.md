@@ -32,3 +32,11 @@ alone the weight is behind at every strength tried, 0.25, 0.5 and 1, by about th
 errors each and by about the same amount.
 
 Logs: `results/E076-deny-05.log`, `E076-deny-025.log`, `E076-battles.log`.
+
+## Verdict (17 December, laptop)
+
+`deny` is removed. At 0.5 it is level over 12,000 games (0.0 +- 0.61, after +1.6), and in battles
+alone it is behind at every strength by the same -1.1 to -1.4%. The +2.2 at 0.25 is one run of
+6,000, the kind E075's +1.6 was. The lab battle that suggested it (E075: 65% to 74%, 100 fights)
+was one battle. The muster stays scored as it is: through the playouts, which do deny it about
+half the time where a one-move attacker almost never does.

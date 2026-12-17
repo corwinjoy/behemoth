@@ -46,7 +46,6 @@ struct BattleWeights {
     double titan_danger = 600;
     double titan_exposure = 3000;
     double depth = 0.25;
-    double deny = 0;  // on trial (E075): a kill that leaves the defender unable to muster in round 4 is also worth this share of the creature denied
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
 };
 
