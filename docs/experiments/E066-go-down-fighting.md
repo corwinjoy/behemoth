@@ -31,3 +31,10 @@ fought. Wounds heal after a battle, so the credit is small by design.
 further. Rangers cannot stand off a Cyclops on open ground: their range is four hexes counting both
 ends, exactly what a Cyclops covers to reach them; against two Rangers the lone Cyclops does close
 and strike (0 of 10 never struck), and loses.
+
+## Laptop check (17 December)
+
+Against the standard battle AI on the sampled suite, 600 battles each way round: `wounds=0.3`
+-0.8% of battles (s.e. 0.7), outcome +4.7 (s.e. 6.8); `wounds=0.1` -0.8% (0.7), +2.8 (6.7). Level
+in battles without stakes, as expected of a change that mostly acts when the battle is lost; the
+games (E066 on the big machines) are where stakes are in play.
