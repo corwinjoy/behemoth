@@ -18,3 +18,10 @@ seat's, ± 0.61.
 Level, as the refit of 14 December was (E037: 32.4 / 32.7).
 
 Log: `results/E065-battle-model.log`.
+
+## Verdict (17 December, laptop)
+
+Level (32.2 / 31.9), as the 14 December refit was. A battle model that predicts battles 0.045
+log-loss better is worth nothing measurable in the rollouts, twice over, so the built-in model
+stays and the rollouts' battle model is not where strength is to be found. The refit stays as what
+`battle_model=1` selects.
