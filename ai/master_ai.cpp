@@ -1062,6 +1062,20 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             for (int t = 0; t < kTerrainCount; ++t)
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
+        // split_sets: a set that has yet to muster what it is for (three Lions and no Griffon) is not broken up;
+        // one that has (two Centaurs beside their Lions) is what to send away. From a person's splits, 16 December.
+        if (config_.split_sets > 0)
+            for (int k = 0; k < (a.part[0] == a.part[1] ? 1 : 2); ++k) {
+                const C c = a.part[idx(k)];
+                bool breaks = false, spent = false;
+                for (const MusterTree& tree : kMusterTrees)
+                    for (int i = 1; i < tree.size; ++i) {
+                        if (tree.step[i - 1].creature != c || l.count(c) < tree.step[i].needed) continue;
+                        if (l.count(tree.step[i].creature) > 0) spent = true;
+                        else if (rest.count(c) < tree.step[i].needed) breaks = true;
+                    }
+                score += breaks ? -config_.split_sets : spent ? config_.split_sets : 0;
+            }
         if (score > best_score) best_score = score, best = &a;
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {

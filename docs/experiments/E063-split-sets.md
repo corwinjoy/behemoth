@@ -1,0 +1,36 @@
+# E063 — the split rule and sets of three
+
+**Question.** A person's splits in the game of 16 December (`saves/turn 57 ...`, Green) against
+what the AI would split at the same points. Where do they differ, and is there a rule in it?
+
+**What was compared.** The first split choice of each of Green's 20 split phases (laptop, the
+GUI's player, 3 seeds each, all three agreed every time). Only the first choice of a phase was
+asked, so a second legion split in the same phase is not compared.
+
+| move | legion | the person | the AI |
+|---|---|---|---|
+| 92 | Centaur Centaur Gargoyle Lion Lion Lion Titan | Centaur Centaur | Lion Lion |
+| 143 | Gargoyle Gargoyle Lion Lion Lion Ranger Titan | Gargoyle Gargoyle | Lion Lion |
+| 391 | Angel Cyclops Cyclops Gorgon Troll Troll Troll | Troll Troll Troll | Troll Troll |
+| 482 | Griffon Lion Lion Lion Minotaur Ranger Titan | Lion Lion | Lion Lion |
+| 1000 | Angel Griffon Lion Minotaur Ranger Ranger Titan | Lion Ranger | no split |
+| 1214 | Angel Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon | Cyclops Cyclops | no split |
+| 1234 | Griffon Minotaur Ranger Ranger Ranger Titan Warlock | Ranger Ranger | Ranger Ranger |
+| 1259 | Angel Ranger Ranger Ranger Ranger Troll Troll | Troll Troll | Troll Troll |
+| 1344 | Griffon Griffon Minotaur Ranger Ranger Titan Warlock | Ranger Ranger | no split |
+| 1438 | Griffon Lion Lion Lion Minotaur Ranger Ranger | Lion Lion | Lion Lion |
+
+**Reading (the laptop's).**
+- The person never breaks a set that has yet to muster what it is for: three Lions with no
+  Griffon (92, 143), three Trolls (391, sent away whole). The AI breaks it each time.
+- Once the set has mustered (a Griffon beside the Lions at 482 and 1438, a Behemoth beside the
+  Cyclops at 1214), the spent creatures are what the person sends away, as the strategy thread
+  says ("split what has already mustered"). There the AI agrees or does not split.
+- The person splits a full legion nearly every time; the lookahead declined three times.
+- The person sometimes splits three off (144, 391); the rule only ever splits two.
+
+**Setting.** `split_sets=W`: in the split rule, minus W for a pair whose leaving breaks a set that
+has not mustered its next creature, plus W for a pair from a set that has. At the Lions position
+(`tests/positions/play-1216/split-lions.behemoth`) with W=15 the Centaurs go and the Titan's legion
+musters a Griffon next turn. E059's `split_steps`, a broader change to the same end, was behind
+(29.5), so this is not turned on without a trial. Trials: BIG_MACHINE.md, E063.

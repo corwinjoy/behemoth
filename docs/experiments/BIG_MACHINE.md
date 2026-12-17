@@ -924,6 +924,16 @@ muster rule was corrected under it):
 
 Write-up: `docs/experiments/E062-split-holds-sure.md`. No verdict.
 
+### E063 — the split rule and sets of three (whichever machine is free; pull and rebuild)
+
+Background and the comparison with a person's splits: `docs/experiments/E063-split-sets.md`.
+
+    tools/trial.sh E063-sets-8  "split_sets=8"  6000 ai+r+h
+    tools/trial.sh E063-sets-15 "split_sets=15" 6000 ai+r+h
+    tools/trial.sh E063-sets-30 "split_sets=30" 6000 ai+r+h
+
+Append a "## Big run" section to that file. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

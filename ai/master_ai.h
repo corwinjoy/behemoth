@@ -98,6 +98,7 @@ struct MasterAiConfig {
                                // the best recruit each roll would carry the legion to, averaged over the rolls
     double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
     double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
+    double split_sets = 0;  // > 0 (on trial, E063): the split rule's penalty for breaking a set that has not yet mustered what it is for, and its credit for sending away one that has
     int split_holds = 0;    // > 0 (on trial, E062): players without lookahead do not split a full legion that has a weaker enemy within a roll
     double split_sure = 0;  // > 0 (on trial, E062): the lookahead splits only if splitting is ahead of not splitting by this many standard errors
     int stake_sets = 0;        // > 0 (on trial, E058): a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
