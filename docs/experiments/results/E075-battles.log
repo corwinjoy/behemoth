@@ -1,0 +1,4 @@
+# 2026-12-17T21:46:39+00:00  facf904  192 threads  battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=0.5
+1800 battles each way over 300 scenarios, 12 s
+  attacker wins: first player 49.8%, second player 52.5%
+  first player's edge: -1.4% wins (s.e. 0.4), -11.7 outcome score (s.e. 3.3)

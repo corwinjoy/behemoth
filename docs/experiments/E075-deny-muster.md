@@ -26,3 +26,22 @@ the muster to be had, 59 and 52 without: more strikes (it hurries), the same aim
 **Setting.** `BattleWeights::deny` (`--xw deny=`, in games `--x battle_deny=`), off at 0: a kill that
 leaves the defender unable to muster in round 4 is also worth that share of the creature denied.
 One battle, 100 fights a line: suggestive, not shown.
+
+## Big run
+
+Second machine, 17 December, build `facf904`, 192 threads. In games: `tools/trial.sh`, three
+players, `ai+r+h`, 6,000 games a line-up. A share is ± 0.61 (even is about 32.5); the margin is the
+lone new seat's share less the lone old seat's, ± 0.86.
+
+| setting | lone new seat | lone old seat | margin | seconds |
+|---|---|---|---|---|
+| `battle_deny=0.5` | 34.0 | 32.5 | +1.6 | 837 |
+| `battle_deny=1` | 33.5 | 31.4 | +2.0 | 828 |
+
+0.5 is level (1.8 standard errors); 1 is at 2.4. The two are level with each other.
+
+In battles alone (1,800 each way round over 300 scenarios, 12 s), `deny=0.5` is **behind**: -1.4%
+wins ± 0.4, -11.7 outcome score ± 3.3. `deny=1` was not asked for there. The battles alone have no
+stakes; in the games the battle players are told what each creature is worth to the game.
+
+Logs: `results/E075-deny-05.log`, `E075-deny-10.log`, `E075-battles.log`.
