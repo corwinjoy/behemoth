@@ -16,3 +16,11 @@ for the defender's round-4 muster, `16391c2`), 192 threads; `tools/trial.sh`, th
 Behind by 3.5 standard errors; the second line-up was not played.
 
 Log: `results/E059-split-steps.log`.
+
+## Verdict (17 December, laptop)
+
+Behind (29.5 against 32.5 even; the laptop's 1,000 games had it level) and **removed**. Counting
+only new kinds of creature takes away the credit for a half that can keep mustering the creature it
+has, and that credit is evidently worth more than the cases it gets wrong. The position stays in
+`tests/positions/play-1216/split-lions.behemoth`: the rule still splits the Lions there, and a
+narrower fix (a penalty for breaking a set of three that musters something) is the next thing to try.

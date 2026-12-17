@@ -98,10 +98,8 @@ struct MasterAiConfig {
                                // the best recruit each roll would carry the legion to, averaged over the rolls
     double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
     double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
-    int split_steps = 0;    // > 0 (on trial, E059): the split rule counts only musters of a creature the half does not hold yet, so three Lions (a Griffon, a Guardian) are not broken up for the sake of mustering more Lions
     int split_holds = 0;    // > 0 (on trial, E062): players without lookahead do not split a full legion that has a weaker enemy within a roll
     double split_sure = 0;  // > 0 (on trial, E062): the lookahead splits only if splitting is ahead of not splitting by this many standard errors
-    int plain_battle = 0;   // > 0 (on trial, E060): the battle AI is not told what each creature is worth to the game, and fights for the battle alone: 1 when attacking, 2 always
     int stake_sets = 0;        // > 0 (on trial, E058): a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat

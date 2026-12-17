@@ -1061,7 +1061,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (const double w = config_.split_recruits; w > 0)
             for (int t = 0; t < kTerrainCount; ++t)
                 for (const Legion* half : {&rest, &part})
-                    if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0) && (config_.split_steps <= 0 || half->creatures[idx(r)] == 0)) score += w * worth(r, 0);
+                    if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
         if (score > best_score) best_score = score, best = &a;
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
@@ -1197,7 +1197,7 @@ GameAction MasterAi::choose(const GameState& actual) {
     case Stage::Battle: {
         if (s.turn != staked_turn_ || s.legions[s.attacker].land != staked_land_) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
-            battle_.set_stakes(config_.plain_battle > 0 && (config_.plain_battle > 1 || s.legions[s.attacker].owner == to_act(s)) ? Stakes{} : stakes(s));
+            battle_.set_stakes(stakes(s));
         }
         if (config_.titan_keeps <= 0) {
             const Action b = battle_.choose(s.battle);

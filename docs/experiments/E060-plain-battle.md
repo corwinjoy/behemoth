@@ -18,3 +18,10 @@ for the defender's round-4 muster, `16391c2`), 192 threads; `tools/trial.sh`, th
 Both are behind, by 3.7 and 4.8 standard errors; the second line-ups were not played.
 
 Logs: `results/E060-plain-attack.log`, `results/E060-plain-both.log`.
+
+## Verdict (17 December, laptop)
+
+Both behind, clearly (28.0 and 26.7), and **removed**. What each creature is worth to the game is
+worth four to six points of win rate to the battle AI, even though in the one battle that prompted
+this (Marsh 140) it made the attacker hang back and lose. The timidity there is real but is not
+cured by taking the stakes away; it wants a fix inside the battle AI that keeps them.
