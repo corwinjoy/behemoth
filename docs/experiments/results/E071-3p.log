@@ -1,0 +1,11 @@
+# 2026-12-17T13:08:02+00:00  cf45d1d  192 threads
+== --players ai+r+h+x,ai+r+h,ai+r+h --x battle_wounds=0,split_three=0,stake_sets=0,split_holds=0,split_sets=0 --games 12000 --seed 81
+12000 games, 691 s, mean length 62 player-turns, 1607835 battle line-ups estimated
+  ai+r+h+x wins  28.9%   put out  71.1% (at player-turn 53 on average), first out  34.3%
+  ai+r+h   wins  33.7%   put out  66.3% (at player-turn 52 on average), first out  33.2%
+  ai+r+h   wins  34.0%   put out  66.0% (at player-turn 52 on average), first out  32.4%
+  ai+r+h+x put out in its Titan's own attack   8.6%, within a round after one   9.8% (of games)
+  ai+r+h   put out in its Titan's own attack   8.4%, within a round after one  10.0% (of games)
+  ai+r+h   put out in its Titan's own attack   8.5%, within a round after one   9.4% (of games)
+  whole-turn decisions 712551; changes per decision: one legion's move 0.55, a legion held 0.39, two legions' moves 0.00
+  draws 3.4%, unfinished after 600 turns 0.0%
