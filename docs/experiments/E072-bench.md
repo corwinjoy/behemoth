@@ -37,3 +37,8 @@ What it shows: 80% against 76%; three positions changed side, all three to the r
 none changed to the wrong one (`g1392` fell from 38 to 0, on the wrong side both times).
 
 Log: `results/E072-bench.log`.
+
+## Verdict (17 December, laptop)
+
+**80% of 55 is the baseline now.** `g444`'s change is the label's (set by hand after E046), so the
+player's own gain is nearer two positions than three.

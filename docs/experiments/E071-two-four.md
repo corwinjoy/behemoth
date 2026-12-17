@@ -25,3 +25,8 @@ against the lone new seat of four, and by 4.8 to 5.1 as the lone old seat of thr
 many standard errors.
 
 Logs: `results/E071-2p.log`, `E071-4p.log`, `E071-3p.log`.
+
+## Verdict (17 December, laptop)
+
+The settings turned on today hold with two and four players as with three: together worth 4 to 5
+points of share against the old player with three or four, 8 with two. They stay.
