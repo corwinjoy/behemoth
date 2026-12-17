@@ -905,6 +905,25 @@ E058 left two settings near two standard errors ahead. 12,000 games a line-up ea
 Write-up: `docs/experiments/E061-confirm.md`. No verdict. (`summon_judge` and `prospect` are gone
 from the code: an E058 line naming them no longer runs.)
 
+### E062 — two split settings from a game (whichever machine is free; pull and rebuild)
+
+From the 16 December game (`saves/turn 57 ...`; its record no longer replays, since the round-4
+muster rule was corrected under it):
+
+- `split_holds=1`: the rollouts' players always split a full legion, so a seven-high enemy next to
+  one of ours was imagined as five and two, and staying in front of it looked safe. With this a
+  player without lookahead keeps a full legion whole while a weaker enemy stands within a roll.
+- `split_sure=1` (and 2): Red, at 3% standing, split two Warlocks out of its Titan's Tower legion
+  on what was noise between two hopeless lines (3 seeds of 5 did not). With this the lookahead
+  splits only if splitting is ahead of not splitting by that many standard errors.
+
+    tools/trial.sh E062-split-holds "split_holds=1" 6000 ai+r+h
+    tools/trial.sh E062-split-sure1 "split_sure=1"  6000 ai+r+h
+    tools/trial.sh E062-split-sure2 "split_sure=2"  6000 ai+r+h
+    tools/trial.sh E062-both        "split_holds=1,split_sure=1" 6000 ai+r+h
+
+Write-up: `docs/experiments/E062-split-holds-sure.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

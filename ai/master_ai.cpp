@@ -1037,10 +1037,18 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
+    Reach reach(s);
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
+        // split_holds: a player without lookahead (the rollouts' players above all) keeps a full legion whole
+        // while a weaker enemy stands within a roll of it: seven attack where five would not.
+        // ponytail: by strength ratio alone (chance_to_beat), any one roll counts; the estimator if this is kept.
+        if (config_.split_holds > 0 && config_.rollouts == 0 && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
+                return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
+            }))
+            continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
@@ -1060,7 +1068,9 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         std::vector<GameState> afters(2, s);  // split, or done splitting
         apply(afters[0], *best);
         apply(afters[1], actions.back());
-        if (best_position(afters, s.mover) == 1) return actions.back();
+        std::vector<MoveRecord> gains;
+        // split_sure: the split must beat not splitting by this many standard errors; a lost position's noise does not split a legion.
+        if (best_position(afters, s.mover, &gains) == 1 || (config_.split_sure > 0 && gains.size() > 1 && -gains[1].gain < config_.split_sure * gains[1].error)) return actions.back();
     }
     return best ? *best : actions.back();  // DoneSplitting is last
 }

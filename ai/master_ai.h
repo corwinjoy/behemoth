@@ -99,6 +99,8 @@ struct MasterAiConfig {
     double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
     double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
     int split_steps = 0;    // > 0 (on trial, E059): the split rule counts only musters of a creature the half does not hold yet, so three Lions (a Griffon, a Guardian) are not broken up for the sake of mustering more Lions
+    int split_holds = 0;    // > 0 (on trial, E062): players without lookahead do not split a full legion that has a weaker enemy within a roll
+    double split_sure = 0;  // > 0 (on trial, E062): the lookahead splits only if splitting is ahead of not splitting by this many standard errors
     int plain_battle = 0;   // > 0 (on trial, E060): the battle AI is not told what each creature is worth to the game, and fights for the battle alone: 1 when attacking, 2 always
     int stake_sets = 0;        // > 0 (on trial, E058): a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
@@ -167,9 +169,8 @@ struct MasterAiConfig {
         c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
         c.battle = BattleAiConfig::deep();
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
-        // (DESIGN 6.7). With 64 rollouts and the deep player that took 13 s (worst 58 s); as
-        // self-play measured it, 16 rollouts with the light player: about 1 s.
-        c.flee_battle = 2;
+        // (DESIGN 6.7), as the default does it (flee_battle 1, 16 rollouts): the form the trials measured.
+        // (flee_battle 2 here fled a defence the default stands in: Woods, 16 December game, move 1092.)
         c.flee_rollouts = 16;
         // The rollout policy judges attacks by this player's playouts, not the model: +2.8 one
         // against two, the lone plain seat -2.6, at about five times the time (DESIGN 6.4).
