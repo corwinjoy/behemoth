@@ -56,3 +56,10 @@ In battles alone (1,800 each way round over 300 scenarios, 12 s), `wounds=0.3`: 
 +7.7 outcome score ± 4.2: level.
 
 Logs: `results/E066-wounds-01.log`, `E066-wounds-03.log`, `E066-battles.log`.
+
+## Verdict (17 December, laptop)
+
+On at 0.3. Two settings, each ahead by about two standard errors (+1.9, +2.2) and level with each
+other; together 12,000 games a line-up, about +2.0 +- 0.61. Level in battles alone, as on the
+laptop: the gain is in games, where creatures have stakes and the planner would not send one in.
+Same-play check passed (8 fixed games, the new default against `battle_wounds=0.3` on the old binary).
