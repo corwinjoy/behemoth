@@ -866,6 +866,19 @@ for x in caution=0.5 caution=1 points=0.3 points=0.8 enemy_loss=0.25 enemy_loss=
 done
 ```
 
+### E059 — the split rule counts only new kinds (whichever machine is free first; pull and rebuild)
+
+From a game on 16 December (`tests/positions/play-1216/split-lions.behemoth`): the Titan's legion of
+Centaur Centaur Gargoyle Lion Lion Lion Titan split off two Lions, where splitting off the two
+Centaurs keeps three Lions (a Griffon in the desert, a Guardian in a Tower). The rule credited each
+half for every muster above a Centaur, so a half with one Lion scored for "another Lion" in three
+terrains. `split_steps=1` counts only musters of a creature the half does not hold yet; at the
+position it splits off the Centaurs.
+
+    tools/trial.sh E059-split-steps "split_steps=1" 6000 ai+r+h
+
+Write-up: `docs/experiments/E059-split-steps.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
