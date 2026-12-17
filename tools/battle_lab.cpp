@@ -51,6 +51,7 @@ const char* const kUsage =
     "                      (one per line, # for comments) and print the totals\n"
     "  --formations        print where the defender would best stand to be attacked\n"
     "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
+    "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -273,6 +274,14 @@ struct Spec {
     bool experiment;
 };
 
+// --d-script: the defender's maneuvers for the first rounds, "1:Ogre>B1,2:Ogre@B1>C3" (round:Creature[@from]>to),
+// to measure a line of play a person found against the AI attacker. After the scripted rounds the defender's own player takes over.
+struct ScriptMove {
+    int round;
+    std::string creature, from, to;
+};
+std::vector<ScriptMove> d_script;
+
 // Both sides' players for one run; each AI keeps its own plan.
 struct Table {
     Player attacker, defender;
@@ -282,6 +291,19 @@ struct Table {
     Action choose(const BattleState& s, const std::vector<Action>& actions) {
         if (to_act(s) == Actor::Chance) return chance_outcome(s, uniform01(rng));
         const bool a = to_act(s) == Actor::Attacker;
+        if (!a && !d_script.empty() && s.round <= d_script.back().round)
+            for (const Action& done : actions) {
+                if (done.kind != Action::DoneManeuver) continue;
+                for (const ScriptMove& m : d_script)
+                    for (const Action& x : actions) {
+                        if (x.kind != Action::Move || m.round != s.round) continue;
+                        const auto& u = s.units[static_cast<std::size_t>(x.unit)];
+                        if (m.creature == info(u.type).name && m.to == kBattleHexLabel[static_cast<std::size_t>(x.target)] &&
+                            (u.hex < 0 ? m.from.empty() : m.from == kBattleHexLabel[static_cast<std::size_t>(u.hex)]))
+                            return x;
+                    }
+                return done;
+            }
         switch (a ? attacker : defender) {
         case Player::Human: return human_action(s, actions);
         case Player::Random: return random_action(s, actions, rng);
@@ -473,6 +495,15 @@ int main(int argc, char** argv) {
         else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
         else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
         else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
+        else if (arg == "--d-script") {
+            std::stringstream in(value());
+            for (std::string item; std::getline(in, item, ',');) {
+                const auto colon = item.find(':'), gt = item.find('>'), at = item.find('@');
+                if (colon == std::string::npos || gt == std::string::npos) die("--d-script items are round:Creature[@from]>to, not '" + item + "'");
+                const auto end = at == std::string::npos ? gt : at;
+                d_script.push_back({std::atoi(item.c_str()), item.substr(colon + 1, end - colon - 1), at == std::string::npos ? "" : item.substr(at + 1, gt - at - 1), item.substr(gt + 1)});
+            }
+        }
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
