@@ -961,6 +961,19 @@ built-in model. Is that worth anything in the rollouts?
 
 Write-up: `docs/experiments/E065-battle-model.md`. No verdict.
 
+### E066 — going down fighting (whichever machine is free; pull and rebuild)
+
+Background: `docs/experiments/E066-go-down-fighting.md`. In games:
+
+    tools/trial.sh E066-wounds-01 "battle_wounds=0.1" 6000 ai+r+h
+    tools/trial.sh E066-wounds-03 "battle_wounds=0.3" 6000 ai+r+h
+
+and in battles alone, each way round on the sampled suite:
+
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw wounds=0.3
+
+Append a "## Big run" section to that file. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
