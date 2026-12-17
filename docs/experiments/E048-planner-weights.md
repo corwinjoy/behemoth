@@ -74,3 +74,8 @@ Both trials played in full; nothing failed or stopped early.
 What it shows: over twice the games both are level in both line-ups (+0.3 and +0.4 as the lone
 `+x` seat, the lone plain seat -0.5 and -0.4, each about one standard error), on the ahead side
 each time; E048's 33.5 / 31.0 for `titan_dent=4` over 6,000 games is not repeated.
+
+## Verdict on E056 (17 December, laptop)
+
+Level at both values over 12,000 games: the lean in E048 was chance. `titan_dent` stays at 2.
+The planner's weights are done with.
