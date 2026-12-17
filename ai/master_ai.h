@@ -101,7 +101,7 @@ struct MasterAiConfig {
     double split_sets = 0;  // > 0 (on trial, E063): the split rule's penalty for breaking a set that has not yet mustered what it is for, and its credit for sending away one that has
     int split_holds = 0;    // > 0 (on trial, E062): players without lookahead do not split a full legion that has a weaker enemy within a roll
     double split_sure = 0;  // > 0 (on trial, E062): the lookahead splits only if splitting is ahead of not splitting by this many standard errors
-    int stake_sets = 0;        // > 0 (on trial, E058): a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
+    int stake_sets = 1;        // on from 17 December (E058 +1.9, E061 +1.6 +- 0.61 over 12,000 games a line-up); > 0: a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion

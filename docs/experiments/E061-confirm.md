@@ -21,3 +21,11 @@ seat's, ± 0.61.
 alone is level). `hunt=0.5` is level (1.6 standard errors).
 
 Logs: `results/E061-stake-sets.log`, `results/E061-hunt.log`.
+
+## Verdict (17 December, laptop)
+
+- `stake_sets` is **on by default** from 17 December: +1.9 over 6,000 games a line-up and +1.6 over
+  12,000, two separate runs on two builds, together about +1.7 +- 0.5. The gain shows where two
+  seats have it against one that does not; the lone seat with it is level. A creature's stake in a
+  battle is now no less than its share of what all of its kind in the legion are worth together.
+- `hunt=0.5` stays **off**: +1.7 then +1.0, level each time on its own. It stays in the code.

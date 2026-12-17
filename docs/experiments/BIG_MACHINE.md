@@ -934,6 +934,23 @@ Background and the comparison with a person's splits: `docs/experiments/E063-spl
 
 Append a "## Big run" section to that file. No verdict.
 
+### E064 — the battle model refitted under the corrected muster rule (second machine, it has the GPU; pull and rebuild first)
+
+The defender's round-4 muster now counts only its creatures still alive (`16391c2`): under the old
+rule 39.0% of sampled battles saw a reinforcement, under the fixed one 34.3%, the win rates level
+(laptop, 600 battles). The built-in battle model was fitted on old-rule battles. Fit it again as
+`train/battle_net.py`'s header gives it, **without** `--export` (the laptop builds it in), and
+report the held-out log-loss and four-way accuracy of the built-in model and of the refit on the
+new battles:
+
+    build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups-e064.tsv
+    build/release/battle_gen --setups train/data/battles/setups-e064.tsv --plays 8 --player fast --out train/data/battles/fast8-e064.tsv
+    train/.venv/bin/python train/battle_net.py train/data/battles/fast8-e064.tsv --epochs 20 --layers 2 --width 64 --products 0
+
+If the script can write the model to a file without touching `ai/battle_net_generated.inc`, save it
+under `docs/experiments/results/E064/`; if it cannot, say so and stop there. Write-up:
+`docs/experiments/E064-battle-refit.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
