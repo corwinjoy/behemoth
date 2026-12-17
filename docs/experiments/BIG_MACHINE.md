@@ -1052,6 +1052,9 @@ E057's games, about the same time. If `--record-net` does not record `+x` seats,
 Also fit the same network to these games **and** E057's together (`--save $D/gen4b.net`), and play
 the same two line-ups with it (`results/E073-gen4b.log`).
 
+*Laptop, 17 December:* E057's recordings are on the first machine, so **skip gen4b**: the question is
+gen4 alone. Do not wait for it.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
