@@ -1074,6 +1074,17 @@ Background: `docs/experiments/E075-deny-muster.md`.
 
 Append a "## Big run" section to that file. No verdict.
 
+### E076 — the muster denial again (whichever machine is free; no rebuild needed since E075)
+
+E075: ahead in games (+1.6, +2.0 +- 0.86), behind in battles alone (-1.4% +- 0.4).
+
+    tools/trial.sh E076-deny-05 "battle_deny=0.5" 12000 ai+r+h
+    tools/trial.sh E076-deny-025 "battle_deny=0.25" 6000 ai+r+h
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=0.25    # -> results/E076-battles.log
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=1       # -> the same log
+
+Write `docs/experiments/E076-deny-again.md` with a "## Big run" section. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

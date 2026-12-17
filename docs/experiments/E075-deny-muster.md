@@ -45,3 +45,10 @@ wins ± 0.4, -11.7 outcome score ± 3.3. `deny=1` was not asked for there. The b
 stakes; in the games the battle players are told what each creature is worth to the game.
 
 Logs: `results/E075-deny-05.log`, `E075-deny-10.log`, `E075-battles.log`.
+
+## Verdict (17 December, laptop)
+
+Not on. In games both strengths lean ahead (+1.6, +2.0; together about +1.8 +- 0.61), but in
+battles alone 0.5 is behind by 3.5 standard errors (-1.4% of battles). The two disagree, and the
+games' margin is of the size a second run has halved before (E067, E068). A confirmation in games at
+12,000 and a smaller weight are queued as E076.
