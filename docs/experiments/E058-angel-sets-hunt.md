@@ -37,3 +37,14 @@ errors, the largest of the six trials; its lone old seat alone (32.1) is level. 
 `prospect` and the two together are level (1.9, 1.7 and 0.7 standard errors).
 
 Logs: `results/E058-*.log`.
+
+## Verdict (17 December, laptop)
+
+- `summon_judge` is behind (28.3 alone, 30.1 with the sets) and is **removed**. The judge sees
+  where the Angel sits on the board and not the battle it is called into; vetoing summons on that
+  costs battles. The "Titan's legion keeps five" rule stays.
+- `prospect` is level again (31.8 / 33.2 alone, 32.7 / 32.1 with the hunt), as in E003, and is
+  **removed** again.
+- `stake_sets=1` (+1.9, 2.2 standard errors) and `hunt=0.5` (+1.7, 1.9) are the two that might be
+  real; one in six trials reaching two standard errors is also what chance gives. Both go to a
+  12,000-game confirmation (E061) before anything is turned on.

@@ -895,6 +895,16 @@ one battle show a direction, not a result. `plain_battle=1` withholds the stakes
 
 Write-up: `docs/experiments/E060-plain-battle.md`. No verdict.
 
+### E061 — confirming the sets and the hunt (whichever machine is free; pull and rebuild)
+
+E058 left two settings near two standard errors ahead. 12,000 games a line-up each (+- 0.43):
+
+    tools/trial.sh E061-stake-sets "stake_sets=1" 12000 ai+r+h
+    tools/trial.sh E061-hunt       "hunt=0.5"     12000 ai+r+h
+
+Write-up: `docs/experiments/E061-confirm.md`. No verdict. (`summon_judge` and `prospect` are gone
+from the code: an E058 line naming them no longer runs.)
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

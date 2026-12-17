@@ -873,7 +873,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         if (config_.hunt <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
-            const double prize = t.count(C::Titan) ? their_titan() : t.height() < kMaxLegion ? config_.prospect * ladder(t) : 0;
+            const double prize = t.count(C::Titan) ? their_titan() : 0;
             if (prize <= 0 || t.land == land) continue;
             const double win = chance_to_beat(strength, enemy_worth[enemies[n]], kLands[idx(t.land)].terrain);
             if (win < 0.5) continue;
@@ -982,13 +982,12 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             const auto attack_value = [&](const GameState& w) {
                 double value;
                 const Legion& d = w.legions[foe];
-                const double growth = d.height() < kMaxLegion ? config_.prospect * ladder(d) : 0;  // a short legion with a muster ahead of it is worth more dead than its creatures are
                 const BattleEstimate e = (*estimator_)(battle_setup(w, a.legion, foe, static_cast<EntrySide>(a.value)));
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 if (flees) {
                     const double r = risk(l, mine, mine, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + growth + recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
@@ -999,7 +998,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
-                    value += e.attacker_wins * (recruit_worth - config_.caution * r + growth + ground(a.legion, a.land, recruit >= 0));
+                    value += e.attacker_wins * (recruit_worth - config_.caution * r + ground(a.legion, a.land, recruit >= 0));
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;
@@ -1190,7 +1189,7 @@ GameAction MasterAi::choose(const GameState& actual) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
             battle_.set_stakes(config_.plain_battle > 0 && (config_.plain_battle > 1 || s.legions[s.attacker].owner == to_act(s)) ? Stakes{} : stakes(s));
         }
-        if (config_.titan_keeps <= 0 && config_.summon_judge <= 0) {
+        if (config_.titan_keeps <= 0) {
             const Action b = battle_.choose(s.battle);
             for (const GameAction& a : actions)
                 if (a.battle == b) return a;
@@ -1198,24 +1197,9 @@ GameAction MasterAi::choose(const GameState& actual) {
         }
         // The Titan's legion gives up its Angel only if it stays this high, and last of the legions that could.
         // ponytail: by height alone, whoever stands near it; the estimates of the attack still count on the Angel.
-        // summon_judge: the judge's view of the game with the Angel moved, for each legion that could give it, against the game as it is.
-        // ponytail: the judge does not know a battle is on, so what the Angel does for this battle is not in it; the battle player still chooses whether to call.
-        std::vector<double> moved(actions.size(), 0);
-        double stay = 0;
-        if (config_.summon_judge > 0)
-            for (std::size_t i = 0; i < actions.size(); ++i) {
-                if (actions[i].battle.kind != Action::Summon) continue;
-                const int me = to_act(s);
-                if (stay == 0) stay = judge(s, me);
-                GameState t = s;
-                --t.legions[actions[i].legion].creatures[idx(actions[i].battle.target)];
-                ++t.legions[s.attacker].creatures[idx(actions[i].battle.target)];
-                moved[i] = judge(t, me);
-            }
         const auto gives = [&](const GameAction& a) {
             const Legion& d = s.legions[a.legion];
             if (a.battle.kind != Action::Summon) return true;
-            if (config_.summon_judge > 0) return moved[static_cast<std::size_t>(&a - actions.data())] >= stay;
             return !d.count(C::Titan) || d.height() - 1 >= config_.titan_keeps;
         };
         BattleState shown = s.battle;
@@ -1228,8 +1212,7 @@ GameAction MasterAi::choose(const GameState& actual) {
         const GameAction* chosen = nullptr;
         for (const GameAction& a : actions)
             if (a.battle == b && gives(a) &&
-                (!chosen || (config_.summon_judge > 0 ? moved[static_cast<std::size_t>(&a - actions.data())] > moved[static_cast<std::size_t>(chosen - actions.data())]
-                                                     : s.legions[chosen->legion].count(C::Titan) > 0)))
+                (!chosen || s.legions[chosen->legion].count(C::Titan) > 0))
                 chosen = &a;
         if (chosen) return *chosen;
         break;
