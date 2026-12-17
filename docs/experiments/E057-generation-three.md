@@ -47,3 +47,12 @@ repeated by a second generation fitted the same way.
 Logs: `results/E057-recording.log`, `results/E057-gen3.log`. Network:
 `results/E027-nets/gen3.net`. The recordings are on the first machine only
 (`train/data/loop/E057`, 5.1 GB).
+
+## Verdict (17 December, laptop)
+
+Level with `gen2` (32.5 / 32.7). The judge fitted to the games of the player it serves gained +7.0
+the first time round (E053) and nothing the second: this recipe (same inputs, same size of
+network, games by the current player alone) has given what it has. `gen2.net` stays built in and
+no fourth generation is queued. What could still move the judge is something it does not have: a
+different input (what legions are within reach of what), or games from stronger play than its own
+(more rollouts while recording). Neither is queued yet.
