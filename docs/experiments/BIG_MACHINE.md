@@ -1064,6 +1064,16 @@ E069: `stake_mix=0.5` +2.6 +- 0.86, `=0.75` +1.2. Twice the games at 0.5, and a 
 
 Write `docs/experiments/E074-confirm-mix.md` with a "## Big run" section. No verdict.
 
+### E075 — denying the defender's muster (whichever machine is free; pull and **rebuild**)
+
+Background: `docs/experiments/E075-deny-muster.md`.
+
+    tools/trial.sh E075-deny-05 "battle_deny=0.5" 6000 ai+r+h
+    tools/trial.sh E075-deny-10 "battle_deny=1" 6000 ai+r+h
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=0.5      # -> results/E075-battles.log
+
+Append a "## Big run" section to that file. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

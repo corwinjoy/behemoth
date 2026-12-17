@@ -517,7 +517,7 @@ int main(int argc, char** argv) {
                 double* field = key == "healthy" ? &w.healthy : key == "kill_points" ? &w.kill_points : key == "threat" ? &w.threat
                               : key == "elevation" ? &w.elevation : key == "native_ground" ? &w.native_ground
                               : key == "titan_danger" ? &w.titan_danger : key == "titan_exposure" ? &w.titan_exposure
-                              : key == "depth" ? &w.depth : key == "wounds" ? &w.wounds : nullptr;
+                              : key == "depth" ? &w.depth : key == "wounds" ? &w.wounds : key == "deny" ? &w.deny : nullptr;
                 if (!field || eq == std::string::npos) die("unknown weight '" + item + "'");
                 *field = v;
             }
