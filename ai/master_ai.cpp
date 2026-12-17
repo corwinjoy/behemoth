@@ -1188,7 +1188,7 @@ GameAction MasterAi::choose(const GameState& actual) {
     case Stage::Battle: {
         if (s.turn != staked_turn_ || s.legions[s.attacker].land != staked_land_) {
             staked_turn_ = s.turn, staked_land_ = s.legions[s.attacker].land;
-            battle_.set_stakes(stakes(s));
+            battle_.set_stakes(config_.plain_battle > 0 && (config_.plain_battle > 1 || s.legions[s.attacker].owner == to_act(s)) ? Stakes{} : stakes(s));
         }
         if (config_.titan_keeps <= 0 && config_.summon_judge <= 0) {
             const Action b = battle_.choose(s.battle);

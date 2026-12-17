@@ -879,6 +879,22 @@ position it splits off the Centaurs.
 
 Write-up: `docs/experiments/E059-split-steps.md`. No verdict.
 
+### E060 — the battle AI without the game's creature worths (whichever machine is free; pull and rebuild)
+
+From a game on 16 December (`tests/positions/play-1216/marsh-140-game.behemoth`): Blue's Angel,
+Gorgon, three Cyclops and two Centaurs attacked two Ogres and three Rangers in the Marsh and lost
+everything. Blue kept its Angel and a Centaur at the back and its Cyclops arrived one at a time.
+Replayed 48 times through the game's own players (`game_sim --battles FILE --x plain_battle=1`):
+the attacker wins 37 and loses 8 as it is, and wins 43 and loses 5 when its battle AI is not told
+what each creature is worth to the game (the stakes) and fights for the battle alone. 48 fights of
+one battle show a direction, not a result. `plain_battle=1` withholds the stakes when attacking,
+`=2` always.
+
+    tools/trial.sh E060-plain-attack "plain_battle=1" 6000 ai+r+h
+    tools/trial.sh E060-plain-both   "plain_battle=2" 6000 ai+r+h
+
+Write-up: `docs/experiments/E060-plain-battle.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
