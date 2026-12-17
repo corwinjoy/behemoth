@@ -19,3 +19,8 @@ What it shows: `stake_mix=0.5` is ahead again over twice the games, +3.2 (5.2 st
 lone old seat -1.9, 4.4). `stake_mix=0.25` is +2.7 (3.1 standard errors), level with 0.5.
 
 Logs: `results/E074-mix-050.log`, `results/E074-mix-025.log`.
+
+## Verdict (17 December, laptop)
+
+On at 0.5: ahead twice, +2.6 and +3.2 (5.2 standard errors), with 0.25 level with it. Same-play
+check passed (8 fixed games against `stake_mix=0.5` on the old binary).
