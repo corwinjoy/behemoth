@@ -744,6 +744,28 @@ tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
 (E050 is read and ganging up is now the default, at W = 1, for both players above: so this
 measures standing off on top of it. **Pull and rebuild first.**)
 
+### E057 — generation three (first machine, now; branch `selfplay`)
+
+E053 is read and `gen2.net` is the built-in judge. The same turn again: games by the player
+as it is now, a fit to them alone (E053: older games add nothing), and the match against the
+built-in judge. Pull and **rebuild**. Write-up `docs/experiments/E057-generation-three.md`,
+logs `results/E057-*.log`; commit the network to `results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E057
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 60000 --seed 71 --record-net $D/g3-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 71 --record-net $D/g3-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 71 --record-net $D/g3-4p
+train/.venv/bin/python train/standing_net.py $D/g3-2p $D/g3-3p $D/g3-4p --no-inc --extras --lam 0.7 --save $D/gen3.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/gen3.net --games 12000 --seed 72          # -> results/E057-gen3.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/gen3.net --games 12000 --seed 72        # -> the same log
+cp $D/gen3.net docs/experiments/results/E027-nets/gen3.net
+```
+
+**Second machine, E046:** pull and **rebuild** first, so the labels are the new judge's.
+
 ### E056 — standing harder against a Titan's legion (first machine; branch `selfplay`)
 
 E048 is read: the one weight that leaned ahead. Pull and **rebuild**. Append to

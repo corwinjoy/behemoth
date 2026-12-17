@@ -46,3 +46,13 @@ lone old seat's, ± 0.61:
 Logs: `results/E053-recording.log`, `E053-gen2.log`, `E053-all3.log`, `E053-all2.log`. Networks:
 `results/E027-nets/gen2.net`, `all3.net`. The recordings are on the second machine only
 (`train/data/loop/E053`).
+
+## Verdict (17 December, laptop)
+
+**`gen2.net` is the built-in judge** (35.6 as the lone seat with it, 28.6 as the lone seat
+without): the largest step from a refit yet. The games of the player it will judge for count
+for more than four times as many older ones, and adding the older ones makes it no better
+(`all3` +6.2), so the next generation (E057) is fitted to its own games alone. E040's `all2`,
+level at three turns ahead, is +1.4 at one. The old judge is kept as
+`results/E027-nets/all.net`; the built-in tables were checked to play as the file does (12
+fixed games, one thread).
