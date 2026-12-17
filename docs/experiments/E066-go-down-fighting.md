@@ -38,3 +38,21 @@ Against the standard battle AI on the sampled suite, 600 battles each way round:
 -0.8% of battles (s.e. 0.7), outcome +4.7 (s.e. 6.8); `wounds=0.1` -0.8% (0.7), +2.8 (6.7). Level
 in battles without stakes, as expected of a change that mostly acts when the battle is lost; the
 games (E066 on the big machines) are where stakes are in play.
+
+## Big run
+
+Second machine, 17 December, build `6578b20`, 192 threads. In games: `tools/trial.sh`, three
+players, `ai+r+h`, 6,000 games a line-up. A share is ± 0.61 (even is about 32.5); the margin is the
+lone new seat's share less the lone old seat's, ± 0.86.
+
+| setting | lone new seat | lone old seat | margin | seconds |
+|---|---|---|---|---|
+| `battle_wounds=0.1` | 33.6 | 31.8 | +1.9 | 807 |
+| `battle_wounds=0.3` | 34.1 | 31.9 | +2.2 | 801 |
+
+The margins are 2.2 and 2.5 standard errors; the two settings are level with each other.
+
+In battles alone (1,800 each way round over 300 scenarios, 12 s), `wounds=0.3`: -0.3% wins ± 0.4,
++7.7 outcome score ± 4.2: level.
+
+Logs: `results/E066-wounds-01.log`, `E066-wounds-03.log`, `E066-battles.log`.

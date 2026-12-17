@@ -1,0 +1,4 @@
+# 2026-12-17T09:47:03+00:00  6578b20  192 threads  battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw wounds=0.3
+1800 battles each way over 300 scenarios, 12 s
+  attacker wins: first player 49.8%, second player 50.4%
+  first player's edge: -0.3% wins (s.e. 0.4), +7.7 outcome score (s.e. 4.2)
