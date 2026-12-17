@@ -59,3 +59,18 @@ turn ahead, the planner's weights hardly show. `split_recruits` must stay (off i
 went in on evidence or at the user's word and none costs time. Only `titan_dent=4` leans ahead
 (33.5 / 31.0: +1.0 and -1.5, 1.6 and 2.5 standard errors): E056 plays it and 6 over twice the
 games.
+
+## E056 big run: `titan_dent` 4 and 6 over 12,000 games (first machine, 16 to 17 December)
+
+192 threads, 23:42 to 00:32, binary built at 6289d96 (`standoff` removed; tests passed). Plain
+seats are the default (`titan_dent` 2); 12,000 games a line-up, each share ± 0.43, even 32.5.
+Both trials played in full; nothing failed or stopped early.
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Seconds a part of 3,000 |
+|---|---|---|---|
+| `titan_dent=4` | 32.8 | 32.0 | 179 to 187 |
+| `titan_dent=6` | 32.9 | 32.1 | 179 to 188 |
+
+What it shows: over twice the games both are level in both line-ups (+0.3 and +0.4 as the lone
+`+x` seat, the lone plain seat -0.5 and -0.4, each about one standard error), on the ahead side
+each time; E048's 33.5 / 31.0 for `titan_dent=4` over 6,000 games is not repeated.
