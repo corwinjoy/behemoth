@@ -974,6 +974,16 @@ and in battles alone, each way round on the sampled suite:
 
 Append a "## Big run" section to that file. No verdict.
 
+### E067 — three of a kind split off whole (whichever machine is free; pull and rebuild)
+
+`split_three=1`: besides the rule's pair and not splitting, the lookahead is also shown each split of
+three of a kind off a full legion that no enemy legion can reach this turn (from a person's splits,
+E063: three Trolls sent away whole). Laptop, 48 games: offered about 110 times, taken about 25.
+
+    tools/trial.sh E067-split-three "split_three=1" 6000 ai+r+h
+
+Write `docs/experiments/E067-split-three.md` with a "## Big run" section. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

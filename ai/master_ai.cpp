@@ -1038,6 +1038,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
     Reach reach(s);
+    std::vector<const GameAction*> threes;
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
@@ -1051,6 +1052,10 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
+        // split_three: three of a kind may leave a full legion together while no enemy can reach it; the lookahead decides.
+        if (config_.split_three > 0 && a.part_size == 3 && l.height() == kMaxLegion && a.part[0] == a.part[1] && a.part[1] == a.part[2] &&
+            std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; }))
+            threes.push_back(&a);
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
@@ -1079,10 +1084,13 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (score > best_score) best_score = score, best = &a;
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
-        std::vector<GameState> afters(2, s);  // split, or done splitting
+        std::vector<GameState> afters(2 + threes.size(), s);  // split, or done splitting, or three of a kind
         apply(afters[0], *best);
         apply(afters[1], actions.back());
-        if (best_position(afters, s.mover) == 1) return actions.back();
+        for (std::size_t k = 0; k < threes.size(); ++k) apply(afters[2 + k], *threes[k]);
+        const std::size_t pick = best_position(afters, s.mover);
+        if (pick == 1) return actions.back();
+        if (pick >= 2) return *threes[pick - 2];
     }
     return best ? *best : actions.back();  // DoneSplitting is last
 }
