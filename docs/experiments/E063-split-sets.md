@@ -51,3 +51,11 @@ threads; `tools/trial.sh`, three players, `ai+r+h`, 6,000 games a line-up. A sha
 8 is level, 15 is level (1.7 standard errors, on the behind side), 30 is behind by 4.4.
 
 Logs: `results/E063-sets-8.log`, `E063-sets-15.log`, `E063-sets-30.log`.
+
+## Verdict (17 December, laptop)
+
+Level at 8 (32.4 / 32.1) and at 15 (31.4 / 32.9), behind at 30 (27.2). No strength in it either
+way at the low weights. It is **on at 8** all the same, as an exception to dropping what tests
+level: it is what the person whose game this came from asked for, it makes the suggested splits
+the ones a person makes (the Lions position now sends the Centaurs away), and at 8 it costs
+nothing measurable. Not to be raised: 30 loses five points.
