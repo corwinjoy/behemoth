@@ -984,6 +984,14 @@ E063: three Trolls sent away whole). Laptop, 48 games: offered about 110 times, 
 
 Write `docs/experiments/E067-split-three.md` with a "## Big run" section. No verdict.
 
+### E068 — confirming the three-split (whichever machine is free; pull and rebuild)
+
+E067 had `split_three=1` at +2.0 +- 0.86. Twice the games, on the present default:
+
+    tools/trial.sh E068-split-three "split_three=1" 12000 ai+r+h
+
+Write `docs/experiments/E068-confirm-three.md` with a "## Big run" section. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

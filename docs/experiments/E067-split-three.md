@@ -19,3 +19,8 @@ seat's, ± 0.86.
 The margin is 2.4 standard errors.
 
 Log: `results/E067-split-three.log`.
+
+## Verdict (17 December, laptop)
+
+Ahead by 2.4 standard errors on one run: not on yet. As with `stake_sets` (E058, E061), a
+confirmation at 12,000 games on the present default (now with `battle_wounds`) is queued as E068.
