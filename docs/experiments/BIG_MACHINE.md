@@ -992,6 +992,66 @@ E067 had `split_three=1` at +2.0 +- 0.86. Twice the games, on the present defaul
 
 Write `docs/experiments/E068-confirm-three.md` with a "## Big run" section. No verdict.
 
+### Queue of 17 December, afternoon (branch `selfplay`; pull and **rebuild** first; no verdicts)
+
+**First machine: E069, E070, E071, E072, in that order. Second machine: E073 (long).** Whichever
+finishes first takes what the other has not started. One write-up per block,
+`docs/experiments/E0NN-<name>.md` with a "## Big run" section, logs in `results/`.
+
+#### E069 — battle stakes mixed with plain points (`E069-stake-mix`)
+
+A creature's worth in battle is the judge's (what the game loses with it). With none of it
+(`plain_battle`, E060) play was 4 to 6 points behind; with all of it the attacker holds valuable
+creatures back (Marsh 140, E060 notes). `stake_mix` is the judge's share, the rest the creature's points.
+
+    tools/trial.sh E069-mix-050 "stake_mix=0.5" 6000 ai+r+h
+    tools/trial.sh E069-mix-075 "stake_mix=0.75" 6000 ai+r+h
+
+#### E070 — a pair split off a legion of six (`E070-split-six`)
+
+`split_six=1`: a legion of six that no enemy legion can reach this turn may shed the pair the split
+rule picks, if the lookahead prefers that to staying whole (a person splits at six with room).
+
+    tools/trial.sh E070-split-six "split_six=1" 6000 ai+r+h
+
+#### E071 — today's defaults with two and four players (`E071-two-four`)
+
+Everything turned on on 17 December was measured with three players. Here `+x` is the **old** player
+(those settings off), so a share below even for `+x` is good news. 12,000 games each.
+
+    X="battle_wounds=0,split_three=0,stake_sets=0,split_holds=0,split_sets=0"
+    G=build/release/game_sim
+    $G --players ai+r+h+x,ai+r+h --x $X --games 12000 --seed 81                       # -> results/E071-2p.log
+    $G --players ai+r+h+x,ai+r+h,ai+r+h,ai+r+h --x $X --games 12000 --seed 81         # -> results/E071-4p.log
+    $G --players ai+r+h+x,ai+r+h+x,ai+r+h+x,ai+r+h --x $X --games 12000 --seed 81     # -> the same log
+    $G --players ai+r+h+x,ai+r+h,ai+r+h --x $X --games 12000 --seed 81                # three players, for scale -> results/E071-3p.log
+
+#### E072 — the benchmark with the present default (`E072-bench`)
+
+    python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E072-bench.log
+
+Report the share right against E046's 76% of 55, and the positions that changed side.
+
+#### E073 — a judge fitted to stronger play than its own (second machine; `E073-gen4`)
+
+E057: a third fit to the player's own games gained nothing. Here the recorded games are played with
+twice the rollouts (32), so the results the judge learns from are those of a stronger player. Half
+E057's games, about the same time. If `--record-net` does not record `+x` seats, say so and stop.
+
+    G=build/release/game_sim
+    D=train/data/loop/E073
+    mkdir -p $D
+    $G --players ai+r+h+x,ai+r+h+x --x rollouts=32 --games 30000 --seed 91 --record-net $D/g4-2p
+    $G --players ai+r+h+x,ai+r+h+x,ai+r+h+x --x rollouts=32 --games 90000 --seed 91 --record-net $D/g4-3p
+    $G --players ai+r+h+x,ai+r+h+x,ai+r+h+x,ai+r+h+x --x rollouts=32 --games 30000 --seed 91 --record-net $D/g4-4p
+    train/.venv/bin/python train/standing_net.py $D/g4-2p $D/g4-3p $D/g4-4p --no-inc --extras --lam 0.7 --save $D/gen4.net
+    $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/gen4.net --games 12000 --seed 92          # -> results/E073-gen4.log
+    $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/gen4.net --games 12000 --seed 92        # -> the same log
+    cp $D/gen4.net docs/experiments/results/E027-nets/gen4.net
+
+Also fit the same network to these games **and** E057's together (`--save $D/gen4b.net`), and play
+the same two line-ups with it (`results/E073-gen4b.log`).
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

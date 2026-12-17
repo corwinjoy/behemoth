@@ -497,7 +497,7 @@ Stakes MasterAi::stakes(const GameState& s) const {
     k.count = s.battle_units;
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
-        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
+        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(config_.stake_mix * change[i] * values / changes + (1 - config_.stake_mix) * u.value(), 0.2 * u.value());
     }
     return k;
 }
@@ -1038,7 +1038,10 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
     Reach reach(s);
-    std::vector<const GameAction*> threes;
+    std::vector<const GameAction*> threes;  // and the other splits the lookahead is shown
+    const GameAction* six_best[kMaxLegions] = {};
+    double six_score[kMaxLegions];
+    std::fill(std::begin(six_score), std::end(six_score), -1e18);
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
@@ -1056,7 +1059,10 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (config_.split_three > 0 && a.part_size == 3 && l.height() == kMaxLegion && a.part[0] == a.part[1] && a.part[1] == a.part[2] &&
             std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; }))
             threes.push_back(&a);
-        if (a.part_size != 2 || l.height() != kMaxLegion) continue;
+        // split_six: a legion of six that no enemy can reach may shed a pair too, by the same rule, if the lookahead prefers it.
+        const bool six = config_.split_six > 0 && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined && l.height() == kMaxLegion - 1 && a.part_size == 2 &&
+                         std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; });
+        if (a.part_size != 2 || (l.height() != kMaxLegion && !six)) continue;
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
@@ -1081,8 +1087,14 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                     }
                 score += breaks ? -config_.split_sets : spent ? config_.split_sets : 0;
             }
+        if (six) {
+            if (score > six_score[a.legion]) six_score[a.legion] = score, six_best[a.legion] = &a;
+            continue;
+        }
         if (score > best_score) best_score = score, best = &a;
     }
+    for (const GameAction* a : six_best)
+        if (a) (best ? threes.push_back(a) : void(best = a));
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
         std::vector<GameState> afters(2 + threes.size(), s);  // split, or done splitting, or three of a kind
         apply(afters[0], *best);
