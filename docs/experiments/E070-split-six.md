@@ -17,3 +17,7 @@ What it shows: `split_six=1` is level in both line-ups (-0.1 as the lone new sea
 seat -0.6), margin +0.5 (0.6 standard errors).
 
 Log: `results/E070-split-six.log`.
+
+## Verdict (17 December, laptop)
+
+Level (+0.5 +- 0.86). `split_six` is removed.

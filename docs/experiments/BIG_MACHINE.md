@@ -1055,6 +1055,15 @@ the same two line-ups with it (`results/E073-gen4b.log`).
 *Laptop, 17 December:* E057's recordings are on the first machine, so **skip gen4b**: the question is
 gen4 alone. Do not wait for it.
 
+### E074 — confirming the stake mix (first machine, after E071 and E072; pull and **rebuild**)
+
+E069: `stake_mix=0.5` +2.6 +- 0.86, `=0.75` +1.2. Twice the games at 0.5, and a look lower.
+
+    tools/trial.sh E074-mix-050 "stake_mix=0.5" 12000 ai+r+h
+    tools/trial.sh E074-mix-025 "stake_mix=0.25" 6000 ai+r+h
+
+Write `docs/experiments/E074-confirm-mix.md` with a "## Big run" section. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

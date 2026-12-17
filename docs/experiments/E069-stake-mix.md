@@ -20,3 +20,9 @@ line-up (the lone old seat -1.9, 3.1 standard errors; its lone new seat +0.7, le
 2.3; the lone old seat +0.2).
 
 Logs: `results/E069-mix-050.log`, `results/E069-mix-075.log`.
+
+## Verdict (17 December, laptop)
+
+`stake_mix=0.5` is ahead by three standard errors on one run, 0.75 by less: half the judge's worth,
+half the creature's points. Not on yet; a confirmation at 12,000 games and a look at 0.25 are
+queued as E074.
