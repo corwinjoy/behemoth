@@ -54,3 +54,11 @@ shallow one Red 400 (the Titan's legion) moves to 21, in the deep one to 121. It
 in all 16 samples. Other labels may have the same fault; the rest were not looked at for it.
 
 Logs: `results/E046-label.log`, `results/E046-bench.log`.
+
+## Verdict (17 December, laptop)
+
+The new labels stand: they are the present player's, and the benchmark is now **76% of 55
+positions**. That is the figure to compare later players with; scores on the old labels (73% of
+59) are no longer comparable. g444's label is changed by hand to "not to 121", which staying put
+and moving to 21 both satisfy. `label.py` only ever compares the two stored turns; a third,
+better move is not found by it, and the other labels were not checked for that.
