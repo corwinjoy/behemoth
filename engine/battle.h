@@ -122,6 +122,7 @@ struct BattleResult {
 
 BattleState start_battle(const BattleSetup&);
 Actor to_act(const BattleState&);
+std::uint32_t reinforcements_now(const BattleState&);  // what the defender's living creatures may muster in round 4
 void legal_actions(const BattleState&, std::vector<Action>& out);  // clears `out` first
 double probability(const BattleState&, const Action& chance_action);
 // The chance outcome selected by a uniform random number u in [0, 1).

@@ -770,7 +770,7 @@ TEST_CASE("reinforcement: defender's fourth maneuver only, once, if there is roo
     BattleSetup setup;
     setup.attacker = {C::Ogre};
     setup.defender = {C::Centaur};
-    setup.reinforcements = creature_bit(C::Troll) | creature_bit(C::Ogre);
+    setup.reinforcements = creature_bit(C::Centaur) | creature_bit(C::Lion);
     BattleState s = start_battle(setup);
     move(s, 1, "D6");
     pass(s), pass(s), pass(s);
@@ -783,10 +783,11 @@ TEST_CASE("reinforcement: defender's fourth maneuver only, once, if there is roo
     REQUIRE(s.round == 4);
     REQUIRE(to_act(s) == Actor::Defender);
     CHECK(offers(s, Action::Reinforce));
-    act(s, {Action::Reinforce, -1, static_cast<std::int8_t>(C::Troll)});
+    CHECK_FALSE(is_legal(s, {Action::Reinforce, -1, static_cast<std::int8_t>(C::Lion)}));  // one Centaur alive musters no Lion, whatever the legion could at the start
+    act(s, {Action::Reinforce, -1, static_cast<std::int8_t>(C::Centaur)});
     CHECK_FALSE(offers(s, Action::Reinforce));
     CHECK(s.unit_count == 3);
-    CHECK(s.units[2].type == C::Troll);
+    CHECK(s.units[2].type == C::Centaur);
     CHECK((reachable(s, 2) & (1u << hex("E5"))) != 0);  // enters on the defender's side
     move(s, 2, "E5");
     for (int i = 0; i < 6; ++i) pass(s);
@@ -829,7 +830,7 @@ TEST_CASE("a reinforcement that is not brought on was never mustered") {
     BattleSetup setup;
     setup.attacker = {C::Ogre};
     setup.defender = {C::Centaur};
-    setup.reinforcements = creature_bit(C::Troll);
+    setup.reinforcements = creature_bit(C::Centaur);
     BattleState s = start_battle(setup);
     move(s, 1, "D6");
     pass(s), pass(s), pass(s);
@@ -837,7 +838,7 @@ TEST_CASE("a reinforcement that is not brought on was never mustered") {
     pass(s), pass(s), pass(s);
     for (int i = 0; i < 12; ++i) pass(s);
     REQUIRE(s.round == 4);
-    act(s, {Action::Reinforce, -1, static_cast<std::int8_t>(C::Troll)});
+    act(s, {Action::Reinforce, -1, static_cast<std::int8_t>(C::Centaur)});
     CHECK(s.unit_count == 3);
     pass(s);  // ends the maneuver with the troll still off the board
     CHECK(s.unit_count == 2);

@@ -204,7 +204,7 @@ public:
             // What the defender could muster in round 4 (nothing, for many a legion on foreign ground).
             PackedStringArray musters;
             for (int c = 0; c < bh::kCreatureCount; ++c)
-                if (b.reinforcements >> c & 1 && !b.reinforced) musters.push_back(creature_name(c));
+                if (bh::reinforcements_now(b) >> c & 1 && !b.reinforced) musters.push_back(creature_name(c));
             battle["musters"] = musters;
             Array units;
             for (int i = 0; i < b.unit_count; ++i) {
