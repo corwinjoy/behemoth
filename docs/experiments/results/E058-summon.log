@@ -1,0 +1,10 @@
+# 2026-12-17T05:56:43+00:00  80f2c6f  192 threads
+== --x summon_judge=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+1500 games, 104 s, mean length 64 player-turns, 231503 battle line-ups estimated
+  ai+r+h+x wins  28.3%   put out  71.7% (at player-turn 52 on average), first out  38.5%
+  ai+r+h   wins  35.4%   put out  64.6% (at player-turn 54 on average), first out  30.2%
+  ai+r+h   wins  33.2%   put out  66.7% (at player-turn 55 on average), first out  31.3%
+  whole-turn decisions 90911; changes per decision: one legion's move 0.55, a legion held 0.39, two legions' moves 0.00
+  so far: 1500 games, the lone +x seat 28.3 1.21 (share, +- error)
+  stopped early: behind
+  the second line-up is not played
