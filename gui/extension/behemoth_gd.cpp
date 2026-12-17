@@ -155,6 +155,7 @@ public:
         for (int p = 0; p < s.player_count; ++p) {
             Dictionary x;
             x["score"] = s.players[p].score;
+            x["half_points"] = half_points_[p];  // given by the last action for a put-out player's remaining legions: no Angels for these
             x["tower"] = bh::kLands[s.players[p].tower].label;
             x["markers"] = s.players[p].markers;
             x["alive"] = s.players[p].alive;
@@ -321,7 +322,10 @@ public:
         const bh::GameAction a = actions_[static_cast<std::size_t>(index)];
         moves_.push_back(bh::action_lines(state_, actions_)[static_cast<std::size_t>(index)]);
         const bh::GameState before = state_;
+        int* half = bh::elimination_half_points();
+        std::fill(half, half + bh::kMaxPlayers, 0);
         bh::apply(state_, a);
+        std::copy(half, half + bh::kMaxPlayers, half_points_);
         learn(before, a);
     }
 
@@ -767,6 +771,7 @@ private:
     bh::Formation battle_hold_;  // if that maneuver is to hold a position: the position
     bool battle_holding_ = false;
     bh::GameState state_{};
+    int half_points_[bh::kMaxPlayers] = {};  // from the last action applied (bh::elimination_half_points)
     std::vector<bh::GameState> undo_;
     bh::LegionTracker tracker_;  // what everyone has seen of each legion
     std::array<bh::Counts, bh::kMaxLegions> guess_{};  // seen plus the likeliest rest

@@ -695,6 +695,27 @@ func _apply(index: int) -> void:
 	_deselect()
 	var fighting: bool = state.has("battle")
 	_refresh()
+	# Half points for a put-out player's remaining creatures and legions earn no Angels (rulebook 19.4):
+	# said in the log, since a score can pass a hundred this way with nothing to take.
+	for p in state["players"].size():
+		var half := int(state["players"][p]["half_points"])
+		if half <= 0:
+			continue
+		var score := int(state["players"][p]["score"])
+		var note := "[color=#%s]%s[/color] scores %d half points for the remaining creatures and legions of a player put out (now %d)." % [PLAYER_COLOR[p].to_html(false), PLAYER_NAME[p], half, score]
+		if score / 100 > (score - half) / 100:
+			note += " [color=#fc6]No Angel%s for passing %d this way: only points for creatures slain in battle, or for a legion that flees, count towards Angels.[/color]" % [" or Archangel" if (score / 100 * 100) % 500 == 0 else "", score / 100 * 100]
+		_log(note)
+		if humans[p] and shot_path == "":
+			var box := AcceptDialog.new()
+			box.title = "Half points: no Angel"
+			box.dialog_autowrap = true
+			box.size = Vector2i(560, 0)
+			box.dialog_text = "%s scored %d half points for the remaining creatures and legions of a player who was put out, and now has %d.\n\nHalf points never earn Angels or Archangels (rulebook 19.4). Only points for creatures slain in battle, or for a legion that flees or concedes, count towards them%s" % [PLAYER_NAME[p], half, score, ", so passing %d this way gives nothing to take." % (score / 100 * 100) if score / 100 > (score - half) / 100 else "."]
+			add_child(box)
+			box.confirmed.connect(box.queue_free)
+			box.canceled.connect(box.queue_free)
+			box.popup_centered()
 	if not fighting and state.has("battle") and _human_fights():
 		_mark_battle()
 
