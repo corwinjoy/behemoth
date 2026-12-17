@@ -1082,9 +1082,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         std::vector<GameState> afters(2, s);  // split, or done splitting
         apply(afters[0], *best);
         apply(afters[1], actions.back());
-        std::vector<MoveRecord> gains;
-        // split_sure: the split must beat not splitting by this many standard errors; a lost position's noise does not split a legion.
-        if (best_position(afters, s.mover, &gains) == 1 || (config_.split_sure > 0 && gains.size() > 1 && -gains[1].gain < config_.split_sure * gains[1].error)) return actions.back();
+        if (best_position(afters, s.mover) == 1) return actions.back();
     }
     return best ? *best : actions.back();  // DoneSplitting is last
 }

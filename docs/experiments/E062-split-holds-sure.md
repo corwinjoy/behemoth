@@ -25,3 +25,14 @@ itself is level and `split_sure=2` is behind by 3.5. In both trials with `split_
 the margin is in the second line-up. The two differ by 0.2, level.
 
 Logs: `results/E062-*.log`.
+
+## Verdict (17 December, laptop)
+
+- `split_holds` is **on by default** from 17 December: +2.2 alone and +2.4 beside `split_sure=1`
+  (which is level by itself), two runs of 6,000 games a line-up, +- 0.86 each. The players the
+  rollouts imagine no longer split a full legion that has a weaker enemy within a roll, so a seven
+  next to one of ours is feared as a seven. As with `stake_sets`, the gain is where two seats have
+  it; a lone seat with it is level.
+- `split_sure` is **removed**: level at 1, behind at 2 (30.8 / 33.8). Asking the split to be
+  clearly ahead costs more good splits than the noisy ones it stops; the split out of the Tower at
+  3% standing stays as it is.
