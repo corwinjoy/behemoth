@@ -1,0 +1,12 @@
+# Defences that will probably lose, with a muster to wait for (round 4): does the defender
+# last to it, and what does it cost the attacker? (16 December; the first is the user's battle in 36.)
+marsh right A: cyclops gargoyle gargoyle titan warlock warlock | D: ogre ogre ogre troll | reinforce=troll
+tower bottom A: warbear warbear lion lion centaur centaur | D: centaur centaur gargoyle | reinforce=warlock
+plains left A: lion lion lion ranger ranger centaur | D: centaur centaur lion | reinforce=lion
+brush bottom A: titan cyclops cyclops gorgon gargoyle | D: gargoyle gargoyle cyclops | reinforce=cyclops
+woods right A: warbear warbear unicorn centaur centaur lion | D: centaur centaur centaur warbear | reinforce=warbear
+hills left A: minotaur minotaur ogre ogre troll troll | D: ogre ogre ogre minotaur | reinforce=minotaur
+jungle bottom A: behemoth cyclops cyclops cyclops gargoyle | D: gargoyle gargoyle cyclops cyclops | reinforce=behemoth
+desert right A: lion lion lion griffon ranger ranger | D: lion lion lion | reinforce=griffon
+swamp left A: titan angel troll troll troll ogre | D: troll troll troll ogre | reinforce=wyvern
+mountains bottom A: lion lion lion minotaur minotaur ranger | D: lion lion minotaur | reinforce=minotaur

@@ -89,7 +89,6 @@ struct MasterAiConfig {
     // chooses is made only if holding the seven together is not surely better by the lookahead's
     // rollouts (the rule's split is the planner's choice there; the player itself only). 0: off.
     double split_judge = 1;
-                               // 2 (trial, E032): it is also shown the likeliest three other splits (three off a seven, two or three off a six)
     // An Angel is not summoned out of the Titan's own legion if that leaves it fewer creatures than
     // this, and from another legion that has one by preference. Level in self-play (E003: 33.0 at 5),
     // where nobody punishes a stripped Titan; a person does (13 December game: Green's Titan left
@@ -104,13 +103,15 @@ struct MasterAiConfig {
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
-    int flee_battle = 0;       // > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
+    int flee_battle = 1;       // 1 from 16 December (E033, E035, E039: the lone seat +1.2 to +1.5 in every trial, at no cost in time); > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
                                // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a
                                // sixth of the formula's expected loss (DESIGN 6.7), but stands in the test's hopeless defence, so for
                                // now only strong() (the GUI) has it
     double hopeless = 0;       // with flee_battle: a flee by the formula stands, unasked of the lookahead, if the defender wins at most
                                // this share of six battles played by flee_player (< 0: the lookahead always decides)
+    double hopeless_dent = 0.25;  // on from 16 December (E039: 33.7 / 31.1); > 0: and then only if it also destroys less than this share of the attacker's worth -
+                               // a defence that cannot win but takes creatures with it is put to the lookahead
     int flee_rollouts = 0;     // rollouts per choice at a flee choice (0: rollouts)
     BattleAiConfig flee_player = BattleAiConfig::light();  // who fights the battle at hand in those rollouts
     int belief_draws = 8;      // hidden: the planner judges an attack over this many draws of the defender's unseen contents (DESIGN 6.7)
@@ -118,7 +119,7 @@ struct MasterAiConfig {
                                    // not drawn from the outcome model (DESIGN 6.7: +3.5 alone, at no cost)
     bool policy_playouts = false;  // the rollout policy judges attacks by this player's playout estimates, not the model; ~5x the time,
                                    // so only strong() (the GUI) has it (DESIGN 6.4)
-    int attack_battle = 0;     // > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
+    int attack_battle = 1;     // 1 from 16 December (E044: the lone seat 34.0, the lone seat without 30.6); > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
@@ -132,8 +133,11 @@ struct MasterAiConfig {
     int joint_finalists = 4;   // the turns that did best on half the rollouts are then put to all of them, on fresh
                                // dice, against the planner's turn - the many are only screened, so that the best of
                                // sixty lucky ones is not taken for a good one
+    int rank_once = 1;         // on from 16 December (E049: 33.6 / 31.4, and a little quicker); > 0: the rollout policy scores a movement phase's moves once, as the phase begins, and
+                               // makes them in that order - not again after every legion that moves (nearly half a game's time)
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
-    int horizon = 3;           // player-turns simulated beyond the current one
+    int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
+                               // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one
@@ -151,27 +155,19 @@ struct MasterAiConfig {
                                  // no mulligan, a 6 like any other roll) - for comparison
     bool experiment = false;   // a change under trial (game_sim, players marked +x)
 
-    // For play against people, where time is plentiful: four player-turns
-    // ahead, 64 rollouts (+8.9 points against the default lookahead of 3
-    // and 16 in three-player games, DESIGN.md 6.4; about 0.4 s of one core
-    // per turn). Its battles are fought by the deep battle player: one seat
+    // For play against people, where time is plentiful: 128 rollouts against the default's 16
+    // (E035, E039: every doubling up to 128 is ahead). Its battles are fought by the deep battle player: one seat
     // with it beat one with the one-ply player 64.6% to 28.6% (9,000 games),
     // for 2.25 times the time per game. The defaults stay cheap for self-play.
     static MasterAiConfig strong() {
         MasterAiConfig c;
         c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
-        c.horizon = 4;
         c.battle = BattleAiConfig::deep();
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
         // (DESIGN 6.7). With 64 rollouts and the deep player that took 13 s (worst 58 s); as
         // self-play measured it, 16 rollouts with the light player: about 1 s.
         c.flee_battle = 2;
         c.flee_rollouts = 16;
-        // Moves likewise fight the battles they lead to (quick players: about as fast as drawing
-        // them). Not yet measured in self-play (tools/played_battle_trial.sh); on for the GUI
-        // because the drawn outcomes sent small legions and Titans into coin-flip attacks in
-        // three positions from games, and the fought ones do not (DESIGN 6.7).
-        c.attack_battle = 1;
         // The rollout policy judges attacks by this player's playouts, not the model: +2.8 one
         // against two, the lone plain seat -2.6, at about five times the time (DESIGN 6.4).
         c.policy_playouts = true;
@@ -276,6 +272,8 @@ private:
     // this land (-1: any), by these players (flee_battle's 1 or 2).
     int played_turn_ = -1, played_land_ = -1, played_by_ = 0;
     std::unique_ptr<MasterAi> policy_;
+    std::vector<std::pair<double, GameAction>> phase_ranked_;  // rank_once: the phase in hand as first scored
+    int phase_turn_ = -1, phase_mover_ = -1;
     int decisions_ = 0;  // move decisions recorded in move_samples
     const GameState* actual_ = nullptr;  // during choose(), when hidden: the position as it is
     LegionTracker tracker_;  // what every player is taken to do in a rollout

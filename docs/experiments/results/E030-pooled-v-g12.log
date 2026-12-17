@@ -1,0 +1,15 @@
+# 2026-12-16T01:17:57+00:00  11d32c2  192 threads
+== --players ai+r+h+n,ai+r+h,ai+r+h --net docs/experiments/results/E027-nets/pooled.net --net-base docs/experiments/results/E027-nets/B-g12.net --games 12000 --seed 42
+12000 games, 716 s, mean length 63 player-turns, 2376185 battle line-ups estimated
+  ai+r+h+n wins  33.3%   put out  66.7% (at player-turn 53 on average), first out  32.3%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 54 on average), first out  32.6%
+  ai+r+h   wins  31.3%   put out  68.7% (at player-turn 52 on average), first out  35.1%
+  whole-turn decisions 718552; changes per decision: one legion's move 0.47, a legion held 0.28, two legions' moves 0.00
+  draws 2.7%, unfinished after 600 turns 0.0%
+== --players ai+r+h+n,ai+r+h+n,ai+r+h --net docs/experiments/results/E027-nets/pooled.net --net-base docs/experiments/results/E027-nets/B-g12.net --games 12000 --seed 42
+12000 games, 702 s, mean length 63 player-turns, 2390410 battle line-ups estimated
+  ai+r+h+n wins  33.0%   put out  67.0% (at player-turn 53 on average), first out  33.7%
+  ai+r+h+n wins  33.0%   put out  67.0% (at player-turn 54 on average), first out  32.1%
+  ai+r+h   wins  31.5%   put out  68.5% (at player-turn 53 on average), first out  34.2%
+  whole-turn decisions 720936; changes per decision: one legion's move 0.47, a legion held 0.28, two legions' moves 0.00
+  draws 2.6%, unfinished after 600 turns 0.0%

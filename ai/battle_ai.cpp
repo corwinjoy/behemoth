@@ -486,7 +486,15 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
             for (std::size_t i = order.size(); i > 1; --i) std::swap(order[i - 1], order[rng_() % i]);
         }
 
-        const auto judged = [&](const BattleState& t) { return evaluate(t, me, style) - stranded(t, me, stakes_); };
+        const auto judged = [&](const BattleState& t) {
+            double v = evaluate(t, me, style) - stranded(t, me, stakes_);
+            if (style.focus >= 0 && fighting(t.units[style.focus]))
+                for (int i = 0; i < t.unit_count; ++i)
+                    if (t.units[i].side == me && fighting(t.units[i]) && t.units[i].hex >= 0 &&
+                        ((melee_targets(t, i) >> style.focus & 1) || can_rangestrike(t, i, style.focus)))
+                        v += config_.focus * worth(t, t.units[style.focus], stakes_);
+            return v;
+        };
 
         for (int u : order) {
             const std::uint32_t mask = reachable(s, u);
@@ -601,6 +609,10 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     // wait for: +1.8% wins +- 0.4 and +2.5 +- 0.5 of outcome over ten such battles, 1500 each
     // way (+10% in a Swamp of Ogres and Trolls with an Angel against them); level on the suite
     // of large battles (+0.2 +- 0.2); the defender's maneuvers take up to 2.4 times as long.
+    // Ganging up (E047): the greedy placements bring creatures to whatever each likes best; these bring them to one enemy.
+    if (config_.focus > 0)
+        for (int i = 0; i < start.unit_count; ++i)
+            if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, i}, 1, plans);
     const std::size_t free_plans = plans.size();
     if (config_.positions && me == Side::Defender) {
         BattleState t = start;

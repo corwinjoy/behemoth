@@ -50,6 +50,8 @@ const char* const kUsage =
     "  --suite FILE        with --batch: play N battles of every scenario in FILE\n"
     "                      (one per line, # for comments) and print the totals\n"
     "  --formations        print where the defender would best stand to be attacked\n"
+    "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
+    "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
     "                      players swap sides, same dice seed) and print how much\n"
@@ -313,6 +315,7 @@ void play(const BattleSetup& setup, Table& table) {
 
 void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table) {
     long attacker = 0, defender = 0, mutual = 0, time_loss = 0, actions_total = 0;
+    long reinforced = 0, rounds = 0, attacker_dead = 0, defender_dead = 0, attacker_value = 0;
     double attacker_points = 0, defender_points = 0, attacker_score = 0;
     std::vector<Action> actions;
     const auto start = std::chrono::steady_clock::now();
@@ -321,10 +324,18 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
         BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
         while (s.phase != Phase::Over) {
             legal_actions(s, actions);
-            apply(s, table.choose(s, actions));
+            const Action a = table.choose(s, actions);
+            reinforced += a.kind == Action::Reinforce;
+            apply(s, a);
             ++actions_total;
         }
         const BattleResult r = result(s);
+        rounds += s.round;
+        for (int u = 0; u < s.unit_count; ++u)
+            if (const Unit& unit = s.units[static_cast<std::size_t>(u)]; !unit.alive) {
+                ++(unit.side == Side::Attacker ? attacker_dead : defender_dead);
+                if (unit.side == Side::Attacker) attacker_value += unit.value();
+            }
         if (r.time_loss) ++time_loss;
         else if (r.attacker_eliminated && r.defender_eliminated) ++mutual;
         else if (r.defender_eliminated) ++attacker;
@@ -342,6 +353,8 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     std::printf("  time loss      %6.2f%%\n", percent(time_loss));
     std::printf("  mutual         %6.2f%%\n", percent(mutual));
     std::printf("  mean outcome score for the attacker %+.1f\n", attacker_score / n);
+    std::printf("  defender reinforced %.1f%%, mean last round %.2f, creatures lost: attacker %.2f (worth %.1f), defender %.2f\n", percent(reinforced),
+                static_cast<double>(rounds) / n, static_cast<double>(attacker_dead) / n, static_cast<double>(attacker_value) / n, static_cast<double>(defender_dead) / n);
     std::printf("  %.0f battles/s, %.1f actions per battle\n", n / seconds, static_cast<double>(actions_total) / n);
 }
 
@@ -407,6 +420,8 @@ int main(int argc, char** argv) {
     std::string scenario;
     bool formations = false;
     bool positions_trial = false;
+    int x_samples = 0, x_candidates = 0;
+    double x_focus = 0;  // the +x deep player's own budget (0: as the other's)
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto value = [&]() -> std::string {
@@ -455,6 +470,9 @@ int main(int argc, char** argv) {
         else if (arg == "--candidates") deep.candidates = std::atoi(value().c_str());
         else if (arg == "--formations") formations = true;
         else if (arg == "--positions-trial") positions_trial = true;
+        else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
+        else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
+        else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
@@ -505,6 +523,9 @@ int main(int argc, char** argv) {
         c.seed = seed;
         if (p.experiment) c.weights = x_weights;
         if (positions_trial && !p.experiment) c.positions = false;
+        if (p.experiment && x_samples > 0) c.playouts = x_samples;
+        if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
+        if (p.experiment) c.focus = x_focus;
         return c;
     };
     if (comparing) {

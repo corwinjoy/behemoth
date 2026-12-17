@@ -1,0 +1,11 @@
+# 2026-12-16T18:42:04+00:00  built at 886e2f2  192 threads  build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep ...
+== --x-standoff 1
+6000 battles each way over 300 scenarios, 36 s
+  attacker wins: first player 46.9%, second player 48.9%
+  first player's edge: -1.0% wins (s.e. 0.2), -7.3 outcome score (s.e. 1.6)
+  36 s
+== --x-standoff 1 --samples 4
+6000 battles each way over 300 scenarios, 10 s
+  attacker wins: first player 47.4%, second player 48.8%
+  first player's edge: -0.7% wins (s.e. 0.2), -7.0 outcome score (s.e. 1.5)
+  10 s

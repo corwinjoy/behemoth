@@ -702,12 +702,30 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
 
 GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameAction>& actions) {
     if (config_.rollouts > 0 && config_.joint > 0 && !move_samples && !move_log && s.players[s.mover].turns > 0) return choose_turn(s, actions);
-    std::vector<std::pair<double, GameAction>> ranked;
-    std::vector<MoveFeatures> features;
-    rank_moves(s, actions, ranked, move_samples && config_.rollouts > 0 ? &features : nullptr);
     const GameAction* done = nullptr;
     for (const GameAction& a : actions)
         if (a.kind == GameAction::DoneMoving) done = &a;
+    // rank_once: what one legion does hardly changes what a move of another is worth, only whether
+    // it can still be made. So within a phase the first scoring serves: the best move still legal.
+    // ponytail: a land a legion has just left is not thought of for the others until the next phase.
+    const bool once = config_.imagined && config_.rank_once > 0 && config_.rollouts == 0;
+    if (once && s.turn == phase_turn_ && s.mover == phase_mover_) {
+        bool begun = false;
+        for (const Legion& l : s.legions) begun |= l.owner == s.mover && l.moved;
+        if (begun) {
+            for (const auto& [value, was] : phase_ranked_)
+                for (const GameAction& a : actions)
+                    if (a.kind == GameAction::Move && a.legion == was.legion && a.land == was.land && a.value == was.value) {
+                        if (value > 0 || !done) return a;
+                        return *done;
+                    }
+            if (done) return *done;
+        }
+    }
+    std::vector<std::pair<double, GameAction>> ranked;
+    std::vector<MoveFeatures> features;
+    rank_moves(s, actions, ranked, move_samples && config_.rollouts > 0 ? &features : nullptr);
+    if (once) phase_ranked_ = ranked, phase_turn_ = s.turn, phase_mover_ = s.mover;
     if (config_.rollouts > 0) {
         // The planner's own choice goes first, so that it wins ties.
         std::vector<GameAction> candidates;
@@ -1014,25 +1032,13 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
-    // split_judge >= 2: other splits the lookahead is also shown (three of a kind off a seven, two
-    // or three off a six), the likeliest few by what the two halves could muster.
-    const bool wide = config_.split_judge >= 2 && config_.rollouts > 0 && !config_.imagined;
-    std::vector<std::pair<double, const GameAction*>> others;
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
-        if (a.part_size != 2 || l.height() != kMaxLegion) {
-            if (!wide || l.height() < kMaxLegion - 1 || a.part_size > 3) continue;
-            double score = 0;
-            for (int t = 0; t < kTerrainCount; ++t)
-                for (const Legion* half : {&rest, &part})
-                    if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0) score += worth(r, 0);
-            others.emplace_back(score, &a);
-            continue;
-        }
+        if (a.part_size != 2 || l.height() != kMaxLegion) continue;
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
@@ -1044,17 +1050,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
         if (score > best_score) best_score = score, best = &a;
-    }
-    if (wide && !others.empty()) {
-        // The rule's own choice first (its split of a seven, or none): another must beat it by `doubt`.
-        std::partial_sort(others.begin(), others.begin() + std::min<std::ptrdiff_t>(3, std::ssize(others)), others.end(), std::greater<>());
-        others.resize(std::min<std::size_t>(3, others.size()));
-        std::vector<const GameAction*> pick{best ? best : &actions.back()};
-        if (best) pick.push_back(&actions.back());
-        for (const auto& o : others) pick.push_back(o.second);
-        std::vector<GameState> afters(pick.size(), s);
-        for (std::size_t i = 0; i < pick.size(); ++i) apply(afters[i], *pick[i]);
-        return *pick[best_position(afters, s.mover)];
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
         std::vector<GameState> afters(2, s);  // split, or done splitting
@@ -1167,7 +1162,9 @@ GameAction MasterAi::choose(const GameState& actual) {
             // Titan's power. Whether there is a chance is the battle player's to say, not the quick one's.
             if (flee && config_.hopeless >= 0) {
                 const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
-                if (estimate_battle(setup, 6, config_.seed, config_.flee_player).defender_wins <= config_.hopeless) return *find(GameAction::Flee);
+                const BattleEstimate e = estimate_battle(setup, 6, config_.seed, config_.flee_player);
+                const double whole = legion_value(s, s.attacker);
+                if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || whole - e.attacker_left < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
             }
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
             const int rollouts = config_.rollouts;

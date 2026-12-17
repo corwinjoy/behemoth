@@ -35,7 +35,7 @@ sequence of single actions (one split, one legion's move, one muster), and
 | Split | Fixed rule (`choose_split`): a seven-high sheds its two cheapest, by preference a pair | no |
 | **Move** | Planner ranks, lookahead picks (`choose_move`) | **yes** |
 | PickEngagement | Biggest stake first if an Angel can be summoned there, else the lesser battles | no |
-| Flee | Formula (`should_flee`); under `strong()` the lookahead, fighting the battle out | partly |
+| Flee | The lookahead (`flee_battle = 1`), except where the formula flees and the defence neither wins nor destroys a quarter of the attacker's worth (`hopeless_dent`); under `strong()` every rollout fights the battle out | yes |
 | Battle | `BattleAi`, with per-creature stakes from the position judge (`stakes`) | (its own search) |
 | Muster / Reinforce | Most valuable creature on offer (`choose_muster`) | no |
 | Summon (masterboard), Concede | Never | no |
@@ -97,7 +97,7 @@ With `rollouts > 0` the planner only proposes. Per action:
 1. **Candidates**: the planner's top `candidates` (12) single-legion moves
    plus "done moving". The planner's own choice goes first.
 2. **Rollouts**: each candidate is applied, then the game is played on for
-   `horizon` player-turns (3; 4 under `strong()`), `rollouts` times (16;
+   `horizon` player-turns (1 from 16 December, E041; 3 before), `rollouts` times (16;
    128 under `strong()`):
    - every player, the mover's remaining legions included, follows the
      one-turn planner (`policy_`, a `MasterAi` with `rollouts = 0`);
@@ -153,8 +153,8 @@ Fitted (`train/standing_net.py --extras --lam 0.7`) to positions written by
 `game_sim --record-net`: first to the **winner**, then half as long again
 towards a smoother target that mixes the winner with the network's own
 answer on the game's later positions. The built-in one (16 December) is
-E027's `B-g12.net`, fitted to about 90,000 games: against the judge of 2
-December it wins 35.1 to 30.9 with three players, 51.7 to 46.0 with two
+`gen2.net` (from 17 December; E053: +7.0 over `all.net`), fitted to 290,000 games by the player that looks one turn ahead. It replaced `all.net` (from 16 December; E030: +2.3 over E027's `B-g12.net`, which it replaced), fitted to 676,000 games. B-g12 itself beat the judge of 2
+December 35.1 to 30.9 with three players and 51.7 to 46.0 with two
 (E028). What made it was the inputs, the target and the number of games;
 rounds of self-play added nothing more games would not have (E028).
 `--load FILE` writes a saved network as the built-in tables; `game_sim
@@ -209,10 +209,10 @@ AI values *keeping* something hidden or finding something out (§6.7).
 
 | | Default (self-play) | `MasterAiConfig::strong()` (GUI) |
 |---|---|---|
-| Rollouts × horizon | 16 × 3 | 128 × 4 |
+| Rollouts × horizon | 16 × 1 | 128 × 1 |
 | Battle player | light (4 playouts) | deep (16, formations) |
 | Rollout policy's battle estimates | model | playouts (`policy_playouts`) |
-| Flee | formula | lookahead, battle fought (`flee_battle = 2`) |
+| Flee | lookahead, battle drawn by the quick players (`flee_battle = 1`) | lookahead, battle fought (`flee_battle = 2`) |
 | This turn's battles in rollouts | replayed/drawn | fought by quick players (`attack_battle = 1`) |
 | Titan attacks | like any | must be sure (`titan_doubt = 2`) |
 | Time per player-turn | ~70 ms | ~1–2 s |
@@ -281,7 +281,7 @@ Each of these follows from the structure above rather than from a weight.
    reach, the lands a legion can get to on most rolls, towers as refuges,
    being ahead of or behind an enemy on a one-way track — is not a term,
    and not an input to the judge.
-6. **Horizon.** Three or four player-turns is about one round. A trap, a
+6. **Horizon.** One player-turn (three until E041: under the judge fitted by self-play, asking it sooner is better). A trap, a
    march to the centre or a tall legion's two-round climb to a better
    recruiter pays off later than that, and the judge at the horizon was
    trained on games in which nobody did such things, so it cannot credit a

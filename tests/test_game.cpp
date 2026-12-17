@@ -651,6 +651,9 @@ TEST_CASE("the lookahead player flees a hopeless defence, and stands in an even 
             // With the lookahead deciding (the GUI's player): a defence without a chance is still fled.
             c.flee_battle = 2;
             if (hopeless) CHECK(MasterAi(c, std::make_shared<BattleEstimator>(12)).choose(s).kind == GameAction::Flee);
+            // And with the lookahead asked wherever the defence would take creatures with it: two Ogres take none.
+            c.flee_battle = 1, c.hopeless_dent = 0.25;
+            if (hopeless) CHECK(MasterAi(c, std::make_shared<BattleEstimator>(12)).choose(s).kind == GameAction::Flee);
         }
     }
 }

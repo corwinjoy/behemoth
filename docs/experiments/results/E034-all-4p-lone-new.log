@@ -1,0 +1,9 @@
+# 2026-12-16T07:29:44+00:00  60b5240  192 threads
+== --players ai+r+h+n,ai+r+h,ai+r+h,ai+r+h --net docs/experiments/results/E027-nets/all.net --net-base docs/experiments/results/E027-nets/B-g12.net --games 8000 --seed 46
+8000 games, 584 s, mean length 84 player-turns, 1939122 battle line-ups estimated
+  ai+r+h+n wins  25.5%   put out  74.5% (at player-turn 64 on average), first out  24.7%
+  ai+r+h   wins  23.9%   put out  76.2% (at player-turn 64 on average), first out  25.0%
+  ai+r+h   wins  23.1%   put out  77.0% (at player-turn 64 on average), first out  25.5%
+  ai+r+h   wins  24.8%   put out  75.2% (at player-turn 64 on average), first out  24.8%
+  whole-turn decisions 642747; changes per decision: one legion's move 0.46, a legion held 0.28, two legions' moves 0.00
+  draws 2.8%, unfinished after 600 turns 0.0%

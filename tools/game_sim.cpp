@@ -103,14 +103,14 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     using M = MasterAiConfig;
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
-        {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"race", &M::race},
+        {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt},
         {"split_recruits", &M::split_recruits},
         {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -127,6 +127,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_healthy") return c.battle.weights.healthy = v, true;
     if (key == "battle_threat") return c.battle.weights.threat = v, true;
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
+    if (key == "battle_focus") return c.battle.focus = v, true;
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
     return false;
 }
@@ -424,6 +425,76 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
     return 0;
 }
 
+// --battles FILE: every battle of a saved game's record against the deep battle player's own
+// playouts of it. The margin is the value the attacker has left less the defender's, seen from
+// the person's side where a person fought; far above the playouts' is a battle the AI plays worse
+// than it was played (or luck: the last column says how many playouts did as well).
+int review_battles(const std::string& path, int playouts) {
+    std::string bytes = read_file(path), start;
+    std::vector<std::string> moves;
+    bool seen = false;
+    GameState r;
+    if (!read_record(bytes, start, moves, seen) || !from_text(start, r).empty()) {
+        std::fprintf(stderr, "game_sim: %s has no game record to go over\n", path.c_str());
+        return 2;
+    }
+    std::string humans;
+    if (const std::size_t pos = bytes.find("\nhumans "); pos != std::string::npos) humans = bytes.substr(pos + 8, bytes.find('\n', pos + 1) - pos - 8);
+    // As the estimate counts it: an Angel summoned from another legion is no gain alive and a loss dead.
+    const auto margin = [](const Unit* units, int count, int began) {
+        double m = 0;
+        for (int i = 0; i < count; ++i) {
+            const Unit& u = units[i];
+            const bool lives = u.alive && !u.slain();
+            if (i >= began && u.side == Side::Attacker) m -= lives ? 0 : u.value();
+            else if (lives) m += u.side == Side::Attacker ? u.value() : -u.value();
+        }
+        return m;
+    };
+    std::printf("%s (a person: %s). Margin: attacker's value left less defender's, from the person's side if one fought.\n", path.c_str(), humans.c_str());
+    std::printf("  move  land  played  playouts' mean +- sd  did as well  battle\n");
+    BattleSetup setup;
+    BattleState last{};
+    std::string what;
+    double sign = 1;
+    bool fighting = false, person = false;
+    for (std::size_t i = 0; i < moves.size(); ++i) {
+        GameAction a;
+        if (!find_action(r, moves[i], a)) {
+            std::fprintf(stderr, "game_sim: move %d of the record cannot be made: %s\n", static_cast<int>(i + 1), moves[i].c_str());
+            return 2;
+        }
+        if (r.stage == Stage::Battle && !fighting) {
+            fighting = true;
+            setup = battle_setup(r, r.attacker, r.defender, static_cast<EntrySide>(r.legions[r.attacker].entry_side));
+            const std::string att = kPlayerName[r.legions[r.attacker].owner], def = kPlayerName[r.legions[r.defender].owner];
+            person = humans.find(att) != std::string::npos || humans.find(def) != std::string::npos;
+            sign = humans.find(def) != std::string::npos ? -1 : 1;
+            what = std::to_string(kLands[r.legions[r.defender].land].label) + "  " + att + " " + describe(r, r.attacker) + " on " + def + " " + describe(r, r.defender);
+        }
+        if (r.stage == Stage::Battle) last = r.battle;
+        apply(r, a);
+        if (r.stage == Stage::Battle) last = r.battle;
+        if (!fighting || r.stage == Stage::Battle) continue;
+        fighting = false;
+        // ponytail: the units as they stood before the battle's last action, so the last strike's dead still count as alive.
+        const int began = static_cast<int>(setup.attacker.size() + setup.defender.size());
+        std::vector<BattleSample> samples;
+        samples.reserve(static_cast<std::size_t>(playouts));
+        estimate_battle(setup, playouts, 1000 + i, BattleAiConfig::deep(), &samples, nullptr, static_cast<int>(std::thread::hardware_concurrency()));
+        const double played = sign * margin(last.units, last.unit_count, began);
+        double sum = 0, squares = 0;
+        int as_well = 0;
+        for (const BattleSample& b : samples) {
+            const double m = sign * margin(b.units.data(), b.unit_count, began);
+            sum += m, squares += m * m, as_well += m >= played;
+        }
+        const double n = static_cast<double>(samples.size()), mean = sum / n, sd = std::sqrt(std::max(squares / n - mean * mean, 0.0));
+        std::printf("%6d  %s%7.0f  %8.0f +- %-5.0f  %5.0f%%  %s\n", static_cast<int>(i + 1), person ? "*" : " ", played, mean, sd, 100.0 * as_well / n, what.c_str());
+    }
+    return 0;
+}
+
 // Flee choices recorded by --record-flee, each judged by `reference` paired
 // rollouts that fight the battle out with the battle AI and play on
 // (fight_gain): the expected gain in standing from standing rather than
@@ -522,6 +593,7 @@ int main(int argc, char** argv) {
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
+    std::string battles;  // --battles: a saved game whose battles are set against the deep player's playouts of them
     std::string record;  // file for the standing model's training rows
     std::vector<int> o_splits = {0, 1, 2, 3, 4, 5, 6}, o_six = {0, 1, 2, 3, 4}, o_mulligans;
     for (int m = 0; m < 64; ++m) o_mulligans.push_back(m);
@@ -538,7 +610,7 @@ int main(int argc, char** argv) {
     const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
     MasterAiConfig trial;  // what the +x players use
     MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
-    int rollouts = 16, horizon = 3, candidates = 12;
+    int rollouts = 16, horizon = 1, candidates = 12;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto next = [&]() -> std::string {
@@ -574,6 +646,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--record-flee") record_flee = next();
         else if (arg == "--record-moves") record_moves = next();
+        else if (arg == "--battles") battles = next();
         else if (arg == "--flee-eval") flee_eval = next();
         else if (arg == "--eval-rollouts") eval_rollouts = std::atoi(next().c_str());
         else if (arg == "--eval-mode") eval_mode = std::atoi(next().c_str());  // the reference's battles: 2 the battle AI, 1 the quick players
@@ -635,7 +708,8 @@ int main(int argc, char** argv) {
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
                                  "                [--explain FILE.behemoth]  (what the lookahead makes of a game saved by the GUI: a snapshot or a saved game)\n"
                                  "                [--hold-estimate]  (battle estimates in which the defender may stand back and wait, as the GUI's are)\n"
-                                 "                [--review FILE.behemoth [--review-out DIR]]  (a saved game gone over: each movement phase as played, as the lookahead\n"
+                                 "                [--battles FILE.behemoth]  (every battle of a saved game against the deep battle player's playouts of it; --playouts N, default 64)\n"
+        "                [--review FILE.behemoth [--review-out DIR]]  (a saved game gone over: each movement phase as played, as the lookahead\n"
                                  "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
                                  "                    by two standard errors, and the one at move --at, written to DIR as positions; --x sets the lookahead player)\n"
                                  "                [--from FILE.behemoth [--first \"MOVE; MOVE\"]]  (every game starts at this position, after these moves of it)\n"
@@ -656,6 +730,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
+    if (!battles.empty()) return review_battles(battles, std::max(playouts, 64));
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
     const auto model = std::make_shared<BattleEstimator>(0), refit = std::make_shared<BattleEstimator>(0);

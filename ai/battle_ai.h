@@ -58,6 +58,8 @@ struct BattleAiConfig {
     // same dice. playouts = 0 gives the fast one-ply player.
     int candidates = 12;
     int playouts = 0;
+    double focus = 1;  // on from 16 December (E050: +1.2% of battles; in games the lone seat 34.4, the lone seat without 30.4); > 0: one more placement for each enemy creature on the field, built to bring
+                       // as many as can be to strike that one - each that can counts this share of its worth
     std::uint64_t seed = 1;
     // Deep planning, defending: also weigh taking up a position where the ground lets few
     // strike at once and on bad terms, and standing there (ai/formations.h).
@@ -90,6 +92,7 @@ struct BattleAiConfig {
 struct Style {
     double close = 1;   // eagerness to close with the enemy
     double threat = 1;  // fear of what the enemy can reach next
+    int focus = -1;     // an enemy unit to gang up on: each of mine that can strike it counts for more (BattleAiConfig::focus)
 };
 
 class BattleAi {

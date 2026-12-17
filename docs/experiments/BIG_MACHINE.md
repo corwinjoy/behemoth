@@ -347,6 +347,503 @@ $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/all.net --games 12000 --seed 44  
 cp $D/all.net docs/experiments/results/E027-nets/all.net       # commit it
 ```
 
+### E033 — fleeing by lookahead, and the lookahead's settings, under the new judge (first machine; branch `selfplay`)
+
+E032's first part is read (`split_judge=2` level and removed; `hunt=0.5` and `doubt=0.5` level;
+`doubt=2` behind). Pull and **rebuild**. `flee_battle` is the old setting by which the lookahead,
+not the formula, decides whether a defender flees, its rollouts fighting the battle out (1: quick
+players, 2: the light battle AI); it is slower, so say the seconds a part. Write-up
+`docs/experiments/E033-flee.md`, logs `results/E033-*.log`; no verdict.
+
+```
+tools/trial.sh E033-flee-2 "flee_battle=2" 6000 ai+r+h
+tools/trial.sh E033-flee-1 "flee_battle=1" 6000 ai+r+h
+tools/trial.sh E033-flee-2-always "flee_battle=2,hopeless=-1" 6000 ai+r+h    # the lookahead asked even where the formula flees a hopeless defence
+tools/trial.sh E033-doubt-0 "doubt=0" 6000 ai+r+h
+tools/trial.sh E033-rollouts-32 "rollouts=32" 6000 ai+r+h
+```
+
+### E034 — the fit's target and length, on the games in hand (second machine, the GPU; branch `selfplay`)
+
+E030 and E032 are read: `all.net` is ahead of B-g12 by 2.3 and becomes the built-in judge. More
+games now buy little (676,000 games for +0.5 over `pooled`), so this block varies the fit, not
+the data: no recording. Pull; no rebuild is needed (every seat is given its network by file).
+Fit each network to exactly the files `all.net` was fitted to, changing only the option named;
+then play it against `all.net`, 12,000 games a line-up. Write-up
+`docs/experiments/E034-fit.md` (held-out loss and the two lines of each match), logs
+`results/E034-*.log`; commit the networks to `results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+A=docs/experiments/results/E027-nets/all.net
+D=train/data/loop/E030
+F="$D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.5 --save $D/lam50.net
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.9 --save $D/lam90.net
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.7 --epochs 20 --save $D/ep20.net
+for n in lam50 lam90 ep20; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --net-base $A --games 12000 --seed 45          # -> results/E034-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --net-base $A --games 12000 --seed 45        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
+Then, with what is left of the time, `all.net` against B-g12 with two and four players (the
+three-player match is E030's): here the `+n` seat is `all.net` and the others B-g12.
+
+```
+B=docs/experiments/results/E027-nets/B-g12.net
+$G --players ai+r+h+n,ai+r+h --net $A --net-base $B --games 12000 --seed 46                          # -> results/E034-all-2p.log
+$G --players ai+r+h+n,ai+r+h,ai+r+h,ai+r+h --net $A --net-base $B --games 8000 --seed 46             # -> results/E034-all-4p-lone-new.log
+$G --players ai+r+h,ai+r+h+n,ai+r+h+n,ai+r+h+n --net $A --net-base $B --games 8000 --seed 46         # -> results/E034-all-4p-lone-old.log
+```
+
+### E035 — more rollouts, and fleeing by lookahead with them (first machine; branch `selfplay`)
+
+E033 is read: `rollouts=32` ahead (34.5 / 30.1), `flee_battle=2,hopeless=-1` ahead (33.8 /
+30.8), the rest level. Pull and **rebuild** (the built-in judge is now `all.net`). Say the
+seconds a part for each. Write-up `docs/experiments/E035-rollouts-flee.md`, logs
+`results/E035-*.log`; no verdict.
+
+```
+tools/trial.sh E035-rollouts-64 "rollouts=64" 6000 ai+r+h                                  # does it go on past 32?
+tools/trial.sh E035-rollouts-64-v-32 "rollouts=64" 6000 ai+r+h --rollouts 32               # 64 against 32, not against 16
+tools/trial.sh E035-flee-always-at-32 "flee_battle=2,hopeless=-1" 6000 ai+r+h --rollouts 32   # E033's flee result again, every seat at 32 rollouts
+tools/trial.sh E035-flee-1-always "flee_battle=1,hopeless=-1" 6000 ai+r+h                  # the cheap form, always asked
+tools/trial.sh E035-h4-at-32 "horizon=4" 6000 ai+r+h --rollouts 32                         # a longer look, now that there are rollouts to carry it
+```
+
+### E037 — a deeper judge; the refitted battle model again (second machine, the GPU; branch `selfplay`)
+
+E034 is read: the target and the length of the fit make no difference (all level with
+`all.net`), and `all.net` stays the built-in judge (level with two players, ahead with three and
+four). What is left to vary in the judge is its size. A network file may have any number of
+layers (the width is fixed). Pull and **rebuild** (the built-in judge is now `all.net`, so plain
+seats judge by it). Fit to exactly the files `all.net` was fitted to; say each fit's held-out
+loss and the seconds a part of each match (a deeper judge is slower). Write-up
+`docs/experiments/E037-deeper.md`, logs `results/E037-*.log`; commit the networks to
+`results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E030
+F="$D/n-2p $D/n-3p $D/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.7 --layers 3 --save $D/deep3.net
+train/.venv/bin/python train/standing_net.py $F --no-inc --extras --lam 0.7 --layers 4 --save $D/deep4.net
+for n in deep3 deep4; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 12000 --seed 47          # -> results/E037-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 47        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
+Then the battle model fitted on 14 December, in the rollouts, under the new judge (E014: level
+under the old one):
+
+```
+tools/trial.sh E037-battle-model "battle_model=1" 6000 ai+r+h
+```
+
+### E038 — what limits the battle AI: playouts, candidates, or neither (second machine; branch `selfplay`; after E037)
+
+A diagnostic, not a trial of a setting. `battle_lab --compare` plays every battle both ways
+round with the same dice (the two players swap sides), so luck cancels; `+x` is the player
+whose budget differs (`--x-samples`: playouts a candidate placement, `--x-candidates`: placements
+played out). The other player is the deep one as it is (16 playouts, 12 candidates). The 300
+battles are from real games. Pull and **rebuild** (`battle_lab` has the two new options). Write-up
+`docs/experiments/E038-battle-budget.md` with each run's two result lines and its seconds; log
+`results/E038-battle-budget.log`; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --defender deep"
+$B --attacker deep+x --x-samples 16                         # a check: must print an edge of exactly 0
+$B --attacker fast                                          # the one-ply player, for scale
+$B --attacker deep+x --x-samples 1
+$B --attacker deep+x --x-samples 4                          # what the games' own battles are fought with
+$B --attacker deep+x --x-samples 64
+$B --attacker deep+x --x-samples 256
+$B --attacker deep+x --x-candidates 2
+$B --attacker deep+x --x-candidates 4
+$B --attacker deep+x --x-candidates 24
+$B --attacker deep+x --x-candidates 48
+$B --attacker deep+x --x-samples 64 --x-candidates 48
+$B --attacker deep+x --positions-trial                      # the deep player with and without holding a position
+```
+
+If the last ones are too slow to finish in an hour each, lower `--batch` for them and say so.
+
+### E039 — the flee guard narrowed; rollouts past 64 (first machine; branch `selfplay`)
+
+E035 is read. Pull and **rebuild**. Write-up `docs/experiments/E039-flee-guard.md`, logs
+`results/E039-*.log`, the seconds a part for each; no verdict.
+
+Fleeing by lookahead is ahead when always asked, but then it stands two Ogres against six (a
+unit test). `hopeless_dent` keeps the flee only where the defence can neither win nor destroy
+that share of the attacker's worth, and asks the lookahead otherwise.
+
+```
+tools/trial.sh E039-dent-25 "flee_battle=1,hopeless_dent=0.25" 6000 ai+r+h
+tools/trial.sh E039-dent-15 "flee_battle=1,hopeless_dent=0.15" 6000 ai+r+h
+tools/trial.sh E039-dent-40 "flee_battle=1,hopeless_dent=0.4" 6000 ai+r+h
+tools/trial.sh E039-always "flee_battle=1,hopeless=-1" 6000 ai+r+h              # E035's again, for the same games
+tools/trial.sh E039-rollouts-128-v-64 "rollouts=128" 3000 ai+r+h --rollouts 64   # does it go on? (slow)
+```
+
+### E040 — games by a stronger player, and a fit to them (second machine, the GPU; branch `selfplay`)
+
+E037 is read: a deeper judge is no better, so the judge's size, target and length are settled
+and what is left is the games. E035 and E039: a seat with 64 rollouts is 9 points ahead of one
+with 16. So record games by the present default with every seat at 64 rollouts (a stronger
+player, whose games end as stronger play ends them), and fit to those together with all the
+games `all.net` had. Pull and **rebuild** (the default now flees by lookahead). Say how long the
+recording took. Write-up `docs/experiments/E040-stronger-games.md`, logs `results/E040-*.log`;
+commit the networks to `results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E040
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --rollouts 64 --games 30000 --seed 51 --record-net $D/s-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --rollouts 64 --games 90000 --seed 51 --record-net $D/s-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --rollouts 64 --games 30000 --seed 51 --record-net $D/s-4p
+O=train/data/loop/E030
+F="$O/n-2p $O/n-3p $O/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+train/.venv/bin/python train/standing_net.py $D/s-2p $D/s-3p $D/s-4p $F --no-inc --extras --lam 0.7 --save $D/all2.net     # everything
+train/.venv/bin/python train/standing_net.py $D/s-2p $D/s-3p $D/s-4p --no-inc --extras --lam 0.7 --save $D/strong.net      # the new games alone
+for n in all2 strong; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 12000 --seed 52          # -> results/E040-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 52        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+```
+
+If the recording would take more than five hours, halve the three `--games` and say so.
+
+### E041 — the lookahead's shape under the new judge (first machine; branch `selfplay`)
+
+E039 is read: fleeing by lookahead with the narrowed guard is now the default
+(`flee_battle=1`, `hopeless_dent=0.25`), so pull and **rebuild**. The lookahead's horizon and the
+number of moves and turns it weighs were set under the old judge. A better judge may need less
+play before it is asked (a shorter horizon is faster, and the time buys rollouts) and may tell
+more candidates apart. Say the seconds a part for each. Write-up
+`docs/experiments/E041-lookahead-shape.md`, logs `results/E041-*.log`; no verdict.
+
+```
+tools/trial.sh E041-horizon-2 "horizon=2" 6000 ai+r+h
+tools/trial.sh E041-horizon-1 "horizon=1" 6000 ai+r+h
+tools/trial.sh E041-horizon-2-r24 "horizon=2,rollouts=24" 6000 ai+r+h
+tools/trial.sh E041-candidates-24 "candidates=24" 6000 ai+r+h
+tools/trial.sh E041-joint-wide "joint_top=8,joint_finalists=8" 6000 ai+r+h
+tools/trial.sh E041-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
+tools/trial.sh E041-race-off "race=0" 6000 ai+r+h
+```
+
+### E045 — the judge asked straight after the move (first machine, right after E041; branch `selfplay`)
+
+E041 shortens the lookahead's horizon to 2 and 1. The end of that line is 0: the turn in hand
+is finished (its battles and musters) and the judge asked at once, nobody else moving. If that
+is level, a move needs no rollouts at all unless it fights, and every turn that can be made
+could be put to the judge. Same build as E041. Append to `E041-lookahead-shape.md`; logs
+`results/E045-*.log`; say the seconds a part.
+
+```
+tools/trial.sh E045-horizon-0 "horizon=0" 6000 ai+r+h
+tools/trial.sh E045-horizon-0-r4 "horizon=0,rollouts=4" 6000 ai+r+h
+```
+
+### E047 — imagined battles played by a planning player (first machine, with E043; branch `selfplay`)
+
+E038: more playouts buy little. What the playouts are *played by* has not been varied: both
+sides are the one-ply player. `--x-nested N` (a diagnostic, new: pull and **rebuild**) has the
+`+x` player's playouts played by players that themselves plan by N playouts over four
+placements. It is far too slow to play with; what it says is how much a better imagined
+opponent and self are worth, which is the most a learned battle evaluation could bring. Both
+players have the same number of outer playouts (`--samples`). On the laptop 30 battles at
+`--samples 4 --x-nested 1` took 20 seconds on 16 threads; if a run would pass an hour and a
+half, lower its `--batch` and say so. Append to `docs/experiments/E047-battle-ideas.md` (the laptop's
+first looks are there), log `results/E047-nested.log`; no verdict.
+
+```
+B="build/release/battle_lab --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+$B --batch 10 --samples 4 --x-nested 1
+$B --batch 10 --samples 4 --x-nested 2
+$B --batch 5 --samples 16 --x-nested 1
+```
+
+### E042 — a finished imagined battle valued by the judge (first machine, after E041; branch `selfplay`)
+
+E038 is read: the battle player's budget is not what limits it. What its playouts are judged
+by may be: a battle played to its end is counted as the sum of the survivors' worths, each
+creature on its own. With `outcome` (new, off) the judge is asked how the player stands in the
+position the battle would leave - the legions as they would then be - so a pair of Warbears
+kept counts as a pair. 1: unless a Titan died in the playout (then the sum, as now); 2: always.
+Pull and **rebuild**. Say the seconds a part (the judge is asked once a playout). Write-up
+`docs/experiments/E042-battle-outcome.md`, logs `results/E042-*.log`; no verdict.
+
+```
+tools/trial.sh E042-outcome-1 "outcome=1" 6000 ai+r+h
+tools/trial.sh E042-outcome-2 "outcome=2" 6000 ai+r+h
+```
+
+### E043 — the battle player's evaluation weights, one at a time (first machine, a quarter of an hour; branch `selfplay`)
+
+E038: the battle player gains little from a bigger budget, so what is left is what its one-ply
+evaluation says, which both builds the placements and plays the playouts. Its eight weights
+(`BattleWeights`, `ai/battle_ai.h`) were set by hand. Each run below is the deep player with one
+weight changed against the deep player as it is, 6,000 battles each way round (about 40 seconds
+a run, E038). Run it whenever the trial in hand ends; no rebuild is needed if the build is at
+`dc616c0` or later. Write-up `docs/experiments/E043-battle-weights.md` with the table as E038
+has it (edge in wins and in outcome score, each with its standard error), log
+`results/E043-battle-weights.log`; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+for w in healthy=0.3 kill_points=0.25 kill_points=1 threat=0.2 threat=0.5 threat=0.7 elevation=0.5 elevation=2 \
+         native_ground=1 native_ground=4 titan_danger=300 titan_danger=1200 titan_exposure=1500 titan_exposure=6000 depth=0 depth=0.5; do
+  echo "== $w"; $B --xw $w
+done
+```
+
+### E044 — what only the GUI's player has, measured (first machine, after E043; branch `selfplay`)
+
+`MasterAiConfig::strong()`, the player a person meets, has three settings self-play never
+measured under the present judge: the battles a move leads to are fought in its rollouts
+(`attack_battle=1`), the Titan's own legion attacks only when the lookahead is sure
+(`titan_doubt=2`), and the rollout policy judges attacks by playouts, not the model
+(`policy_playouts=1`, many times the time: 1,000 games, and say the seconds a part). Each
+against the default at the trial budget. Write-up `docs/experiments/E044-gui-settings.md`, logs
+`results/E044-*.log`; no verdict.
+
+```
+tools/trial.sh E044-attack-battle "attack_battle=1" 6000 ai+r+h
+tools/trial.sh E044-titan-doubt "titan_doubt=2" 6000 ai+r+h
+tools/trial.sh E044-titan-doubt-1 "titan_doubt=1" 6000 ai+r+h
+tools/trial.sh E044-policy-playouts "policy_playouts=1" 1000 ai+r+h     # last: slow (16 games took nine minutes on the laptop's 16 threads); stop it if it passes two hours
+```
+
+### E046 — the benchmark's labels made again by the present player (second machine, after E040; branch `selfplay`)
+
+The benchmark's mined positions were labelled by the player of 13 to 15 December. The present
+player scores 68% on them, and one of the five it never gets is no longer a mistake: in `g444`
+(Red's Titan in Tower 400, Blue's Titan legion near) the label has Red at 86.8% if the Titan
+leaves and 48.0% if it stays; played out by the present player (laptop, 200 games each) Red
+wins 83.0% leaving and 92.0% staying. So the labels are stale and the score says little.
+Label them again from nothing. Same build as E040's. `label.py` can be stopped and started
+again. Then the benchmark's score. Commit the position files; write-up
+`docs/experiments/E046-relabel.md` (how many positions kept a label, how many changed the legion
+or the side, how many lost theirs), log `results/E046-bench.log`; no verdict.
+
+```
+sed -i '/^# \(label\|want\|avoid\):/d' tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth
+tools/label.py 1000 tests/positions/mined-planner-big/*.behemoth tests/positions/mined-planner/*.behemoth
+python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E046-bench.log
+```
+
+### Read this first (16 December, after E041): the default horizon is now 1
+
+E041 is read: one player-turn ahead is far better than three under the new judge, and the
+default is changed (`738890a`). **Pull and rebuild before every block below that has
+not been started**; a trial in hand finishes on its build. E042, E044, E047 and E050 are then
+measured at the new default, which is what is wanted. In E049 the saving will be smaller (there
+is one turn of the policy's play where there were three): run it all the same.
+
+### E051 — what was settled at three turns ahead, at one (first machine, next; branch `selfplay`)
+
+More rollouts paid at every doubling at three turns (E035, E039), and the doubt of one
+standard error was best (E032, E033). At one turn the rollouts are a third as long and there
+is less noise for them to average away, so neither need hold. Also the old horizon again, at
+the GUI player's sort of budget, to be sure the change is right for it. Pull and **rebuild**.
+Write-up `docs/experiments/E051-at-one-turn.md`, logs `results/E051-*.log`; say the seconds a
+part; no verdict.
+
+```
+tools/trial.sh E051-rollouts-32 "rollouts=32" 6000 ai+r+h
+tools/trial.sh E051-rollouts-64 "rollouts=64" 6000 ai+r+h
+tools/trial.sh E051-rollouts-8 "rollouts=8" 6000 ai+r+h
+tools/trial.sh E051-doubt-0 "doubt=0" 6000 ai+r+h
+tools/trial.sh E051-doubt-2 "doubt=2" 6000 ai+r+h
+tools/trial.sh E051-horizon-3-at-64 "horizon=3" 3000 ai+r+h --rollouts 64
+tools/trial.sh E051-horizon-2-at-64 "horizon=2" 3000 ai+r+h --rollouts 64
+```
+
+### E052 — more turns put to the judge, at one turn ahead (first machine, after E051; branch `selfplay`)
+
+E041's wider searches were level at three turns ahead, where a candidate's rollouts were noisy
+enough that the best of many was luck. At one turn they are less so. The same three again, on
+the new default (pull and **rebuild**). The last line is the lookahead shown other splits too
+(three of a kind off a seven, two or three off a six), level at three turns ahead (E032) and
+brought back for this. Write-up: append to
+`docs/experiments/E051-at-one-turn.md`; logs `results/E052-*.log`; say the seconds a part; no
+verdict.
+
+```
+tools/trial.sh E052-candidates-24 "candidates=24" 6000 ai+r+h
+tools/trial.sh E052-joint-wide "joint_top=8,joint_finalists=8" 6000 ai+r+h
+tools/trial.sh E052-joint-rounds-6 "joint_rounds=6" 6000 ai+r+h
+tools/trial.sh E052-all-wide "candidates=24,joint_top=8,joint_finalists=8,joint_rounds=6,rollouts=32" 6000 ai+r+h
+tools/trial.sh E052-split-wide "split_judge=2" 6000 ai+r+h      # needs a build at the commit that brings split_judge=2 back ("split_judge=2 again")
+```
+
+### E053 — the next generation: games by the new default, and a fit to them (second machine, after E040, before E046; branch `selfplay`)
+
+The player is much stronger than the one whose games the judge was fitted to (E041: one turn
+ahead), and the judge is now nearly the whole of its lookahead (E045). So the loop's next
+turn: games by the player as it is now, a fit to them with everything before, and the match.
+Pull and **rebuild** (at `738890a` or later). If E040 gave a network that is ahead, say so in
+the write-up but do not wait for the laptop: record with the built-in judge as it is. Write-up
+`docs/experiments/E053-next-generation.md`, logs `results/E053-*.log`; commit the networks to
+`results/E027-nets/`; say how long the recording took; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E053
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 60000 --seed 61 --record-net $D/h1-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 61 --record-net $D/h1-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 61 --record-net $D/h1-4p
+O=train/data/loop/E030
+F="$O/n-2p $O/n-3p $O/n-4p train/data/loop/E028/b-2p train/data/loop/E028/b-3p train/data/loop/E028/b-4p $(ls train/data/loop/B/g*-?p.pos | sed 's/\.pos$//')"
+S="train/data/loop/E040/s-2p train/data/loop/E040/s-3p train/data/loop/E040/s-4p"
+train/.venv/bin/python train/standing_net.py $D/h1-2p $D/h1-3p $D/h1-4p --no-inc --extras --lam 0.7 --save $D/gen2.net          # the new games alone
+train/.venv/bin/python train/standing_net.py $D/h1-2p $D/h1-3p $D/h1-4p $S $F --no-inc --extras --lam 0.7 --save $D/all3.net    # everything
+for n in gen2 all3; do
+  $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/$n.net --games 12000 --seed 62          # -> results/E053-$n.log
+  $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/$n.net --games 12000 --seed 62        # -> the same log
+  cp $D/$n.net docs/experiments/results/E027-nets/$n.net
+done
+# E040's all2 again, on this build (one turn ahead; in E040 it was level at three turns)
+A=docs/experiments/results/E027-nets/all2.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $A --games 12000 --seed 62          # -> results/E053-all2.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $A --games 12000 --seed 62        # -> the same log
+```
+
+### Read this too (16 December, after E052, E047, E042, E044)
+
+All four are read. `attack_battle=1` is now the default; `outcome`, `--x-nested` and
+`split_judge=2` are removed. **Pull and rebuild** before the next block. What is left, in this
+order: E050 (ganging up), E049 (the rollout policy scores once), E048 (the planner's weights)
+on the first machine; E040, E053, E046 on the second.
+
+### E054 — standing off, then ganging up (first machine, straight after E050 or with it; branch `selfplay`)
+
+The user's way of fighting: the side that moves in chooses the fight, so stand where no enemy
+can come to strike next turn and as many of yours as possible could, then come on together.
+`BattleAiConfig::standoff` (new, off; `battle_lab --x-standoff 1`, `battle_standoff=1` in games)
+adds that placement to the candidates; the playouts judge it like any other. Laptop, 600
+battles each way: alone +0.4% wins +- 0.3; with `focus` 0.3, +1.8% +- 0.6 (focus alone +1.1).
+Pull and **rebuild**. Write-up: append to `docs/experiments/E047-battle-ideas.md`; logs
+`results/E054-*.log`; say the seconds; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+$B --x-standoff 1
+$B --x-standoff 1 --samples 4        # the games' budget
+tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
+```
+
+(E050 is read and ganging up is now the default, at W = 1, for both players above: so this
+measures standing off on top of it. **Pull and rebuild first.**)
+
+### E057 — generation three (first machine, now; branch `selfplay`)
+
+E053 is read and `gen2.net` is the built-in judge. The same turn again: games by the player
+as it is now, a fit to them alone (E053: older games add nothing), and the match against the
+built-in judge. Pull and **rebuild**. Write-up `docs/experiments/E057-generation-three.md`,
+logs `results/E057-*.log`; commit the network to `results/E027-nets/`; no verdict.
+
+```
+G=build/release/game_sim
+D=train/data/loop/E057
+mkdir -p $D
+$G --players ai+r+h,ai+r+h --games 60000 --seed 71 --record-net $D/g3-2p
+$G --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 71 --record-net $D/g3-3p
+$G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 71 --record-net $D/g3-4p
+train/.venv/bin/python train/standing_net.py $D/g3-2p $D/g3-3p $D/g3-4p --no-inc --extras --lam 0.7 --save $D/gen3.net
+$G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/gen3.net --games 12000 --seed 72          # -> results/E057-gen3.log
+$G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/gen3.net --games 12000 --seed 72        # -> the same log
+cp $D/gen3.net docs/experiments/results/E027-nets/gen3.net
+```
+
+**Second machine, E046:** pull and **rebuild** first, so the labels are the new judge's.
+
+### E056 — standing harder against a Titan's legion (first machine; branch `selfplay`)
+
+E048 is read: the one weight that leaned ahead. Pull and **rebuild**. Append to
+`docs/experiments/E048-planner-weights.md`; logs `results/E056-*.log`; no verdict.
+
+```
+tools/trial.sh E056-dent4 "titan_dent=4" 12000 ai+r+h
+tools/trial.sh E056-dent6 "titan_dent=6" 12000 ai+r+h
+```
+
+### E055 — standing off only where no enemy strikes at range (first machine, before E048; branch `selfplay`)
+
+E054 is read: offered in every battle the stand-off placement is behind. The user's condition
+was "against creatures that cannot rangestrike"; `standoff=2` (new) offers it only then. Pull
+and **rebuild**. Append to `docs/experiments/E047-battle-ideas.md`; logs `results/E055-*.log`;
+no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+$B --x-standoff 2
+$B --x-standoff 2 --samples 4
+tools/trial.sh E055-standoff2 "battle_standoff=2" 6000 ai+r+h
+```
+
+### E050 — ganging-up placements in battle (whichever machine is free first, before E049; branch `selfplay`)
+
+The first battle idea to show something (E047-battle-ideas.md, and a person's defence that the
+battle player cannot match): beside the greedy placements, one more for each enemy creature on
+the field, built to bring as many as can be to strike that one (`BattleAiConfig::focus`, off;
+`battle_lab --x-focus W`). Laptop, 600 battles each way: +1.1% wins +- 0.5 at W = 0.3 and at 1.
+Pull and **rebuild**. First the battles, 6,000 each way a run; then whole games with the battle
+player the games use (`battle_focus` is the same setting for the `+x` seat's battles). Say the
+seconds of each. Write-up: append to `docs/experiments/E047-battle-ideas.md`; logs
+`results/E050-*.log`; no verdict.
+
+```
+B="build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep"
+for w in 0.1 0.3 1 3; do echo "== focus $w"; $B --x-focus $w; done
+$B --x-focus 0.3 --x-candidates 24
+build/release/battle_lab --batch 20 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --samples 4 --x-focus 0.3    # the games' budget
+tools/trial.sh E050-focus-03 "battle_focus=0.3" 6000 ai+r+h
+tools/trial.sh E050-focus-1 "battle_focus=1" 6000 ai+r+h
+```
+
+### E049 — the rollout policy scores a phase's moves once (whichever machine is free first, before E048; branch `selfplay`)
+
+A profile of a game (laptop): the one-turn planner inside the rollouts is 46% of the time, and
+it scores every legion's moves again after each legion that moves. With `rank_once=1` (new,
+off; pull and **rebuild**) the rollout policy scores a movement phase once, as it begins, and
+makes the moves in that order while they stay legal. On the laptop 96 games with every seat
+took 126 seconds against 176. The question is whether the play it imagines is as good: first at
+the same rollouts (level is a pass, and say the seconds a part against the plain trials'),
+then with the time it saves spent on rollouts (21 against 16). Write-up
+`docs/experiments/E049-rank-once.md`, logs `results/E049-*.log`; no verdict.
+
+```
+tools/trial.sh E049-rank-once "rank_once=1" 6000 ai+r+h
+tools/trial.sh E049-rank-once-r21 "rank_once=1,rollouts=21" 6000 ai+r+h
+```
+
+### E048 — the planner's weights one at a time, under the new judge (whichever machine is free first; branch `selfplay`)
+
+The one-turn planner's weights (`MasterAiConfig`) were set by self-play under the old judge,
+several of them weeks ago. The planner both proposes the turns the lookahead weighs and plays
+every rollout, and the judge that ends the rollouts has changed, so the best weights may have
+moved. Each trial is one weight moved down or up from its default. Pull and **rebuild** first
+(at `58c3d46` or later the default flees by lookahead). `trial.sh` stops a trial early that is
+clearly behind or level. Write-up `docs/experiments/E048-planner-weights.md`, one table as E039
+has it with the default beside each weight, logs `results/E048-*.log`; no verdict.
+
+```
+for x in caution=0.5 caution=1 points=0.3 points=0.8 enemy_loss=0.25 enemy_loss=1 titan_dent=0 titan_dent=4 \
+         ground=0 ground=0.6 mobility=0 mobility=10 muster_set=0 muster_set=0.5 split_recruits=0 split_recruits=1 \
+         titan_keeps=0 titan_kill=200 titan_kill=800; do
+  tools/trial.sh E048-$(echo $x | tr '=.' '--') "$x" 6000 ai+r+h
+done
+```
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
