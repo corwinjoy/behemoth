@@ -20,3 +20,9 @@ seat's, ± 0.61.
 Level (1.3 standard errors).
 
 Log: `results/E068-split-three.log`.
+
+## Verdict (17 December, laptop)
+
+Level on the confirmation (+0.8 +- 0.61) after +2.0 +- 0.86: not behind, at best slightly ahead.
+On, as an exception like `split_sets`: it is a split a person asked for and makes, and it costs
+nothing measurable. To be removed if a later trial has it behind.
