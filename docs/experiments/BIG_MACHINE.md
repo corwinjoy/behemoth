@@ -951,6 +951,16 @@ If the script can write the model to a file without touching `ai/battle_net_gene
 under `docs/experiments/results/E064/`; if it cannot, say so and stop there. Write-up:
 `docs/experiments/E064-battle-refit.md`. No verdict.
 
+### E065 — the E064 battle model in games (whichever machine is free; pull and rebuild)
+
+E064's refit is now what `battle_model=1` selects (`ai/battle_net_refit.inc`, replacing the refit of
+14 December, which was level in E037). On held-out battles it is 0.045 log-loss better than the
+built-in model. Is that worth anything in the rollouts?
+
+    tools/trial.sh E065-battle-model "battle_model=1" 12000 ai+r+h
+
+Write-up: `docs/experiments/E065-battle-model.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

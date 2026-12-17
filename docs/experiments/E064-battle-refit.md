@@ -41,3 +41,10 @@ The refit has not been played in games. The battles are on the second machine on
 (`train/data/battles/setups-e064.tsv`, `fast8-e064.tsv`).
 
 Log: `results/E064-battle-refit.log`.
+
+## Verdict (17 December, laptop)
+
+The refit is better on battles it has not seen (0.8464 against 0.8914), and nine tenths of that is
+the newer battle AI, not the rule. It replaces the 14 December refit as what `battle_model=1`
+selects; whether it becomes the built-in model waits on games (E065), since the last refit's
+better log-loss was worth nothing there.
