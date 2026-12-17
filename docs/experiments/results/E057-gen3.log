@@ -1,0 +1,21 @@
+# 2026-12-17T09:28:05+00:00  bceb3e9  192 threads
+== --players ai+r+h+n,ai+r+h,ai+r+h --net train/data/loop/E057/gen3.net --games 12000 --seed 72
+12000 games, 699 s, mean length 63 player-turns, 1621792 battle line-ups estimated
+  ai+r+h+n wins  32.5%   put out  67.5% (at player-turn 54 on average), first out  31.8%
+  ai+r+h   wins  31.8%   put out  68.2% (at player-turn 53 on average), first out  34.6%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 53 on average), first out  33.7%
+  ai+r+h+n put out in its Titan's own attack   9.4%, within a round after one  10.5% (of games)
+  ai+r+h   put out in its Titan's own attack   8.4%, within a round after one  10.3% (of games)
+  ai+r+h   put out in its Titan's own attack   8.6%, within a round after one  10.5% (of games)
+  whole-turn decisions 723688; changes per decision: one legion's move 0.55, a legion held 0.40, two legions' moves 0.00
+  draws 3.6%, unfinished after 600 turns 0.0%
+== --players ai+r+h+n,ai+r+h+n,ai+r+h --net train/data/loop/E057/gen3.net --games 12000 --seed 72
+12000 games, 687 s, mean length 64 player-turns, 1613408 battle line-ups estimated
+  ai+r+h+n wins  32.2%   put out  67.8% (at player-turn 54 on average), first out  32.9%
+  ai+r+h+n wins  31.7%   put out  68.3% (at player-turn 54 on average), first out  32.9%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 53 on average), first out  34.2%
+  ai+r+h+n put out in its Titan's own attack   9.0%, within a round after one  10.9% (of games)
+  ai+r+h+n put out in its Titan's own attack   9.7%, within a round after one  10.7% (of games)
+  ai+r+h   put out in its Titan's own attack   7.9%, within a round after one  10.3% (of games)
+  whole-turn decisions 727138; changes per decision: one legion's move 0.55, a legion held 0.42, two legions' moves 0.00
+  draws 3.4%, unfinished after 600 turns 0.0%

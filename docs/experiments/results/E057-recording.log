@@ -1,0 +1,81 @@
+# 2026-12-17T01:24:39+00:00  bceb3e9  192 threads
+== build/release/game_sim --players ai+r+h,ai+r+h --games 60000 --seed 71 --record-net train/data/loop/E057/g3-2p
+60000 games, 1508 s, mean length 33 player-turns, 2539970 battle line-ups estimated
+  ai+r+h   wins  48.7%   put out  51.3% (at player-turn 33 on average), first out  49.8%
+  ai+r+h   wins  48.2%   put out  51.8% (at player-turn 33 on average), first out  50.2%
+  ai+r+h   put out in its Titan's own attack  12.3%, within a round after one   1.8% (of games)
+  ai+r+h   put out in its Titan's own attack  12.5%, within a round after one   1.9% (of games)
+  whole-turn decisions 1837568; changes per decision: one legion's move 0.57, a legion held 0.44, two legions' moves 0.00
+  draws 3.1%, unfinished after 600 turns 0.0%
+  1511 s
+== build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 71 --record-net train/data/loop/E057/g3-3p
+180000 games, 9989 s, mean length 64 player-turns, 19409166 battle line-ups estimated
+  ai+r+h   wins  32.4%   put out  67.6% (at player-turn 54 on average), first out  33.0%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 54 on average), first out  33.5%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 54 on average), first out  33.5%
+  ai+r+h   put out in its Titan's own attack   8.8%, within a round after one  10.6% (of games)
+  ai+r+h   put out in its Titan's own attack   8.9%, within a round after one  10.6% (of games)
+  ai+r+h   put out in its Titan's own attack   8.7%, within a round after one  10.6% (of games)
+  whole-turn decisions 10950887; changes per decision: one legion's move 0.55, a legion held 0.39, two legions' moves 0.00
+  draws 3.4%, unfinished after 600 turns 0.0%
+  10010 s
+== build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 71 --record-net train/data/loop/E057/g3-4p
+60000 games, 4558 s, mean length 91 player-turns, 11040068 battle line-ups estimated
+  ai+r+h   wins  24.2%   put out  75.8% (at player-turn 70 on average), first out  25.1%
+  ai+r+h   wins  23.8%   put out  76.2% (at player-turn 70 on average), first out  24.9%
+  ai+r+h   wins  23.9%   put out  76.1% (at player-turn 71 on average), first out  24.9%
+  ai+r+h   wins  24.3%   put out  75.7% (at player-turn 70 on average), first out  25.0%
+  ai+r+h   put out in its Titan's own attack   6.7%, within a round after one  15.1% (of games)
+  ai+r+h   put out in its Titan's own attack   6.7%, within a round after one  14.8% (of games)
+  ai+r+h   put out in its Titan's own attack   6.9%, within a round after one  15.0% (of games)
+  ai+r+h   put out in its Titan's own attack   6.6%, within a round after one  15.0% (of games)
+  whole-turn decisions 5196903; changes per decision: one legion's move 0.51, a legion held 0.35, two legions' moves 0.00
+  draws 3.8%, unfinished after 600 turns 0.0%
+  4569 s
+== train/.venv/bin/python train/standing_net.py train/data/loop/E057/g3-2p train/data/loop/E057/g3-3p train/data/loop/E057/g3-4p --no-inc --extras --lam 0.7 --save train/data/loop/E057/gen3.net
+6060237 positions, 66887217 legions, 289353 games
+epoch 1: held-out log-loss 0.8608
+epoch 2: held-out log-loss 0.8576
+epoch 3: held-out log-loss 0.8559
+epoch 4: held-out log-loss 0.8574
+epoch 5: held-out log-loss 0.8537
+epoch 6: held-out log-loss 0.8532
+epoch 7: held-out log-loss 0.8521
+epoch 8: held-out log-loss 0.8514
+epoch 9: held-out log-loss 0.8509
+epoch 10: held-out log-loss 0.8508
+towards the --lam 0.7 target (the loss shown is still against the winner):
+epoch 1: held-out log-loss 0.8505
+epoch 2: held-out log-loss 0.8504
+epoch 3: held-out log-loss 0.8501
+epoch 4: held-out log-loss 0.8498
+# 2026-12-17T09:21:25+00:00  the fit above ran on the CPU (train/.venv had torch 2.15.0+cpu) and was stopped in its last stage, at the user's word, before it saved a network; the same command again with torch 2.15.0+cu132 on a GPU:
+== train/.venv/bin/python train/standing_net.py train/data/loop/E057/g3-2p train/data/loop/E057/g3-3p train/data/loop/E057/g3-4p --no-inc --extras --lam 0.7 --save train/data/loop/E057/gen3.net
+6060237 positions, 66887217 legions, 289353 games
+epoch 1: held-out log-loss 0.8609
+epoch 2: held-out log-loss 0.8579
+epoch 3: held-out log-loss 0.8561
+epoch 4: held-out log-loss 0.8575
+epoch 5: held-out log-loss 0.8538
+epoch 6: held-out log-loss 0.8532
+epoch 7: held-out log-loss 0.8521
+epoch 8: held-out log-loss 0.8514
+epoch 9: held-out log-loss 0.8510
+epoch 10: held-out log-loss 0.8508
+towards the --lam 0.7 target (the loss shown is still against the winner):
+epoch 1: held-out log-loss 0.8506
+epoch 2: held-out log-loss 0.8505
+epoch 3: held-out log-loss 0.8501
+epoch 4: held-out log-loss 0.8499
+epoch 5: held-out log-loss 0.8498
+knowing nothing: 0.9962
+weights written to train/data/loop/E057/gen3.net
+check: 0.5504 0.4496 0.0000 0.0000 0.0000 0.0000
+check: 0.6034 0.3966 0.0000 0.0000 0.0000 0.0000
+check: 0.6839 0.3161 0.0000 0.0000 0.0000 0.0000
+check: 0.7179 0.2821 0.0000 0.0000 0.0000 0.0000
+check: 0.8841 0.1159 0.0000 0.0000 0.0000 0.0000
+check: 0.8106 0.1894 0.0000 0.0000 0.0000 0.0000
+check: 0.9376 0.0624 0.0000 0.0000 0.0000 0.0000
+check: 0.5027 0.4973 0.0000 0.0000 0.0000 0.0000
+  400 s
