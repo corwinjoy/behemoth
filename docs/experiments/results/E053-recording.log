@@ -1,0 +1,23 @@
+# 2026-12-16T18:54:43+00:00  886e2f2  192 threads
+== 2026-12-16T18:54:43+00:00 --players ai+r+h,ai+r+h --games 60000 --seed 61
+60000 games, 1582 s, mean length 32 player-turns, 2617687 battle line-ups estimated
+  ai+r+h   wins  48.2%   put out  51.8% (at player-turn 32 on average), first out  50.3%
+  ai+r+h   wins  48.9%   put out  51.1% (at player-turn 32 on average), first out  49.7%
+  whole-turn decisions 1797086; changes per decision: one legion's move 0.58, a legion held 0.39, two legions' moves 0.00
+  draws 2.9%, unfinished after 600 turns 0.0%
+== 2026-12-16T19:21:08+00:00 --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 61
+180000 games, 10581 s, mean length 63 player-turns, 20248541 battle line-ups estimated
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 54 on average), first out  33.3%
+  ai+r+h   wins  32.2%   put out  67.8% (at player-turn 54 on average), first out  33.3%
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 54 on average), first out  33.4%
+  whole-turn decisions 10835906; changes per decision: one legion's move 0.56, a legion held 0.37, two legions' moves 0.00
+  draws 3.2%, unfinished after 600 turns 0.0%
+== 2026-12-16T22:17:58+00:00 --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 61
+60000 games, 4652 s, mean length 89 player-turns, 11191290 battle line-ups estimated
+  ai+r+h   wins  24.3%   put out  75.7% (at player-turn 69 on average), first out  24.8%
+  ai+r+h   wins  24.0%   put out  76.0% (at player-turn 69 on average), first out  25.1%
+  ai+r+h   wins  24.1%   put out  75.9% (at player-turn 69 on average), first out  25.0%
+  ai+r+h   wins  24.1%   put out  75.9% (at player-turn 69 on average), first out  25.2%
+  whole-turn decisions 5102200; changes per decision: one legion's move 0.52, a legion held 0.34, two legions' moves 0.00
+  draws 3.5%, unfinished after 600 turns 0.0%
+# recorded 2026-12-16T23:35:40+00:00
