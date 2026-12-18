@@ -29,3 +29,15 @@ Ahead in games by 5.7 standard errors, each line-up by 4 on its own; ahead on th
 without it (E075: 837 s).
 
 Logs: `results/E080-battles.log`, `results/E080-reach.log`.
+
+## Verdict (laptop)
+
+**On.** Ahead in games by 5.7 standard errors, and ahead or level on every battle set (laptop:
+challenges +1.3% ± 1.8, sampled +1.4% ± 0.9). It is set where the trial set it: the game player's
+own battles (`MasterAiConfig::strong()`) and the GUI's battle player. The weight's default stays 0,
+so the battle estimator, the flee rollouts and `battle_gen` are unchanged. Turning it on everywhere
+also changed those, and broke two unit tests (a Titan-keeping battle and a flee choice). Checked: the
+new default plays the same fixed-seed games as the old binary with `--x battle_reach_threat=1`.
+
+The battle model needs no refit for this: it is fitted on `battle_gen --player fast` battles, and the
+fast player is unchanged.

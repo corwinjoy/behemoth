@@ -170,6 +170,7 @@ struct MasterAiConfig {
         MasterAiConfig c;
         c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
         c.battle = BattleAiConfig::deep();
+        c.battle.weights.reach_threat = 1;  // E080: +4.9 in games, +2% in battles
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
         // (DESIGN 6.7), as the default does it (flee_battle 1, 16 rollouts): the form the trials measured.
         // (flee_battle 2 here fled a defence the default stands in: Woods, 16 December game, move 1092.)

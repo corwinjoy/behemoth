@@ -128,6 +128,7 @@ public:
             bh::MasterAiConfig config;
             config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + static_cast<std::uint64_t>(p);
             config.battle = bh::BattleAiConfig::deep();  // one battle: it can afford to think
+            config.battle.weights.reach_threat = 1;  // E080
             config.battle.seed = config.seed;
             ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
         }
