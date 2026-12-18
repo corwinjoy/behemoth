@@ -476,8 +476,7 @@ int main(int argc, char** argv) {
     bool formations = false;
     bool positions_trial = false;
     int x_samples = 0, x_candidates = 0;
-    double x_focus = 0;
-    int x_postures = 0;  // the +x deep player's own budget (0: as the other's)
+    double x_focus = 0;  // the +x deep player's own budget (0: as the other's)
     double stake_a = 0, stake_d = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -531,7 +530,6 @@ int main(int argc, char** argv) {
         else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
         else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
         else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
-        else if (arg == "--x-postures") x_postures = std::atoi(value().c_str());
         else if (arg == "--stakes") {
             const std::string v = value();
             stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
@@ -597,7 +595,7 @@ int main(int argc, char** argv) {
         if (positions_trial && !p.experiment) c.positions = false;
         if (p.experiment && x_samples > 0) c.playouts = x_samples;
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
-        if (p.experiment) c.focus = x_focus, c.postures = x_postures;
+        if (p.experiment) c.focus = x_focus;
         return c;
     };
     if (comparing) {
