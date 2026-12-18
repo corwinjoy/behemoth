@@ -1085,6 +1085,20 @@ E075: ahead in games (+1.6, +2.0 +- 0.86), behind in battles alone (-1.4% +- 0.4
 
 Write `docs/experiments/E076-deny-again.md` with a "## Big run" section. No verdict.
 
+### E080 — the battle AI's threat from real reach (whichever machine is free; pull and **rebuild**)
+
+`reach_threat`: the battle AI's "what can the enemy do to me next turn" worked out from where each enemy
+can really get to (terrain, blockers, zones of control) and what it would strike from there (slopes,
+hazards, rangestrikes), one enemy to a hex, so bottlenecks count. About 4.6 times the time per battle.
+Laptop so far: challenges +3.6% +- 2.9, large battles +0.4% +- 2.4; the laptop runs the challenges x24.
+
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw reach_threat=1     # -> results/E080-battles.log
+    build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --xw reach_threat=1    # -> the same log
+    tools/trial.sh E080-reach "battle_reach_threat=1" 6000 ai+r+h
+
+Write `docs/experiments/E080-reach-threat.md` with a "## Big run" section (the two battle lines and the
+trial's table). No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
