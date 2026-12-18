@@ -143,8 +143,7 @@ double reach_threat(const BattleState& s, Side me, const Stakes& k) {
     BattleState t = s;
     struct Blow {
         double v;
-        int foe, hex, target = -1;
-        double hits = 0;
+        int foe, hex;
     };
     std::vector<Blow> blows;
     for (int ei = 0; ei < t.unit_count; ++ei) {
@@ -165,37 +164,11 @@ double reach_threat(const BattleState& s, Side me, const Stakes& k) {
                 if (!fighting(u) || u.side != me || u.hex < 0) continue;
                 if (!can_melee(t, ei, ui) && !can_rangestrike(t, ei, ui)) continue;
                 const double hits = std::min<double>(strike_dice(t, ei, ui) * (7 - strike_number(t, ei, ui)) / 6.0, u.power - u.hits);
-                if (W().reach_gang > 0) blows.push_back({0, ei, h, ui, hits});
                 best = std::max(best, hits / u.power * worth(t, u, k));
             }
             t.occupant[h] = -1, e.hex = static_cast<std::int8_t>(home);
             if (home >= 0) t.occupant[home] = static_cast<std::int8_t>(ei);
-            if (best > 0 && W().reach_gang == 0) blows.push_back({best, ei, h});
-        }
-    }
-    if (W().reach_gang > 0) {
-        // Greedy: each step takes the blow that adds most, given the hits already on its target;
-        // the blow that brings a creature down earns (1 + reach_gang) times its share.
-        // ponytail: expected hits as if sure; a kill is "expected hits reach what it has left".
-        double on[kMaxUnits] = {};
-        std::uint64_t foe_used = 0, hex_used = 0;
-        double total = 0;
-        auto value = [&](int ui, double x) {
-            const Unit& u = t.units[ui];
-            const int left = u.power - u.hits;
-            return worth(t, u, k) * std::min<double>(x, left) / u.power * (x >= left ? 1 + W().reach_gang : 1);
-        };
-        for (;;) {
-            const Blow* pick = nullptr;
-            double gain = 0;
-            for (const Blow& b : blows) {
-                if (foe_used >> b.foe & 1 || hex_used >> b.hex & 1) continue;
-                const double g = value(b.target, on[b.target] + b.hits) - value(b.target, on[b.target]);
-                if (g > gain) gain = g, pick = &b;
-            }
-            if (!pick) return total;
-            foe_used |= 1ull << pick->foe, hex_used |= 1ull << pick->hex;
-            on[pick->target] += pick->hits, total += gain;
+            if (best > 0) blows.push_back({best, ei, h});
         }
     }
     std::sort(blows.begin(), blows.end(), [](const Blow& a, const Blow& b) { return a.v > b.v; });

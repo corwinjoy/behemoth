@@ -41,3 +41,6 @@ new default plays the same fixed-seed games as the old binary with `--x battle_r
 
 The battle model needs no refit for this: it is fitted on `battle_gen --player fast` battles, and the
 fast player is unchanged.
+
+**Correction (E082).** The switch-on above reached only `strong()`; the trials' default player was
+left without it until the fix recorded in E082's verdict.

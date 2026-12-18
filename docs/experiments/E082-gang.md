@@ -62,3 +62,15 @@ A game trial that would test it, not run (it is outside the block, and the lapto
   threat-with-gang against no threat at all, to be read against E080's +4.9 ± 0.86.
 
 Logs: `results/E082-battles.log`, `results/E082-gang1.log`, `results/E082-gang03.log`.
+
+## Verdict (laptop)
+
+**Removed.** Behind in battles at both values (laptop too: challenges −4.6% ± 2.2 at G = 1, sampled
+−2.0% ± 0.9 at G = 0.3). The game lines measured nothing, as the big machine found.
+
+**The E080 switch-on was wrong, now fixed.** It set `reach_threat` only in `strong()` (deep battles,
+the GUI), while the trials' players start from `MasterAiConfig{}` (light battles), where E080's +4.9
+was measured. My same-play check missed it: `--x` acts only on `+x` seats, so it compared the old
+player with itself. `reach_threat = 1` is now in `MasterAiConfig`'s own battle player as well, and
+checked properly: the old binary with `ai+r+x` on all seats and `--x battle_reach_threat=1` plays the
+same 24 fixed-seed games as the new `ai+r`, and the old `ai+r` does not.
