@@ -1,0 +1,9 @@
+# 2026-12-18T09:11:19+00:00  e7167c0  192 threads
+== --batch 6 --suite tests/scenarios/sampled.txt --xw reach_threat=1,reach_arrivals=1
+1800 battles each way over 300 scenarios, 47 s
+  attacker wins: first player 50.0%, second player 50.6%
+  first player's edge: -0.3% wins (s.e. 0.5), -5.9 outcome score (s.e. 4.3)
+== --batch 24 --suite tests/scenarios/battles.txt --xw reach_threat=1,reach_arrivals=1
+360 battles each way over 15 scenarios, 18 s
+  attacker wins: first player 63.3%, second player 67.4%
+  first player's edge: -2.0% wins (s.e. 0.9), -6.8 outcome score (s.e. 4.9)
