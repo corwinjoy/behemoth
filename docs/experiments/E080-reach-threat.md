@@ -1,3 +1,31 @@
 # E080 — the battle AI's threat from real reach
 
-Running on the second machine since 05:42 UTC on 18 December.
+**Question.** `reach_threat=1`: the battle AI's threat for next turn is worked out from where each
+enemy can really get to and what it would strike from there, one enemy to a hex. Is it better in
+battles and in games?
+
+**Set-up.** Second machine, 18 December, branch `selfplay`, build `b81c556`, 192 threads.
+
+## Big run
+
+In battles alone, each way round (`battle_lab --compare --attacker deep+x --defender deep --xw
+reach_threat=1`):
+
+| suite | battles each way | edge in wins | edge in outcome score | seconds |
+|---|---|---|---|---|
+| `sampled.txt`, `--batch 6` | 1,800 over 300 scenarios | +2.0% ± 0.5 | +12.5 ± 5.1 | 24 |
+| `battles.txt`, `--batch 24` | 360 over 15 scenarios | +1.9% ± 1.4 | +23.8 ± 10.3 | 14 |
+
+In games: `tools/trial.sh E080-reach "battle_reach_threat=1" 6000 ai+r+h`, three players. A share is
+± 0.61 (even is about 32.5); the margin is the lone new seat's share less the lone old seat's,
+± 0.86.
+
+| setting | lone new seat | lone old seat | margin | seconds |
+|---|---|---|---|---|
+| `battle_reach_threat=1` | 35.0 | 30.1 | +4.9 | 975 |
+
+Ahead in games by 5.7 standard errors, each line-up by 4 on its own; ahead on the sampled battles by
+4; level on the large ones (1.4). The games took about a fifth longer than a trial of this size
+without it (E075: 837 s).
+
+Logs: `results/E080-battles.log`, `results/E080-reach.log`.
