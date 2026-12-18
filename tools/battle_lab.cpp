@@ -338,7 +338,11 @@ struct Table {
             for (const Action& done : actions)
                 if (Action move; done.kind == Action::DoneManeuver) return shy_move(s, actions, move) ? move : done;
             return (a ? attacker_ai : defender_ai).choose(s);
-        case Player::Human: return human_action(s, actions);
+        case Player::Human: {
+            const Action ai = actions.size() > 1 ? (a ? attacker_ai : defender_ai).choose(s) : actions[0];
+            std::printf("  AI would: %s\n", describe(s, ai).c_str());
+            return human_action(s, actions);
+        }
         case Player::Random: return random_action(s, actions, rng);
         case Player::Fast:
         case Player::Deep: return (a ? attacker_ai : defender_ai).choose(s);
@@ -589,7 +593,7 @@ int main(int argc, char** argv) {
 
     Rng rng(seed);
     const auto config = [&](Spec p) {
-        BattleAiConfig c = p.player == Player::Deep ? deep : BattleAiConfig::fast();
+        BattleAiConfig c = p.player == Player::Deep || p.player == Player::Human ? deep : BattleAiConfig::fast();  // a person is shown the deep AI's choice
         c.seed = seed;
         if (p.experiment) c.weights = x_weights;
         if (positions_trial && !p.experiment) c.positions = false;
