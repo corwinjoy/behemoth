@@ -135,7 +135,55 @@ double exchange(const BattleState& s, Side me, Side shooter, const Stakes& k, bo
 // free enemy unit near enough to reach one of mine is counted against it.
 // ponytail: range is a stand-in for real reach, and nothing here knows about
 // the enemy's best *combination* of moves. The reply search replaces this.
+// reach_threat: the same, from the hexes each free enemy can really reach (terrain, blockers, zones of control)
+// and the blows it would really strike from there (slopes, hazards, rangestrikes), each hex taken by one enemy
+// only, so that a bottleneck lets few strike at once.
+// ponytail: greedy one-to-a-hex, each enemy's single best blow; no thought of the enemy ganging up.
+double reach_threat(const BattleState& s, Side me, const Stakes& k) {
+    BattleState t = s;
+    struct Blow {
+        double v;
+        int foe, hex;
+    };
+    std::vector<Blow> blows;
+    for (int ei = 0; ei < t.unit_count; ++ei) {
+        Unit& e = t.units[ei];
+        if (!fighting(e) || e.side == me) continue;
+        if (e.hex >= 0 && in_contact(s, ei, false)) continue;
+        e.moved = false;
+        const int home = e.hex;
+        std::uint32_t mask = reachable(t, ei);
+        if (home >= 0) mask |= 1u << home;
+        for (int h = 0; h < kBattleHexCount; ++h) {
+            if (!(mask & (1u << h))) continue;
+            if (home >= 0) t.occupant[home] = -1;
+            e.hex = static_cast<std::int8_t>(h), t.occupant[h] = static_cast<std::int8_t>(ei);
+            double best = 0;
+            for (int ui = 0; ui < t.unit_count; ++ui) {
+                const Unit& u = t.units[ui];
+                if (!fighting(u) || u.side != me || u.hex < 0) continue;
+                if (!can_melee(t, ei, ui) && !can_rangestrike(t, ei, ui)) continue;
+                const double hits = std::min<double>(strike_dice(t, ei, ui) * (7 - strike_number(t, ei, ui)) / 6.0, u.power - u.hits);
+                best = std::max(best, hits / u.power * worth(t, u, k));
+            }
+            t.occupant[h] = -1, e.hex = static_cast<std::int8_t>(home);
+            if (home >= 0) t.occupant[home] = static_cast<std::int8_t>(ei);
+            if (best > 0) blows.push_back({best, ei, h});
+        }
+    }
+    std::sort(blows.begin(), blows.end(), [](const Blow& a, const Blow& b) { return a.v > b.v; });
+    std::uint64_t foe_used = 0, hex_used = 0;
+    double total = 0;
+    for (const Blow& b : blows) {
+        if (foe_used >> b.foe & 1 || hex_used >> b.hex & 1) continue;
+        foe_used |= 1ull << b.foe, hex_used |= 1ull << b.hex;
+        total += b.v;
+    }
+    return total;
+}
+
 double threat(const BattleState& s, Side me, const Stakes& k) {
+    if (W().reach_threat > 0) return reach_threat(s, me, k);
     double total = 0;
     for (int ei = 0; ei < s.unit_count; ++ei) {
         const Unit& e = s.units[ei];
