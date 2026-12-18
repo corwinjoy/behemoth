@@ -1127,6 +1127,27 @@ the blow that brings it down counts (1 + G) times its share. Two values, each in
 Write `docs/experiments/E082-gang.md` with a "## Big run" section (the tables as in E080), no
 verdict, and push.
 
+### E083 — a held position judged over the next few rounds (whichever machine is free)
+
+Pull and rebuild first. Note: `battle_lab`'s `deep+x` now starts as an exact copy of `deep` (before,
+it had `focus` 0 against the other's 1 unless `--x-focus` was given, and blank weights). Checked:
+`deep+x` against `deep` with no options is level to the battle.
+
+`hold_rounds=H` (`--x-hold-rounds H`; `battle_hold_rounds` in games): a defender's position plan is
+judged as held for 1..H rounds and then fought freely, as well as held to the end; it counts at the
+best. Only the deep battle player has position plans, so the games use `--strong`.
+
+    for h in 2 3; do
+      build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-hold-rounds $h    # -> results/E083-battles.log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --x-hold-rounds $h   # -> the same log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/challenges.txt --attacker deep+x --defender deep --x-hold-rounds $h   # -> the same log
+    done
+    tools/trial.sh E083-hold2 "battle_hold_rounds=2" 3000 ai+r+h --strong
+    tools/trial.sh E083-hold3 "battle_hold_rounds=3" 3000 ai+r+h --strong
+
+Write `docs/experiments/E083-hold-rounds.md` with a "## Big run" section (the tables as in E080),
+no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

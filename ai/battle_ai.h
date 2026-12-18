@@ -69,6 +69,10 @@ struct BattleAiConfig {
     // Stands its ground: in a maneuver it only musters, summons and brings its creatures
     // on. What a playout's defender does when the plan being judged is to hold a position.
     bool hold = false;
+    int hold_until = 0;  // also stands its ground while the round is at most this
+    // trial (E083): > 0, a position plan is also judged as held for 1..hold_rounds rounds and then
+    // fought freely, and counts at the best of these and of holding to the end
+    int hold_rounds = 0;
 
     static BattleAiConfig fast() { return {}; }
     // Deep planning on a budget: four playouts per candidate. Kept most of the
@@ -125,7 +129,7 @@ private:
     };
     void one_ply_plans(const BattleState& start, const Style& style, int orderings, std::vector<Plan>& out);
     std::vector<Action> plan_maneuver(const BattleState& start);
-    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false) const;
+    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false, int hold_until = 0) const;
     Action hold_step(const BattleState& state) const;
     Action choose_strike(const BattleState& state, int depth) const;
     double strike_value(const BattleState& state, Side me, int depth) const;

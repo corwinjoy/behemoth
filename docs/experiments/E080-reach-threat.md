@@ -44,3 +44,8 @@ fast player is unchanged.
 
 **Correction (E082).** The switch-on above reached only `strong()`; the trials' default player was
 left without it until the fix recorded in E082's verdict.
+
+**Caveat on the battle figures (found 18 December).** Until E083, `battle_lab`'s `deep+x` had `focus`
+0 while `deep` had 1, unless `--x-focus` was given. The battle comparisons of E078 to E082 therefore
+set the trial change plus no ganging-up plans against the plain player. E080's game trial is not
+affected (it used `game_sim`).
