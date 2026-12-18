@@ -524,14 +524,15 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 
 // How a placement turns out for `me`: the rest of the battle played out
 // once, both sides playing one-ply with a shallow strike search.
-double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold) const {
+double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold, const Style& mine, const Style& theirs) const {
     BattleAiConfig quick;
     quick.seed = dice_seed;
     quick.weights = config_.weights;  // a trial's weights reach the playouts too: their players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleAiConfig held = quick;
-    held.hold = hold;  // the side whose plan this is stands where the plan put it
+    held.hold = hold;
+    held.style = mine, quick.style = theirs;  // the side whose plan this is stands where the plan put it
     BattleAi attacker(me == Side::Attacker ? held : quick), defender(me == Side::Defender ? held : quick);
     attacker.set_stakes(stakes_), defender.set_stakes(stakes_);
     std::mt19937_64 dice(dice_seed);
@@ -576,14 +577,19 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
     holding_ = false;
     std::vector<Plan> plans;
-    one_ply_plans(start, {}, config_.maneuver_orderings, plans);
+    one_ply_plans(start, config_.style, config_.maneuver_orderings, plans);
+    for (Plan& p : plans) p.style = config_.style;
     if (config_.playouts > 0) {
         // Variety matters more than polish here: the playouts do the judging.
         one_ply_plans(start, {}, 4, plans);
         for (const Style& style : {Style{2.0, 0.5}, Style{4.0, 0.2}, Style{1.0, 0.0},    // press forward
                                    Style{0.3, 2.0}, Style{0.1, 3.0}, Style{1.0, 3.0},    // hold back
                                    Style{-1.0, 1.0}})                                    // keep away
+        {
+            const std::size_t from = plans.size();
             one_ply_plans(start, style, 3, plans);
+            for (std::size_t k = from; k < plans.size(); ++k) plans[k].style = style;
+        }
     }
     std::sort(plans.begin(), plans.end(), [](const Plan& a, const Plan& b) { return a.value > b.value; });
     if (config_.playouts == 0 || plans.size() == 1) return plans.front().actions;
@@ -619,7 +625,11 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     // Ganging up (E047): the greedy placements bring creatures to whatever each likes best; these bring them to one enemy.
     if (config_.focus > 0)
         for (int i = 0; i < start.unit_count; ++i)
-            if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, i}, 1, plans);
+            if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) {
+                const std::size_t from = plans.size();
+                one_ply_plans(start, Style{1, 1, i}, 1, plans);
+                for (std::size_t k = from; k < plans.size(); ++k) plans[k].style = Style{1, 1, i};
+            }
     // Going down fighting (with `wounds`): one placement in which every creature goes where it can do most harm now,
     // whatever becomes of it. The other placements are built by an evaluation that will not walk a creature into a
     // blow it does not survive - not even when it is being shot dead where it stands (a last Cyclops against
@@ -712,7 +722,20 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     for (std::size_t i = 0; i < plans.size(); ++i) {
         const Plan& p = plans[i];
         double total = 0;
-        for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k), i >= free_plans);
+        if (config_.postures > 0 && i < free_plans) {
+            // The plan's posture is kept through the playouts; with postures 2 the other side is tried in three and
+            // the worst counts. The same budget of playouts, shared among them. ponytail: three fixed postures.
+            static const Style kTheirs[] = {Style{}, Style{0.3, 2.0}, Style{2.0, 0.5}};
+            const int n = config_.postures >= 2 ? 3 : 1, each = std::max(1, config_.playouts / n);
+            double worst = std::numeric_limits<double>::infinity();
+            for (int t = 0; t < n; ++t) {
+                double sum = 0;
+                for (int k = 0; k < each; ++k) sum += playout(p.end, me, base + static_cast<std::uint64_t>(k), false, p.style, kTheirs[t]);
+                worst = std::min(worst, sum / each);
+            }
+            total = worst * config_.playouts;
+        } else
+            for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k), i >= free_plans);
         if (hurry) total += config_.playouts * 2.0 * (p.value - plans.front().value);
         // Holding must look better by six points a playout: the playouts' attacker comes on
         // headlong, one creature at a time, and so flatters a defender that waits (measured: 0, 4, 8).

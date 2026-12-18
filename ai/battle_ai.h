@@ -49,6 +49,12 @@ struct BattleWeights {
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
 };
 
+struct Style {
+    double close = 1;   // eagerness to close with the enemy
+    double threat = 1;  // fear of what the enemy can reach next
+    int focus = -1;     // an enemy unit to gang up on: each of mine that can strike it counts for more (BattleAiConfig::focus)
+};
+
 struct BattleAiConfig {
     BattleWeights weights;
     int maneuver_orderings = 4;  // unit orders tried per style when planning a maneuver
@@ -58,6 +64,11 @@ struct BattleAiConfig {
     // the one with the best mean outcome is kept. Every candidate faces the
     // same dice. playouts = 0 gives the fast one-ply player.
     int candidates = 12;
+    Style style{};     // the posture this player keeps when it is a playout's player (a plan's posture, below)
+    // postures (on trial, E078): 1: in a candidate's playouts its own side keeps the posture the candidate was built
+    // with, the long-term plan guiding each later move; 2: the other side is also played in three postures and the
+    // candidate scored by the worst. 0: both sides play the default posture from the second move on.
+    int postures = 0;
     int playouts = 0;
     double focus = 1;  // on from 16 December (E050: +1.2% of battles; in games the lone seat 34.4, the lone seat without 30.4); > 0: one more placement for each enemy creature on the field, built to bring
                        // as many as can be to strike that one - each that can counts this share of its worth
@@ -90,11 +101,6 @@ struct BattleAiConfig {
 // How a placement is judged while it is being built: 1 is neutral. Planning
 // in several styles gives the deep planner genuinely different candidates
 // (press forward, hold back) to choose between.
-struct Style {
-    double close = 1;   // eagerness to close with the enemy
-    double threat = 1;  // fear of what the enemy can reach next
-    int focus = -1;     // an enemy unit to gang up on: each of mine that can strike it counts for more (BattleAiConfig::focus)
-};
 
 class BattleAi {
 public:
@@ -121,10 +127,11 @@ private:
         std::vector<Action> actions;
         BattleState end;  // after DoneManeuver
         double value;     // one-ply evaluation of `end`
+        Style style{};    // the posture it was built with
     };
     void one_ply_plans(const BattleState& start, const Style& style, int orderings, std::vector<Plan>& out);
     std::vector<Action> plan_maneuver(const BattleState& start);
-    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false) const;
+    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false, const Style& mine = {}, const Style& theirs = {}) const;
     Action hold_step(const BattleState& state) const;
     Action choose_strike(const BattleState& state, int depth) const;
     double strike_value(const BattleState& state, Side me, int depth) const;

@@ -1,0 +1,13 @@
+# The GUI lab's preset battles (gui/lab_dialog.gd) and Marsh 140 from the 16 December game.
+tower bottom A: lion lion ranger ranger troll angel | D: titan warlock centaur gargoyle ogre ogre
+marsh left A: lion lion lion centaur centaur gargoyle | D: troll troll ogre ogre ranger
+mountains bottom A: giant warbear warbear troll troll ranger ranger | D: dragon minotaur minotaur lion lion lion
+tundra right A: lion lion minotaur minotaur ranger ranger griffon | D: troll troll warbear warbear warbear giant
+brush left A: lion lion troll troll ranger centaur centaur | D: cyclops cyclops gorgon gorgon gargoyle
+jungle bottom A: ranger ranger ranger gorgon gorgon lion lion | D: behemoth behemoth behemoth cyclops cyclops gargoyle
+desert left A: troll troll cyclops cyclops gorgon ogre ogre | D: lion lion lion griffon griffon
+hills right A: centaur centaur warbear ranger ranger troll | D: minotaur minotaur ogre ogre unicorn
+swamp bottom A: griffon griffon gargoyle gargoyle lion lion cyclops | D: wyvern wyvern wyvern troll troll troll
+woods left A: ranger ranger ranger lion lion troll troll | D: warbear warbear warbear unicorn unicorn centaur
+plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
