@@ -35,3 +35,20 @@ x3 -3.4 / +1.2, x2 -0.5 / +1.0; handicap 0 +1.0 / 0.0, 3 -1.0 / 0.0; outmatched 
   question, through the stakes.
 - Kept: `battle_lab --defender human` (or attacker) now prints "AI would: ..." at each decision, so a person's
   (or Claude's) play can be set against the AI's move by move.
+
+## Addendum (18 December, with `reach_threat` on)
+
+100 battles each, `--seed 7`, AI attacker (survives = defender wins + time loss):
+
+| defender | volcano survives | Marsh 140 survives |
+|---|---|---|
+| the AI as it is (200 battles) | 46.5% | 7% |
+| the formation search's top formation, then the AI | 19% | 13% |
+| the same formation, then stands still | 2% | 1% |
+| (E079) the person's volcano set-up, then stands still | 57% | |
+
+Standing still pays only from the right set-up. The formation search's top volcano formation puts the
+Dragon on C5, off the volcano (its second has it on D4, as the person did), and it does far worse
+than the AI's own deployment. In Marsh 140 the top formation helps the AI (13% against 7%). So the
+volcano's gap is in the defender leaving (or never taking) its native high ground, not in a lack of
+patience as such.
