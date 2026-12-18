@@ -1,0 +1,17 @@
+# 2026-12-18T12:32:44+00:00  4630ea6  192 threads
+== --batch 6 --suite tests/scenarios/sampled.txt --xw reach_threat=1,reach_gang=1
+1800 battles each way over 300 scenarios, 43 s
+  attacker wins: first player 49.5%, second player 53.4%
+  first player's edge: -1.9% wins (s.e. 0.5), -18.7 outcome score (s.e. 4.7)
+== --batch 24 --suite tests/scenarios/battles.txt --xw reach_threat=1,reach_gang=1
+360 battles each way over 15 scenarios, 18 s
+  attacker wins: first player 61.5%, second player 67.4%
+  first player's edge: -2.9% wins (s.e. 1.4), -9.9 outcome score (s.e. 9.7)
+== --batch 6 --suite tests/scenarios/sampled.txt --xw reach_threat=1,reach_gang=0.3
+1800 battles each way over 300 scenarios, 43 s
+  attacker wins: first player 49.6%, second player 52.9%
+  first player's edge: -1.6% wins (s.e. 0.5), -12.9 outcome score (s.e. 4.6)
+== --batch 24 --suite tests/scenarios/battles.txt --xw reach_threat=1,reach_gang=0.3
+360 battles each way over 15 scenarios, 18 s
+  attacker wins: first player 62.5%, second player 64.4%
+  first player's edge: -1.0% wins (s.e. 1.3), -2.7 outcome score (s.e. 8.9)

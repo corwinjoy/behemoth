@@ -50,3 +50,10 @@ Logs: `results/E081-battles.log`, `results/E081-arrivals.log`.
 **Removed.** Level in games, level or behind in battles (laptop too: challenges +0.2% ± 1.3,
 sampled −0.4% ± 0.9). The threat from real reach (E080) stays on; what is still to come does not
 help it.
+
+## Note from E082 (second machine)
+
+The game line above measured nothing: `reach_threat` is off on every seat in `tools/trial.sh`'s games
+(it is on only in `MasterAiConfig::strong()`, which `game_sim` uses only with `--strong`), so
+`battle_reach_arrivals` had nothing to change. The checks are in `E082-gang.md`. The battle lines
+stand.
