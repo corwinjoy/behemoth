@@ -149,6 +149,8 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
+    double titan_tower = 0;  // on trial (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
+    int titan_split = 0;  // on trial (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured
@@ -246,7 +248,7 @@ private:
         std::vector<GameAction> actions;
         GameState end;
         int kind = 0;       // 0 the planner's, 1 one legion's move forced, 2 a legion held, 3 two moves forced
-        bool wary = false;  // the Titan's own legion attacks in it (titan_doubt)
+        char wary = 0;  // 1: the Titan's own legion attacks in it (titan_doubt); 2: it leaves a threatened Tower (titan_tower)
     };
     bool complete_turn(const GameState& s, const std::vector<GameAction>& forced, std::uint32_t held, Turn& out);
     GameAction choose_turn(const GameState& s, const std::vector<GameAction>& actions);
@@ -262,7 +264,7 @@ private:
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     // `gains`, if given, gets each position's mean gain over the first and its standard error.
     std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr, const std::vector<char>* wary = nullptr);
-    bool titan_attack(const GameState& s, const GameAction& a) const;
+    char titan_attack(const GameState& s, const GameAction& a) const;
     // Plays on until after player-turn `last`; the mover's standing then.
     double rollout(GameState s, int me, std::uint64_t seed, int last);
     Stakes stakes(const GameState& s) const;
