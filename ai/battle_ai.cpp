@@ -141,22 +141,6 @@ double exchange(const BattleState& s, Side me, Side shooter, const Stakes& k, bo
 // ponytail: greedy one-to-a-hex, each enemy's single best blow; no thought of the enemy ganging up.
 double reach_threat(const BattleState& s, Side me, const Stakes& k) {
     BattleState t = s;
-    // The enemy still to come on: the attacker's Angel, the defender's round-4 muster (its best).
-    // ponytail: counted as if it can come next turn; a summon really waits for a kill.
-    if (W().reach_arrivals > 0 && t.unit_count < kMaxUnits) {
-        Creature c = Creature::Angel;
-        bool comes = false;
-        if (me == Side::Defender && !t.summoned && (t.summon_angel || t.summon_archangel))
-            comes = true, c = t.summon_archangel ? Creature::Archangel : Creature::Angel;
-        if (me == Side::Attacker && !t.reinforced && t.round <= 4) {
-            const std::uint32_t r = reinforcements_now(t);
-            for (int i = 0; i < kCreatureCount; ++i) {
-                const Creature x = static_cast<Creature>(i);
-                if (r & creature_bit(x) && (!comes || info(x).power * info(x).skill > info(c).power * info(c).skill)) comes = true, c = x;
-            }
-        }
-        if (comes) t.units[t.unit_count++] = Unit{c, me == Side::Defender ? Side::Attacker : Side::Defender, kOffboard, static_cast<std::uint8_t>(info(c).power), 0, true, false, false};
-    }
     struct Blow {
         double v;
         int foe, hex;

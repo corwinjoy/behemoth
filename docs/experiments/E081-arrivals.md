@@ -44,3 +44,9 @@ construction rather than a measurement to ± 0.86. In `battle_lab` it changes fa
 deep player is on both sides of every battle from the first round.
 
 Logs: `results/E081-battles.log`, `results/E081-arrivals.log`.
+
+## Verdict (laptop)
+
+**Removed.** Level in games, level or behind in battles (laptop too: challenges +0.2% ± 1.3,
+sampled −0.4% ± 0.9). The threat from real reach (E080) stays on; what is still to come does not
+help it.
