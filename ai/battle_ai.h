@@ -47,6 +47,7 @@ struct BattleWeights {
     double titan_exposure = 3000;
     double depth = 0.25;
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
+    double reach_gang = 0;  // trial (E082): > 0, reach_threat lets enemies gang up on one creature, a kill worth (1 + this) times its share
     double reach_threat = 0;  // E080 (on in strong() and the GUI): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
 };
 

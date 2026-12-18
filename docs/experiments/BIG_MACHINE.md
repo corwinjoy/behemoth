@@ -1112,6 +1112,21 @@ attacker can still summon and the best round-4 reinforcement the defender can st
 Write `docs/experiments/E081-arrivals.md` with a "## Big run" section (the tables as in E080), no
 verdict, and push.
 
+### E082 — the reach threat lets enemies gang up (whichever machine is free)
+
+Pull and rebuild first. `reach_gang=G` lets several enemies strike one creature in the threat, and
+the blow that brings it down counts (1 + G) times its share. Two values, each in battles and games:
+
+    for g in 1 0.3; do
+      build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw reach_threat=1,reach_gang=$g    # -> results/E082-battles.log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --xw reach_threat=1,reach_gang=$g   # -> the same log
+    done
+    tools/trial.sh E082-gang1 "battle_reach_gang=1" 6000 ai+r+h
+    tools/trial.sh E082-gang03 "battle_reach_gang=0.3" 6000 ai+r+h
+
+Write `docs/experiments/E082-gang.md` with a "## Big run" section (the tables as in E080), no
+verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
