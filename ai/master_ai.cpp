@@ -293,11 +293,23 @@ double MasterAi::judge(const GameState& s, int player) const {
 
 // With three or more players still in, the mover's Titan legion moving onto an enemy: winning
 // leaves it thin among two others, so it is to be made only when it is surely worth it (titan_doubt).
-bool MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
-    if (config_.titan_doubt <= 0 || s.stage != Stage::Move || a.kind != GameAction::Move) return false;
+// titan_tower (2): the Titan's legion leaving a Tower that a strong enemy legion can reach, and not to attack:
+// from a person's play, it stays in and comes out for points only. 0: neither.
+char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
+    if (s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
+    const Legion& l = s.legions[a.legion];
+    if (!l.count(Creature::Titan)) return 0;
+    const bool attack = enemy_at(s, a.land, s.mover) >= 0;
+    if (config_.titan_tower > 0 && !attack && a.land != l.land && kLands[idx(l.land)].terrain == Terrain::Tower) {
+        Reach reach(s);
+        const double mine = worth(s, l);
+        for (int e = 0; e < kMaxLegions; ++e)
+            if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner && reach(e, l.land) > 0 && worth(s, s.legions[e]) >= 0.8 * mine) return 2;
+    }
+    if (config_.titan_doubt <= 0 || !attack) return 0;
     int alive = 0;
     for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
-    return alive >= 3 && s.legions[a.legion].count(Creature::Titan) && enemy_at(s, a.land, s.mover) >= 0;
+    return alive >= 3 ? 1 : 0;
 }
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
@@ -307,7 +319,7 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
     const bool attacks = s.stage == Stage::Move && config_.attack_battle > 0;
     if (attacks) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
     std::vector<char> wary;
-    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a));
+    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a));  // 0, 1 or 2
     const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr, &wary);
     if (attacks) played_turn_ = -1;
     return candidates[best];
@@ -368,8 +380,8 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     };
     std::size_t first = 0;
     if (wary)
-        while (first + 1 < afters.size() && (*wary)[first] == 1) ++first;
-    if (wary && (*wary)[first] == 1) first = 0;  // nothing but such attacks
+        while (first + 1 < afters.size() && (*wary)[first] != 0) ++first;
+    if (wary && (*wary)[first] != 0) first = 0;  // nothing but such attacks
     run(afters[first], planner, [](int) { return false; });
     std::size_t best = first;
     double best_gain = 0;
@@ -388,7 +400,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = wary && (*wary)[c] ? config_.titan_doubt : config_.doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : config_.titan_tower;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
@@ -558,7 +570,7 @@ bool MasterAi::complete_turn(const GameState& s, const std::vector<GameAction>& 
     std::vector<std::pair<double, GameAction>> ranked;
     const int me = s.mover;
     const auto make = [&](const GameAction& a) {
-        out.wary = out.wary || titan_attack(out.end, a);
+        out.wary = std::max(out.wary, titan_attack(out.end, a));
         out.actions.push_back(a);
         apply(out.end, a);
     };
@@ -1057,6 +1069,14 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; }))
             threes.push_back(&a);
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
+        // titan_split: the Titan's legion splits only if it could then muster something better than the better of the two
+        // it sheds, somewhere; otherwise the split only thins it (Red's 5-2 out of the Tower, 16 December game).
+        if (config_.titan_split > 0 && l.count(C::Titan)) {
+            double best_muster = 0;
+            for (int t = 0; t < kTerrainCount; ++t)
+                if (const int r = best_recruit(s, rest, static_cast<Terrain>(t)); r >= 0) best_muster = std::max(best_muster, worth(r, 0));
+            if (best_muster <= std::max(worth(static_cast<int>(a.part[0]), 0), worth(static_cast<int>(a.part[1]), 0))) continue;
+        }
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
         for (int k = 0; k < 2; ++k)
