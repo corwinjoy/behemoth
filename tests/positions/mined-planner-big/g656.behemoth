@@ -1,7 +1,8 @@
 # mined (E012): Green wins 13.0% after the shallow turn, 52.4% after the deep one (1000 games each)
 # shallow: Green 112 (Angel Cyclops Gorgon Gorgon Ranger): Move to 109; Green 100 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle): Move to 5; Green 106 (Ranger Ranger): Move to 103; Green 128 (Ogre Ogre): Move to 125; Green: Done moving
 # deep: Green 100 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle): Move to 1; Green 21 (Lion Lion Lion): Move to 18; Green 117 (Ranger Ranger Titan): Move to 19, attacking from the left; Green 112 (Angel Cyclops Gorgon Gorgon Ranger): Move to 109; Green 106 (Ranger Ranger): Move to 103; Green 128 (Ogre Ogre): Move to 125; Green: Done moving
-# label: Green wins 52.2% after the deep turn, 8.8% after the other (400 games, ai+r); none: no one legion carries the gap (8.8 to 52.2; alone: 24.8 Green 100 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle), 13.8 Green 117 (Ranger Ranger Titan), 8.0 Green 21 (Lion Lion Lion))
+# label: Green wins 45.1% after the deep turn, 13.9% after the other (1000 games, ai+r); Green 100 (Cyclops Cyclops Gargoyle Gargoyle Gargoyle) moved as in the better turn gives 33.9 alone
+# want: Green 100 \(Cyclops Cyclops Gargoyle Gargoyle Gargoyle\): Move to 1(,|$)
 behemoth 1
 game turn=42 stage=Move mover=Green roll=3
 player Red tower=600 score=197 turns=14 mulligan_used

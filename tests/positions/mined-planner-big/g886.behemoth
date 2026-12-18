@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 33.9% after the shallow turn, 46.7% after the deep one (1000 games each)
 # shallow: Blue 103 (Cyclops Gargoyle Ranger Troll Troll): Move to 102, attacking from the right; Blue 17 (Gargoyle Gargoyle Ranger Ranger Troll): Move to 15; Blue 109 (Angel Ranger): Move to 105; Blue 34 (Lion Lion Ranger): Move to 135, attacking from the right; Blue 36 (Angel Ranger Titan): Move to 3000; Blue 103 (Gargoyle Gargoyle): Move to 7; Blue 111 (Ogre Ogre): Move to 107; Blue 21 (Centaur Centaur): Move to 25; Blue: Done moving
 # deep: Blue 34 (Lion Lion Ranger): Move to 38, attacking from the right; Blue 21 (Angel Lion Lion Lion Warbear): Move to 25; Blue 103 (Gargoyle Gargoyle): Move to 7; Blue 17 (Gargoyle Gargoyle Ranger Ranger Troll): Move to 113; Blue 103 (Cyclops Gargoyle Ranger Troll Troll): Move to 102, attacking from the right; Blue 109 (Angel Ranger): Move to 105; Blue: Done moving
-# label: Blue wins 60.2% after the deep turn, 47.7% after the other (1000 games, ai+r); Blue 36 (Angel Ranger Titan) left where it is gives 55.6 alone
+# label: Blue wins 48.1% after the deep turn, 39.0% after the other (1000 games, ai+r); Blue 36 (Angel Ranger Titan) left where it is gives 49.1 alone
 # avoid: Blue 36 \(Angel Ranger Titan\): Move to 
 behemoth 1
 game turn=32 stage=Move mover=Blue roll=4

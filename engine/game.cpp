@@ -228,6 +228,8 @@ void add_musters(const GameState& s, int i, std::vector<GameAction>& out) {
 // A player whose Titan is gone loses everything: each remaining legion is
 // worth half its value to whoever it is engaged with, otherwise to the
 // slayer, who also takes the markers.
+thread_local int g_half_points[kMaxPlayers] = {};
+
 void eliminate(GameState& s, int defender_owner) {
     int half[kMaxPlayers] = {};
     for (int p = 0; p < s.player_count; ++p) {
@@ -246,7 +248,7 @@ void eliminate(GameState& s, int defender_owner) {
         s.players[p].alive = false;
     }
     for (int p = 0; p < s.player_count; ++p)
-        if (s.players[p].alive) s.players[p].score += half[p] / 2;  // no angels for these
+        if (s.players[p].alive) s.players[p].score += half[p] / 2, g_half_points[p] += half[p] / 2;  // no angels for these (rulebook 19.4)
     s.dying = 0;
 }
 
@@ -540,6 +542,8 @@ void legal_actions(const GameState& s, std::vector<GameAction>& out) {
 double probability(const GameState& s, const GameAction& a) {
     return s.stage == Stage::Roll ? 1.0 / 6 : probability(s.battle, a.battle);
 }
+
+int* elimination_half_points() { return g_half_points; }
 
 void apply(GameState& s, const GameAction& a) {
     switch (a.kind) {

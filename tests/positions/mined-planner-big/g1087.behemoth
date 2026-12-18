@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 28.0% after the shallow turn, 39.1% after the deep one (1000 games each)
 # shallow: Blue 134 (Cyclops Cyclops Gorgon Titan Warlock Warlock): Move to 38; Blue 17 (Angel Cyclops Cyclops Gorgon): Move to 17; Blue: Done moving
 # deep: Blue 134 (Cyclops Cyclops Gorgon Titan Warlock Warlock): Move to 129, attacking from the left; Blue 17 (Angel Cyclops Cyclops Gorgon): Move to 17; Blue: Done moving
-# label: Blue wins 25.6% after the deep turn, 22.8% after the other (1000 games, ai+r); none: the two turns are level now (22.8, 25.6)
+# label: Blue wins 26.2% after the deep turn, 26.1% after the other (1000 games, ai+r); none: the two turns are level now (26.1, 26.2)
 behemoth 1
 game turn=38 stage=Move mover=Blue roll=6
 player Red tower=600 score=195 turns=16

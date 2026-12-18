@@ -744,6 +744,28 @@ tools/trial.sh E054-standoff "battle_standoff=1" 6000 ai+r+h
 (E050 is read and ganging up is now the default, at W = 1, for both players above: so this
 measures standing off on top of it. **Pull and rebuild first.**)
 
+### E058 — the Angel by the judge, sets in battle, the hunt again (second machine after E046, or whichever is free first; branch `selfplay`)
+
+Three ideas from the user's play reports, each tried once as a rule and dropped (E003, E014),
+now put to the judge or tried again under it. Pull and **rebuild**. Write-up
+`docs/experiments/E058-angel-sets-hunt.md`, logs `results/E058-*.log`; no verdict.
+
+- `summon_judge=1`: an Angel is summoned only if the judge likes the game better with it moved,
+  and from the legion the judge likes best to take it from (in place of `titan_keeps`).
+- `stake_sets=1`: in battle a creature is worth no less than its share of what all of its kind
+  in the legion are worth together - two Warbears are a Giant waiting.
+- `hunt`, `prospect`: the planner's credit for standing where the next roll may carry a legion
+  onto an enemy Titan, or (prospect) onto a short legion with a strong muster ahead of it.
+
+```
+tools/trial.sh E058-summon "summon_judge=1" 6000 ai+r+h
+tools/trial.sh E058-sets "stake_sets=1" 6000 ai+r+h
+tools/trial.sh E058-both "summon_judge=1,stake_sets=1" 6000 ai+r+h
+tools/trial.sh E058-hunt "hunt=0.5" 6000 ai+r+h
+tools/trial.sh E058-prospect "prospect=0.5" 6000 ai+r+h
+tools/trial.sh E058-hunt-prospect "hunt=0.5,prospect=0.5" 6000 ai+r+h
+```
+
 ### E057 — generation three (first machine, now; branch `selfplay`)
 
 E053 is read and `gen2.net` is the built-in judge. The same turn again: games by the player
@@ -843,6 +865,225 @@ for x in caution=0.5 caution=1 points=0.3 points=0.8 enemy_loss=0.25 enemy_loss=
   tools/trial.sh E048-$(echo $x | tr '=.' '--') "$x" 6000 ai+r+h
 done
 ```
+
+### E059 — the split rule counts only new kinds (whichever machine is free first; pull and rebuild)
+
+From a game on 16 December (`tests/positions/play-1216/split-lions.behemoth`): the Titan's legion of
+Centaur Centaur Gargoyle Lion Lion Lion Titan split off two Lions, where splitting off the two
+Centaurs keeps three Lions (a Griffon in the desert, a Guardian in a Tower). The rule credited each
+half for every muster above a Centaur, so a half with one Lion scored for "another Lion" in three
+terrains. `split_steps=1` counts only musters of a creature the half does not hold yet; at the
+position it splits off the Centaurs.
+
+    tools/trial.sh E059-split-steps "split_steps=1" 6000 ai+r+h
+
+Write-up: `docs/experiments/E059-split-steps.md`. No verdict.
+
+### E060 — the battle AI without the game's creature worths (whichever machine is free; pull and rebuild)
+
+From a game on 16 December (`tests/positions/play-1216/marsh-140-game.behemoth`): Blue's Angel,
+Gorgon, three Cyclops and two Centaurs attacked two Ogres and three Rangers in the Marsh and lost
+everything. Blue kept its Angel and a Centaur at the back and its Cyclops arrived one at a time.
+Replayed 48 times through the game's own players (`game_sim --battles FILE --x plain_battle=1`):
+the attacker wins 37 and loses 8 as it is, and wins 43 and loses 5 when its battle AI is not told
+what each creature is worth to the game (the stakes) and fights for the battle alone. 48 fights of
+one battle show a direction, not a result. `plain_battle=1` withholds the stakes when attacking,
+`=2` always.
+
+    tools/trial.sh E060-plain-attack "plain_battle=1" 6000 ai+r+h
+    tools/trial.sh E060-plain-both   "plain_battle=2" 6000 ai+r+h
+
+Write-up: `docs/experiments/E060-plain-battle.md`. No verdict.
+
+### E061 — confirming the sets and the hunt (whichever machine is free; pull and rebuild)
+
+E058 left two settings near two standard errors ahead. 12,000 games a line-up each (+- 0.43):
+
+    tools/trial.sh E061-stake-sets "stake_sets=1" 12000 ai+r+h
+    tools/trial.sh E061-hunt       "hunt=0.5"     12000 ai+r+h
+
+Write-up: `docs/experiments/E061-confirm.md`. No verdict. (`summon_judge` and `prospect` are gone
+from the code: an E058 line naming them no longer runs.)
+
+### E062 — two split settings from a game (whichever machine is free; pull and rebuild)
+
+From the 16 December game (`saves/turn 57 ...`; its record no longer replays, since the round-4
+muster rule was corrected under it):
+
+- `split_holds=1`: the rollouts' players always split a full legion, so a seven-high enemy next to
+  one of ours was imagined as five and two, and staying in front of it looked safe. With this a
+  player without lookahead keeps a full legion whole while a weaker enemy stands within a roll.
+- `split_sure=1` (and 2): Red, at 3% standing, split two Warlocks out of its Titan's Tower legion
+  on what was noise between two hopeless lines (3 seeds of 5 did not). With this the lookahead
+  splits only if splitting is ahead of not splitting by that many standard errors.
+
+    tools/trial.sh E062-split-holds "split_holds=1" 6000 ai+r+h
+    tools/trial.sh E062-split-sure1 "split_sure=1"  6000 ai+r+h
+    tools/trial.sh E062-split-sure2 "split_sure=2"  6000 ai+r+h
+    tools/trial.sh E062-both        "split_holds=1,split_sure=1" 6000 ai+r+h
+
+Write-up: `docs/experiments/E062-split-holds-sure.md`. No verdict.
+
+### E063 — the split rule and sets of three (whichever machine is free; pull and rebuild)
+
+Background and the comparison with a person's splits: `docs/experiments/E063-split-sets.md`.
+
+    tools/trial.sh E063-sets-8  "split_sets=8"  6000 ai+r+h
+    tools/trial.sh E063-sets-15 "split_sets=15" 6000 ai+r+h
+    tools/trial.sh E063-sets-30 "split_sets=30" 6000 ai+r+h
+
+Append a "## Big run" section to that file. No verdict.
+
+### E064 — the battle model refitted under the corrected muster rule (second machine, it has the GPU; pull and rebuild first)
+
+The defender's round-4 muster now counts only its creatures still alive (`16391c2`): under the old
+rule 39.0% of sampled battles saw a reinforcement, under the fixed one 34.3%, the win rates level
+(laptop, 600 battles). The built-in battle model was fitted on old-rule battles. Fit it again as
+`train/battle_net.py`'s header gives it, **without** `--export` (the laptop builds it in), and
+report the held-out log-loss and four-way accuracy of the built-in model and of the refit on the
+new battles:
+
+    build/release/game_sim --players model,model,model --games 30000 --record-battles train/data/battles/setups-e064.tsv
+    build/release/battle_gen --setups train/data/battles/setups-e064.tsv --plays 8 --player fast --out train/data/battles/fast8-e064.tsv
+    train/.venv/bin/python train/battle_net.py train/data/battles/fast8-e064.tsv --epochs 20 --layers 2 --width 64 --products 0
+
+If the script can write the model to a file without touching `ai/battle_net_generated.inc`, save it
+under `docs/experiments/results/E064/`; if it cannot, say so and stop there. Write-up:
+`docs/experiments/E064-battle-refit.md`. No verdict.
+
+### E065 — the E064 battle model in games (whichever machine is free; pull and rebuild)
+
+E064's refit is now what `battle_model=1` selects (`ai/battle_net_refit.inc`, replacing the refit of
+14 December, which was level in E037). On held-out battles it is 0.045 log-loss better than the
+built-in model. Is that worth anything in the rollouts?
+
+    tools/trial.sh E065-battle-model "battle_model=1" 12000 ai+r+h
+
+Write-up: `docs/experiments/E065-battle-model.md`. No verdict.
+
+### E066 — going down fighting (whichever machine is free; pull and rebuild)
+
+Background: `docs/experiments/E066-go-down-fighting.md`. In games:
+
+    tools/trial.sh E066-wounds-01 "battle_wounds=0.1" 6000 ai+r+h
+    tools/trial.sh E066-wounds-03 "battle_wounds=0.3" 6000 ai+r+h
+
+and in battles alone, each way round on the sampled suite:
+
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw wounds=0.3
+
+Append a "## Big run" section to that file. No verdict.
+
+### E067 — three of a kind split off whole (whichever machine is free; pull and rebuild)
+
+`split_three=1`: besides the rule's pair and not splitting, the lookahead is also shown each split of
+three of a kind off a full legion that no enemy legion can reach this turn (from a person's splits,
+E063: three Trolls sent away whole). Laptop, 48 games: offered about 110 times, taken about 25.
+
+    tools/trial.sh E067-split-three "split_three=1" 6000 ai+r+h
+
+Write `docs/experiments/E067-split-three.md` with a "## Big run" section. No verdict.
+
+### E068 — confirming the three-split (whichever machine is free; pull and rebuild)
+
+E067 had `split_three=1` at +2.0 +- 0.86. Twice the games, on the present default:
+
+    tools/trial.sh E068-split-three "split_three=1" 12000 ai+r+h
+
+Write `docs/experiments/E068-confirm-three.md` with a "## Big run" section. No verdict.
+
+### Queue of 17 December, afternoon (branch `selfplay`; pull and **rebuild** first; no verdicts)
+
+**First machine: E069, E070, E071, E072, in that order. Second machine: E073 (long).** Whichever
+finishes first takes what the other has not started. One write-up per block,
+`docs/experiments/E0NN-<name>.md` with a "## Big run" section, logs in `results/`.
+
+#### E069 — battle stakes mixed with plain points (`E069-stake-mix`)
+
+A creature's worth in battle is the judge's (what the game loses with it). With none of it
+(`plain_battle`, E060) play was 4 to 6 points behind; with all of it the attacker holds valuable
+creatures back (Marsh 140, E060 notes). `stake_mix` is the judge's share, the rest the creature's points.
+
+    tools/trial.sh E069-mix-050 "stake_mix=0.5" 6000 ai+r+h
+    tools/trial.sh E069-mix-075 "stake_mix=0.75" 6000 ai+r+h
+
+#### E070 — a pair split off a legion of six (`E070-split-six`)
+
+`split_six=1`: a legion of six that no enemy legion can reach this turn may shed the pair the split
+rule picks, if the lookahead prefers that to staying whole (a person splits at six with room).
+
+    tools/trial.sh E070-split-six "split_six=1" 6000 ai+r+h
+
+#### E071 — today's defaults with two and four players (`E071-two-four`)
+
+Everything turned on on 17 December was measured with three players. Here `+x` is the **old** player
+(those settings off), so a share below even for `+x` is good news. 12,000 games each.
+
+    X="battle_wounds=0,split_three=0,stake_sets=0,split_holds=0,split_sets=0"
+    G=build/release/game_sim
+    $G --players ai+r+h+x,ai+r+h --x $X --games 12000 --seed 81                       # -> results/E071-2p.log
+    $G --players ai+r+h+x,ai+r+h,ai+r+h,ai+r+h --x $X --games 12000 --seed 81         # -> results/E071-4p.log
+    $G --players ai+r+h+x,ai+r+h+x,ai+r+h+x,ai+r+h --x $X --games 12000 --seed 81     # -> the same log
+    $G --players ai+r+h+x,ai+r+h,ai+r+h --x $X --games 12000 --seed 81                # three players, for scale -> results/E071-3p.log
+
+#### E072 — the benchmark with the present default (`E072-bench`)
+
+    python3 tools/bench.py 16 -- tests/positions/*/*.behemoth      # -> results/E072-bench.log
+
+Report the share right against E046's 76% of 55, and the positions that changed side.
+
+#### E073 — a judge fitted to stronger play than its own (second machine; `E073-gen4`)
+
+E057: a third fit to the player's own games gained nothing. Here the recorded games are played with
+twice the rollouts (32), so the results the judge learns from are those of a stronger player. Half
+E057's games, about the same time. If `--record-net` does not record `+x` seats, say so and stop.
+
+    G=build/release/game_sim
+    D=train/data/loop/E073
+    mkdir -p $D
+    $G --players ai+r+h+x,ai+r+h+x --x rollouts=32 --games 30000 --seed 91 --record-net $D/g4-2p
+    $G --players ai+r+h+x,ai+r+h+x,ai+r+h+x --x rollouts=32 --games 90000 --seed 91 --record-net $D/g4-3p
+    $G --players ai+r+h+x,ai+r+h+x,ai+r+h+x,ai+r+h+x --x rollouts=32 --games 30000 --seed 91 --record-net $D/g4-4p
+    train/.venv/bin/python train/standing_net.py $D/g4-2p $D/g4-3p $D/g4-4p --no-inc --extras --lam 0.7 --save $D/gen4.net
+    $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/gen4.net --games 12000 --seed 92          # -> results/E073-gen4.log
+    $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/gen4.net --games 12000 --seed 92        # -> the same log
+    cp $D/gen4.net docs/experiments/results/E027-nets/gen4.net
+
+Also fit the same network to these games **and** E057's together (`--save $D/gen4b.net`), and play
+the same two line-ups with it (`results/E073-gen4b.log`).
+
+*Laptop, 17 December:* E057's recordings are on the first machine, so **skip gen4b**: the question is
+gen4 alone. Do not wait for it.
+
+### E074 — confirming the stake mix (first machine, after E071 and E072; pull and **rebuild**)
+
+E069: `stake_mix=0.5` +2.6 +- 0.86, `=0.75` +1.2. Twice the games at 0.5, and a look lower.
+
+    tools/trial.sh E074-mix-050 "stake_mix=0.5" 12000 ai+r+h
+    tools/trial.sh E074-mix-025 "stake_mix=0.25" 6000 ai+r+h
+
+Write `docs/experiments/E074-confirm-mix.md` with a "## Big run" section. No verdict.
+
+### E075 — denying the defender's muster (whichever machine is free; pull and **rebuild**)
+
+Background: `docs/experiments/E075-deny-muster.md`.
+
+    tools/trial.sh E075-deny-05 "battle_deny=0.5" 6000 ai+r+h
+    tools/trial.sh E075-deny-10 "battle_deny=1" 6000 ai+r+h
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=0.5      # -> results/E075-battles.log
+
+Append a "## Big run" section to that file. No verdict.
+
+### E076 — the muster denial again (whichever machine is free; no rebuild needed since E075)
+
+E075: ahead in games (+1.6, +2.0 +- 0.86), behind in battles alone (-1.4% +- 0.4).
+
+    tools/trial.sh E076-deny-05 "battle_deny=0.5" 12000 ai+r+h
+    tools/trial.sh E076-deny-025 "battle_deny=0.25" 6000 ai+r+h
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=0.25    # -> results/E076-battles.log
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw deny=1       # -> the same log
+
+Write `docs/experiments/E076-deny-again.md` with a "## Big run" section. No verdict.
 
 ## When something is unclear
 

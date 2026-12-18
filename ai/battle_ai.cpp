@@ -537,7 +537,14 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     std::mt19937_64 dice(dice_seed);
     BattleState s = placed;
     play_out(s, attacker, defender, dice);
-    return finished(s, me);
+    // wounds: a small credit for hits left on the enemy's survivors. They heal, and are worth nothing in themselves;
+    // but placements that cannot change the result otherwise tie, and the tie went to whichever ran furthest from
+    // harm: a last Cyclops with much at stake fled Gorgons into a corner and was shot there (16 December game).
+    double wounds = 0;
+    if (W().wounds > 0)
+        for (int i = 0; i < s.unit_count; ++i)
+            if (const Unit& u = s.units[i]; u.alive && u.side != me && u.power > 0) wounds += static_cast<double>(u.hits) / u.power * u.value();
+    return finished(s, me) + W().wounds * wounds;
 }
 
 // Standing one's ground, one step of the maneuver at a time: the strongest muster or
@@ -613,6 +620,44 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     if (config_.focus > 0)
         for (int i = 0; i < start.unit_count; ++i)
             if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, i}, 1, plans);
+    // Going down fighting (with `wounds`): one placement in which every creature goes where it can do most harm now,
+    // whatever becomes of it. The other placements are built by an evaluation that will not walk a creature into a
+    // blow it does not survive - not even when it is being shot dead where it stands (a last Cyclops against
+    // Gorgons, 16 December game). The playouts judge this one as they judge the rest.
+    // ponytail: each creature for itself, the Titan left out; no thought of who strikes first or of ganging up.
+    if (W().wounds > 0) {
+        BattleState s = start;
+        std::vector<Action> actions;
+        for (Action a = hold_step(s); a.kind == Action::Reinforce || a.kind == Action::Summon; a = hold_step(s)) actions.push_back(a), apply(s, a);
+        const auto harm = [&](const BattleState& at, int unit) {
+            if (at.units[unit].hex < 0) return -1e9;
+            double best = -99;
+            for (int e = 0; e < at.unit_count; ++e) {
+                const Unit& foe = at.units[e];
+                if (foe.side == me || !fighting(foe) || foe.hex < 0) continue;
+                best = std::max(best, can_melee(at, unit, e) ? 100 + strike_dice(at, unit, e) * (7 - strike_number(at, unit, e)) / 6.0 / (foe.power - foe.hits)
+                                                             : -static_cast<double>(hex_range(at.units[unit].hex, foe.hex)));
+            }
+            return best;
+        };
+        for (int i = 0; i < s.unit_count; ++i) {
+            if (s.units[i].side != me || !fighting(s.units[i]) || s.units[i].type == Creature::Titan) continue;
+            double best = harm(s, i);
+            Action move{Action::DoneManeuver};
+            const std::uint32_t mask = reachable(s, i);
+            for (int h = 0; h < kBattleHexCount; ++h) {
+                if (!(mask & (1u << h))) continue;
+                BattleState at = s;
+                const Action a{Action::Move, static_cast<std::int8_t>(i), static_cast<std::int8_t>(h)};
+                apply(at, a);
+                if (const double v = harm(at, i); v > best) best = v, move = a;
+            }
+            if (move.kind == Action::Move) actions.push_back(move), apply(s, move);
+        }
+        actions.push_back({Action::DoneManeuver});
+        apply(s, actions.back());
+        plans.push_back({std::move(actions), s, evaluate(s, me)});
+    }
     const std::size_t free_plans = plans.size();
     if (config_.positions && me == Side::Defender) {
         BattleState t = start;

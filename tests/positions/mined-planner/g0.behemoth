@@ -1,7 +1,8 @@
-# avoid: Red 30 \(Gargoyle Gargoyle\): Move to 36,
 # mined (E012): Red wins 32.7% after the shallow turn, 21.7% after the deep one (300 games each)
 # shallow: Red 129 (Cyclops Cyclops Gorgon Gorgon Titan Warlock): Move to 31; Red 41 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 1; Red: Done moving
 # deep: Red 41 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 3; Red 30 (Gargoyle Gargoyle): Move to 36, attacking from the right; Red 129 (Cyclops Cyclops Gorgon Gorgon Titan Warlock): Move to 31; Red: Done moving
+# label: Red wins 35.9% after the shallow turn, 23.6% after the other (1000 games, ai+r); Red 30 (Gargoyle Gargoyle) left where it is gives 40.0 alone
+# avoid: Red 30 \(Gargoyle Gargoyle\): Move to 
 behemoth 1
 game turn=31 stage=Move mover=Red roll=2
 player Red tower=600 score=24 turns=10

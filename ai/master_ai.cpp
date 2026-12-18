@@ -486,13 +486,18 @@ Stakes MasterAi::stakes(const GameState& s) const {
         GameState without = s;
         --without.legions[u.side == Side::Attacker ? s.attacker : s.defender].creatures[idx(static_cast<int>(u.type))];
         change[i] = std::abs(judge(without, me) - now);
+        if (auto& kind = without.legions[u.side == Side::Attacker ? s.attacker : s.defender].creatures[idx(static_cast<int>(u.type))]; config_.stake_sets > 0 && kind > 0) {
+            const int all = kind + 1;
+            kind = 0;
+            change[i] = std::max(change[i], std::abs(judge(without, me) - now) / all);
+        }
         changes += change[i], values += u.value();
     }
     if (changes <= 0) return k;
     k.count = s.battle_units;
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
-        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(change[i] * values / changes, 0.2 * u.value());
+        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(config_.stake_mix * change[i] * values / changes + (1 - config_.stake_mix) * u.value(), 0.2 * u.value());
     }
     return k;
 }
@@ -1032,12 +1037,25 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
+    Reach reach(s);
+    std::vector<const GameAction*> threes;  // and the other splits the lookahead is shown
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
         if (std::count(a.part.begin(), a.part.begin() + a.part_size, C::Titan)) continue;
+        // split_holds: a player without lookahead (the rollouts' players above all) keeps a full legion whole
+        // while a weaker enemy stands within a roll of it: seven attack where five would not.
+        // ponytail: by strength ratio alone (chance_to_beat), any one roll counts; the estimator if this is kept.
+        if (config_.split_holds > 0 && config_.rollouts == 0 && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
+                return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
+            }))
+            continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
+        // split_three: three of a kind may leave a full legion together while no enemy can reach it; the lookahead decides.
+        if (config_.split_three > 0 && a.part_size == 3 && l.height() == kMaxLegion && a.part[0] == a.part[1] && a.part[1] == a.part[2] &&
+            std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; }))
+            threes.push_back(&a);
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
@@ -1049,13 +1067,30 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             for (int t = 0; t < kTerrainCount; ++t)
                 for (const Legion* half : {&rest, &part})
                     if (const int r = best_recruit(s, *half, static_cast<Terrain>(t)); r >= 0 && worth(r, 0) > worth(static_cast<int>(C::Centaur), 0)) score += w * worth(r, 0);
+        // split_sets: a set that has yet to muster what it is for (three Lions and no Griffon) is not broken up;
+        // one that has (two Centaurs beside their Lions) is what to send away. From a person's splits, 16 December.
+        if (config_.split_sets > 0)
+            for (int k = 0; k < (a.part[0] == a.part[1] ? 1 : 2); ++k) {
+                const C c = a.part[idx(k)];
+                bool breaks = false, spent = false;
+                for (const MusterTree& tree : kMusterTrees)
+                    for (int i = 1; i < tree.size; ++i) {
+                        if (tree.step[i - 1].creature != c || l.count(c) < tree.step[i].needed) continue;
+                        if (l.count(tree.step[i].creature) > 0) spent = true;
+                        else if (rest.count(c) < tree.step[i].needed) breaks = true;
+                    }
+                score += breaks ? -config_.split_sets : spent ? config_.split_sets : 0;
+            }
         if (score > best_score) best_score = score, best = &a;
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
-        std::vector<GameState> afters(2, s);  // split, or done splitting
+        std::vector<GameState> afters(2 + threes.size(), s);  // split, or done splitting, or three of a kind
         apply(afters[0], *best);
         apply(afters[1], actions.back());
-        if (best_position(afters, s.mover) == 1) return actions.back();
+        for (std::size_t k = 0; k < threes.size(); ++k) apply(afters[2 + k], *threes[k]);
+        const std::size_t pick = best_position(afters, s.mover);
+        if (pick == 1) return actions.back();
+        if (pick >= 2) return *threes[pick - 2];
     }
     return best ? *best : actions.back();  // DoneSplitting is last
 }
@@ -1206,7 +1241,9 @@ GameAction MasterAi::choose(const GameState& actual) {
         const Action b = battle_.choose(shown);
         const GameAction* chosen = nullptr;
         for (const GameAction& a : actions)
-            if (a.battle == b && gives(a) && (!chosen || s.legions[chosen->legion].count(C::Titan))) chosen = &a;
+            if (a.battle == b && gives(a) &&
+                (!chosen || s.legions[chosen->legion].count(C::Titan) > 0))
+                chosen = &a;
         if (chosen) return *chosen;
         break;
     }

@@ -1,7 +1,7 @@
 # mined (E012): Red wins 66.9% after the shallow turn, 48.5% after the deep one (1000 games each)
 # shallow: Red 138 (Cyclops Cyclops Ranger Ranger Titan): Move to 134; Red 127 (Angel Angel Ogre Ranger Troll Troll): Move to 29; Red: Done moving
 # deep: Red 114 (Angel Cyclops Cyclops Troll Troll Troll): Move to 110; Red: Done moving
-# label: Red wins 76.2% after the shallow turn, 53.3% after the other (1000 games, ai+r); Red 138 (Cyclops Cyclops Ranger Ranger Titan) moved as in the better turn gives 76.6 alone
+# label: Red wins 76.5% after the shallow turn, 65.5% after the other (1000 games, ai+r); Red 138 (Cyclops Cyclops Ranger Ranger Titan) moved as in the better turn gives 78.5 alone
 # want: Red 138 \(Cyclops Cyclops Ranger Ranger Titan\): Move to 134(,|$)
 behemoth 1
 game turn=32 stage=Move mover=Red roll=4

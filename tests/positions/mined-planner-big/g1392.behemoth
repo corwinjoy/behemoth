@@ -1,8 +1,8 @@
 # mined (E012): Red wins 26.9% after the shallow turn, 38.9% after the deep one (1000 games each)
 # shallow: Red 127 (Ogre Ogre Troll Troll Troll): Move to 121; Red 6 (Centaur Centaur): Move to 11, attacking from the left; Red 131 (Angel Cyclops Cyclops Gorgon): Move to 125; Red: Done moving
 # deep: Red 6 (Centaur Centaur): Move to 200, attacking from below; Red 127 (Ogre Ogre Troll Troll Troll): Move to 121; Red 131 (Angel Cyclops Cyclops Gorgon): Move to 125; Red: Done moving
-# label: Red wins 39.9% after the deep turn, 29.3% after the other (1000 games, ai+r); Red 6 (Centaur Centaur) moved as in the better turn gives 38.3 alone
-# want: Red 6 \(Centaur Centaur\): Move to 200(,|$)
+# label: Red wins 25.2% after the shallow turn, 16.8% after the other (1000 games, ai+r); Red 6 (Centaur Centaur) moved as in the better turn gives 24.1 alone
+# want: Red 6 \(Centaur Centaur\): Move to 11(,|$)
 behemoth 1
 game turn=43 stage=Move mover=Red roll=6
 player Red tower=600 score=111 turns=14 mulligan_used

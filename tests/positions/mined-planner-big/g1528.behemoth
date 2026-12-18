@@ -1,8 +1,7 @@
 # mined (E012): Blue wins 35.0% after the shallow turn, 23.9% after the deep one (1000 games each)
 # shallow: Blue 22 (Ranger Troll Troll): Move to 4000; Blue 101 (Ranger Ranger Ranger): Move to 100; Blue 26 (Cyclops Gargoyle Gargoyle Gargoyle Ranger Ranger): Move to 127; Blue 103 (Cyclops Gargoyle Gargoyle): Move to 102; Blue 104 (Cyclops Cyclops Minotaur Ranger Ranger): Move to 103; Blue 105 (Ranger Ranger Ranger Titan Troll): Move to 104; Blue: Done moving
 # deep: Blue 22 (Ranger Troll Troll): Move to 4000; Blue 101 (Ranger Ranger Ranger): Move to 100; Blue: Done moving
-# label: Blue wins 37.6% after the shallow turn, 26.4% after the other (1000 games, ai+r); Blue 26 (Cyclops Gargoyle Gargoyle Gargoyle Ranger Ranger) moved as in the better turn gives 32.0 alone
-# want: Blue 26 \(Cyclops Gargoyle Gargoyle Gargoyle Ranger Ranger\): Move to 127(,|$)
+# label: Blue wins 37.4% after the shallow turn, 30.0% after the other (1000 games, ai+r); none: no one legion carries the gap (30.0 to 37.4; alone: 26.8 Blue 103 (Cyclops Gargoyle Gargoyle), 29.9 Blue 26 (Cyclops Gargoyle Gargoyle Gargoyle Ranger Ranger))
 behemoth 1
 game turn=44 stage=Move mover=Blue roll=1
 player Red tower=500 score=138 turns=15 mulligan_used

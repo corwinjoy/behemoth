@@ -1,7 +1,7 @@
 # mined (E012): Green wins 24.8% after the shallow turn, 52.4% after the deep one (1000 games each)
 # shallow: Green 108 (Cyclops Gargoyle Gargoyle Ranger Troll Troll): Move to 8; Green 110 (Ogre Ogre Ogre Troll): Move to 14; Green: Done moving
 # deep: Green 4 (Gargoyle Guardian Guardian Titan Warlock): Move to 102, attacking from the right; Green 108 (Cyclops Gargoyle Gargoyle Ranger Troll Troll): Move to 8; Green 110 (Ogre Ogre Ogre Troll): Move to 14; Green: Done moving
-# label: Green wins 54.2% after the deep turn, 16.5% after the other (400 games, ai+r); Green 4 (Gargoyle Guardian Guardian Titan Warlock) moved as in the better turn gives 54.2 alone
+# label: Green wins 55.3% after the deep turn, 16.8% after the other (1000 games, ai+r); Green 4 (Gargoyle Guardian Guardian Titan Warlock) moved as in the better turn gives 55.3 alone
 # want: Green 4 \(Gargoyle Guardian Guardian Titan Warlock\): Move to 102(,|$)
 behemoth 1
 game turn=31 stage=Move mover=Green roll=4

@@ -1,8 +1,7 @@
 # mined (E012): Green wins 66.4% after the shallow turn, 74.9% after the deep one (1000 games each)
 # shallow: Green 129 (Ranger Ranger Ranger Ranger): Move to 126; Green 28 (Ranger Titan Troll Troll Warlock Warlock): Move to 23, attacking from the right; Green 122 (Ranger Ranger Ranger Troll Troll): Move to 119; Green 1 (Lion Lion Lion Ranger Ranger Ranger): Move to 3000; Green 24 (Gargoyle Gargoyle): Move to 27; Green: Done moving
 # deep: Green 1 (Lion Lion Lion Ranger Ranger Ranger): Move to 5000; Green: Done moving
-# label: Green wins 79.0% after the deep turn, 69.9% after the other (1000 games, ai+r); Green 129 (Ranger Ranger Ranger Ranger) left where it is gives 75.0 alone
-# avoid: Green 129 \(Ranger Ranger Ranger Ranger\): Move to 
+# label: Green wins 74.6% after the deep turn, 70.8% after the other (1000 games, ai+r); none: the two turns are level now (70.8, 74.6)
 behemoth 1
 game turn=33 stage=Move mover=Green roll=3
 player Red tower=400 score=0 turns=11 mulligan_used

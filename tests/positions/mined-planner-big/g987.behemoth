@@ -1,7 +1,7 @@
 # mined (E012): Green wins 39.6% after the shallow turn, 48.1% after the deep one (1000 games each)
 # shallow: Green 42 (Angel Angel Titan Warlock): Move to 1; Green: Done moving
 # deep: Green 117 (Lion Lion Lion): Move to 18; Green 137 (Angel Cyclops Cyclops Gorgon): Move to 136; Green: Done moving
-# label: Green wins 34.7% after the shallow turn, 33.3% after the other (1000 games, ai+r); none: the two turns are level now (33.3, 34.7)
+# label: Green wins 19.5% after the shallow turn, 17.1% after the other (1000 games, ai+r); none: the two turns are level now (17.1, 19.5)
 behemoth 1
 game turn=43 stage=Move mover=Green roll=1
 player Red tower=500 score=0 turns=9 markers=0 dead mulligan_used

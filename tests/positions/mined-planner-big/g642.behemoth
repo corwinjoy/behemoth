@@ -1,7 +1,7 @@
 # mined (E012): Red wins 49.0% after the shallow turn, 3.3% after the deep one (1000 games each)
 # shallow: Red 115 (Gorgon Gorgon Titan Warlock Warlock): Move to 14; Red 114 (Angel Behemoth Cyclops Gorgon Gorgon): Move to 111; Red 137 (Gorgon Gorgon Gorgon Gorgon Gorgon Guardian): Move to 134; Red 133 (Gargoyle Gargoyle): Move to 130; Red: Done moving
 # deep: Red 114 (Cyclops Cyclops): Move to 111; Red: Done moving
-# label: Red wins 50.0% after the shallow turn, 5.2% after the other (400 games, ai+r); Red 115 (Gorgon Gorgon Titan Warlock Warlock) moved as in the better turn gives 56.5 alone
+# label: Red wins 51.7% after the shallow turn, 3.1% after the other (1000 games, ai+r); Red 115 (Gorgon Gorgon Titan Warlock Warlock) moved as in the better turn gives 66.6 alone
 # want: Red 115 \(Gorgon Gorgon Titan Warlock Warlock\): Move to 14(,|$)
 behemoth 1
 game turn=43 stage=Move mover=Red roll=3

@@ -1,7 +1,7 @@
 # mined (E012): Red wins 1.4% after the shallow turn, 16.1% after the deep one (1000 games each)
 # shallow: Red 17 (Centaur Centaur Lion Lion): Move to 21, attacking from below; Red 8 (Angel Cyclops Cyclops Gorgon Ranger Ranger): Move to 13; Red 3 (Lion Lion): Move to 8; Red 2 (Gargoyle Gargoyle): Move to 7; Red 140 (Ranger Troll Troll): Move to 135; Red: Done moving
 # deep: Red 17 (Centaur Centaur Lion Lion): Move to 14, attacking from below; Red 8 (Angel Cyclops Cyclops Gorgon Ranger Ranger): Move to 13; Red 3 (Lion Lion): Move to 8; Red 2 (Gargoyle Gargoyle): Move to 7; Red: Done moving
-# label: Red wins 16.6% after the deep turn, 2.9% after the other (1000 games, ai+r); Red 17 (Centaur Centaur Lion Lion) moved as in the better turn gives 17.1 alone
+# label: Red wins 19.3% after the deep turn, 2.0% after the other (1000 games, ai+r); Red 17 (Centaur Centaur Lion Lion) moved as in the better turn gives 18.5 alone
 # want: Red 17 \(Centaur Centaur Lion Lion\): Move to 14(,|$)
 behemoth 1
 game turn=31 stage=Move mover=Red roll=5

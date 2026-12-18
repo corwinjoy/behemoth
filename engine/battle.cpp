@@ -1,5 +1,7 @@
 #include "engine/battle.h"
 
+#include "engine/masterboard.h"
+
 #include <algorithm>
 #include <cassert>
 #include <cstdlib>
@@ -535,6 +537,16 @@ Actor to_act(const BattleState& s) {
     return side == Side::Attacker ? Actor::Attacker : Actor::Defender;
 }
 
+// What the defender may muster in round 4: of what its legion could muster when the battle began
+// (`reinforcements`, which knows the caretaker's stacks), what the creatures still alive can muster
+// (rulebook: three Cyclops down to one muster no Behemoth).
+std::uint32_t reinforcements_now(const BattleState& s) {
+    Counts living{};
+    for (int i = 0; i < s.unit_count; ++i)
+        if (const Unit& u = s.units[i]; u.side == Side::Defender && u.alive && !u.slain()) ++living[static_cast<std::size_t>(u.type)];
+    return s.reinforcements & muster_options(living, s.terrain, full_stock());
+}
+
 void legal_actions(const BattleState& s, std::vector<Action>& out) {
     out.clear();
     if (s.phase == Phase::Over) return;
@@ -567,7 +579,7 @@ void legal_actions(const BattleState& s, std::vector<Action>& out) {
         }
         if (side == Side::Defender && s.round == 4 && !s.reinforced && room) {
             for (int c = 0; c < kCreatureCount; ++c)
-                if (s.reinforcements & bit(c)) out.push_back({Action::Reinforce, -1, static_cast<std::int8_t>(c)});
+                if (reinforcements_now(s) & bit(c)) out.push_back({Action::Reinforce, -1, static_cast<std::int8_t>(c)});
         }
         out.push_back({Action::DoneManeuver});
         return;

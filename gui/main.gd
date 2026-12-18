@@ -76,6 +76,8 @@ var hint := -1                 # the action the AI would take here, or -1
 var hint_pending := false      # it is still being worked out (game.hint_start)
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
 var offer_dialog: AcceptDialog     # a reinforcement or an Angel to be had: asked once, as the maneuver begins
+var summon_peek := false           # the masterboard is shown in mid-battle, the legions an Angel could come from ringed
+var peek_back: Button
 var offer_key := ""                # the maneuver it was last asked in
 var move_order: Variant = null     # the legions the AI would move, in its order, for this position (null: not asked yet)
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
@@ -695,6 +697,27 @@ func _apply(index: int) -> void:
 	_deselect()
 	var fighting: bool = state.has("battle")
 	_refresh()
+	# Half points for a put-out player's remaining creatures and legions earn no Angels (rulebook 19.4):
+	# said in the log, since a score can pass a hundred this way with nothing to take.
+	for p in state["players"].size():
+		var half := int(state["players"][p]["half_points"])
+		if half <= 0:
+			continue
+		var score := int(state["players"][p]["score"])
+		var note := "[color=#%s]%s[/color] scores %d half points for the remaining creatures and legions of a player put out (now %d)." % [PLAYER_COLOR[p].to_html(false), PLAYER_NAME[p], half, score]
+		if score / 100 > (score - half) / 100:
+			note += " [color=#fc6]No Angel%s for passing %d this way: only points for creatures slain in battle, or for a legion that flees, count towards Angels.[/color]" % [" or Archangel" if (score / 100 * 100) % 500 == 0 else "", score / 100 * 100]
+		_log(note)
+		if humans[p] and shot_path == "":
+			var box := AcceptDialog.new()
+			box.title = "Half points: no Angel"
+			box.dialog_autowrap = true
+			box.size = Vector2i(560, 0)
+			box.dialog_text = "%s scored %d half points for the remaining creatures and legions of a player who was put out, and now has %d.\n\nHalf points never earn Angels or Archangels (rulebook 19.4). Only points for creatures slain in battle, or for a legion that flees or concedes, count towards them%s" % [PLAYER_NAME[p], half, score, ", so passing %d this way gives nothing to take." % (score / 100 * 100) if score / 100 > (score - half) / 100 else "."]
+			add_child(box)
+			box.confirmed.connect(box.queue_free)
+			box.canceled.connect(box.queue_free)
+			box.popup_centered()
 	if not fighting and state.has("battle") and _human_fights():
 		_mark_battle()
 
@@ -1064,7 +1087,7 @@ func _offer(offered: Array) -> void:
 		var row := HBoxContainer.new()
 		row.add_child(_chit(actions[i]["creature"], PLAYER_COLOR[mover]))
 		var b := Button.new()
-		b.text = _label(i)
+		b.text = _label(i) if muster else "%s - the legion in %s: %s" % [_label(i), _land_label_of(int(actions[i]["legion"])), game.legion_summary(int(actions[i]["legion"]))]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if i == offered[0]:
 			_gold(b)
@@ -1073,6 +1096,14 @@ func _offer(offered: Array) -> void:
 			_press(i))
 		row.add_child(b)
 		box.add_child(row)
+	if not muster:
+		var look := Button.new()
+		look.text = "Show these legions on the masterboard (click one there to summon from it)"
+		look.pressed.connect(func() -> void:
+			offer_dialog.hide()
+			summon_peek = true
+			_refresh())
+		box.add_child(look)
 	var later := Button.new()
 	later.text = "Not now (it stays on offer in the panel until the maneuver ends)"
 	later.pressed.connect(func() -> void: offer_dialog.hide())
@@ -1323,8 +1354,21 @@ func _refresh() -> void:
 			hint = game.ai_choice()
 	var in_battle := state.has("battle")
 	# The simulator leaves the field as it ended; so does a strike phase being read.
-	board.visible = not in_battle and not lab and not strikes_held
-	battle.visible = in_battle or lab or strikes_held
+	# The masterboard in mid-battle, to choose the legion an Angel comes from: while there is one to summon.
+	var donors: Array = range(actions.size()).filter(func(i: int) -> bool: return actions[i]["kind"] == "BattleSummon")
+	summon_peek = summon_peek and in_battle and not donors.is_empty()
+	board.visible = (not in_battle and not lab and not strikes_held) or summon_peek
+	battle.visible = (in_battle or lab or strikes_held) and not summon_peek
+	if peek_back == null:
+		peek_back = Button.new()
+		peek_back.text = "Back to the battlefield"
+		peek_back.position = Vector2(10, 10)
+		_gold(peek_back)
+		peek_back.pressed.connect(func() -> void:
+			summon_peek = false
+			_refresh())
+		table.add_child(peek_back)
+	peek_back.visible = summon_peek
 	# On the battlefield for as long as it is shown, whoever is to act - and after the last blow, won or lost.
 	if not in_battle and not strikes_held:
 		mark_live = false  # that battle is behind us
@@ -1419,6 +1463,11 @@ func _update_panel() -> void:
 	var mine := _human_to_act() and not (lab and not state.has("battle"))  # a simulated battle ends there
 	var shown: Array = []  # the actions that get a button
 	var back_here := _mark_choices(mine, shown)
+	if summon_peek:  # only the legions an Angel could come from are lit
+		board.highlight.clear()
+		for x in actions:
+			if x["kind"] == "BattleSummon":
+				board.highlight[_land_of(int(x["legion"]))] = Color("ffd24a")
 	# With a legion selected the suggestion on offer is the one for that legion, not the AI's next move overall.
 	var focused: bool = mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0
 	var focus := _mark_hints(mine, focused)
@@ -1861,6 +1910,14 @@ func _choose(candidates: Array) -> void:
 
 func _on_land_clicked(index: int) -> void:
 	inspected_land = index
+	if summon_peek:  # ponytail: a legion with an Angel and an Archangel gives the first listed; the panel's buttons have both
+		for i in actions.size():
+			if actions[i]["kind"] == "BattleSummon" and _land_of(int(actions[i]["legion"])) == index:
+				summon_peek = false
+				_press(i)
+				return
+		_update_panel()
+		return
 	if not _human_to_act():
 		_update_panel()
 		return

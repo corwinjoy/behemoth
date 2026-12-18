@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 44.1% after the shallow turn, 60.5% after the deep one (1000 games each)
 # shallow: Blue 120 (Guardian Ranger Ranger Ranger Titan Warlock): Move to 118, attacking from the right; Blue 13 (Ranger Ranger): Move to 115, attacking from below; Blue 42 (Cyclops Cyclops Gargoyle Gargoyle): Move to 3; Blue 8 (Ranger Troll Troll): Move to 6000; Blue: Done moving
 # deep: Blue 13 (Ranger Ranger): Move to 18; Blue 4000 (Guardian Ranger Troll Troll Warbear): Move to 24; Blue 120 (Guardian Ranger Ranger Ranger Titan Warlock): Move to 118, attacking from the right; Blue 42 (Cyclops Cyclops Gargoyle Gargoyle): Move to 3; Blue 8 (Ranger Troll Troll): Move to 6000; Blue 13 (Cyclops Cyclops Guardian Ranger Ranger): Move to 115, attacking from below; Blue: Done moving
-# label: Blue wins 66.1% after the deep turn, 50.2% after the other (1000 games, ai+r); Blue 13 (Ranger Ranger) moved as in the better turn gives 64.0 alone
+# label: Blue wins 63.5% after the deep turn, 49.9% after the other (1000 games, ai+r); Blue 13 (Ranger Ranger) moved as in the better turn gives 60.6 alone
 # want: Blue 13 \(Ranger Ranger\): Move to 18(,|$)
 behemoth 1
 game turn=43 stage=Move mover=Blue roll=3

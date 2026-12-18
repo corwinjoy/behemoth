@@ -1,8 +1,7 @@
 # mined (E012): Red wins 25.3% after the shallow turn, 12.8% after the deep one (1000 games each)
 # shallow: Red 108 (Gargoyle Ranger Ranger Ranger Ranger Ranger): Move to 8; Red 107 (Troll Troll Troll): Move to 103; Red 3 (Cyclops Guardian Ranger Ranger Warbear): Move to 141; Red: Done moving
 # deep: Red 108 (Gargoyle Ranger Ranger Ranger Ranger Ranger): Move to 12; Red 3 (Cyclops Guardian Ranger Ranger Warbear): Move to 7; Red 135 (Behemoth Cyclops Cyclops Cyclops): Move to 131; Red 1 (Ranger Ranger Ranger Ranger): Move to 4000; Red 107 (Troll Troll Troll): Move to 103; Red 3 (Cyclops Troll): Move to 141; Red: Done moving
-# label: Red wins 24.0% after the shallow turn, 14.0% after the other (1000 games, ai+r); Red 108 (Gargoyle Ranger Ranger Ranger Ranger Ranger) moved as in the better turn gives 21.6 alone
-# want: Red 108 \(Gargoyle Ranger Ranger Ranger Ranger Ranger\): Move to 8(,|$)
+# label: Red wins 23.5% after the shallow turn, 20.3% after the other (1000 games, ai+r); none: the two turns are level now (20.3, 23.5)
 behemoth 1
 game turn=37 stage=Move mover=Red roll=4
 player Red tower=600 score=67 turns=15

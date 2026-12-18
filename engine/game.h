@@ -136,6 +136,9 @@ int to_act(const GameState&);
 void legal_actions(const GameState&, std::vector<GameAction>& out);  // clears `out` first
 double probability(const GameState&, const GameAction& chance_action);
 void apply(GameState&, const GameAction&);
+// For a table's log: the half points each player has been given for a put-out player's remaining legions,
+// which earn no Angels, added up on this thread since the caller last zeroed it. Not part of the game's state.
+int* elimination_half_points();
 
 // For simulations that settle battles without playing them: with stage ==
 // Battle, mark the units of `battle` that are to die (alive = false), then

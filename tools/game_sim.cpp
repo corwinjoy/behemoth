@@ -106,11 +106,11 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt},
         {"split_recruits", &M::split_recruits},
-        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
+        {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"split_three", &M::split_three}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -128,6 +128,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_threat") return c.battle.weights.threat = v, true;
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
     if (key == "battle_focus") return c.battle.focus = v, true;
+    if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
     return false;
 }
@@ -429,7 +430,7 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
 // playouts of it. The margin is the value the attacker has left less the defender's, seen from
 // the person's side where a person fought; far above the playouts' is a battle the AI plays worse
 // than it was played (or luck: the last column says how many playouts did as well).
-int review_battles(const std::string& path, int playouts) {
+int review_battles(const std::string& path, int playouts, const MasterAiConfig& trial) {
     std::string bytes = read_file(path), start;
     std::vector<std::string> moves;
     bool seen = false;
@@ -454,6 +455,7 @@ int review_battles(const std::string& path, int playouts) {
     std::printf("%s (a person: %s). Margin: attacker's value left less defender's, from the person's side if one fought.\n", path.c_str(), humans.c_str());
     std::printf("  move  land  played  playouts' mean +- sd  did as well  battle\n");
     BattleSetup setup;
+    GameState begin;
     BattleState last{};
     std::string what;
     double sign = 1;
@@ -466,6 +468,7 @@ int review_battles(const std::string& path, int playouts) {
         }
         if (r.stage == Stage::Battle && !fighting) {
             fighting = true;
+            begin = r;
             setup = battle_setup(r, r.attacker, r.defender, static_cast<EntrySide>(r.legions[r.attacker].entry_side));
             const std::string att = kPlayerName[r.legions[r.attacker].owner], def = kPlayerName[r.legions[r.defender].owner];
             person = humans.find(att) != std::string::npos || humans.find(def) != std::string::npos;
@@ -491,6 +494,46 @@ int review_battles(const std::string& path, int playouts) {
         }
         const double n = static_cast<double>(samples.size()), mean = sum / n, sd = std::sqrt(std::max(squares / n - mean * mean, 0.0));
         std::printf("%6d  %s%7.0f  %8.0f +- %-5.0f  %5.0f%%  %s\n", static_cast<int>(i + 1), person ? "*" : " ", played, mean, sd, 100.0 * as_well / n, what.c_str());
+        // The battle again as the game's own players fight it (the GUI's: deep battle AI, told what each creature is
+        // worth to the game), and with the attacker's player as --x sets it.
+        for (const bool tried : {false, true}) {
+            const int fights = 48;
+            std::atomic<int> next{0}, attacker_won{0}, defender_won{0};
+            std::vector<std::thread> pool;
+            for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t)
+                pool.emplace_back([&] {
+                    for (int f; (f = next++) < fights;) {
+                        GameState g = begin;
+                        std::vector<std::unique_ptr<MasterAi>> ais;
+                        for (int p = 0; p < g.player_count; ++p) {
+                            MasterAiConfig c = tried && p == g.legions[g.attacker].owner ? trial : MasterAiConfig{};
+                            c.battle = BattleAiConfig::deep();
+                            c.seed = c.battle.seed = static_cast<std::uint64_t>(f) * 100 + static_cast<std::uint64_t>(p);
+                            ais.push_back(std::make_unique<MasterAi>(c, std::make_shared<BattleEstimator>(0)));
+                        }
+                        std::mt19937_64 dice(static_cast<std::uint64_t>(f) + 7);
+                        const int att = g.attacker, def = g.defender;
+                        std::vector<GameAction> actions;
+                        while (g.stage == Stage::Battle) {
+                            const int actor = to_act(g);
+                            if (actor == kChance) {
+                                legal_actions(g, actions);
+                                double u = uniform01(dice);
+                                std::size_t k = 0;
+                                for (; k + 1 < actions.size(); ++k)
+                                    if ((u -= probability(g, actions[k])) < 0) break;
+                                apply(g, actions[k]);
+                            } else {
+                                apply(g, ais[static_cast<std::size_t>(actor)]->choose(g));
+                            }
+                        }
+                        const bool a = g.legions[att].height() > 0, d = g.legions[def].height() > 0;
+                        attacker_won += a && !d, defender_won += d && !a;
+                    }
+                });
+            for (std::thread& t : pool) t.join();
+            std::printf("        the game's players, %s: attacker wins %d, defender wins %d of %d\n", tried ? "attacker as --x" : "as they are", attacker_won.load(), defender_won.load(), fights);
+        }
     }
     return 0;
 }
@@ -730,7 +773,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
-    if (!battles.empty()) return review_battles(battles, std::max(playouts, 64));
+    if (!battles.empty()) return review_battles(battles, std::max(playouts, 64), trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
     const auto model = std::make_shared<BattleEstimator>(0), refit = std::make_shared<BattleEstimator>(0);

@@ -1,7 +1,7 @@
 # mined (E012): Red wins 52.4% after the shallow turn, 41.7% after the deep one (1000 games each)
 # shallow: Red 10 (Angel Gorgon Gorgon Titan Warlock): Move to 13; Red 27 (Guardian Ogre Ogre Ogre Troll Troll): Move to 32; Red 120 (Cyclops Cyclops Gorgon Ranger Ranger Troll): Move to 117; Red 10 (Centaur Lion): Move to 107; Red: Done moving
 # deep: Red 11 (Cyclops Cyclops): Move to 110, attacking from below; Red 27 (Guardian Ogre Ogre Ogre Troll Troll): Move to 32; Red 19 (Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 118; Red 120 (Cyclops Cyclops Gorgon Ranger Ranger Troll): Move to 117; Red 10 (Centaur Lion): Move to 107; Red: Done moving
-# label: Red wins 52.2% after the deep turn, 50.8% after the other (1000 games, ai+r); none: the two turns are level now (50.8, 52.2)
+# label: Red wins 57.1% after the shallow turn, 54.4% after the other (1000 games, ai+r); none: the two turns are level now (54.4, 57.1)
 behemoth 1
 game turn=31 stage=Move mover=Red roll=3
 player Red tower=400 score=24 turns=10 mulligan_used

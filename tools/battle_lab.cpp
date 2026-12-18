@@ -41,7 +41,7 @@ const char* const kUsage =
     "  --attacker PLAYER   who plays the attacker (default deep)\n"
     "  --defender PLAYER   who plays the defender (default deep)\n"
     "                      PLAYER fast+x or deep+x is the player under trial (--xw, --positions-trial)\n"
-    "                      PLAYER is human, random, fast (one-ply AI) or deep (AI that\n"
+    "                      PLAYER is human, random, shy (stands back and shoots, never closes), fast (one-ply AI) or deep (AI that\n"
     "                      plays each candidate placement out)\n"
     "  --samples N         deep players: playouts per candidate placement\n"
     "  --candidates N      deep players: placements examined in depth\n"
@@ -51,6 +51,8 @@ const char* const kUsage =
     "                      (one per line, # for comments) and print the totals\n"
     "  --formations        print where the defender would best stand to be attacked\n"
     "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
+    "  --stakes A,D        single battles: the players are told each attacking creature is worth A times its points to the game, each defending one D times\n"
+    "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -61,7 +63,7 @@ const char* const kUsage =
     "  --take FROM,COUNT   which of them (default 0,1000)\n"
     "  --xw W=V,...        the +x player's evaluation weights (BattleWeights: healthy,\n"
     "                      kill_points, threat, elevation, native_ground, titan_danger,\n"
-    "                      titan_exposure, depth)\n"
+    "                      titan_exposure, depth, wounds)\n"
     "scenario:\n"
     "  <terrain> <left|bottom|right> A[score]: creature... | D[score]: creature... [| options]\n"
     "  options: summon=angel,archangel  reinforce=troll,ogre\n"
@@ -267,11 +269,47 @@ void print_result(const BattleState& s) {
         if (s.units[i].alive) std::printf("  survivor: %s\n", unit_name(s, i).c_str());
 }
 
-enum class Player { Human, Random, Fast, Deep };
+enum class Player { Human, Random, Fast, Deep, Shy };
 struct Spec {
     Player player;
     bool experiment;
 };
+
+// The attacker a person plays with rangestrikers against something slower: each creature goes where it can
+// shoot and is furthest from the enemy, and never walks into contact. Returns false if no move does better.
+// ponytail: distance to the nearest enemy, not where the enemy can reach; its strikes are the fast AI's.
+bool shy_move(const BattleState& s, const std::vector<Action>& actions, Action& out) {
+    const auto score = [&](const BattleState& t, int unit) {
+        const Unit& u = t.units[unit];
+        if (u.hex < 0) return -1e9;
+        double nearest = 99;
+        bool shoots = false;
+        for (int e = 0; e < t.unit_count; ++e) {
+            if (!t.units[e].alive || t.units[e].side == u.side || t.units[e].hex < 0) continue;
+            nearest = std::min<double>(nearest, hex_range(u.hex, t.units[e].hex));
+            shoots = shoots || can_rangestrike(t, unit, e);
+        }
+        return (in_contact(t, unit, false) ? -500.0 : 0.0) + (shoots ? 100.0 : 0.0) + nearest;
+    };
+    double best = 0;
+    bool found = false;
+    for (const Action& a : actions) {
+        if (a.kind != Action::Move) continue;
+        BattleState t = s;
+        apply(t, a);
+        const double gain = score(t, a.unit) - score(s, a.unit);
+        if (gain > best) best = gain, out = a, found = true;
+    }
+    return found;
+}
+
+// --d-script: the defender's maneuvers for the first rounds, "1:Ogre>B1,2:Ogre@B1>C3" (round:Creature[@from]>to),
+// to measure a line of play a person found against the AI attacker. After the scripted rounds the defender's own player takes over.
+struct ScriptMove {
+    int round;
+    std::string creature, from, to;
+};
+std::vector<ScriptMove> d_script;
 
 // Both sides' players for one run; each AI keeps its own plan.
 struct Table {
@@ -282,7 +320,24 @@ struct Table {
     Action choose(const BattleState& s, const std::vector<Action>& actions) {
         if (to_act(s) == Actor::Chance) return chance_outcome(s, uniform01(rng));
         const bool a = to_act(s) == Actor::Attacker;
+        if (!a && !d_script.empty() && s.round <= d_script.back().round)
+            for (const Action& done : actions) {
+                if (done.kind != Action::DoneManeuver) continue;
+                for (const ScriptMove& m : d_script)
+                    for (const Action& x : actions) {
+                        if (x.kind != Action::Move || m.round != s.round) continue;
+                        const auto& u = s.units[static_cast<std::size_t>(x.unit)];
+                        if (m.creature == info(u.type).name && m.to == kBattleHexLabel[static_cast<std::size_t>(x.target)] &&
+                            (u.hex < 0 ? m.from.empty() : m.from == kBattleHexLabel[static_cast<std::size_t>(u.hex)]))
+                            return x;
+                    }
+                return done;
+            }
         switch (a ? attacker : defender) {
+        case Player::Shy:
+            for (const Action& done : actions)
+                if (Action move; done.kind == Action::DoneManeuver) return shy_move(s, actions, move) ? move : done;
+            return (a ? attacker_ai : defender_ai).choose(s);
         case Player::Human: return human_action(s, actions);
         case Player::Random: return random_action(s, actions, rng);
         case Player::Fast:
@@ -422,6 +477,7 @@ int main(int argc, char** argv) {
     bool positions_trial = false;
     int x_samples = 0, x_candidates = 0;
     double x_focus = 0;  // the +x deep player's own budget (0: as the other's)
+    double stake_a = 0, stake_d = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto value = [&]() -> std::string {
@@ -435,6 +491,7 @@ int main(int argc, char** argv) {
             if (v == "human") return {Player::Human, x};
             if (v == "random") return {Player::Random, x};
             if (v == "fast") return {Player::Fast, x};
+            if (v == "shy") return {Player::Shy, x};
             if (v != "deep") die("player must be human, random, fast or deep, not '" + v + "'");
             return {Player::Deep, x};
         };
@@ -460,7 +517,7 @@ int main(int argc, char** argv) {
                 double* field = key == "healthy" ? &w.healthy : key == "kill_points" ? &w.kill_points : key == "threat" ? &w.threat
                               : key == "elevation" ? &w.elevation : key == "native_ground" ? &w.native_ground
                               : key == "titan_danger" ? &w.titan_danger : key == "titan_exposure" ? &w.titan_exposure
-                              : key == "depth" ? &w.depth : nullptr;
+                              : key == "depth" ? &w.depth : key == "wounds" ? &w.wounds : nullptr;
                 if (!field || eq == std::string::npos) die("unknown weight '" + item + "'");
                 *field = v;
             }
@@ -473,6 +530,19 @@ int main(int argc, char** argv) {
         else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
         else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
         else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
+        else if (arg == "--stakes") {
+            const std::string v = value();
+            stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
+        }
+        else if (arg == "--d-script") {
+            std::stringstream in(value());
+            for (std::string item; std::getline(in, item, ',');) {
+                const auto colon = item.find(':'), gt = item.find('>'), at = item.find('@');
+                if (colon == std::string::npos || gt == std::string::npos) die("--d-script items are round:Creature[@from]>to, not '" + item + "'");
+                const auto end = at == std::string::npos ? gt : at;
+                d_script.push_back({std::atoi(item.c_str()), item.substr(colon + 1, end - colon - 1), at == std::string::npos ? "" : item.substr(at + 1, gt - at - 1), item.substr(gt + 1)});
+            }
+        }
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
@@ -534,6 +604,12 @@ int main(int argc, char** argv) {
         return 0;
     }
     Table table{attacker.player, defender.player, BattleAi(config(attacker)), BattleAi(config(defender)), rng};
+    if (stake_a > 0 || stake_d > 0) {  // --stakes A,D: as a game gives them, each creature worth this many times its points to its owner
+        Stakes k;
+        for (const Creature c : setups.front().attacker) k.of[k.count++] = stake_a * info(c).power * info(c).skill;
+        for (const Creature c : setups.front().defender) k.of[k.count++] = stake_d * info(c).power * info(c).skill;
+        table.attacker_ai.set_stakes(k), table.defender_ai.set_stakes(k);
+    }
     if (batch_count > 0) batch(setups, batch_count, table);
     else play(setups.front(), table);
     return 0;

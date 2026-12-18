@@ -1,7 +1,7 @@
 # mined (E012): Red wins 13.9% after the shallow turn, 22.4% after the deep one (1000 games each)
 # shallow: Red 126 (Cyclops Ranger Ranger Titan Troll Troll): Move to 125; Red 104 (Angel Behemoth Cyclops Gorgon Lion): Move to 103; Red 18 (Centaur Centaur Minotaur Minotaur Ranger): Move to 117; Red: Done moving
 # deep: Red 18 (Lion Lion): Move to 117; Red 126 (Cyclops Ranger Ranger Titan Troll Troll): Move to 125; Red 104 (Angel Behemoth Cyclops Gorgon Lion): Move to 103; Red: Done moving
-# label: Red wins 19.3% after the deep turn, 13.6% after the other (1000 games, ai+r); none: no one legion carries the gap (13.6 to 19.3; alone: )
+# label: Red wins 11.8% after the deep turn, 10.7% after the other (1000 games, ai+r); none: the two turns are level now (10.7, 11.8)
 behemoth 1
 game turn=34 stage=Move mover=Red roll=1
 player Red tower=600 score=78 turns=11

@@ -1,0 +1,11 @@
+# 2026-12-17T22:56:39+00:00  built at 5e153b5  192 threads  build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep ...
+== --xw deny=0.25
+1800 battles each way over 300 scenarios, 13 s
+  attacker wins: first player 49.9%, second player 52.7%
+  first player's edge: -1.4% wins (s.e. 0.4), -10.5 outcome score (s.e. 3.2)
+  12 s
+== --xw deny=1
+1800 battles each way over 300 scenarios, 13 s
+  attacker wins: first player 50.1%, second player 52.3%
+  first player's edge: -1.1% wins (s.e. 0.4), -11.0 outcome score (s.e. 3.5)
+  13 s

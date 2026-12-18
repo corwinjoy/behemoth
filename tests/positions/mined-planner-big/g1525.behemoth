@@ -1,7 +1,7 @@
 # mined (E012): Red wins 71.8% after the shallow turn, 80.1% after the deep one (1000 games each)
 # shallow: Red 34 (Ranger Ranger Troll Troll Troll): Move to 36; Red 9 (Gorgon): Move to 11; Red 135 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 133; Red: Done moving
 # deep: Red 34 (Ranger Ranger Troll Troll Troll): Move to 36; Red 105 (Angel Gorgon Gorgon Titan Warlock): Move to 103; Red: Done moving
-# label: Red wins 76.4% after the deep turn, 63.1% after the other (1000 games, ai+r); Red 135 (Behemoth Cyclops Cyclops Cyclops Gorgon) left where it is gives 75.1 alone
+# label: Red wins 72.4% after the deep turn, 63.2% after the other (1000 games, ai+r); Red 135 (Behemoth Cyclops Cyclops Cyclops Gorgon) left where it is gives 71.1 alone
 # avoid: Red 135 \(Behemoth Cyclops Cyclops Cyclops Gorgon\): Move to 
 behemoth 1
 game turn=41 stage=Move mover=Red roll=2

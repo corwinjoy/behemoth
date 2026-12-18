@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 5.4% after the shallow turn, 38.9% after the deep one (1000 games each)
 # shallow: Blue 108 (Titan Warlock): Move to 106; Blue 116 (Cyclops Gargoyle Gargoyle): Move to 114; Blue 127 (Angel Angel Cyclops Cyclops): Move to 125; Blue 119 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 117; Blue 123 (Cyclops Cyclops): Move to 121; Blue: Done moving
 # deep: Blue 108 (Titan Warlock): Move to 10; Blue 123 (Behemoth Behemoth Cyclops Gargoyle Gorgon): Move to 121; Blue 116 (Cyclops Gargoyle Gargoyle): Move to 114; Blue 127 (Angel Angel Cyclops Cyclops): Move to 125; Blue 119 (Guardian Minotaur Ogre Ogre Ogre Troll): Move to 117; Blue: Done moving
-# label: Blue wins 40.8% after the deep turn, 4.2% after the other (400 games, ai+r); Blue 108 (Titan Warlock) moved as in the better turn gives 33.8 alone
+# label: Blue wins 39.3% after the deep turn, 4.9% after the other (1000 games, ai+r); Blue 108 (Titan Warlock) moved as in the better turn gives 35.9 alone
 # want: Blue 108 \(Titan Warlock\): Move to 10(,|$)
 behemoth 1
 game turn=38 stage=Move mover=Blue roll=2

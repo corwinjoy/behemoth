@@ -98,6 +98,11 @@ struct MasterAiConfig {
                                // the best recruit each roll would carry the legion to, averaged over the rolls
     double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
     double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
+    double stake_mix = 0.5;  // on from 17 December at 0.5 (E069 +2.6, E074 +3.2 +- 0.61 over 12,000 games a line-up; 0.25 level with it, 0.75 +1.2): the share of a creature's battle stake that is the judge's, the rest its points (none of it, plain_battle, was behind)
+    int split_three = 1;  // on from 17 December (E067 +2.0 +- 0.86, E068 +0.8 +- 0.61: level to slightly ahead; kept because a person splits so): three of a kind may be split off a full legion no enemy can reach, if the lookahead prefers it
+    double split_sets = 8;  // on from 17 December at 8 (E063: level at 8 and 15, behind at 30 - kept for the splits a person makes, not for strength); > 0: the split rule's penalty for breaking a set that has not yet mustered what it is for, and its credit for sending away one that has
+    int split_holds = 1;    // on from 17 December (E062: +2.2 alone, +2.4 with split_sure, +- 0.86); > 0: players without lookahead do not split a full legion that has a weaker enemy within a roll
+    int stake_sets = 1;        // on from 17 December (E058 +1.9, E061 +1.6 +- 0.61 over 12,000 games a line-up); > 0: a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
@@ -164,9 +169,8 @@ struct MasterAiConfig {
         c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
         c.battle = BattleAiConfig::deep();
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
-        // (DESIGN 6.7). With 64 rollouts and the deep player that took 13 s (worst 58 s); as
-        // self-play measured it, 16 rollouts with the light player: about 1 s.
-        c.flee_battle = 2;
+        // (DESIGN 6.7), as the default does it (flee_battle 1, 16 rollouts): the form the trials measured.
+        // (flee_battle 2 here fled a defence the default stands in: Woods, 16 December game, move 1092.)
         c.flee_rollouts = 16;
         // The rollout policy judges attacks by this player's playouts, not the model: +2.8 one
         // against two, the lone plain seat -2.6, at about five times the time (DESIGN 6.4).

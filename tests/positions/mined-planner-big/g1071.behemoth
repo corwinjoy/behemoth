@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 13.8% after the shallow turn, 25.8% after the deep one (1000 games each)
 # shallow: Blue 400 (Guardian Titan Warlock Warlock Warlock): Move to 21; Blue 113 (Angel Behemoth Cyclops Gorgon Gorgon Ranger): Move to 13; Blue 28 (Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 24; Blue 400 (Cyclops Cyclops): Move to 25; Blue: Done moving
 # deep: Blue 400 (Cyclops Cyclops): Move to 21; Blue 400 (Guardian Titan Warlock Warlock Warlock): Move to 122, attacking from below; Blue 113 (Angel Behemoth Cyclops Gorgon Gorgon Ranger): Move to 13; Blue 28 (Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 24; Blue: Done moving
-# label: Blue wins 27.3% after the deep turn, 12.5% after the other (1000 games, ai+r); Blue 400 (Guardian Titan Warlock Warlock Warlock) moved as in the better turn gives 28.0 alone
+# label: Blue wins 27.6% after the deep turn, 9.0% after the other (1000 games, ai+r); Blue 400 (Guardian Titan Warlock Warlock Warlock) moved as in the better turn gives 30.3 alone
 # want: Blue 400 \(Guardian Titan Warlock Warlock Warlock\): Move to 122(,|$)
 behemoth 1
 game turn=37 stage=Move mover=Blue roll=2

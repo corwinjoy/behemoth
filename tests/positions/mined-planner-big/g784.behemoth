@@ -1,7 +1,7 @@
 # mined (E012): Blue wins 1.0% after the shallow turn, 11.3% after the deep one (1000 games each)
 # shallow: Blue 116 (Angel Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 113; Blue 5000 (Minotaur Ranger Titan Warlock Warlock): Move to 31; Blue: Done moving
 # deep: Blue 5000 (Lion Lion): Move to 31; Blue 116 (Angel Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 113; Blue: Done moving
-# label: Blue wins 8.6% after the deep turn, 0.5% after the other (1000 games, ai+r); none: no one legion carries the gap (0.5 to 8.6; alone: )
+# label: Blue wins 8.4% after the deep turn, 0.2% after the other (1000 games, ai+r); none: no one legion carries the gap (0.2 to 8.4; alone: )
 behemoth 1
 game turn=35 stage=Move mover=Blue roll=3
 player Red tower=600 score=0 turns=12 mulligan_used
