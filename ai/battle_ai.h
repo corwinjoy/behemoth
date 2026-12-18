@@ -47,7 +47,8 @@ struct BattleWeights {
     double titan_exposure = 3000;
     double depth = 0.25;
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
-    double reach_threat = 0;  // trial (E080): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
+    double reach_threat = 0;  // E080 (on in strong() and the GUI): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
+    double reach_arrivals = 0;  // trial (E081): > 0, reach_threat also counts the Angel yet to be summoned and the round-4 reinforcement yet to come
 };
 
 struct BattleAiConfig {

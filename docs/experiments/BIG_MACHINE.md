@@ -1099,6 +1099,19 @@ Laptop so far: challenges +3.6% +- 2.9, large battles +0.4% +- 2.4; the laptop r
 Write `docs/experiments/E080-reach-threat.md` with a "## Big run" section (the two battle lines and the
 trial's table). No verdict.
 
+### E081 — the threat also counts the Angel and the reinforcement still to come (whichever machine is free)
+
+Pull and rebuild first (`reach_threat` is now on in the game's battle player and in `battle_lab`'s
+deep player, so the base here already has it). `reach_arrivals=1` adds to that threat the Angel the
+attacker can still summon and the best round-4 reinforcement the defender can still muster.
+
+    build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --xw reach_threat=1,reach_arrivals=1    # -> results/E081-battles.log
+    build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --xw reach_threat=1,reach_arrivals=1   # -> the same log
+    tools/trial.sh E081-arrivals "battle_reach_arrivals=1" 6000 ai+r+h
+
+Write `docs/experiments/E081-arrivals.md` with a "## Big run" section (the tables as in E080), no
+verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

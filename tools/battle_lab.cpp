@@ -474,6 +474,7 @@ int main(int argc, char** argv) {
     unsigned threads = std::thread::hardware_concurrency();
     std::string suite;
     BattleAiConfig deep = BattleAiConfig::deep();
+    deep.weights.reach_threat = 1;  // as the game's battle player (MasterAiConfig::strong())
     unsigned long long seed = 1;
     long batch_count = 0;
     std::string scenario;
@@ -521,7 +522,7 @@ int main(int argc, char** argv) {
                 double* field = key == "healthy" ? &w.healthy : key == "kill_points" ? &w.kill_points : key == "threat" ? &w.threat
                               : key == "elevation" ? &w.elevation : key == "native_ground" ? &w.native_ground
                               : key == "titan_danger" ? &w.titan_danger : key == "titan_exposure" ? &w.titan_exposure
-                              : key == "depth" ? &w.depth : key == "reach_threat" ? &w.reach_threat : key == "wounds" ? &w.wounds : nullptr;
+                              : key == "depth" ? &w.depth : key == "reach_threat" ? &w.reach_threat : key == "reach_arrivals" ? &w.reach_arrivals : key == "wounds" ? &w.wounds : nullptr;
                 if (!field || eq == std::string::npos) die("unknown weight '" + item + "'");
                 *field = v;
             }
