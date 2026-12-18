@@ -14,3 +14,9 @@ the Tower and come out only to score.
 
 Laptop, 48 games: the split rule turned away about 770 pairs, the Tower rule marked about 115 moves.
 Default play unchanged on fixed games.
+
+## Decision (17 December)
+
+Both on (`titan_split=1`, `titan_tower=2`) at the person's request, without a trial; the queue block
+is withdrawn. If a later trial of the old values (`--x titan_split=0,titan_tower=0`) has them
+ahead, that is the case for taking these out.

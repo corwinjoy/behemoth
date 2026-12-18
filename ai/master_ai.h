@@ -149,8 +149,8 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
-    double titan_tower = 0;  // on trial (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
-    int titan_split = 0;  // on trial (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
+    double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
+    int titan_split = 1;  // on from 17 December at the person's request, untrialled (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured

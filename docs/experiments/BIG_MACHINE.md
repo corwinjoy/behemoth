@@ -1085,17 +1085,6 @@ E075: ahead in games (+1.6, +2.0 +- 0.86), behind in battles alone (-1.4% +- 0.4
 
 Write `docs/experiments/E076-deny-again.md` with a "## Big run" section. No verdict.
 
-### E077 — the Titan's legion stays put (whichever machine is free; pull and **rebuild**)
-
-Background: `docs/experiments/E077-titan-stays.md`.
-
-    tools/trial.sh E077-split "titan_split=1" 6000 ai+r+h
-    tools/trial.sh E077-tower-2 "titan_tower=2" 6000 ai+r+h
-    tools/trial.sh E077-tower-4 "titan_tower=4" 6000 ai+r+h
-    tools/trial.sh E077-both "titan_split=1,titan_tower=2" 6000 ai+r+h
-
-Append a "## Big run" section to that file. No verdict.
-
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
