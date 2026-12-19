@@ -572,15 +572,14 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 
 // How a placement turns out for `me`: the rest of the battle played out
 // once, both sides playing one-ply with a shallow strike search.
-double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold, int hold_until) const {
+double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold) const {
     BattleAiConfig quick;
     quick.seed = dice_seed;
     quick.weights = config_.weights;  // a trial's weights reach the playouts too: their players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleAiConfig held = quick;
-    held.hold = hold && hold_until == 0;  // the side whose plan this is stands where the plan put it
-    held.hold_until = hold ? hold_until : 0;  // ... or does so until that round, then fights freely
+    held.hold = hold;  // the side whose plan this is stands where the plan put it
     BattleAi attacker(me == Side::Attacker ? held : quick), defender(me == Side::Defender ? held : quick);
     attacker.set_stakes(stakes_), defender.set_stakes(stakes_);
     std::mt19937_64 dice(dice_seed);
@@ -762,13 +761,6 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
         const Plan& p = plans[i];
         double total = 0;
         for (int k = 0; k < config_.playouts; ++k) total += playout(p.end, me, base + static_cast<std::uint64_t>(k), i >= free_plans);
-        // A position held for a while, then left: the plan for the next rounds that this round's stand serves.
-        // ponytail: the best of several noisy totals flatters holding a little; the handicap below is not retuned.
-        for (int h = 1; i >= free_plans && h <= config_.hold_rounds; ++h) {
-            double t = 0;
-            for (int k = 0; k < config_.playouts; ++k) t += playout(p.end, me, base + static_cast<std::uint64_t>(k), true, start.round + h);
-            total = std::max(total, t);
-        }
         if (hurry) total += config_.playouts * 2.0 * (p.value - plans.front().value);
         // Holding must look better by six points a playout: the playouts' attacker comes on
         // headlong, one creature at a time, and so flatters a defender that waits (measured: 0, 4, 8).
@@ -805,7 +797,7 @@ Action BattleAi::choose_strike(const BattleState& s, int depth) const {
 Action BattleAi::choose(const BattleState& s) {
     g_weights = config_.weights;
     if (s.phase != Phase::Maneuver) return choose_strike(s, config_.strike_depth);
-    if (config_.hold || s.round <= config_.hold_until) return hold_step(s);
+    if (config_.hold) return hold_step(s);
     if (plan_.empty() || !same_point(expected_, s)) {
         plan_ = plan_maneuver(s);
         maneuver_ = plan_;

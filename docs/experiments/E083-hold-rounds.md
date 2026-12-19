@@ -54,3 +54,11 @@ give the seat skew of these seeds directly, and so the setting's effect game for
 The games ran at 1.6 a second, a tenth of the ordinary player's 15.
 
 Logs: `results/E083-battles.log`, `results/E083-hold2.log`, `results/E083-hold3.log`.
+
+## Verdict (laptop)
+
+**Removed.** Level in battles and games (laptop: sampled +0.9% ± 0.4 and ± 0.3, challenges level; the
+volcano defence 49% at H = 2 and 39.5% at H = 3, against 46.5%). Judging a held position by holding
+it for a few rounds rather than to the end changes few decisions: the choice that matters is the
+formation, and the playouts that judge it still have both sides charging. The battle_lab fix
+(`deep+x` as an exact copy of `deep`) stays.

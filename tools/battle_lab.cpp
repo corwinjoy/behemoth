@@ -53,7 +53,6 @@ const char* const kUsage =
     "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
     "  --stakes A,D        single battles: the players are told each attacking creature is worth A times its points to the game, each defending one D times\n"
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
-    "  --x-hold-rounds N  the +x player also judges each position plan as held 1..N rounds, then fought freely\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -482,7 +481,6 @@ int main(int argc, char** argv) {
     bool formations = false;
     bool positions_trial = false;
     int x_samples = 0, x_candidates = 0;
-    int x_hold_rounds = 0;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
     for (int i = 1; i < argc; ++i) {
@@ -537,7 +535,6 @@ int main(int argc, char** argv) {
         else if (arg == "--x-samples") x_samples = std::atoi(value().c_str());
         else if (arg == "--x-candidates") x_candidates = std::atoi(value().c_str());
         else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
-        else if (arg == "--x-hold-rounds") x_hold_rounds = std::atoi(value().c_str());
         else if (arg == "--stakes") {
             const std::string v = value();
             stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
@@ -604,7 +601,6 @@ int main(int argc, char** argv) {
         if (p.experiment && x_samples > 0) c.playouts = x_samples;
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
-        if (p.experiment) c.hold_rounds = x_hold_rounds;
         return c;
     };
     if (comparing) {
