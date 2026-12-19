@@ -28,3 +28,12 @@ Line-up by line-up, from even: R = 0.5 +2.6 and −1.0; R = 1 +1.2 and −1.5; R
 the tree at 6 with R = 1 +2.0 and −3.0.
 
 Logs: `results/E086-risk05.log`, `-risk1`, `-risk2`, `-tree6-risk1`.
+
+## Verdict (19 December, laptop)
+
+**On in games at 0.5** (`MasterAiConfig`'s battle player: `tree_risk = 0.5`): +3.2 +- 1.2 against the
+tree at 4 without it. 1 is level with 0.5, 2 is behind, 3 (E084) undoes the tree. Checked: the new
+default plays move for move as `battle_tree_risk=0.5` did on every seat, and not as the old default.
+The tree at 6 with the charge is a little ahead of 4 with it (+2.0 +- 1.7, separate trials) for half
+as long again; not taken. `strong()` waits for E087.
+

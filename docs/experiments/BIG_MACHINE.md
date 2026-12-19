@@ -1224,6 +1224,16 @@ with a "## Big run" section, no verdict, and push.
 The first is against the default (tree at 4); the other two against the deep player. Write
 `docs/experiments/E087-gang-strong.md` with a "## Big run" section, no verdict, and push.
 
+### E088 — after E087: the new default (pull and rebuild first)
+
+The games' battle player is now the tree at 4 with `tree_risk = 0.5`. Against that:
+
+    tools/trial.sh E088-tree6 "battle_tree=6" 3000 ai+r+h
+    tools/trial.sh E088-gang "battle_tree_gang=1" 3000 ai+r+h
+    tools/trial.sh E088-strong "battle_tree=4,battle_tree_risk=0.5" 3000 ai+r+h --strong
+
+Write `docs/experiments/E088-default.md` with a "## Big run" section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

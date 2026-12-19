@@ -69,7 +69,7 @@ Opening opening_policy(int players, int tower, std::mt19937_64& rng);
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
 
 struct MasterAiConfig {
-    BattleAiConfig battle = [] { auto c = BattleAiConfig::light(); c.weights.reach_threat = 1; c.tree = 4; return c; }();  // E080: +4.9 in games; E084: the tree search 4 deep, +10.2 in games over 4 playouts
+    BattleAiConfig battle = [] { auto c = BattleAiConfig::light(); c.weights.reach_threat = 1; c.tree = 4; c.tree_risk = 0.5; return c; }();  // E080: +4.9 in games; E084: the tree search 4 deep, +10.2 over 4 playouts; E086: the kill-risk charge, +3.2
     std::uint64_t seed = 1;
     double points = 0.5;       // worth of a point scored, in creature value
     double line = 28;          // should_flee: worth of a score passing a hundred, on top of its points - an Angel (24) and a point of Titan power (4)
