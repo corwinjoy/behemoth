@@ -74,10 +74,7 @@ struct BattleAiConfig {
     // maneuvers deep (the placement itself is the first), each side choosing from a small
     // portfolio of whole placements and every strike resolved by its expected hits.
     int tree = 0;
-    bool tree_eval = false;  // the leaves are judged by evaluate(), not by material alone
     double tree_risk = 0;    // > 0: each blow's chance of a kill the mean line does not show (or of missing one it does) is charged at this many times the creature's worth - so a Titan or a creature the masterboard prizes (stakes) is not put where an unlikely roll loses it
-    bool tree_gang = false;  // the replies below the root also include ganging up on the enemy's most valuable creature and on its nearest to death
-    int tree_random = 0;     // this many random placements join the candidates at the root
 
     static BattleAiConfig fast() { return {}; }
     // Deep planning on a budget: four playouts per candidate. Kept most of the

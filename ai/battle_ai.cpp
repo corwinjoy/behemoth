@@ -637,7 +637,7 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
     one_ply_plans(start, Style{4.0, 0.2}, 1, out);   // charge
     one_ply_plans(start, Style{0.1, 3.0}, 1, out);   // hang back
     one_ply_plans(start, Style{-1.0, 1.0}, 1, out);  // keep away
-    if (config_.tree_gang) {
+    {  // and ganging up on the enemy's most valuable creature and on its nearest to death (E085, E087, E088: +2.1, +2.6, +2.8 in games)
         int prize = -1, weak = -1;
         for (int i = 0; i < start.unit_count; ++i) {
             const Unit& u = start.units[i];
@@ -683,7 +683,7 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
         }
     }
     if (s.phase == Phase::Over) return finished(s, me) + tail;
-    if (depth <= 0) return (config_.tree_eval ? evaluate(s, me) : material(s, me, stakes_)) + tail;
+    if (depth <= 0) return material(s, me, stakes_) + tail;
     std::vector<Plan> replies;
     portfolio(s, replies);
     const bool mine = s.active == me;
@@ -836,22 +836,6 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     double best_value = -std::numeric_limits<double>::infinity();
     if (config_.tree > 0) {
         plans.push_back(stand_plan(start));
-        for (int k = 0; k < config_.tree_random; ++k) {  // anything at all: the search is the judge
-            BattleState s = start;
-            std::vector<Action> actions;
-            for (Action a = hold_step(s); a.kind == Action::Reinforce || a.kind == Action::Summon; a = hold_step(s)) actions.push_back(a), apply(s, a);
-            for (int i = 0; i < s.unit_count; ++i) {
-                if (s.units[i].side != me || !s.units[i].alive) continue;
-                int hexes[kBattleHexCount], n = 0;
-                for (std::uint32_t mask = reachable(s, i); mask; mask &= mask - 1) hexes[n++] = std::countr_zero(mask);
-                if (n == 0 || (s.units[i].hex >= 0 && rng_() % 3 == 0)) continue;
-                actions.push_back({Action::Move, static_cast<std::int8_t>(i), static_cast<std::int8_t>(hexes[rng_() % static_cast<unsigned>(n)])});
-                apply(s, actions.back());
-            }
-            actions.push_back({Action::DoneManeuver});
-            apply(s, actions.back());
-            plans.push_back({std::move(actions), s, evaluate(s, me)});
-        }
         for (std::size_t i = 0; i < plans.size(); ++i) {
             const double v = tree_value(plans[i].end, {}, me, config_.tree - 1, best_value, std::numeric_limits<double>::infinity());
             if (v > best_value) best_value = v, best = i;

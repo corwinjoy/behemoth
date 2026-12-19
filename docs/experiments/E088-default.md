@@ -27,3 +27,16 @@ Times: the tree at 6 took 1,080 s against 792 for gang-up replies, whose plain s
 (E086's trials of the tree at 4: about 725 s). The `--strong` trial ran at 2.0 games a second.
 
 Logs: `results/E088-tree6.log`, `results/E088-gang.log`, `results/E088-strong.log`.
+
+## Verdict (19 December, laptop)
+
+- **Gang-up replies are permanent** (the flag is gone): +2.1, +2.6, +2.8 in three trials, the last
+  against a different default, so not the same games.
+- **`strong()` (the GUI's player) moves to the tree at 4 with the charge at 0.5**: level with 16
+  playouts in games (+0.4 +- 1.2; E085 -0.3, E087 +1.1) at a fraction of the time. Its 16 playouts
+  still serve the battle estimates. The lab's single battle keeps the deep playout player.
+- **Depth stays at 4** (6: +0.5).
+- Deleted as level or worse on the laptop (E084): `tree_eval`, `tree_random`.
+- Checked: the default plays as `battle_tree_gang=1` did on every seat, and `--strong` as
+  `battle_tree=4,battle_tree_risk=0.5,battle_tree_gang=1` did.
+
