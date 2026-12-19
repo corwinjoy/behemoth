@@ -1234,6 +1234,25 @@ The games' battle player is now the tree at 4 with `tree_risk = 0.5`. Against th
 
 Write `docs/experiments/E088-default.md` with a "## Big run" section, no verdict, and push.
 
+### E089 — the judge fitted to games with the new battle player (whichever machine is free; pull and **rebuild**)
+
+The battle player has changed more than at any time since `gen2` was fitted (the tree search, the
+kill-risk charge, gang-up replies: about +16 in games together), so battles now end differently
+from the ones the judge learnt from. E057's recipe at full size, by the player as it is now:
+
+    G=build/release/game_sim
+    D=train/data/loop/E089
+    mkdir -p $D
+    $G --players ai+r+h,ai+r+h --games 60000 --seed 101 --record-net $D/g5-2p
+    $G --players ai+r+h,ai+r+h,ai+r+h --games 180000 --seed 101 --record-net $D/g5-3p
+    $G --players ai+r+h,ai+r+h,ai+r+h,ai+r+h --games 60000 --seed 101 --record-net $D/g5-4p
+    train/.venv/bin/python train/standing_net.py $D/g5-2p $D/g5-3p $D/g5-4p --no-inc --extras --lam 0.7 --save $D/gen5.net
+    $G --players ai+r+h+n,ai+r+h,ai+r+h --net $D/gen5.net --games 12000 --seed 102          # -> results/E089-gen5.log
+    $G --players ai+r+h+n,ai+r+h+n,ai+r+h --net $D/gen5.net --games 12000 --seed 102        # -> the same log
+    cp $D/gen5.net docs/experiments/results/E027-nets/gen5.net
+
+Write `docs/experiments/E089-gen5.md` with a "## Big run" section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
