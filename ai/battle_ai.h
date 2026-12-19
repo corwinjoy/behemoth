@@ -47,7 +47,6 @@ struct BattleWeights {
     double titan_exposure = 3000;
     double depth = 0.25;
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
-    double terrain_worth = 0;  // trial (> 0 replaces native_ground): a unit on its own hazard is worth this share of its value times the share of strength the ground adds (terrain_gain)
     double reach_threat = 0;  // E080 (on in MasterAiConfig's battle players and battle_lab's deep): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
 };
 

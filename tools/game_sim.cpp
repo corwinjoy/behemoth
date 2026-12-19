@@ -129,7 +129,6 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
     if (key == "battle_focus") return c.battle.focus = v, true;
     if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
-    if (key == "battle_terrain_worth") return c.battle.weights.terrain_worth = v, true;
     if (key == "battle_reach_threat") return c.battle.weights.reach_threat = v, true;
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
     return false;

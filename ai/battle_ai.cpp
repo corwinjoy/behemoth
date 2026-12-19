@@ -286,39 +286,6 @@ double titan_exposure(const BattleState& s) {
     return 0;
 }
 
-// The share of strength a creature gains from where it stands, in the
-// engine's strike terms. Striking: +2 dice for a native on the Volcano, +1
-// die down a slope for a slope native, +2 down a dune for a sand native.
-// Defending (one skill off the enemy's strike is about a third fewer hits,
-// one die off a six-power striker a sixth): strikes up a slope or a wall
-// lose a skill, non-natives striking up a dune lose a die, rangestrikes at
-// the Volcano lose a skill, strikes at a native in its brambles need one
-// more. Ground that only slows the enemy (bog, drift, trees) counts a little.
-// ponytail: counts any downhill side as if the enemy will come up it, and
-// assumes the enemy is not native too; facing the actual enemy is the next
-// refinement if this pays.
-double terrain_gain(const Battleland& m, Creature type, int hex) {
-    const CreatureInfo& c = info(type);
-    const HexTerrain t = m.terrain[hex];
-    const bool own = t != HexTerrain::Plains && (c.native & native_bit(t));
-    bool slope = false, dune = false, wall = false;
-    for (int k = 0; k < 6; ++k) {
-        slope |= m.side[hex][k] == Hexside::Slope;
-        dune |= m.side[hex][k] == Hexside::Dune;
-        wall |= m.side[hex][k] == Hexside::Wall;
-    }
-    double dice = own && t == HexTerrain::Volcano ? 2 : 0;
-    if (slope && c.native_slope) dice += 1;
-    else if (dune && (c.native & native_bit(HexTerrain::Sand))) dice += 2;
-    double gain = dice / c.power;                          // striking
-    if (slope || wall) gain += 1.0 / 3;                    // defending
-    else if (dune) gain += 1.0 / 6;
-    if (t == HexTerrain::Volcano) gain += 1.0 / 6;
-    if (own && t == HexTerrain::Brambles) gain += 1.0 / 3;
-    if (own && (t == HexTerrain::Bog || t == HexTerrain::Drift || t == HexTerrain::Tree)) gain += 0.05;
-    return gain;
-}
-
 double position(const BattleState& s, Side me, double eagerness) {
     const Battleland& m = s.map();
     double total = 0, my_gap = 0;
@@ -330,8 +297,7 @@ double position(const BattleState& s, Side me, double eagerness) {
         if (u.hex < 0) continue;
         const double sign = u.side == me ? 1 : -1;
         total += sign * W().elevation * m.elevation[u.hex];
-        if (W().terrain_worth > 0) total += sign * W().terrain_worth * u.value() * terrain_gain(m, u.type, u.hex);
-        else if (m.terrain[u.hex] != HexTerrain::Plains && (info(u.type).native & native_bit(m.terrain[u.hex])))
+        if (m.terrain[u.hex] != HexTerrain::Plains && (info(u.type).native & native_bit(m.terrain[u.hex])))
             total += sign * W().native_ground;
         if (u.side != me) continue;
         int nearest = 99, depth = 99;
