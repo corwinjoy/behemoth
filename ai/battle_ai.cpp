@@ -650,25 +650,35 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
 // picks the best for itself of its portfolio, `depth` more maneuvers deep.
 // ponytail: one line of dice, the mean. A kill that needs luck is never seen, nor a blow
 // that fails; sampled dice at the chance nodes are the upgrade if that matters.
-double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta) {
+double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail) {
     while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
         if (to_act(s) == Actor::Chance) {
             const double e = s.dice * (7 - s.strike_number) / 6.0 + owed[static_cast<std::size_t>(s.target)];
             const int hits = std::clamp(static_cast<int>(e + 1e-9), 0, static_cast<int>(s.dice));
             owed[static_cast<std::size_t>(s.target)] = e - hits;
+            if (config_.tree_risk > 0) {
+                // What the mean line hides: the roll that kills where the mean only wounds, or fails where the mean kills.
+                // ponytail: blow by blow, so several blows on one creature are charged as if they could not coincide
+                // (a little too cautious), and carried hits are left out.
+                const Unit& t = s.units[s.target];
+                const int left = t.power - t.hits;
+                const double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);
+                const double swing = (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
+                tail += t.side == me ? swing : -swing;
+            }
             apply(s, {Action::Hits, -1, static_cast<std::int8_t>(hits)});
         } else {
             apply(s, choose_strike(s, 0, true));
         }
     }
-    if (s.phase == Phase::Over) return finished(s, me);
-    if (depth <= 0) return config_.tree_eval ? evaluate(s, me) : material(s, me, stakes_);
+    if (s.phase == Phase::Over) return finished(s, me) + tail;
+    if (depth <= 0) return (config_.tree_eval ? evaluate(s, me) : material(s, me, stakes_)) + tail;
     std::vector<Plan> replies;
     portfolio(s, replies);
     const bool mine = s.active == me;
     double best = mine ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
     for (const Plan& p : replies) {
-        const double v = tree_value(p.end, owed, me, depth - 1, alpha, beta);
+        const double v = tree_value(p.end, owed, me, depth - 1, alpha, beta, tail);
         if (mine) best = std::max(best, v), alpha = std::max(alpha, best);
         else best = std::min(best, v), beta = std::min(beta, best);
         if (alpha >= beta) break;

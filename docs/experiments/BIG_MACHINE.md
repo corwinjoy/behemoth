@@ -1164,6 +1164,17 @@ with the present player on the sampled set. It is faster than the playouts at th
     tools/trial.sh E084-tree4 "battle_tree=4" 3000 ai+r+h
     tools/trial.sh E084-tree6 "battle_tree=6" 3000 ai+r+h
 
+Then the kill-risk charge (`tree_risk=R`, `--x-tree-risk R`; `battle_tree_risk` in games): each
+blow's chance of a kill the mean line does not show is charged at R times the creature's worth (the
+masterboard's stakes in games, so Titans and creatures wanted for a muster are kept out of unlikely
+deaths). Stakes exist only in games, so the games are the test:
+
+    tools/trial.sh E084-tree6-risk1 "battle_tree=6,battle_tree_risk=1" 3000 ai+r+h
+    tools/trial.sh E084-tree6-risk3 "battle_tree=6,battle_tree_risk=3" 3000 ai+r+h
+    for r in 1 3; do
+      build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-tree 6 --x-tree-risk $r   # -> results/E084-battles.log
+    done
+
 Note the wall time of each battle_lab line (the search's cost at depth is part of the answer).
 Write `docs/experiments/E084-tree.md` with a "## Big run" section (the tables as in E080), no
 verdict, and push.
