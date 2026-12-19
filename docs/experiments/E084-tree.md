@@ -54,3 +54,31 @@ Logs: `results/E084-battles.log`, `results/E084-tree4.log`, `results/E084-tree6.
 ## Big run: the kill-risk charge
 
 Running (`tree_risk`, build `4c2b1ef`); to be added here.
+
+## Verdict (19 December, laptop)
+
+**On in games at N = 4** (`MasterAiConfig`'s battle player: `tree = 4`, in place of 4 playouts):
++10.2 +- 1.2, the largest single gain the battle player has had, at about the same cost. Checked:
+the new default plays move for move as `battle_tree=4` did on every seat, and not as the old default.
+`strong()` (the GUI's deep player, 16 playouts) is unchanged until E085 sets the tree against it in
+games: in battles alone the tree at 6 and 8 is level with it, at 4 behind on the large set.
+
+Laptop, 200 battles each, the tree defending against the present attacker (survives = wins + time loss):
+
+| N | Volcano survives (46.5% now) | Marsh 140 survives (7% now) |
+|---|---|---|
+| 3 | 34% | 18.5% |
+| 4 | 43% | 11% |
+| 5 | 50% | 16% |
+| 6 | 57.5% | 12.5% |
+| 8 | 55.5% (38 s a battle) | 13% |
+
+At N = 6 on the Volcano: leaves by the full evaluation 56% (material alone does as well); with 8
+random placements at the root 45.5% - the search takes placements that only look good because the
+five replies below do not hold the one that punishes them. So depth runs out at 6 and the replies
+are what limits it (E085: gang-up replies). The kill-risk charge on the 117 battles with a Titan,
+N = 6 against deep: -2.1% +- 1.4 without, -3.3% at 1, -3.5% at 3; its games are still running.
+
+Also tried and dropped before this (laptop): `terrain_worth`, a creature's ground valued by the
+dice and skill it adds there, in place of the flat `native_ground` - level at 0.5, behind at 1
+(sampled -1.2% +- 0.7), Volcano unmoved. Removed.

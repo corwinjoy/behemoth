@@ -1179,6 +1179,28 @@ Note the wall time of each battle_lab line (the search's cost at depth is part o
 Write `docs/experiments/E084-tree.md` with a "## Big run" section (the tables as in E080), no
 verdict, and push.
 
+### E085 — the tree search: depth, the deep player, gang-up replies (whichever machine is free)
+
+Pull and rebuild first: the games' battle player is now the tree at 4 (`MasterAiConfig`), so every
+`battle_tree=` below is set against that, except under `--strong`, whose battle player is still the
+deep one (16 playouts).
+
+    tools/trial.sh E085-tree2 "battle_tree=2" 3000 ai+r+h
+    tools/trial.sh E085-tree3 "battle_tree=3" 3000 ai+r+h
+    tools/trial.sh E085-tree5 "battle_tree=5" 3000 ai+r+h
+    tools/trial.sh E085-gang4 "battle_tree_gang=1" 3000 ai+r+h
+    tools/trial.sh E085-strong-tree4 "battle_tree=4" 3000 ai+r+h --strong
+    tools/trial.sh E085-strong-tree6 "battle_tree=6" 3000 ai+r+h --strong
+    for n in 4 6; do
+      build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-tree $n --x-tree-gang      # -> results/E085-battles.log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --x-tree $n --x-tree-gang     # -> the same log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/challenges.txt --attacker deep+x --defender deep --x-tree $n --x-tree-gang  # -> the same log
+    done
+
+`tree_gang`: the replies below the root also hold ganging up on the enemy's most valuable creature
+and on its nearest to death. Write `docs/experiments/E085-tree-more.md` with a "## Big run" section,
+no verdict, and push. (E084's kill-risk part, if still running, finishes first.)
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -484,7 +484,7 @@ int main(int argc, char** argv) {
     bool positions_trial = false;
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_random = 0;
-    bool x_tree_eval = false;
+    bool x_tree_eval = false, x_tree_gang = false;
     double x_tree_risk = 0;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
@@ -543,6 +543,7 @@ int main(int argc, char** argv) {
         else if (arg == "--x-tree") x_tree = std::atoi(value().c_str());
         else if (arg == "--x-tree-random") x_tree_random = std::atoi(value().c_str());
         else if (arg == "--x-tree-eval") x_tree_eval = true;
+        else if (arg == "--x-tree-gang") x_tree_gang = true;
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
         else if (arg == "--stakes") {
             const std::string v = value();
@@ -610,7 +611,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_samples > 0) c.playouts = x_samples;
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
-        if (p.experiment) c.tree = x_tree, c.tree_random = x_tree_random, c.tree_eval = x_tree_eval, c.tree_risk = x_tree_risk;
+        if (p.experiment) c.tree = x_tree, c.tree_random = x_tree_random, c.tree_eval = x_tree_eval, c.tree_gang = x_tree_gang, c.tree_risk = x_tree_risk;
         return c;
     };
     if (comparing) {

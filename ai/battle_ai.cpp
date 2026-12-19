@@ -637,6 +637,17 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
     one_ply_plans(start, Style{4.0, 0.2}, 1, out);   // charge
     one_ply_plans(start, Style{0.1, 3.0}, 1, out);   // hang back
     one_ply_plans(start, Style{-1.0, 1.0}, 1, out);  // keep away
+    if (config_.tree_gang) {
+        int prize = -1, weak = -1;
+        for (int i = 0; i < start.unit_count; ++i) {
+            const Unit& u = start.units[i];
+            if (u.side == start.active || !fighting(u) || u.hex < 0) continue;
+            if (prize < 0 || worth(start, u, stakes_) > worth(start, start.units[prize], stakes_)) prize = i;
+            if (weak < 0 || u.power - u.hits < start.units[weak].power - start.units[weak].hits) weak = i;
+        }
+        if (prize >= 0) one_ply_plans(start, Style{1, 1, prize}, 1, out);
+        if (weak >= 0 && weak != prize) one_ply_plans(start, Style{1, 1, weak}, 1, out);
+    }
     Plan stand = stand_plan(start);
     const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };
     if (std::none_of(out.begin(), out.end(), same)) out.push_back(std::move(stand));
