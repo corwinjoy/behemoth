@@ -1148,6 +1148,26 @@ best. Only the deep battle player has position plans, so the games use `--strong
 Write `docs/experiments/E083-hold-rounds.md` with a "## Big run" section (the tables as in E080),
 no verdict, and push.
 
+### E084 — battle placements judged by a tree search (whichever machine is free)
+
+Pull and rebuild first. `tree=N` (`--x-tree N`; `battle_tree` in games): the battle player judges
+its placements not by playouts but by a minimax search N maneuvers deep over whole placements,
+every strike resolved by its expected hits (`ai/battle_ai.cpp`, `tree_value`). Laptop first look:
+the Volcano defender survives 34 / 43 / 50 / 57.5% at N = 3 / 4 / 5 / 6 (46.5% now); N = 4 is level
+with the present player on the sampled set. It is faster than the playouts at these depths.
+
+    for n in 4 6 8; do
+      build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-tree $n       # -> results/E084-battles.log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --x-tree $n      # -> the same log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/challenges.txt --attacker deep+x --defender deep --x-tree $n   # -> the same log
+    done
+    tools/trial.sh E084-tree4 "battle_tree=4" 3000 ai+r+h
+    tools/trial.sh E084-tree6 "battle_tree=6" 3000 ai+r+h
+
+Note the wall time of each battle_lab line (the search's cost at depth is part of the answer).
+Write `docs/experiments/E084-tree.md` with a "## Big run" section (the tables as in E080), no
+verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
