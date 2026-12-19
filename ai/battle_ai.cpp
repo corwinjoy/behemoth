@@ -2,6 +2,7 @@
 #include "ai/formations.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -620,6 +621,61 @@ Action BattleAi::hold_step(const BattleState& s) const {
     return best ? *best : Action{Action::DoneManeuver};
 }
 
+// Staying put: the muster or summons, the creatures still off the field brought on, nothing else.
+BattleAi::Plan BattleAi::stand_plan(const BattleState& start) const {
+    BattleState s = start;
+    std::vector<Action> actions;
+    for (Action a = hold_step(s); a.kind != Action::DoneManeuver; a = hold_step(s)) actions.push_back(a), apply(s, a);
+    actions.push_back({Action::DoneManeuver});
+    apply(s, actions.back());
+    return {std::move(actions), s, evaluate(s, start.active)};
+}
+
+// The tree's moves below the root: a few whole placements of different intent, best-looking first.
+void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
+    one_ply_plans(start, {}, 2, out);                // as the quick player would
+    one_ply_plans(start, Style{4.0, 0.2}, 1, out);   // charge
+    one_ply_plans(start, Style{0.1, 3.0}, 1, out);   // hang back
+    one_ply_plans(start, Style{-1.0, 1.0}, 1, out);  // keep away
+    Plan stand = stand_plan(start);
+    const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };
+    if (std::none_of(out.begin(), out.end(), same)) out.push_back(std::move(stand));
+    std::sort(out.begin(), out.end(), [](const Plan& a, const Plan& b) { return a.value > b.value; });
+}
+
+// Minimax over whole placements (E084). `state` is just after a maneuver: its strikes are
+// resolved first, every roll by its expected hits - the fraction left over is owed to the
+// target and paid with the next blow on it, so that no strike is rounded away - and each
+// side striking with the creature that has fewest targets first. Then the side to move
+// picks the best for itself of its portfolio, `depth` more maneuvers deep.
+// ponytail: one line of dice, the mean. A kill that needs luck is never seen, nor a blow
+// that fails; sampled dice at the chance nodes are the upgrade if that matters.
+double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta) {
+    while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
+        if (to_act(s) == Actor::Chance) {
+            const double e = s.dice * (7 - s.strike_number) / 6.0 + owed[static_cast<std::size_t>(s.target)];
+            const int hits = std::clamp(static_cast<int>(e + 1e-9), 0, static_cast<int>(s.dice));
+            owed[static_cast<std::size_t>(s.target)] = e - hits;
+            apply(s, {Action::Hits, -1, static_cast<std::int8_t>(hits)});
+        } else {
+            apply(s, choose_strike(s, 0, true));
+        }
+    }
+    if (s.phase == Phase::Over) return finished(s, me);
+    if (depth <= 0) return config_.tree_eval ? evaluate(s, me) : material(s, me, stakes_);
+    std::vector<Plan> replies;
+    portfolio(s, replies);
+    const bool mine = s.active == me;
+    double best = mine ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
+    for (const Plan& p : replies) {
+        const double v = tree_value(p.end, owed, me, depth - 1, alpha, beta);
+        if (mine) best = std::max(best, v), alpha = std::max(alpha, best);
+        else best = std::min(best, v), beta = std::min(beta, best);
+        if (alpha >= beta) break;
+    }
+    return best;
+}
+
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
     holding_ = false;
@@ -757,6 +813,31 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const std::uint64_t base = rng_();
     std::size_t best = 0;
     double best_value = -std::numeric_limits<double>::infinity();
+    if (config_.tree > 0) {
+        plans.push_back(stand_plan(start));
+        for (int k = 0; k < config_.tree_random; ++k) {  // anything at all: the search is the judge
+            BattleState s = start;
+            std::vector<Action> actions;
+            for (Action a = hold_step(s); a.kind == Action::Reinforce || a.kind == Action::Summon; a = hold_step(s)) actions.push_back(a), apply(s, a);
+            for (int i = 0; i < s.unit_count; ++i) {
+                if (s.units[i].side != me || !s.units[i].alive) continue;
+                int hexes[kBattleHexCount], n = 0;
+                for (std::uint32_t mask = reachable(s, i); mask; mask &= mask - 1) hexes[n++] = std::countr_zero(mask);
+                if (n == 0 || (s.units[i].hex >= 0 && rng_() % 3 == 0)) continue;
+                actions.push_back({Action::Move, static_cast<std::int8_t>(i), static_cast<std::int8_t>(hexes[rng_() % static_cast<unsigned>(n)])});
+                apply(s, actions.back());
+            }
+            actions.push_back({Action::DoneManeuver});
+            apply(s, actions.back());
+            plans.push_back({std::move(actions), s, evaluate(s, me)});
+        }
+        for (std::size_t i = 0; i < plans.size(); ++i) {
+            const double v = tree_value(plans[i].end, {}, me, config_.tree - 1, best_value, std::numeric_limits<double>::infinity());
+            if (v > best_value) best_value = v, best = i;
+        }
+        holding_ = false;
+        return plans[best].actions;
+    }
     for (std::size_t i = 0; i < plans.size(); ++i) {
         const Plan& p = plans[i];
         double total = 0;
@@ -771,12 +852,20 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     return plans[best].actions;
 }
 
-Action BattleAi::choose_strike(const BattleState& s, int depth) const {
+Action BattleAi::choose_strike(const BattleState& s, int depth, bool fewest_first) const {
     std::vector<Action> actions;
     legal_actions(s, actions);
     const Side me = acting(s);
     if (s.pending == Pending::None) {
         if (const Action* forced = forced_strike(s, actions)) return *forced;
+        if (fewest_first) {  // then the creature with fewest targets: those with most to choose from strike knowing the rest
+            int count[kMaxUnits] = {}, pick = -1;
+            for (const Action& a : actions)
+                if (a.kind == Action::Strike) ++count[a.unit];
+            for (int i = 0; i < kMaxUnits; ++i)
+                if (count[i] > 0 && (pick < 0 || count[i] < count[pick])) pick = i;
+            std::erase_if(actions, [&](const Action& a) { return a.kind == Action::Strike && a.unit != pick; });
+        }
     }
     Action best = actions.front();
     double best_value = -std::numeric_limits<double>::infinity();

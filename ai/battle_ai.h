@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <random>
+#include <array>
 #include <vector>
 
 #include "engine/battle.h"
@@ -69,6 +70,12 @@ struct BattleAiConfig {
     // Stands its ground: in a maneuver it only musters, summons and brings its creatures
     // on. What a playout's defender does when the plan being judged is to hold a position.
     bool hold = false;
+    // Trial (E084). > 0: placements are judged not by playouts but by a minimax search this many
+    // maneuvers deep (the placement itself is the first), each side choosing from a small
+    // portfolio of whole placements and every strike resolved by its expected hits.
+    int tree = 0;
+    bool tree_eval = false;  // the leaves are judged by evaluate(), not by material alone
+    int tree_random = 0;     // this many random placements join the candidates at the root
 
     static BattleAiConfig fast() { return {}; }
     // Deep planning on a budget: four playouts per candidate. Kept most of the
@@ -127,7 +134,10 @@ private:
     std::vector<Action> plan_maneuver(const BattleState& start);
     double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false) const;
     Action hold_step(const BattleState& state) const;
-    Action choose_strike(const BattleState& state, int depth) const;
+    Action choose_strike(const BattleState& state, int depth, bool fewest_first = false) const;
+    Plan stand_plan(const BattleState& start) const;
+    void portfolio(const BattleState& start, std::vector<Plan>& out);
+    double tree_value(BattleState state, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta);
     double strike_value(const BattleState& state, Side me, int depth) const;
     double value(const BattleState& state, Side me) const;  // scorer if over, else material
     double finished(const BattleState& state, Side me) const;
