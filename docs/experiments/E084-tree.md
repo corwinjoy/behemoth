@@ -110,3 +110,20 @@ N = 6 against deep: -2.1% +- 1.4 without, -3.3% at 1, -3.5% at 3; its games are 
 Also tried and dropped before this (laptop): `terrain_worth`, a creature's ground valued by the
 dice and skill it adds there, in place of the flat `native_ground` - level at 0.5, behind at 1
 (sampled -1.2% +- 0.7), Volcano unmoved. Removed.
+
+
+### Gang-up replies (laptop, 200 battles each, N = 6, the tree defending)
+
+| | without | with `tree_gang` |
+|---|---|---|
+| Volcano survives | 57.5% | 52.5% |
+| Volcano, 8 random placements at the root | 45.5% | 52.5% |
+| Marsh 140 survives | 12.5% | 10.5% |
+| Sampled x2 against deep | -0.9% +- 1.0 | -0.9% +- 1.0 |
+
+Level or a little behind in battles; it does take away the penalty for random root placements (the
+replies now punish them). E085's game trial decides whether it stays.
+
+### Kill-risk verdict
+
+R = 1 is worth a direct trial against the tree player at 4 (E086); R = 3 is too timid.

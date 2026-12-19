@@ -1201,6 +1201,20 @@ deep one (16 playouts).
 and on its nearest to death. Write `docs/experiments/E085-tree-more.md` with a "## Big run" section,
 no verdict, and push. (E084's kill-risk part, if still running, finishes first.)
 
+### E086 — the kill-risk charge against the tree player (after E085)
+
+E084: `battle_tree_risk=1` with the tree at 6 was +12.0 against +7.2 without (separate trials), and
+3 was level. It has not met the tree player directly, nor been tried at 4, the games' default.
+No rebuild needed beyond E085's.
+
+    tools/trial.sh E086-risk05 "battle_tree_risk=0.5" 3000 ai+r+h
+    tools/trial.sh E086-risk1  "battle_tree_risk=1"   3000 ai+r+h
+    tools/trial.sh E086-risk2  "battle_tree_risk=2"   3000 ai+r+h
+    tools/trial.sh E086-tree6-risk1 "battle_tree=6,battle_tree_risk=1" 3000 ai+r+h
+
+Every line is set against the default (tree at 4, no charge). Write `docs/experiments/E086-risk.md`
+with a "## Big run" section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
