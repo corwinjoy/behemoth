@@ -40,8 +40,8 @@ seat's, ± 1.21.
 
 Ahead in games at both depths: N = 4 by 8.4 standard errors, N = 6 by 5.9, each line-up well clear on
 its own (N = 4: +5.9 and −6.0 from even; N = 6: +3.8 and −4.5). N = 4 is 3.0 ± 1.7 ahead of N = 6.
-The games ran at 8.5 and 5.6 a second against the ordinary player's 15 (E082, with `reach_threat`
-on in the ordinary player now, it would be about 12).
+The games ran at 8.5 and 5.6 a second. A trial of the present player alone was not timed on this
+build; in the 192-game check below, all seats, the present player took 33 s and `battle_tree=4` 38 s.
 
 The setting was first checked to act in `trial.sh`'s games (192 games at `--seed 1`, all seats:
 `battle_tree=0` 32.3 / 28.6 / 33.9, `battle_tree=4` 28.6 / 31.8 / 36.5).
