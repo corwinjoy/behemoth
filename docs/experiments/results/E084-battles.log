@@ -35,3 +35,12 @@
 288 battles each way over 12 scenarios, 74 s
   attacker wins: first player 56.6%, second player 52.6%
   first player's edge: +2.0% wins (s.e. 1.8), +2.9 outcome score (s.e. 9.3)
+# 2026-12-19T12:38:41+00:00  4c2b1ef  192 threads
+== --batch 6 --suite tests/scenarios/sampled.txt --x-tree 6 --x-tree-risk 1
+1800 battles each way over 300 scenarios, 45 s
+  attacker wins: first player 50.0%, second player 51.6%
+  first player's edge: -0.8% wins (s.e. 0.6), -7.9 outcome score (s.e. 5.1)
+== --batch 6 --suite tests/scenarios/sampled.txt --x-tree 6 --x-tree-risk 3
+1800 battles each way over 300 scenarios, 45 s
+  attacker wins: first player 48.8%, second player 54.3%
+  first player's edge: -2.8% wins (s.e. 0.5), -30.1 outcome score (s.e. 4.8)

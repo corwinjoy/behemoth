@@ -53,7 +53,35 @@ Logs: `results/E084-battles.log`, `results/E084-tree4.log`, `results/E084-tree6.
 
 ## Big run: the kill-risk charge
 
-Running (`tree_risk`, build `4c2b1ef`); to be added here.
+`tree_risk=R`: each blow's chance of a kill the mean line does not show is charged at R times the
+creature's worth. Build `4c2b1ef`, where the plain seats are still the player without the tree, as
+in the table above.
+
+In games: `tools/trial.sh E084-tree6-riskR "battle_tree=6,battle_tree_risk=R" 3000 ai+r+h`, 3,000 a
+line-up; a share is ± 0.86, a margin ± 1.21. The first line is `battle_tree=6` alone, from above.
+
+| setting | lone new seat | lone old seat | margin | seconds |
+|---|---|---|---|---|
+| `battle_tree=6` | 35.8 | 28.6 | +7.2 | 1,070 |
+| `battle_tree=6,battle_tree_risk=1` | 38.8 | 26.8 | +12.0 | 1,091 |
+| `battle_tree=6,battle_tree_risk=3` | 32.0 | 31.7 | +0.3 | 1,099 |
+
+Against the player without the tree, R = 1 is ahead by 9.9 standard errors and R = 3 is level. Set
+against `battle_tree=6` alone (separate trials, the difference of two margins ± 1.7): R = 1 is +4.8
+(2.8 standard errors), R = 3 is −6.9 (4.0). R = 1 against `battle_tree=4`'s +10.2 is +1.8 ± 1.7.
+The charge was not tried with the tree at 4, nor against a tree player directly.
+
+In battles alone (`battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker
+deep+x --defender deep --x-tree 6 --x-tree-risk R`), where there are no stakes:
+
+| R | battles each way | edge in wins | edge in outcome score | seconds |
+|---|---|---|---|---|
+| 0 (from above) | 1,800 over 300 scenarios | −0.4% ± 0.6 | −5.6 ± 5.0 | 43 |
+| 1 | 1,800 over 300 scenarios | −0.8% ± 0.6 | −7.9 ± 5.1 | 45 |
+| 3 | 1,800 over 300 scenarios | −2.8% ± 0.5 | −30.1 ± 4.8 | 45 |
+
+Logs: `results/E084-tree6-risk1.log`, `results/E084-tree6-risk3.log`, and the end of
+`results/E084-battles.log`.
 
 ## Verdict (19 December, laptop)
 
