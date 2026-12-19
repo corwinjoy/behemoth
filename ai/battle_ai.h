@@ -74,6 +74,7 @@ struct BattleAiConfig {
     // maneuvers deep (the placement itself is the first), each side choosing from a small
     // portfolio of whole placements and every strike resolved by its expected hits.
     int tree = 0;
+    int tree_defend = 0;     // on trial (E090): > 0: the defender searches this deep instead (it defends the Tower far better at 6 than at 4)
     double tree_risk = 0;    // > 0: each blow's chance of a kill the mean line does not show (or of missing one it does) is charged at this many times the creature's worth - so a Titan or a creature the masterboard prizes (stakes) is not put where an unlikely roll loses it
 
     static BattleAiConfig fast() { return {}; }

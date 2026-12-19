@@ -1253,6 +1253,22 @@ from the ones the judge learnt from. E057's recipe at full size, by the player a
 
 Write `docs/experiments/E089-gen5.md` with a "## Big run" section, no verdict, and push.
 
+### E090 — the defender searches deeper (after E089; pull and **rebuild**)
+
+Background: `docs/experiments/E090-defender-depth.md`. `battle_tree_defend=N`: the defender's tree is
+N deep, the attacker's stays at 4.
+
+    tools/trial.sh E090-defend5 "battle_tree_defend=5" 3000 ai+r+h
+    tools/trial.sh E090-defend6 "battle_tree_defend=6" 3000 ai+r+h
+    tools/trial.sh E090-defend8 "battle_tree_defend=8" 3000 ai+r+h
+    for n in 6 8; do
+      build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend $n     # -> results/E090-battles.log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend $n    # -> the same log
+      build/release/battle_lab --batch 24 --compare --suite tests/scenarios/challenges.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend $n # -> the same log
+    done
+
+Append a "## Big run" section to that file, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

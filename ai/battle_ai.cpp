@@ -837,7 +837,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     if (config_.tree > 0) {
         plans.push_back(stand_plan(start));
         for (std::size_t i = 0; i < plans.size(); ++i) {
-            const double v = tree_value(plans[i].end, {}, me, config_.tree - 1, best_value, std::numeric_limits<double>::infinity());
+            const double v = tree_value(plans[i].end, {}, me, (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1, best_value, std::numeric_limits<double>::infinity());
             if (v > best_value) best_value = v, best = i;
         }
         holding_ = false;
