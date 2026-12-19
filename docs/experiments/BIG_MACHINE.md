@@ -1215,6 +1215,15 @@ No rebuild needed beyond E085's.
 Every line is set against the default (tree at 4, no charge). Write `docs/experiments/E086-risk.md`
 with a "## Big run" section, no verdict, and push.
 
+### E087 — gang-up replies again, and the tree with the charge under --strong (after E086)
+
+    tools/trial.sh E087-gang4 "battle_tree_gang=1" 6000 ai+r+h
+    tools/trial.sh E087-strong-tree4-risk1 "battle_tree=4,battle_tree_risk=1" 3000 ai+r+h --strong
+    tools/trial.sh E087-strong-tree4-risk1-gang "battle_tree=4,battle_tree_risk=1,battle_tree_gang=1" 3000 ai+r+h --strong
+
+The first is against the default (tree at 4); the other two against the deep player. Write
+`docs/experiments/E087-gang-strong.md` with a "## Big run" section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -46,3 +46,13 @@ sampled set at N = 4, −1.0 ± 0.7). They cost time: 60 s against 43 on the sam
 
 Logs: `results/E085-battles.log`, `results/E085-tree2.log`, `-tree3`, `-tree5`, `-gang4`,
 `-strong-tree4`, `-strong-tree6`.
+
+## Verdict (19 December, laptop)
+
+- **Depth stays at 4.** 2 is behind; 3 and 5 are level.
+- **`strong()` unchanged for now.** The tree at 4 is level with the deep player in games (and several
+  times cheaper), at 6 behind. E087 tries the tree at 4 with the kill-risk charge under `--strong`;
+  if that is ahead or level, `strong()` moves to the tree.
+- **`tree_gang` undecided**: +2.1 +- 1.2 in games, level in battles, about a quarter slower. E087
+  repeats it at 6,000 a line-up; it is deleted unless that is ahead by two standard errors.
+
