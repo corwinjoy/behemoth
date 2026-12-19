@@ -29,3 +29,7 @@ before the tree), Marsh 140 15.5% (7%); against the tree attacking, 50% and 19.5
 
 **Trial.** `tree_defend = N`: the defender alone searches N deep. In games and battles on the big
 machine below.
+
+**Laptop, the Tower with only the defender deeper** (same 15 x 24): the attacker wins 34.9% against
+the defender at 6 and 35.0% at 8 (44.6% at 4, 29.2% against the deep player). Depth takes back two
+thirds of the gap and then stops: the rest is not the horizon.
