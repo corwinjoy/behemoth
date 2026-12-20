@@ -1340,6 +1340,15 @@ Add a "## Big run" section with the shares and margins to that file, no verdict,
 (The 20,000-game play-outs from `kill-637` are withdrawn: the laptop's 160 each way settled it.)
 Add a "## Big run" section to that file, no verdict, and push.
 
+### E097 — the tree's leaves count the defender's muster still to come (after E096)
+
+`docs/experiments/E097-arrival.md`. Rebuild first (new setting `battle_tree_arrival`; `battle_tree_joint` is gone).
+
+    tools/trial.sh E097-arrival1 "battle_tree_arrival=1" 3000 ai+r+h
+    tools/trial.sh E097-arrival2 "battle_tree_arrival=2" 3000 ai+r+h
+
+Add a "## Big run" section to that file, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

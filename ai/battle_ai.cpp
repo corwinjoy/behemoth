@@ -662,10 +662,6 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
 // ponytail: one line of dice, the mean. A kill that needs luck is never seen, nor a blow
 // that fails; sampled dice at the chance nodes are the upgrade if that matters.
 double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail) {
-    constexpr int kLife = 40;
-    std::array<std::array<double, kLife + 1>, kMaxUnits> taken;  // tree_joint: each creature's real hits so far in this exchange; the last cell it has: dead
-    std::array<int, kMaxUnits> life;
-    life.fill(-1);
     while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
         if (to_act(s) == Actor::Chance) {
             const double e = s.dice * (7 - s.strike_number) / 6.0 + owed[static_cast<std::size_t>(s.target)];
@@ -674,27 +670,10 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
             if (config_.tree_risk > 0) {
                 // What the mean line hides: the roll that kills where the mean only wounds, or fails where the mean kills.
                 // ponytail: blow by blow, so several blows on one creature are charged as if they could not coincide
-                // (a little too cautious), and carried hits are left out.
+                // (a little too cautious), and carried hits are left out. E095: the blows taken together, level (+0.3).
                 const Unit& t = s.units[s.target];
                 const int left = t.power - t.hits;
-                double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);
-                if (config_.tree_joint) {
-                    // The blows on one creature together: three that cannot kill alone can between them.
-                    // ponytail: the mean line's blows only - a creature the dice would have killed early still draws them - and no carries.
-                    const auto ti = static_cast<std::size_t>(s.target);
-                    auto& d = taken[ti];
-                    if (life[ti] < 0) life[ti] = std::min(left, kLife), d.fill(0), d[0] = 1;
-                    const auto L = static_cast<std::size_t>(life[ti]);
-                    const double p = (7 - s.strike_number) / 6.0, before = d[L];
-                    std::array<double, kLife + 1> next{};
-                    next[L] = before;
-                    for (int h = 0; h <= s.dice; ++h) {
-                        const double ph = at_least(s.dice, p, h) - at_least(s.dice, p, h + 1);
-                        for (std::size_t k = 0; k < L; ++k) next[std::min(L, k + static_cast<std::size_t>(h))] += d[k] * ph;
-                    }
-                    d = next;
-                    kill = d[L] - before;  // what this blow adds to the chance it is dead
-                }
+                const double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);
                 const double swing = (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
                 tail += t.side == me ? swing : -swing;
             }
@@ -704,7 +683,15 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
         }
     }
     if (s.phase == Phase::Over) return finished(s, me) + tail;
-    if (depth <= 0) return material(s, me, stakes_) + tail;
+    if (depth <= 0) {
+        // The muster still to come: lost if the defender is dead, or its recruiters are, before round 4.
+        // ponytail: the creature's bare points, not its worth to the game; the attacker's Angel is not counted.
+        double arrival = 0;
+        if (config_.tree_arrival > 0 && !s.reinforced && (s.round < 4 || (s.round == 4 && s.active == Side::Defender)))
+            for (std::uint32_t bits = reinforcements_now(s), c = 0; bits >> c; ++c)
+                if (bits >> c & 1) arrival = std::max(arrival, 1.0 * info(static_cast<Creature>(c)).power * info(static_cast<Creature>(c)).skill);
+        return material(s, me, stakes_) + tail + (me == Side::Defender ? 1 : -1) * config_.tree_arrival * arrival;
+    }
     std::vector<Plan> replies;
     portfolio(s, replies);
     const bool mine = s.active == me;

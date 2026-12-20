@@ -58,3 +58,9 @@ What the numbers show, without a verdict:
 - With `titan_stake=100` it is behind by 2.2 standard errors on the margin; E093 had
   `titan_stake=100` alone at -1.4 +- 1.2.
 - None of the three changed the time a part takes.
+
+## Verdict (20 December)
+
+Level (+0.3 +- 1.2; with a stronger charge -0.9; with the Titan at 100, -2.7): `tree_joint` is
+deleted. Counting the blows on a creature together is the right sum but changes too few choices to
+show in games; the Titan's danger in the 19 December game is not cured by it.
