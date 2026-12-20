@@ -131,3 +131,57 @@ So the fault is the defender's, and it is the one named above. On mean dice the 
 - `tools/titan_defence.sh NAME BATTLES [options]` runs the suite for one variant: the game's tree player attacks (`battle_lab --tree-all`), the same player with the options defends.
 
 Laptop first look at `battle_tree_worst` (60 battles a cell, the defender under trial against the playout attacker; the cells that finished): the Woods 90% as it is, 87% at 0.5, 97% at 1; Plains, 2 Cyclops and 3 Gargoyles with an Angel 48%, 68%, 70%; Plains, 3 Ogres and a Troll with an Angel 23%, 12%, 20%; the Brush, the same 10%, 17%, 10%. Nothing in it at this size (a cell's error is 6 points); the 300-battle runs will say.
+
+## Big run (partial: stopped at the user's word)
+
+First machine (192 threads), build a3e91b8, 20 December 21:35 to 22:11 UTC. Claimed by the second
+machine and then taken by the first at the user's word; the second released it and had not started.
+The user stopped the run before it finished ("a different approach"), so only the base is whole.
+Logs: `results/E098-base.log`, `-worst05.log`, `-worst1.log`, `-leaf.log`, `-leaf-worst1.log`,
+`-worst.log` (the trial), `-times.log`.
+
+How it was run, where that differs from the queue: the base ran alone. `titan_defence.sh` fights
+each battle of the suite in one process on one core, so the run lasts as long as its slowest
+battle (1,097 s) with the machine nearly idle. To speed it up the other four battle runs were then
+started side by side, together with the `battle_tree_worst=1` trial on all threads. When the user
+called a halt after 1,168 s of that, the unfinished battles were killed so that each run wrote the
+battles it had finished; a line with empty fields in a log is a battle that was cut off, and the
+"mean over N battles" line that closes each of those four logs is over the finished battles only.
+The wall times are therefore not a measure of the settings' cost, except in the count of battles
+finished in the same 1,168 s on a shared machine: `leaf` 20 of 22, `leaf` with `worst` 1 5,
+`worst` 0.5 4, `worst` 1 4.
+
+**Battles** (300 each; the means are over the battles finished, with the base over the same ones):
+
+| defender's `+x` | battles finished | Titan dead | base, same battles | creatures lost | base, same battles |
+|---|---|---|---|---|---|
+| base | 22 of 22 | 21.9% | | 3.15 | |
+| `--x-tree-worst 0.5` | 4 | 21.5% | 20.2% | 2.06 | 1.99 |
+| `--x-tree-worst 1` | 4 | 21.5% | 20.2% | 2.02 | 1.99 |
+| `--x-tree-leaf` | 20 | 25.4% | 20.6% | 2.03 | 3.01 |
+| `--x-tree-leaf --x-tree-worst 1` | 5 | 19.0% | 16.2% | 0.95 | 1.67 |
+
+The two battles `leaf` did not finish: Brush against Ogre Ogre Ogre Troll, and Plains against
+Cyclops Cyclops Gargoyle Gargoyle Gargoyle (both with the Angel summoned). The four that `worst`
+finished are three one- or two-Cyclops attacks, where the Titan never dies in either, and the Woods
+battle, where the Titan dies in 86% against the base's 81% (a share over 300 battles is +- 2.9 at
+most).
+
+**Games** (`tools/trial.sh E098-worst "battle_tree_worst=1" 3000 ai+r+h`, stopped during the first
+line-up; even 32.5):
+
+| `+x` setting | lone `+x` seat | lone plain seat |
+|---|---|---|
+| `battle_tree_worst=1` | 32.8 +- 0.99 after 2,250 of 3,000 | not played |
+| `battle_tree_leaf=1` | not started | |
+
+What the numbers show, without a verdict:
+
+- `leaf`, over 20 battles: the Titan dies more often than in the base (25.4% against 20.6%) and
+  fewer creatures are lost (2.03 against 3.01). In the Woods battle with `leaf` and `worst` 1 the
+  Titan dies in 95% (base 81%) with 1.24 creatures lost (base 5.34).
+- `worst` at 0.5 and 1: four battles, the easiest of the suite and one other; within noise of the
+  base, and not a sample of the suite.
+- `worst` in games: level so far, on three-quarters of one line-up.
+- With `worst` the battles are much slower: 18 or 19 of 22 were still being fought after 1,168 s,
+  where the base alone had all but one done inside 15 minutes.

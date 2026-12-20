@@ -1,0 +1,8 @@
+# 2026-12-20T21:35:01+00:00  built at a3e91b8  192 threads
+# from 2026-12-20T21:51:35+00:00: the other four battle runs side by side, with the worst trial playing on all threads
+E098-base 1097 s
+E098-leaf-worst1 1168 s
+E098-worst05 1168 s
+E098-worst1 1168 s
+E098-leaf 1168 s
+# 22:11 UTC: stopped at the user's word. The four runs above were cut short together (hence 1168 s each): their logs hold only the battles that had finished, and their closing means are over those alone.
