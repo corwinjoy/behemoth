@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A self-play loop for the field network (docs/experiments/E100-field-net.md).
 
-    tools/field_loop.py --name A [--hours 8] [--battles 150000] [--gate 3000] [--window 3] [--explore 0.15] [--no-git]
+    tools/field_loop.py --name A [--hours 8] [--battles 150000] [--gate 3000] [--window 3] [--explore 0.15] [--ahead 0] [--no-git]
 
 Once: the setups of the battles of 1,500 games by the standard player are recorded. Then, every
 generation: --battles of those battles are played by the tree battle player - its leaves valued
@@ -41,6 +41,7 @@ def main():
     ap.add_argument("--gate", type=int, default=3000)
     ap.add_argument("--window", type=int, default=3)
     ap.add_argument("--explore", type=float, default=0.15)
+    ap.add_argument("--ahead", type=float, default=0, help="promote a candidate whose margin is above this")
     ap.add_argument("--no-git", action="store_true")
     a = ap.parse_args()
     work, share = ROOT / "train/data/field" / a.name, ROOT / SHARE
@@ -118,8 +119,8 @@ def main():
         cand = work / f"g{gen}.net"
         log("  fit: " + sh([PY, "train/field_net.py", *st["data"][-a.window:], "--save", cand]).strip().splitlines()[-1])
         m = margin(cand, st["best"], a.gate, seed0 + 100 + gen, "the candidate against the best")
-        log(f"generation {gen}: " + ("promoted" if m > 0 else "not promoted"))
-        if m > 0:
+        log(f"generation {gen}: " + ("promoted" if m > a.ahead else "not promoted"))
+        if m > a.ahead:
             had = st["best"]
             st["best"] = str(share / f"{a.name}-g{gen}.net")
             shutil.copy(cand, st["best"])
@@ -129,7 +130,7 @@ def main():
         st["last"] = time.time() - t
         st["gen"] += 1
         state_path.write_text(json.dumps(st))
-        sync(f"generation {gen}" + (", promoted" if m > 0 else ""))
+        sync(f"generation {gen}" + (", promoted" if m > a.ahead else ""))
 
     log(f"# stopped after {(time.time() - start) / 3600:.1f} hours and {st['gen']} generations; best: {st['best'] or 'no network'}")
     sync("finished")
