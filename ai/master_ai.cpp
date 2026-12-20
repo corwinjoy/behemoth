@@ -307,10 +307,6 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
             if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner && reach(e, l.land) > 0 && worth(s, s.legions[e]) >= 0.8 * mine) return 2;
     }
     if (config_.titan_doubt <= 0 || !attack) return 0;
-    if (config_.titan_sure > 0) {
-        const BattleEstimate e = (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value)));
-        if (e.attacker_wins >= 1 - config_.titan_sure && e.attacker_titan_dies <= config_.titan_sure) return 0;
-    }
     int alive = 0;
     for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
     return alive >= 3 ? 1 : 0;
@@ -513,8 +509,7 @@ Stakes MasterAi::stakes(const GameState& s) const {
     k.count = s.battle_units;
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
-        const bool mine = s.legions[u.side == Side::Attacker ? s.attacker : s.defender].owner == me;
-        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake * (mine ? config_.titan_own : 1) : std::max(config_.stake_mix * change[i] * values / changes + (1 - config_.stake_mix) * u.value(), 0.2 * u.value());
+        k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(config_.stake_mix * change[i] * values / changes + (1 - config_.stake_mix) * u.value(), 0.2 * u.value());
     }
     return k;
 }

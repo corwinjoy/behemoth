@@ -1292,6 +1292,13 @@ the first, Red in the second; all into `results/E091-positions.log`):
 
 Append a "## Big run" section to that file, no verdict, and push.
 
+### E092 — the Titan-attack rule again, in the default player (after E091)
+
+    tools/trial.sh E092-doubt2 "titan_doubt=2" 6000 ai+r+h
+
+Rebuild first (the default now has the defender 6 deep). Write the two shares and the margin to
+`docs/experiments/E092-doubt.md` with a "## Big run" section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

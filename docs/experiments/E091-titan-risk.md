@@ -35,12 +35,13 @@ move and one attacks.
 
 ## Laptop play-outs from titan-7 (2,000 games each, before the deeper defender)
 
-Green's share of wins after each first move (± 1.1):
+Green's share of wins after each first move (± 0.8). An earlier version of this table read the
+first win line, which is Red's; these are Green's.
 
 | First move | Green wins |
 |---|---|
-| The two Centaurs go to 105, the Titan stays (the hint) | 63.9% |
-| The Titan's legion goes to 105 | 61.4% |
+| The two Centaurs go to 105, the Titan stays (the hint) | 15.6% |
+| The Titan's legion goes to 105 | 13.5% |
 | The Titan's legion attacks 7 | not finished (stopped; the big run has it) |
 
 ## Big run
@@ -94,3 +95,19 @@ What the numbers show, without a verdict:
 - The laptop's table above gives 63.9% and 61.4% as Green's share; those are the size of the first
   line here (64.7 and 61.3), which is Red's by the order above. If that table read the first line,
   its figures are Red's, not Green's.
+
+## Verdict (20 December)
+
+- **`titan_own`: deleted.** Behind at every strength, further behind the larger it is. Staking the
+  player's own Titan higher in battle makes it timid everywhere, and that costs more than the
+  mutual kills it avoids. The final battle's fault (the Titan left alone while the Angel went
+  elsewhere) is not fixed by a bigger number on the Titan.
+- **`titan_sure`: deleted.** The waiver is level with, and nominally behind, the plain rule.
+- **`titan_doubt=2`** in the default player: +2.1 +- 1.2, level by the rule. It stays as it is (on
+  under `--strong`, the GUI's player; off by default) and is rerun over 6,000 games as E092.
+- **titan-7:** the games bear out the hint. Green wins 14.9% after the Centaurs go to 105, 13.3%
+  after the Titan attacks 7 (4.6 standard errors). The limit of this: every seat is the AI, so the
+  attack is fought by the AI's battle player, which loses more there than the user did (one
+  Centaur, with a Lion mustered after).
+- **spoil-140:** the games bear out the attack: Red wins 13.5% after it, 11.7% after ending the
+  move (5.4 standard errors). The sacrifice does thin Blue's legion enough to matter.
