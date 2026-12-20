@@ -1342,6 +1342,8 @@ Add a "## Big run" section to that file, no verdict, and push.
 
 ### E098 — a Titan's legion under a suicide attack: two changes to the battle search (20 December)
 
+**Does not wait for E096**: the two are independent, so a machine that is free takes this one now. Each of the seven commands below is independent too (separate log files), so two free machines can halve it: one takes the five `titan_defence.sh` lines, the other the two `trial.sh` lines; say which in the note you push when you start.
+
 `docs/experiments/E098-titan-defence.md`. Rebuild first (new settings `battle_tree_worst`, `battle_tree_leaf`; `battle_lab --tree-all`).
 The battles first (a few minutes each on all cores), then the games:
 
