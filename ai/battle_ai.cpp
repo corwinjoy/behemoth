@@ -661,12 +661,11 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
 // picks the best for itself of its portfolio, `depth` more maneuvers deep.
 // ponytail: one line of dice, the mean. A kill that needs luck is never seen, nor a blow
 // that fails; sampled dice at the chance nodes are the upgrade if that matters.
-double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail, double luck) {
+double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail) {
     while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
         if (to_act(s) == Actor::Chance) {
-            // luck (tree_worst): the same line with the dice against `me` - every blow that many deviations better on my creatures, worse on the enemy's.
             const double p_hit = (7 - s.strike_number) / 6.0;
-            const double e = std::max(0.0, s.dice * p_hit + (s.units[s.target].side == me ? luck : -luck) * std::sqrt(s.dice * p_hit * (1 - p_hit))) + owed[static_cast<std::size_t>(s.target)];
+            const double e = std::max(0.0, s.dice * p_hit) + owed[static_cast<std::size_t>(s.target)];
             const int hits = std::clamp(static_cast<int>(e + 1e-9), 0, static_cast<int>(s.dice));
             owed[static_cast<std::size_t>(s.target)] = e - hits;
             if (config_.tree_risk > 0) {
@@ -701,7 +700,7 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
     const bool mine = s.active == me;
     double best = mine ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
     for (const Plan& p : replies) {
-        const double v = tree_value(p.end, owed, me, depth - 1, alpha, beta, tail, luck);
+        const double v = tree_value(p.end, owed, me, depth - 1, alpha, beta, tail);
         if (mine) best = std::max(best, v), alpha = std::max(alpha, best);
         else best = std::min(best, v), beta = std::min(beta, best);
         if (alpha >= beta) break;
@@ -849,19 +848,9 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     if (config_.tree > 0) {
         plans.push_back(stand_plan(start));
         if (config_.explore > 0 && uniform01(rng_) < config_.explore) return plans[rng_() % plans.size()].actions;
-        bool wary = false;  // tree_worst: only with a Titan of mine in the fight
-        for (int i = 0; i < start.unit_count; ++i) wary |= config_.tree_worst > 0 && start.units[i].side == me && start.units[i].type == Creature::Titan && fighting(start.units[i]);
         for (std::size_t i = 0; i < plans.size(); ++i) {
             const int deep = (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1;
-            double v;
-            if (wary) {
-                // Half on the mean dice, half with the dice against me: a Titan is not staked on a race the mean wins by a blow.
-                // ponytail: every blow unlucky at once, which no battle is; and no pruning at the root, both values being wanted whole.
-                const double inf = std::numeric_limits<double>::infinity();
-                v = 0.5 * tree_value(plans[i].end, {}, me, deep, -inf, inf) + 0.5 * tree_value(plans[i].end, {}, me, deep, -inf, inf, 0, config_.tree_worst);
-            } else {
-                v = tree_value(plans[i].end, {}, me, deep, best_value, std::numeric_limits<double>::infinity());
-            }
+            const double v = tree_value(plans[i].end, {}, me, deep, best_value, std::numeric_limits<double>::infinity());
             if (v > best_value) best_value = v, best = i;
         }
         holding_ = false;

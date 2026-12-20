@@ -185,3 +185,10 @@ What the numbers show, without a verdict:
 - `worst` in games: level so far, on three-quarters of one line-up.
 - With `worst` the battles are much slower: 18 or 19 of 22 were still being fought after 1,168 s,
   where the base alone had all but one done inside 15 minutes.
+
+## Verdict (20 December)
+
+`battle_tree_worst`: level wherever it finished (the laptop's 14 battles 33.8% Titan dead as it is, 35.7% and 36.3% with it; the big
+machine's four battles; the game trial 32.8 against an even 32.5 when stopped). Deleted. `battle_tree_leaf`: fewer creatures lost
+(2.03 against 3.01 over 20 battles) but the Titan dead more often (25.4% against 20.6%), and never tried in games: kept, off, as
+the hand-written leaf to set the learned one beside (E100). The suite's base to compare against: Titan dead 21.9%, 3.15 creatures lost.

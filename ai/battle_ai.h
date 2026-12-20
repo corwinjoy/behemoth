@@ -76,7 +76,6 @@ struct BattleAiConfig {
     // portfolio of whole placements and every strike resolved by its expected hits.
     int tree = 0;
     bool tree_leaf = false;  // on trial (E098): the tree's leaves are scored by the one-ply evaluation (what the enemy can reach next, a Titan's danger and exposure, ground), not by material alone
-    double tree_worst = 0;  // on trial (E098): > 0: with a Titan of its own in the fight, a placement is worth half its value on mean dice and half its value with every roll this many deviations against it
     const FieldNet* field = nullptr;  // on trial (E100): the tree's leaves are valued by this network - each creature's stake times its chance of being kept, and the points to come
     double explore = 0;  // for recording (E100): this share of the tree player's maneuvers take one of its candidate placements at random
     int tree_defend = 0;     // > 0: the defender searches this deep instead (E090: it defends the Tower far better at 6 than at 4; +2.9 in games at 6 and at 8)
@@ -142,7 +141,7 @@ private:
     Action choose_strike(const BattleState& state, int depth, bool fewest_first = false) const;
     Plan stand_plan(const BattleState& start) const;
     void portfolio(const BattleState& start, std::vector<Plan>& out);
-    double tree_value(BattleState state, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail = 0, double luck = 0);
+    double tree_value(BattleState state, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail = 0);
     double strike_value(const BattleState& state, Side me, int depth) const;
     double value(const BattleState& state, Side me) const;  // scorer if over, else material
     double finished(const BattleState& state, Side me) const;

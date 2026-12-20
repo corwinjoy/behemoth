@@ -72,3 +72,7 @@ small for a trial of this size to measure.
 The trial ran at 3.9 games a second.
 
 Log: `results/E096-seat.log`.
+
+## Verdict (20 December)
+
+Level: the setting changed the winner in a handful of 3,000 games, and the +1.7 is the seeds' seat skew. `seat_horizon` is deleted.

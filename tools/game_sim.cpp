@@ -103,7 +103,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     using M = MasterAiConfig;
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
-        {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"seat_horizon", &M::seat_horizon}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
+        {"caution", &M::caution}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt},
         {"split_recruits", &M::split_recruits},
         {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
@@ -131,7 +131,6 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
     if (key == "battle_tree_defend") return c.battle.tree_defend = static_cast<int>(v), true;
     if (key == "battle_tree_risk") return c.battle.tree_risk = v, true;
-    if (key == "battle_tree_worst") return c.battle.tree_worst = v, true;
     if (key == "battle_tree_leaf") return c.battle.tree_leaf = v > 0, true;
     if (key == "battle_tree") return c.battle.tree = static_cast<int>(v), true;
     if (key == "battle_reach_threat") return c.battle.weights.reach_threat = v, true;

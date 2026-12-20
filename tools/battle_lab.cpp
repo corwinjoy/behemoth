@@ -56,8 +56,8 @@ const char* const kUsage =
     "  --stakes A,D        single battles: the players are told each attacking creature is worth A times its points to the game, each defending one D times\n"
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
-    "                      --x-tree-risk R: unlikely kills charged at R times the worth; --x-tree-worst Z: with a Titan of its own, half the value comes from the line with every roll Z deviations against it (E098)\n"
-    "  --tree-all          the plain deep player searches the tree too (--x-tree, --x-tree-defend, --x-tree-risk), so that +x differs from it only by --x-tree-worst, --x-tree-leaf (leaves by the one-ply evaluation)\n"
+    "                      --x-tree-risk R: unlikely kills charged at R times the worth;\n"
+    "  --tree-all          the plain deep player searches the tree too (--x-tree, --x-tree-defend, --x-tree-risk), so that +x differs from it only by --x-tree-leaf (leaves by the one-ply evaluation)\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -567,7 +567,6 @@ int main(int argc, char** argv) {
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_defend = 0;
     double x_tree_risk = 0;
-    double x_tree_worst = 0;
     bool x_tree_leaf = false, tree_all = false;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
@@ -629,7 +628,6 @@ int main(int argc, char** argv) {
         else if (arg == "--x-tree") x_tree = std::atoi(value().c_str());
         else if (arg == "--x-tree-defend") x_tree_defend = std::atoi(value().c_str());
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
-        else if (arg == "--x-tree-worst") x_tree_worst = std::atof(value().c_str());
         else if (arg == "--x-tree-leaf") x_tree_leaf = true;
         else if (arg == "--tree-all") tree_all = true;
         else if (arg == "--field-net") field_x = load_field_net(value());
@@ -718,7 +716,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
-        if (p.experiment) c.tree_worst = x_tree_worst, c.tree_leaf = x_tree_leaf;
+        if (p.experiment) c.tree_leaf = x_tree_leaf;
         c.field = p.experiment ? field_x : field_base;
         return c;
     };

@@ -248,16 +248,6 @@ double standing(const GameState& s, int me) {
     return mine / all;
 }
 
-// Is the rollout still within its horizon? By turns alone, a candidate that puts out the next player in
-// seat order has the player after that take a turn which its rivals' rollouts end before: a turn that
-// comes whatever is chosen is charged to the one candidate. seat_horizon: every rollout ends at the same seat.
-// ponytail: only for horizons within one round of the table; longer ones go by turns as before.
-bool MasterAi::within(const GameState& s, int last) const {
-    if (s.stage == Stage::Over || s.turn > last) return false;
-    if (stop_dist_ <= 0 || s.turn == stop_turn_) return true;
-    return (s.mover - stop_from_ + s.player_count - 1) % s.player_count + 1 < stop_dist_;
-}
-
 double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
     // Each roll and each battle draws from a stream of its own, named by the
     // turn (and the land): whatever a candidate changes, the luck everywhere
@@ -270,7 +260,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
         return z ^ (z >> 31);
     };
     std::vector<GameAction> actions;
-    while (within(s, last)) {
+    while (s.stage != Stage::Over && s.turn <= last) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
             double u = static_cast<double>(stream(0) >> 11) * 0x1.0p-53;
@@ -368,21 +358,11 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     // half and three quarters of them whether to stop. How many were run.
     const auto run = [&](const GameState& after, std::vector<double>& out, const auto& enough) {
         const int last = after.turn + config_.horizon;
-        stop_turn_ = after.turn, stop_from_ = after.mover, stop_dist_ = 0;
-        if (config_.seat_horizon > 0) {
-            for (int turn = 0, seat = after.mover; turn <= config_.horizon; ++turn) {
-                int next = seat;
-                do next = (next + 1) % after.player_count, ++stop_dist_;
-                while (!after.players[next].alive);
-                seat = next;
-            }
-            if (stop_dist_ > after.player_count) stop_dist_ = 0;
-        }
         // Until the first roll or battle every rollout plays the same, unless
         // each imagines the unseen differently: play that once.
         GameState start = after;
         if (drawn.empty())
-            while (within(start, last) && to_act(start) != kChance && start.stage != Stage::Battle)
+            while (start.stage != Stage::Over && start.turn <= last && to_act(start) != kChance && start.stage != Stage::Battle)
                 apply(start, policy_->choose(start));
         for (int k = 0; k < n; ++k) {
             if (k > 0 && (k == n / 2 || k == 3 * n / 4) && enough(k)) return k;

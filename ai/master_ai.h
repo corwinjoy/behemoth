@@ -143,7 +143,6 @@ struct MasterAiConfig {
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
                                // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
-    double seat_horizon = 0;   // on trial (E096): > 0: a rollout ends at the same seat whoever is put out on the way (see within())
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one
@@ -271,8 +270,6 @@ private:
     char titan_attack(const GameState& s, const GameAction& a) const;
     // Plays on until after player-turn `last`; the mover's standing then.
     double rollout(GameState s, int me, std::uint64_t seed, int last);
-    bool within(const GameState& s, int last) const;
-    int stop_turn_ = 0, stop_from_ = 0, stop_dist_ = 0;  // seat_horizon: the rollouts in hand began in this turn, at this seat, and end this many seats on
     Stakes stakes(const GameState& s) const;
 
     MasterAiConfig config_;
