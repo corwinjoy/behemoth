@@ -4,7 +4,7 @@
 # and the same player with the options under trial (+x) defending.
 #
 #   tools/titan_defence.sh NAME BATTLES [+x options of battle_lab]
-#   tools/titan_defence.sh E098-worst1 300 --x-tree-worst 1
+#   tools/titan_defence.sh E098-leaf 300 --x-tree-leaf
 #
 # One line a battle in docs/experiments/results/NAME.log: the share of battles the attacker
 # wins, the defender's creatures lost, the share of each kind that died (Tit: the Titan);
