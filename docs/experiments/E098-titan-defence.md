@@ -77,6 +77,7 @@ Without an Angel the Titan is safe; the cost is one or two creatures. With an An
 
 - The simulator played both sides with the old 16-playout player, not the tree player of the game's AI seats. It now takes `MasterAiConfig::strong().battle`.
 - The Titan sealed into the corner D6 by script (guards on C5 and D5, the rest in front) and held there all seven rounds: dead in 92-98% of battles; with the AI taking over from round 2, 82-88%. Standing still in a corner is no answer here: the attacker kills the guards one at a time.
+- The placement that won in the second snapshot (Titan on F4 behind Ogres on E4 and F3; Centaurs C5 and D5, Gargoyle D6), set by script, 60 battles: with the tree defender taking over from round 2 the Titan dies in 70% against the tree attacker (75% without the script) and 97% against the playout attacker; held all seven rounds, 85% and 88%. The battle favours the attacker whatever the opening.
 - The passive attacker of the second snapshot (it went back to its own edge for rounds 3 to 5) is the playout player. Time losses in 40 battles against the playout defender: 3 for the playout attacker, 1 for the tree attacker.
 
 ## Where the search goes wrong
@@ -128,3 +129,5 @@ So the fault is the defender's, and it is the one named above. On mean dice the 
 - `battle_tree_worst` Z: with a Titan of its own in the fight, a placement is worth half its value on mean dice and half its value on the same search with every roll Z deviations against the player (blows on its creatures up, its own blows down). The race the mean wins by a blow is lost in that world, so the guards stay. Costs a second search at the root, and no pruning there.
 - `battle_tree_leaf`: the tree's leaves are scored by the one-ply evaluation - what the enemy can reach next, one enemy to a hex so that a bottleneck counts, a Titan's danger and exposure, ground - and not by material alone.
 - `tools/titan_defence.sh NAME BATTLES [options]` runs the suite for one variant: the game's tree player attacks (`battle_lab --tree-all`), the same player with the options defends.
+
+Laptop first look at `battle_tree_worst` (60 battles a cell, the defender under trial against the playout attacker; the cells that finished): the Woods 90% as it is, 87% at 0.5, 97% at 1; Plains, 2 Cyclops and 3 Gargoyles with an Angel 48%, 68%, 70%; Plains, 3 Ogres and a Troll with an Angel 23%, 12%, 20%; the Brush, the same 10%, 17%, 10%. Nothing in it at this size (a cell's error is 6 points); the 300-battle runs will say.
