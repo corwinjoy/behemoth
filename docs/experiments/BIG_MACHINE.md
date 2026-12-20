@@ -1299,6 +1299,18 @@ Append a "## Big run" section to that file, no verdict, and push.
 Rebuild first (the default now has the defender 6 deep). Write the two shares and the margin to
 `docs/experiments/E092-doubt.md` with a "## Big run" section, no verdict, and push.
 
+### E093 — both Titans' stake in battle, with the tree player (after E092)
+
+In the lab, where each Titan is worth 1,000, the final battle of the 19 December game is an 87%
+win for the attacker with no mutual kills; in games each Titan is staked at about 74
+(`titan_stake` 50, set when battles were played by playouts) and the lookahead has the same attack
+losing. E091 raised only the player's own Titan; this raises both.
+
+    for v in 100 200 400 1000; do tools/trial.sh E093-stake$v "titan_stake=$v" 3000 ai+r+h; done
+
+Stop a value early if it is clearly behind. Write the shares and margins to
+`docs/experiments/E093-titan-stake.md` with a "## Big run" section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
