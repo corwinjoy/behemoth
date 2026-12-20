@@ -1321,6 +1321,16 @@ player.
 Write the shares and margins to `docs/experiments/E094-titan-stake-low.md` with a "## Big run"
 section, no verdict, and push.
 
+### E095 — the kill-risk charge for all the blows on a creature together (after E094)
+
+`docs/experiments/E095-joint-risk.md`. Rebuild first (new setting `battle_tree_joint`).
+
+    tools/trial.sh E095-joint "battle_tree_joint=1" 3000 ai+r+h
+    tools/trial.sh E095-joint-risk1 "battle_tree_joint=1,battle_tree_risk=1" 3000 ai+r+h
+    tools/trial.sh E095-joint-stake100 "battle_tree_joint=1,titan_stake=100" 3000 ai+r+h
+
+Add a "## Big run" section with the shares and margins to that file, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -1,0 +1,37 @@
+# E095 — the kill-risk charge for all the blows on a creature together
+
+**Question.** The tree follows the mean dice. Its kill-risk charge (`tree_risk`) looked at each
+blow alone: the chance that this blow by itself kills. Three creatures on a fresh Titan, none able
+to kill it alone, were charged nothing, though between them they can. Does charging the joint
+chance (`battle_tree_joint=1`) help in games?
+
+**Why.** The user's reading of the 19 December games: the Titan's danger is the enemy rolling
+high, which a point estimate does not see. E091 and E093 raised the Titan's worth and were behind;
+a bigger worth times a chance computed as zero is still zero where it matters, and only makes the
+player timid where single blows can kill.
+
+**The change** (`ai/battle_ai.cpp`, `tree_value`): for each creature struck in an exchange, the
+distribution of its real hits is carried from blow to blow; each blow is charged what it adds to
+the chance the creature is dead. With one blow on a creature it is the old charge exactly.
+
+## What the two saved games showed (19 December, the person Blue, who won both)
+
+`game_sim --strong --review` and `--battles` on `saves/turn 57 2026-12-19T20-14-46.behemoth` and
+`saves/turn 118 2026-12-19T23-04-09.behemoth`.
+
+- **Movement.** The lookahead plays the person's turn in 8 of 21 phases (57) and 4 of 44 (118). By
+  its own rollouts it calls the person behind in 9 and 26 of the rest and ahead in 0 and 3 - of a
+  player who won both games. The measure is the lookahead's own judgement, so the size of the
+  disagreement is the finding, not who is right.
+- **The attack that decided the 57-turn game** (move 637): Rangers and Trolls on Green's Titan
+  legion in the Tundra. The estimate has it won 1.00, the game's battle players win it 48 of 48,
+  and it put Green out. The review rates the turn -175 +- 42 against a turn without it, and the
+  lookahead's first choice at 64 rollouts is another move for that legion. The judge gives Blue
+  0.667 before and 0.691 after: it sees little in putting a player out.
+- **The Titan's own attacks** (moves 801, 834 of the 57-turn game): the person attacked with the
+  Titan's legion where it was strong; the review has those turns -178 +- 83 and -90 +- 11.
+- **Battles.** Where the person fought, the result beat the playouts' mean in 9 of 11 battles
+  (57) and 10 of 15 (118); the widest: defending 25 with Gorgon Lion Lion Lion Ranger against
+  Guardian Ranger Troll Troll, +45 against -19 +- 22; defending 1 with three Rangers against
+  Ranger Ranger Troll Troll, +32 against -24 +- 25; defending 12 against Red's Titan legion, -4
+  against -65 +- 33.

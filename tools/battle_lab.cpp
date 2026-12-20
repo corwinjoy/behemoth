@@ -55,6 +55,7 @@ const char* const kUsage =
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
     "                      --x-tree-risk R: unlikely kills charged at R times the worth\n"
+    "                      --x-tree-joint: that charge for all the blows on a creature together\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -485,6 +486,7 @@ int main(int argc, char** argv) {
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_defend = 0;
     double x_tree_risk = 0;
+    bool x_tree_joint = false;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
     for (int i = 1; i < argc; ++i) {
@@ -542,6 +544,7 @@ int main(int argc, char** argv) {
         else if (arg == "--x-tree") x_tree = std::atoi(value().c_str());
         else if (arg == "--x-tree-defend") x_tree_defend = std::atoi(value().c_str());
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
+        else if (arg == "--x-tree-joint") x_tree_joint = true;
         else if (arg == "--stakes") {
             const std::string v = value();
             stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
@@ -608,7 +611,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_samples > 0) c.playouts = x_samples;
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
-        if (p.experiment) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
+        if (p.experiment) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk, c.tree_joint = x_tree_joint;
         return c;
     };
     if (comparing) {

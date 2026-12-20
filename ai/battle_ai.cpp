@@ -662,6 +662,10 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
 // ponytail: one line of dice, the mean. A kill that needs luck is never seen, nor a blow
 // that fails; sampled dice at the chance nodes are the upgrade if that matters.
 double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail) {
+    constexpr int kLife = 40;
+    std::array<std::array<double, kLife + 1>, kMaxUnits> taken;  // tree_joint: each creature's real hits so far in this exchange; the last cell it has: dead
+    std::array<int, kMaxUnits> life;
+    life.fill(-1);
     while (s.phase == Phase::Strike || s.phase == Phase::StrikeBack) {
         if (to_act(s) == Actor::Chance) {
             const double e = s.dice * (7 - s.strike_number) / 6.0 + owed[static_cast<std::size_t>(s.target)];
@@ -673,7 +677,24 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
                 // (a little too cautious), and carried hits are left out.
                 const Unit& t = s.units[s.target];
                 const int left = t.power - t.hits;
-                const double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);
+                double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);
+                if (config_.tree_joint) {
+                    // The blows on one creature together: three that cannot kill alone can between them.
+                    // ponytail: the mean line's blows only - a creature the dice would have killed early still draws them - and no carries.
+                    const auto ti = static_cast<std::size_t>(s.target);
+                    auto& d = taken[ti];
+                    if (life[ti] < 0) life[ti] = std::min(left, kLife), d.fill(0), d[0] = 1;
+                    const auto L = static_cast<std::size_t>(life[ti]);
+                    const double p = (7 - s.strike_number) / 6.0, before = d[L];
+                    std::array<double, kLife + 1> next{};
+                    next[L] = before;
+                    for (int h = 0; h <= s.dice; ++h) {
+                        const double ph = at_least(s.dice, p, h) - at_least(s.dice, p, h + 1);
+                        for (std::size_t k = 0; k < L; ++k) next[std::min(L, k + static_cast<std::size_t>(h))] += d[k] * ph;
+                    }
+                    d = next;
+                    kill = d[L] - before;  // what this blow adds to the chance it is dead
+                }
                 const double swing = (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
                 tail += t.side == me ? swing : -swing;
             }

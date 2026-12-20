@@ -23,3 +23,8 @@ What the numbers show, without a verdict:
   line-ups (0.5 over even as the lone `+x` seat, the lone plain seat 1.3 under).
 - 0 is 3.6 standard errors under even after 1,500 games and was stopped.
 - With E093 (same build): 0 behind, 25 +1.8, 100 -1.4, 200 and above behind.
+
+## Verdict (20 December)
+
+25 is level (+1.8 +- 1.2), 0 is behind: `titan_stake` stays 50. With E093 the stake has a flat top
+around 25 to 50 and falls off on both sides.
