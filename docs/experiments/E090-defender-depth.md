@@ -77,3 +77,11 @@ What the numbers show, without a verdict:
 
 `battle_lab --help` does not list `--x-tree-defend`; the option is parsed (`tools/battle_lab.cpp`)
 and was used as queued.
+
+## Verdict (19 December, laptop)
+
+**On at 6** for the defender, in games and in `strong()` (the GUI's player): +2.9 +- 1.2 at 6 and the
+same at 8, two trials that agree, 8 for about twice the time; 5 is level. In battles alone it is ahead
+on the sampled set and behind on `battles.txt` at 6. Checked: the default plays move for move as
+`battle_tree_defend=6` did on every seat, and not as the old default. Not tried under `--strong`.
+E091, running on the first machine's earlier build, compares like with like and is not disturbed.

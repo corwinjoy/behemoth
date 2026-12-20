@@ -69,7 +69,7 @@ Opening opening_policy(int players, int tower, std::mt19937_64& rng);
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
 
 struct MasterAiConfig {
-    BattleAiConfig battle = [] { auto c = BattleAiConfig::light(); c.weights.reach_threat = 1; c.tree = 4; c.tree_risk = 0.5; return c; }();  // E080: +4.9 in games; E084: the tree search 4 deep, +10.2 over 4 playouts; E086: the kill-risk charge, +3.2
+    BattleAiConfig battle = [] { auto c = BattleAiConfig::light(); c.weights.reach_threat = 1; c.tree = 4; c.tree_defend = 6; c.tree_risk = 0.5; return c; }();  // E090: the defender 6 deep, +2.9  // E080: +4.9 in games; E084: the tree search 4 deep, +10.2 over 4 playouts; E086: the kill-risk charge, +3.2
     std::uint64_t seed = 1;
     double points = 0.5;       // worth of a point scored, in creature value
     double line = 28;          // should_flee: worth of a score passing a hundred, on top of its points - an Angel (24) and a point of Titan power (4)
@@ -174,7 +174,7 @@ struct MasterAiConfig {
         c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
         c.battle = BattleAiConfig::deep();
         c.battle.weights.reach_threat = 1;  // E080: +4.9 in games, +2% in battles
-        c.battle.tree = 4, c.battle.tree_risk = 0.5;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
+        c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
         // (DESIGN 6.7), as the default does it (flee_battle 1, 16 rollouts): the form the trials measured.
         // (flee_battle 2 here fled a defence the default stands in: Woods, 16 December game, move 1092.)

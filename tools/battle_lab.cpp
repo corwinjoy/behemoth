@@ -53,7 +53,7 @@ const char* const kUsage =
     "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
     "  --stakes A,D        single battles: the players are told each attacking creature is worth A times its points to the game, each defending one D times\n"
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
-    "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084);\n"
+    "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
     "                      --x-tree-risk R: unlikely kills charged at R times the worth\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
