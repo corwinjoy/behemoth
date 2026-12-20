@@ -1311,6 +1311,16 @@ losing. E091 raised only the player's own Titan; this raises both.
 Stop a value early if it is clearly behind. Write the shares and margins to
 `docs/experiments/E093-titan-stake.md` with a "## Big run" section, no verdict, and push.
 
+### E094 — the Titans' stake in battle, lower (after E093)
+
+E093 was steadily worse the higher the stake; the other direction has not been tried with the tree
+player.
+
+    for v in 25 0; do tools/trial.sh E094-stake$v "titan_stake=$v" 3000 ai+r+h; done
+
+Write the shares and margins to `docs/experiments/E094-titan-stake-low.md` with a "## Big run"
+section, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

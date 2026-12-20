@@ -40,3 +40,10 @@ What the numbers show, without a verdict:
 - 100 is the only one that played both line-ups: its lone plain seat is 31.8, also under even, and
   the margin is -1.4 (1.2 standard errors), level by the rule.
 - No value made the games noticeably slower or faster.
+
+## Verdict (20 December)
+
+Behind, and further behind the higher the stake: `titan_stake` stays 50. One battle that goes
+better at the lab's stakes does not carry over to games; a battle player that values Titans more
+plays worse overall, whether the raise is its own Titan (E091) or both. Since higher is steadily
+worse, lower is tried next (E094).
