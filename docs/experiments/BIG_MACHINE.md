@@ -1337,13 +1337,8 @@ Add a "## Big run" section with the shares and margins to that file, no verdict,
 
     tools/trial.sh E096-seat "seat_horizon=1" 3000 ai+r+h
 
-    G=build/release/game_sim; P=tests/positions/play-1219/kill-637.behemoth
-    R="Blue 3 (Cyclops Cyclops): Move to 5; Blue 138 (Ogre Ogre Troll Troll): Move to 136; Blue 140 (Lion Lion): Move to 138; Blue 135 (Behemoth Cyclops Gorgon Lion Titan): Move to 133; Blue: Done moving"
-    $G --players ai+r,ai+r,ai+r --from $P --first "Blue 15 (Ranger Ranger Ranger Troll Troll Troll): Move to 2000, attacking from the right; $R" --games 20000
-    $G --players ai+r,ai+r,ai+r --from $P --first "$R" --games 20000
-
-(both into `results/E096-kill-637.log`; the win lines are in the order Red, Blue, Green). Add a
-"## Big run" section to that file, no verdict, and push.
+(The 20,000-game play-outs from `kill-637` are withdrawn: the laptop's 160 each way settled it.)
+Add a "## Big run" section to that file, no verdict, and push.
 
 ## When something is unclear
 
