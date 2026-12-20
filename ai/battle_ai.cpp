@@ -683,15 +683,7 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
         }
     }
     if (s.phase == Phase::Over) return finished(s, me) + tail;
-    if (depth <= 0) {
-        // The muster still to come: lost if the defender is dead, or its recruiters are, before round 4.
-        // ponytail: the creature's bare points, not its worth to the game; the attacker's Angel is not counted.
-        double arrival = 0;
-        if (config_.tree_arrival > 0 && !s.reinforced && (s.round < 4 || (s.round == 4 && s.active == Side::Defender)))
-            for (std::uint32_t bits = reinforcements_now(s), c = 0; bits >> c; ++c)
-                if (bits >> c & 1) arrival = std::max(arrival, 1.0 * info(static_cast<Creature>(c)).power * info(static_cast<Creature>(c)).skill);
-        return material(s, me, stakes_) + tail + (me == Side::Defender ? 1 : -1) * config_.tree_arrival * arrival;
-    }
+    if (depth <= 0) return material(s, me, stakes_) + tail;
     std::vector<Plan> replies;
     portfolio(s, replies);
     const bool mine = s.active == me;

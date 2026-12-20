@@ -16,3 +16,11 @@ and won. In `battle_lab`, 40 battles, `reinforce=ranger`:
 | tree | playouts | 50.0% | 67.5% | 4.28 |
 
 Against the old attacker the tree defender is done before round 4 in half its battles.
+
+## Verdict (20 December): withdrawn before the big run
+
+With `battle_tree_arrival` at 1 and at 2 the tree defender plays this battle move for move as
+without it (40.0% wins, mustered 50.0%, last round 3.70 each time). The credit is the same at every
+leaf where any Ranger lives, and by its second maneuver the search already reaches round 4 and
+makes the muster itself. The setting is deleted and the game trials taken off the queue. The table
+above is also thinner than it reads: 40% against 55% over 40 battles is under two standard errors.
