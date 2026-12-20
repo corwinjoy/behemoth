@@ -1340,6 +1340,23 @@ Add a "## Big run" section with the shares and margins to that file, no verdict,
 (The 20,000-game play-outs from `kill-637` are withdrawn: the laptop's 160 each way settled it.)
 Add a "## Big run" section to that file, no verdict, and push.
 
+### E098 — a Titan's legion under a suicide attack: two changes to the battle search (20 December)
+
+`docs/experiments/E098-titan-defence.md`. Rebuild first (new settings `battle_tree_worst`, `battle_tree_leaf`; `battle_lab --tree-all`).
+The battles first (a few minutes each on all cores), then the games:
+
+    tools/titan_defence.sh E098-base 300
+    tools/titan_defence.sh E098-worst05 300 --x-tree-worst 0.5
+    tools/titan_defence.sh E098-worst1 300 --x-tree-worst 1
+    tools/titan_defence.sh E098-leaf 300 --x-tree-leaf
+    tools/titan_defence.sh E098-leaf-worst1 300 --x-tree-leaf --x-tree-worst 1
+    tools/trial.sh E098-worst "battle_tree_worst=1" 3000 ai+r+h
+    tools/trial.sh E098-leaf "battle_tree_leaf=1" 3000 ai+r+h
+
+Each `titan_defence.sh` log ends with a line of means (Titan dead, creatures lost): put those five lines in a table, and the two
+trials' lines, in a "## Big run" section of that file, no verdict, and push. If `--x-tree-leaf` is more than three times slower
+than the base (note the wall time of each), say so and run its trial at 1,500 games.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

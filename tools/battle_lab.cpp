@@ -17,6 +17,7 @@
 #include <iostream>
 #include <random>
 #include <sstream>
+#include <map>
 #include <string>
 #include <thread>
 #include <vector>
@@ -54,7 +55,8 @@ const char* const kUsage =
     "  --stakes A,D        single battles: the players are told each attacking creature is worth A times its points to the game, each defending one D times\n"
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
-    "                      --x-tree-risk R: unlikely kills charged at R times the worth\n"
+    "                      --x-tree-risk R: unlikely kills charged at R times the worth; --x-tree-worst Z: with a Titan of its own, half the value comes from the line with every roll Z deviations against it (E098)\n"
+    "  --tree-all          the plain deep player searches the tree too (--x-tree, --x-tree-defend, --x-tree-risk), so that +x differs from it only by --x-tree-worst, --x-tree-leaf (leaves by the one-ply evaluation)\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -378,6 +380,7 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     long attacker = 0, defender = 0, mutual = 0, time_loss = 0, actions_total = 0;
     long reinforced = 0, rounds = 0, attacker_dead = 0, defender_dead = 0, attacker_value = 0;
     double attacker_points = 0, defender_points = 0, attacker_score = 0;
+    std::map<std::string, std::pair<long, long>> kinds[2];  // per side, per kind of creature: how many died, how many fought
     std::vector<Action> actions;
     const auto start = std::chrono::steady_clock::now();
     const long count = per_setup * static_cast<long>(setups.size());
@@ -392,6 +395,10 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
         }
         const BattleResult r = result(s);
         rounds += s.round;
+        for (int u = 0; u < s.unit_count; ++u) {
+            auto& kind = kinds[s.units[static_cast<std::size_t>(u)].side == Side::Attacker ? 0 : 1][short_name(s.units[static_cast<std::size_t>(u)].type)];
+            kind.first += !s.units[static_cast<std::size_t>(u)].alive, ++kind.second;
+        }
         for (int u = 0; u < s.unit_count; ++u)
             if (const Unit& unit = s.units[static_cast<std::size_t>(u)]; !unit.alive) {
                 ++(unit.side == Side::Attacker ? attacker_dead : defender_dead);
@@ -416,6 +423,11 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     std::printf("  mean outcome score for the attacker %+.1f\n", attacker_score / n);
     std::printf("  defender reinforced %.1f%%, mean last round %.2f, creatures lost: attacker %.2f (worth %.1f), defender %.2f\n", percent(reinforced),
                 static_cast<double>(rounds) / n, static_cast<double>(attacker_dead) / n, static_cast<double>(attacker_value) / n, static_cast<double>(defender_dead) / n);
+    for (int side = 0; side < 2; ++side) {
+        std::printf("  %s dead, of those that fought:", side == 0 ? "attacker" : "defender");
+        for (const auto& [name, k] : kinds[side]) std::printf(" %s %.0f%%", name.c_str(), 100.0 * static_cast<double>(k.first) / static_cast<double>(k.second));
+        std::printf("\n");
+    }
     std::printf("  %.0f battles/s, %.1f actions per battle\n", n / seconds, static_cast<double>(actions_total) / n);
 }
 
@@ -485,6 +497,8 @@ int main(int argc, char** argv) {
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_defend = 0;
     double x_tree_risk = 0;
+    double x_tree_worst = 0;
+    bool x_tree_leaf = false, tree_all = false;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
     for (int i = 1; i < argc; ++i) {
@@ -542,6 +556,9 @@ int main(int argc, char** argv) {
         else if (arg == "--x-tree") x_tree = std::atoi(value().c_str());
         else if (arg == "--x-tree-defend") x_tree_defend = std::atoi(value().c_str());
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
+        else if (arg == "--x-tree-worst") x_tree_worst = std::atof(value().c_str());
+        else if (arg == "--x-tree-leaf") x_tree_leaf = true;
+        else if (arg == "--tree-all") tree_all = true;
         else if (arg == "--stakes") {
             const std::string v = value();
             stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
@@ -608,7 +625,8 @@ int main(int argc, char** argv) {
         if (p.experiment && x_samples > 0) c.playouts = x_samples;
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
-        if (p.experiment) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
+        if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
+        if (p.experiment) c.tree_worst = x_tree_worst, c.tree_leaf = x_tree_leaf;
         return c;
     };
     if (comparing) {

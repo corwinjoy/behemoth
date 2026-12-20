@@ -131,6 +131,8 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
     if (key == "battle_tree_defend") return c.battle.tree_defend = static_cast<int>(v), true;
     if (key == "battle_tree_risk") return c.battle.tree_risk = v, true;
+    if (key == "battle_tree_worst") return c.battle.tree_worst = v, true;
+    if (key == "battle_tree_leaf") return c.battle.tree_leaf = v > 0, true;
     if (key == "battle_tree") return c.battle.tree = static_cast<int>(v), true;
     if (key == "battle_reach_threat") return c.battle.weights.reach_threat = v, true;
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
