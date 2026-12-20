@@ -87,3 +87,11 @@ a better leaf should matter most and the player is several times faster.
 - The C++ network and the training script give the same numbers on recorded rows
   (`battle_lab --field-net F --field-check ROWS` beside `train/field_net.py --check`).
 - Default play is untouched: with no network and `explore` 0 the new code is not reached.
+
+## Laptop first look (20 December)
+
+6,000 battles from the setups of 150 games, 41,560 rows. Held-out log-loss of "kept": 0.634 guessing the share kept (33%), 0.452
+after the loop's 8 epochs, 0.385 after 24 - the features do say who survives; 8 epochs is too few for a set this small (the big
+machines' generations are some 25 times larger). The tree player with the 24-epoch network at its leaves against the same player
+with material there, 600 battles each way of the sampled suite: +0.3% wins (s.e. 0.9), +12.1 of outcome (s.e. 8.6). Level, and
+not worse, from a network fitted to very little.
