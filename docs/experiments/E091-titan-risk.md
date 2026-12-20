@@ -32,3 +32,13 @@ move and one attacks.
 - `titan_sure=p` (with `titan_doubt`): the Titan's attack is not doubted when the estimate has it
   winning at least 1 - p and the Titan dying at most p.
 - The two positions played on from each first move, to see which the games bear out.
+
+## Laptop play-outs from titan-7 (2,000 games each, before the deeper defender)
+
+Green's share of wins after each first move (± 1.1):
+
+| First move | Green wins |
+|---|---|
+| The two Centaurs go to 105, the Titan stays (the hint) | 63.9% |
+| The Titan's legion goes to 105 | 61.4% |
+| The Titan's legion attacks 7 | not finished (stopped; the big run has it) |
