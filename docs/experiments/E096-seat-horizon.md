@@ -43,3 +43,32 @@ The review had the turn -178 +- 83. The other moves of the turn the same in both
 
 15.0 +- 5.4 points less after the attack: again what the lookahead said. Both of the person's
 moves the lookahead rated far behind are worse for the AI's own play; the person won after both.
+
+## Big run
+
+Second machine, 20 December, build `7278c6d` (the code of `6b58e43`), 192 threads.
+`tools/trial.sh E096-seat "seat_horizon=1" 3000 ai+r+h`, three players, 3,000 a line-up. A share is
+± 0.86 (even is about 32.5); the margin is the lone new seat's share less the lone old seat's.
+
+| setting | lone new seat | lone old seat | margin | seconds |
+|---|---|---|---|---|
+| `seat_horizon=1` | 32.7 | 31.0 | +1.7 | 1,532 |
+
+**The margin is the seeds' seat skew, not the setting.** Wins by seat, first / second / third:
+
+| line-up | wins by seat |
+|---|---|
+| `+x`, plain, plain | 32.7 / 33.6 / 30.9 |
+| `+x`, `+x`, plain | 32.7 / 33.4 / 31.0 |
+
+The two line-ups share their seeds and differ only in the second seat's setting, and their figures
+differ by 0.0, 0.2 and 0.1: the setting changed the winner in a handful of the 3,000 games. The third
+seat is plain in both and at 31 in both; the first is `+x` in both and at 32.7 in both. So +1.7 is
+the first seat's share less the third's in this sample (1.1 standard errors of two seats' difference,
+± 1.5), and says nothing either way about `seat_horizon`. As in E083, the same games with no seat
+changed would show the setting's effect game for game; with so few games changed it would be too
+small for a trial of this size to measure.
+
+The trial ran at 3.9 games a second.
+
+Log: `results/E096-seat.log`.
