@@ -685,6 +685,16 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
         }
     }
     if (s.phase == Phase::Over) return finished(s, me) + tail;
+    if (depth <= 0 && config_.field) {
+        // What the network expects of finished(): the points and late arrivals, and every creature's worth by its chance of being kept.
+        FieldRow row;
+        float kept[kMaxUnits];
+        field_features(s, row);
+        double v = 100 * field_net(row, kept, *config_.field);
+        for (int i = 0; i < s.unit_count; ++i)
+            if (fighting(s.units[i])) v += (s.units[i].side == Side::Attacker ? 1 : -1) * kept[i] * worth(s, s.units[i], stakes_);
+        return (me == Side::Attacker ? v : -v) + tail;
+    }
     if (depth <= 0) return (config_.tree_leaf ? evaluate(s, me, {}) : material(s, me, stakes_)) + tail;
     std::vector<Plan> replies;
     portfolio(s, replies);
@@ -838,6 +848,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     double best_value = -std::numeric_limits<double>::infinity();
     if (config_.tree > 0) {
         plans.push_back(stand_plan(start));
+        if (config_.explore > 0 && uniform01(rng_) < config_.explore) return plans[rng_() % plans.size()].actions;
         bool wary = false;  // tree_worst: only with a Titan of mine in the fight
         for (int i = 0; i < start.unit_count; ++i) wary |= config_.tree_worst > 0 && start.units[i].side == me && start.units[i].type == Creature::Titan && fighting(start.units[i]);
         for (std::size_t i = 0; i < plans.size(); ++i) {

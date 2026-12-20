@@ -657,6 +657,7 @@ int main(int argc, char** argv) {
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
+    const FieldNet *field_x = nullptr, *field_base = nullptr;  // --field-net, --field-net-base
     MasterAiConfig trial;  // what the +x players use
     MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
     int rollouts = 16, horizon = 1, candidates = 12;
@@ -702,6 +703,8 @@ int main(int argc, char** argv) {
         else if (arg == "--eval-horizon") eval_horizon = std::atoi(next().c_str());  // the reference's horizon (default: --horizon)
         else if (arg == "--net") other_net = load_net_weights(next());
         else if (arg == "--net-base") base_net = load_net_weights(next());
+        else if (arg == "--field-net") field_x = load_field_net(next());  // +f seats: their battle search values its leaves by this network (E100)
+        else if (arg == "--field-net-base") field_base = load_field_net(next());  // and the other seats by this one
         else if (arg == "--net-check") {  // PREFIX: the --net network's answers on the first 8 recorded positions,
             const std::string prefix = next();  // to hold beside the "check:" lines train/standing_net.py --save prints
             const auto slurp = [&](const char* ext) {
@@ -840,6 +843,7 @@ int main(int argc, char** argv) {
                 config.policy_opening = seat.type.find("+0") == std::string::npos;  // +0: the opening before the study
                 config.hidden = seat.type.find("+h") != std::string::npos;          // +h: sees only what the rules show
                 config.me = k;
+                config.battle.field = seat.type.find("+f") != std::string::npos ? field_x : field_base;
                 if (seat.type.find("+o") != std::string::npos) {  // an opening drawn at random
                     std::mt19937_64 draw(config.seed ^ 0x5bd1e995u);
                     config.opening.split = o_splits[draw() % o_splits.size()];

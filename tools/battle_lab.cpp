@@ -18,6 +18,7 @@
 #include <random>
 #include <sstream>
 #include <map>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -63,6 +64,11 @@ const char* const kUsage =
     "                      players swap sides, same dice seed) and print how much\n"
     "                      better the --attacker player does than the --defender one\n"
     "  --threads T         with --compare (default: all cores)\n"
+    "  --field-net FILE    the +x player values the tree's leaves by this network (train/field_net.py); --field-net-base FILE: the other player too, by this one\n"
+    "  --record FILE       with --setups or --suite and --batch N: play N battles in all (on --threads), the two players as given, and append to FILE what the\n"
+    "                      field network learns from: the battle at the start of every maneuver and how it ended. --explore E: this share of maneuvers take a\n"
+    "                      candidate placement at random; --titan-stake X: the players value a Titan at its points + X, as in a game (default 50; 0: as the lab does)\n"
+    "  --field-check FILE  print what --field-net makes of the first rows of a recorded FILE (to set beside train/field_net.py's own)\n"
     "  --setups FILE       with --batch: battles of real games (game_sim --record-battles)\n"
     "  --take FROM,COUNT   which of them (default 0,1000)\n"
     "  --xw W=V,...        the +x player's evaluation weights (BattleWeights: healthy,\n"
@@ -477,6 +483,70 @@ void compare(const std::vector<BattleSetup>& setups, long per_setup, const Battl
                 100 * se(edge, edge2), score / n, se(score, score2));
 }
 
+
+// --record: battles played to the end, and of each the field at the start of every maneuver with how it turned out (ai/field_net.h).
+void record(const std::vector<BattleSetup>& setups, long count, const BattleAiConfig& x, const BattleAiConfig& y, unsigned long long seed, unsigned threads,
+            const std::string& path, double titan_stake) {
+    std::FILE* out = std::fopen(path.c_str(), "ab");
+    if (!out) die("cannot write " + path);
+    std::atomic<long> next{0}, rows{0};
+    std::mutex writing;
+    const auto start = std::chrono::steady_clock::now();
+    const auto work = [&] {
+        std::vector<FieldRow> seen;
+        std::vector<int> units;
+        for (long i; (i = next.fetch_add(1)) < count;) {
+            BattleAiConfig a = x, d = y;
+            a.seed = d.seed = seed * 1000003ull + static_cast<std::uint64_t>(i);
+            BattleAi ais[2] = {BattleAi(a), BattleAi(d)};
+            Rng dice(a.seed ^ 0x9e3779b97f4a7c15ull);
+            BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
+            if (titan_stake > 0) {
+                Stakes k;
+                for (; k.count < s.unit_count; ++k.count) k.of[k.count] = s.units[k.count].value() + (s.units[k.count].type == Creature::Titan ? titan_stake : 0);
+                ais[0].set_stakes(k), ais[1].set_stakes(k);
+            }
+            seen.clear(), units.clear();
+            int last = -1;
+            while (s.phase != Phase::Over) {
+                const Actor actor = to_act(s);
+                if (actor == Actor::Chance) {
+                    apply(s, chance_outcome(s, uniform01(dice)));
+                    continue;
+                }
+                if (const int now = s.round * 2 + static_cast<int>(s.active); s.phase == Phase::Maneuver && now != last) {
+                    last = now;
+                    field_features(s, seen.emplace_back());
+                    units.push_back(s.unit_count);
+                }
+                apply(s, ais[actor == Actor::Attacker ? 0 : 1].choose(s));
+            }
+            const BattleResult r = result(s);
+            const auto kept = [&](int u) {
+                const Unit& unit = s.units[static_cast<std::size_t>(u)];
+                return unit.alive && !(unit.side == Side::Attacker ? r.attacker_eliminated : r.defender_eliminated);
+            };
+            for (std::size_t n = 0; n < seen.size(); ++n) {
+                double extra = r.attacker_points - r.defender_points;
+                for (int u = 0; u < s.unit_count; ++u) {
+                    if (u < units[n]) seen[n].kept[u] = kept(u);
+                    else if (kept(u)) extra += (s.units[static_cast<std::size_t>(u)].side == Side::Attacker ? 1 : -1) * s.units[static_cast<std::size_t>(u)].value();
+                }
+                seen[n].extra = static_cast<float>(extra / 100);
+            }
+            const std::lock_guard<std::mutex> lock(writing);
+            std::fwrite(seen.data(), sizeof(FieldRow), seen.size(), out);
+            rows += static_cast<long>(seen.size());
+        }
+    };
+    std::vector<std::thread> pool;
+    for (unsigned t = 0; t < std::max(1u, threads); ++t) pool.emplace_back(work);
+    for (std::thread& t : pool) t.join();
+    std::fclose(out);
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    std::printf("%ld battles recorded, %ld rows, %.1f battles a second\n", count, rows.load(), static_cast<double>(count) / seconds);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -501,6 +571,9 @@ int main(int argc, char** argv) {
     bool x_tree_leaf = false, tree_all = false;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
+    std::string record_path, field_check;
+    const FieldNet *field_x = nullptr, *field_base = nullptr;
+    double explore = 0, titan_stake = 50;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto value = [&]() -> std::string {
@@ -559,6 +632,12 @@ int main(int argc, char** argv) {
         else if (arg == "--x-tree-worst") x_tree_worst = std::atof(value().c_str());
         else if (arg == "--x-tree-leaf") x_tree_leaf = true;
         else if (arg == "--tree-all") tree_all = true;
+        else if (arg == "--field-net") field_x = load_field_net(value());
+        else if (arg == "--field-net-base") field_base = load_field_net(value());
+        else if (arg == "--record") record_path = value();
+        else if (arg == "--explore") explore = std::atof(value().c_str());
+        else if (arg == "--titan-stake") titan_stake = std::atof(value().c_str());
+        else if (arg == "--field-check") field_check = value();
         else if (arg == "--stakes") {
             const std::string v = value();
             stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
@@ -575,6 +654,19 @@ int main(int argc, char** argv) {
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }
         else if (arg.rfind("--", 0) == 0) die("unknown option " + arg);
         else scenario = arg;
+    }
+    if (!field_check.empty()) {
+        if (!field_x) die("--field-check needs --field-net");
+        std::FILE* f = std::fopen(field_check.c_str(), "rb");
+        FieldRow row;
+        float kept[kMaxUnits];
+        for (int n = 0; f && n < 5 && std::fread(&row, sizeof row, 1, f) == 1; ++n) {
+            std::printf("%.4f", field_net(row, kept, *field_x));
+            for (int i = 0; i < kMaxUnits; ++i)
+                if (row.u[i][0] != 0) std::printf(" %.4f", kept[i]);
+            std::printf("\n");
+        }
+        return 0;
     }
     std::vector<BattleSetup> setups;
     if (!setups_path.empty()) {
@@ -627,8 +719,16 @@ int main(int argc, char** argv) {
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
         if (p.experiment) c.tree_worst = x_tree_worst, c.tree_leaf = x_tree_leaf;
+        c.field = p.experiment ? field_x : field_base;
         return c;
     };
+    if (!record_path.empty()) {
+        if (batch_count <= 0) die("--record needs --batch N");
+        BattleAiConfig a = config(attacker), d = config(defender);
+        a.explore = d.explore = explore;
+        record(setups, batch_count, a, d, seed, threads, record_path, titan_stake);
+        return 0;
+    }
     if (comparing) {
         if (batch_count <= 0) die("--compare needs --batch N");
         compare(setups, batch_count, config(attacker), config(defender), seed, threads);

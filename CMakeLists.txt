@@ -23,7 +23,7 @@ add_library(engine STATIC engine/battle.cpp engine/masterboard.cpp engine/game.c
 target_include_directories(engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Players: search and evaluation on top of the engine.
-add_library(ai STATIC ai/formations.cpp ai/battle_ai.cpp ai/estimator.cpp ai/battle_model.cpp ai/master_ai.cpp ai/standing_net.cpp ai/legion_info.cpp)
+add_library(ai STATIC ai/formations.cpp ai/battle_ai.cpp ai/estimator.cpp ai/battle_model.cpp ai/master_ai.cpp ai/standing_net.cpp ai/field_net.cpp ai/legion_info.cpp)
 find_package(Threads REQUIRED)
 target_link_libraries(ai PUBLIC engine Threads::Threads)  # the estimator plays its battles on several threads
 

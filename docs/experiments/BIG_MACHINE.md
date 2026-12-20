@@ -1359,6 +1359,20 @@ Each `titan_defence.sh` log ends with a line of means (Titan dead, creatures los
 trials' lines, in a "## Big run" section of that file, no verdict, and push. If `--x-tree-leaf` is more than three times slower
 than the base (note the wall time of each), say so and run its trial at 1,500 games.
 
+### E100 — the field network's self-play loop (one machine, eight hours; pull and **rebuild**)
+
+A network that says how likely each creature in a battle is to be kept, used to value the leaves of the battle search
+(`docs/experiments/E100-field-net.md`). The loop records battles, fits, and gates in whole games; it commits and pushes its
+own log and networks every generation, so there is nothing to write up while it runs.
+
+    tmux new -s e100 'tools/field_loop.py --name A --hours 8'
+
+It needs `train/.venv` (PyTorch, as E027's loop did; the fit is small and runs on the CPU). If it stops with `FAILED:` in
+`docs/experiments/results/E100-loop-A.log`, the line says which command; fix and start it again - it goes on from the last
+finished generation. When it ends, add a "## Big run" section to `E100-field-net.md` with the log's generation lines as a
+table (battles a second, held-out log-loss, margin against the best, promoted or not, margin against no network), and push.
+No verdict. A second free machine may run `--name B` beside it.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
