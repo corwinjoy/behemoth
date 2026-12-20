@@ -1269,6 +1269,29 @@ N deep, the attacker's stays at 4.
 
 Append a "## Big run" section to that file, no verdict, and push.
 
+### E091 — the Titan's risk (whichever machine is free; pull and **rebuild**)
+
+Background: `docs/experiments/E091-titan-risk.md`.
+
+    tools/trial.sh E091-own2 "titan_own=2" 3000 ai+r+h
+    tools/trial.sh E091-own4 "titan_own=4" 3000 ai+r+h
+    tools/trial.sh E091-own8 "titan_own=8" 3000 ai+r+h
+    tools/trial.sh E091-own16 "titan_own=16" 3000 ai+r+h
+    tools/trial.sh E091-doubt2 "titan_doubt=2" 3000 ai+r+h
+    tools/trial.sh E091-doubt2-sure "titan_doubt=2,titan_sure=0.05" 3000 ai+r+h
+
+and the two positions, each first move 20,000 games on (report the mover's share of wins: Green in
+the first, Red in the second; all into `results/E091-positions.log`):
+
+    G=build/release/game_sim; P=tests/positions/play-1219
+    $G --players ai+r,ai+r,ai+r --from $P/titan-7.behemoth --first "Green 10 (Centaur Gargoyle Gargoyle Lion Titan): Move to 7, attacking from below" --games 20000
+    $G --players ai+r,ai+r,ai+r --from $P/titan-7.behemoth --first "Green 10 (Centaur Centaur): Move to 105" --games 20000
+    $G --players ai+r,ai+r,ai+r --from $P/titan-7.behemoth --first "Green 10 (Centaur Gargoyle Gargoyle Lion Titan): Move to 105" --games 20000
+    $G --players ai+r,ai+r,ai+r --from $P/spoil-140.behemoth --first "Red 40 (Cyclops Gargoyle Gargoyle): Move to 140, attacking from the right" --games 20000
+    $G --players ai+r,ai+r,ai+r --from $P/spoil-140.behemoth --first "Red: Done moving" --games 20000
+
+Append a "## Big run" section to that file, no verdict, and push.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

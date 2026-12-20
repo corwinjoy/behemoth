@@ -143,6 +143,7 @@ struct MasterAiConfig {
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
                                // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
+    double titan_own = 1;      // on trial (E091): the actor's own Titan is staked at this many times titan_stake (the enemy's stays): losing it loses the game, a mutual kill is not an even trade
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one
@@ -151,6 +152,8 @@ struct MasterAiConfig {
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
     int titan_split = 1;  // on from 17 December at the person's request, untrialled (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
+    double titan_sure = 0;     // on trial (E091), with titan_doubt: > 0: the Titan's attack is not doubted when the estimate has it winning at
+                               // least 1 - this and the Titan dying at most this often (a person's play: two Centaurs for 24 points and an Angel)
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured
