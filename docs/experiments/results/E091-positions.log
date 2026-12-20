@@ -1,0 +1,56 @@
+# 2026-12-20T01:52:49+00:00  built at ef52d90  192 threads
+== build/release/game_sim --players ai+r,ai+r,ai+r --from tests/positions/play-1219/titan-7.behemoth --first "Green 10 (Centaur Gargoyle Gargoyle Lion Titan): Move to 7, attacking from below" --games 20000
+20000 games, 1766 s, mean length 56 player-turns, 1069883 battle line-ups estimated
+  ai+r     wins  65.3%   put out  34.7% (at player-turn 56 on average), first out  13.1%
+  ai+r     wins  18.7%   put out  81.3% (at player-turn 46 on average), first out  40.0%
+  ai+r     wins  13.3%   put out  86.7% (at player-turn 45 on average), first out  47.0%
+  ai+r     put out in its Titan's own attack   6.6%, within a round after one   4.5% (of games)
+  ai+r     put out in its Titan's own attack   9.1%, within a round after one   9.1% (of games)
+  ai+r     put out in its Titan's own attack   8.7%, within a round after one  10.5% (of games)
+  whole-turn decisions 908561; changes per decision: one legion's move 0.58, a legion held 0.46, two legions' moves 0.00
+  draws 2.7%, unfinished after 600 turns 0.0%
+  1767 s
+== build/release/game_sim --players ai+r,ai+r,ai+r --from tests/positions/play-1219/titan-7.behemoth --first "Green 10 (Centaur Centaur): Move to 105" --games 20000
+20000 games, 1803 s, mean length 57 player-turns, 1128320 battle line-ups estimated
+  ai+r     wins  64.7%   put out  35.3% (at player-turn 55 on average), first out  14.1%
+  ai+r     wins  18.0%   put out  82.0% (at player-turn 47 on average), first out  42.6%
+  ai+r     wins  14.9%   put out  85.1% (at player-turn 46 on average), first out  43.3%
+  ai+r     put out in its Titan's own attack   6.4%, within a round after one   4.4% (of games)
+  ai+r     put out in its Titan's own attack   8.8%, within a round after one   8.9% (of games)
+  ai+r     put out in its Titan's own attack   8.5%, within a round after one  10.8% (of games)
+  whole-turn decisions 924790; changes per decision: one legion's move 0.58, a legion held 0.48, two legions' moves 0.00
+  draws 2.4%, unfinished after 600 turns 0.0%
+  1805 s
+== build/release/game_sim --players ai+r,ai+r,ai+r --from tests/positions/play-1219/titan-7.behemoth --first "Green 10 (Centaur Gargoyle Gargoyle Lion Titan): Move to 105" --games 20000
+20000 games, 1900 s, mean length 60 player-turns, 1189864 battle line-ups estimated
+  ai+r     wins  61.3%   put out  38.7% (at player-turn 55 on average), first out  17.8%
+  ai+r     wins  22.0%   put out  78.0% (at player-turn 50 on average), first out  38.2%
+  ai+r     wins  14.2%   put out  85.8% (at player-turn 49 on average), first out  44.0%
+  ai+r     put out in its Titan's own attack   6.3%, within a round after one   5.5% (of games)
+  ai+r     put out in its Titan's own attack  10.0%, within a round after one  10.5% (of games)
+  ai+r     put out in its Titan's own attack   7.5%, within a round after one  10.6% (of games)
+  whole-turn decisions 976316; changes per decision: one legion's move 0.58, a legion held 0.46, two legions' moves 0.00
+  draws 2.6%, unfinished after 600 turns 0.0%
+  1901 s
+== build/release/game_sim --players ai+r,ai+r,ai+r --from tests/positions/play-1219/spoil-140.behemoth --first "Red 40 (Cyclops Gargoyle Gargoyle): Move to 140, attacking from the right" --games 20000
+20000 games, 1640 s, mean length 56 player-turns, 977516 battle line-ups estimated
+  ai+r     wins  13.5%   put out  86.5% (at player-turn 35 on average), first out  65.0%
+  ai+r     wins  48.1%   put out  51.9% (at player-turn 47 on average), first out  21.2%
+  ai+r     wins  35.2%   put out  64.8% (at player-turn 54 on average), first out  13.8%
+  ai+r     put out in its Titan's own attack   4.4%, within a round after one   4.3% (of games)
+  ai+r     put out in its Titan's own attack  11.9%, within a round after one  16.4% (of games)
+  ai+r     put out in its Titan's own attack  10.0%, within a round after one   5.9% (of games)
+  whole-turn decisions 828572; changes per decision: one legion's move 0.59, a legion held 0.48, two legions' moves 0.00
+  draws 3.3%, unfinished after 600 turns 0.0%
+  1641 s
+== build/release/game_sim --players ai+r,ai+r,ai+r --from tests/positions/play-1219/spoil-140.behemoth --first "Red: Done moving" --games 20000
+20000 games, 1521 s, mean length 56 player-turns, 930123 battle line-ups estimated
+  ai+r     wins  11.7%   put out  88.3% (at player-turn 30 on average), first out  73.8%
+  ai+r     wins  48.5%   put out  51.5% (at player-turn 52 on average), first out  14.4%
+  ai+r     wins  36.4%   put out  63.6% (at player-turn 53 on average), first out  11.8%
+  ai+r     put out in its Titan's own attack   3.1%, within a round after one   2.9% (of games)
+  ai+r     put out in its Titan's own attack  12.4%, within a round after one  10.1% (of games)
+  ai+r     put out in its Titan's own attack  10.2%, within a round after one   5.4% (of games)
+  whole-turn decisions 795377; changes per decision: one legion's move 0.60, a legion held 0.50, two legions' moves 0.00
+  draws 3.3%, unfinished after 600 turns 0.0%
+  1522 s
