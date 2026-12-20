@@ -1,0 +1,31 @@
+# 2026-12-20T00:36:35+00:00  built at 1651f04  192 threads
+== build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend 6
+1800 battles each way over 300 scenarios, 47 s
+  attacker wins: first player 51.9%, second player 49.3%
+  first player's edge: +1.3% wins (s.e. 0.5), +11.1 outcome score (s.e. 5.1)
+  47 s
+== build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend 6
+360 battles each way over 15 scenarios, 17 s
+  attacker wins: first player 58.6%, second player 64.3%
+  first player's edge: -2.8% wins (s.e. 1.3), -25.5 outcome score (s.e. 9.7)
+  17 s
+== build/release/battle_lab --batch 24 --compare --suite tests/scenarios/challenges.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend 6
+288 battles each way over 12 scenarios, 32 s
+  attacker wins: first player 60.4%, second player 53.1%
+  first player's edge: +3.6% wins (s.e. 1.8), -9.5 outcome score (s.e. 9.3)
+  32 s
+== build/release/battle_lab --batch 6 --compare --suite tests/scenarios/sampled.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend 8
+1800 battles each way over 300 scenarios, 125 s
+  attacker wins: first player 51.9%, second player 49.6%
+  first player's edge: +1.1% wins (s.e. 0.5), +14.7 outcome score (s.e. 4.9)
+  124 s
+== build/release/battle_lab --batch 24 --compare --suite tests/scenarios/battles.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend 8
+360 battles each way over 15 scenarios, 35 s
+  attacker wins: first player 58.6%, second player 60.3%
+  first player's edge: -0.8% wins (s.e. 1.3), -11.7 outcome score (s.e. 8.8)
+  35 s
+== build/release/battle_lab --batch 24 --compare --suite tests/scenarios/challenges.txt --attacker deep+x --defender deep --x-tree 4 --x-tree-risk 0.5 --x-tree-defend 8
+288 battles each way over 12 scenarios, 97 s
+  attacker wins: first player 60.4%, second player 56.4%
+  first player's edge: +2.0% wins (s.e. 1.7), -14.5 outcome score (s.e. 8.4)
+  98 s
