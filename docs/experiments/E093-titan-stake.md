@@ -16,3 +16,27 @@ The battle estimate at that move says the same (attacker wins 0.75, mutual 0.12)
 lookahead's rollouts with the battle AI fighting, under the game's stakes, put the attack at
 -376 +- 135 thousandths of standing. E091's `titan_own` (the player's own Titan only) was behind at
 every strength.
+
+## Big run
+
+First machine (192 threads), build 03a6c16 (the default has the defender's tree 6 deep), 20 December
+05:55 to 06:51 UTC. Nothing failed. Logs: `results/E093-stake100.log`, `-stake200.log`,
+`-stake400.log`, `-stake1000.log`.
+
+`tools/trial.sh E093-stakeV "titan_stake=V" 3000 ai+r+h` (plain seats the default, `titan_stake`
+50; even 32.5; one share +- 0.86 at 3,000, the margin +- 1.2):
+
+| `titan_stake` | lone `+x` seat | lone plain seat | margin | seconds a part of 750 |
+|---|---|---|---|---|
+| 100 | 30.4 | 31.8 | -1.4 | 189 to 230 |
+| 200 | 29.6 | not played (`trial.sh` skipped it after the first line-up) | | 186 to 200 |
+| 400 | 29.5 +- 0.99 after 2,250, stopped early: behind | not played | | 181 to 211 |
+| 1000 | 27.6 +- 1.21 after 1,500, stopped early: behind | not played | | 182 to 192 |
+
+What the numbers show, without a verdict:
+
+- Every value is below even as the lone `+x` seat, and lower the higher the stake: 2.4 standard
+  errors under at 100, 3.4 at 200, 3.0 at 400 (2,250 games), 4.0 at 1,000 (1,500 games).
+- 100 is the only one that played both line-ups: its lone plain seat is 31.8, also under even, and
+  the margin is -1.4 (1.2 standard errors), level by the rule.
+- No value made the games noticeably slower or faster.
