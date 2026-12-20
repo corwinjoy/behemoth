@@ -35,3 +35,26 @@ the chance the creature is dead. With one blow on a creature it is the old charg
   Guardian Ranger Troll Troll, +45 against -19 +- 22; defending 1 with three Rangers against
   Ranger Ranger Troll Troll, +32 against -24 +- 25; defending 12 against Red's Titan legion, -4
   against -65 +- 33.
+
+## Big run
+
+First machine (192 threads), build 5b48489, 20 December 07:41 to 09:00 UTC. All three trials played
+both line-ups in full; nothing failed. Logs: `results/E095-joint.log`, `-joint-risk1.log`,
+`-joint-stake100.log`.
+
+`tools/trial.sh`, 3,000 games a line-up, plain seats the default; even 32.5; one share +- 0.86, the
+margin +- 1.2:
+
+| `+x` setting | lone `+x` seat | lone plain seat | margin | seconds a part of 750 |
+|---|---|---|---|---|
+| `battle_tree_joint=1` | 32.2 | 31.9 | +0.3 | 188 to 220 |
+| `battle_tree_joint=1,battle_tree_risk=1` | 32.3 | 33.2 | -0.9 | 182 to 203 |
+| `battle_tree_joint=1,titan_stake=100` | 31.4 | 34.1 | -2.7 | 183 to 201 |
+
+What the numbers show, without a verdict:
+
+- `battle_tree_joint=1` alone is level (0.2 standard errors on the margin), and with
+  `battle_tree_risk=1` level (0.7 on the behind side).
+- With `titan_stake=100` it is behind by 2.2 standard errors on the margin; E093 had
+  `titan_stake=100` alone at -1.4 +- 1.2.
+- None of the three changed the time a part takes.
