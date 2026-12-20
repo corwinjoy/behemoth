@@ -1,0 +1,6 @@
+12-20 22:17  # B: 8.0 hours from now, build 8bcd665, generation 0, best no network
+12-20 22:23  setups of 14766 battles from 1,500 games
+12-20 23:02  generation 0: 150000 battles recorded, 1053043 rows, 64.6 battles a second, leaves by material
+12-20 23:02    fit: 1000391 rows, 52652 held out: held-out log-loss 0.3566 (guessing the share kept, 0.327: 0.6317), extra rms 57.3 points (its spread 81.5)
+12-20 23:24    the candidate against the best: lone trial seat 33.0 (the two others 32.6 / 30.8); lone other seat 31.6 (the two trial 31.6 / 33.2); margin +1.4, 3000 games a line-up
+12-20 23:24  generation 0: promoted
