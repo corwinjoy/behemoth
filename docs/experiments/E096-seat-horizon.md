@@ -29,3 +29,17 @@ with Red than with Green still in, and lower again with Red to move.
 Blue wins 18.7 +- 5.1 points less after the attack: the review's -175 +- 42 thousandths is what
 the games give. For the AI's own play the kill was the worse move; with Green in, Red is the one
 put out first more often than not. (The first run of 16 each: 6 and 14 of 16.)
+
+## The Titan legion's attack at move 801, played on (160 games each, 20 December)
+
+`tests/positions/play-1219/titan-801.behemoth`: two players left; the person attacked Red's
+Cyclops Cyclops Gargoyle Gargoyle Gorgon in the Brush with Behemoth Cyclops Gorgon Lion Lion Titan.
+The review had the turn -178 +- 83. The other moves of the turn the same in both:
+
+| Blue's turn | Blue wins | Red wins | Blue put out, on average |
+|---|---|---|---|
+| with the Titan legion's attack | 51.9% | 45.0% | player-turn 50 |
+| without it | 66.9% | 26.9% | player-turn 62 |
+
+15.0 +- 5.4 points less after the attack: again what the lookahead said. Both of the person's
+moves the lookahead rated far behind are worse for the AI's own play; the person won after both.
