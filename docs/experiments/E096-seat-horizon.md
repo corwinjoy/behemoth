@@ -18,3 +18,14 @@ Troll Troll and put Green out; the review rated that turn -175 +- 42 against one
 
 So the turn Red gets is not what marks the attack down: the judge itself puts Blue lower alone
 with Red than with Green still in, and lower again with Red to move.
+
+## Laptop play-outs from kill-637 (160 games each, `ai+r` in every seat, 20 December)
+
+| Blue's turn | Red wins | Blue wins | Green wins | first out |
+|---|---|---|---|---|
+| with the attack on Green's Titan | 36.9% | 59.4% | 0% | Green 100% |
+| the same turn without it | 15.6% | 78.1% | 3.1% | Red 56%, Green 41% |
+
+Blue wins 18.7 +- 5.1 points less after the attack: the review's -175 +- 42 thousandths is what
+the games give. For the AI's own play the kill was the worse move; with Green in, Red is the one
+put out first more often than not. (The first run of 16 each: 6 and 14 of 16.)
