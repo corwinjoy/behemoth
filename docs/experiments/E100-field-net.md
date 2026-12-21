@@ -146,3 +146,53 @@ What the numbers show, without a verdict:
 - Held-out log-loss fell from 0.3566 to 0.3507 as the rows grew from one to three million, and
   was 0.3517 at generation 3.
 - Recording runs at about 57 battles a second with a network at the leaves, 65 with material.
+
+### Loop A (second machine)
+
+`tools/field_loop.py --name A --hours 8`, 192 threads, built at 5937cf1, 20 December 22:17 to
+21 December 06:32 UTC. It stopped by itself after 8.2 hours and 6 generations; nothing failed.
+(A loop named B was started here first, as the queue has it, and stopped after two minutes when
+the user said A; its two files were removed and never pushed.) Log: `results/E100-loop-A.log`;
+networks in `results/E100-nets/`. The setups are 14,625 battles from 1,500 games. Each generation
+records 150,000 battles; margins are of 3,000 games a line-up, +- 1.2 as in loop B's table
+(`field_loop.py`'s own header says "about 1.7").
+
+| generation | leaves while recording | battles a second | rows fitted | held-out log-loss | margin against the best | promoted | margin against no network |
+|---|---|---|---|---|---|---|---|
+| 0 | material | 65.0 | 1,004,837 | 0.3572 | +1.2 | yes | not measured |
+| 1 | `A-g0.net` | 57.3 | 1,980,286 | 0.3535 | +2.7 | yes | +0.6 |
+| 2 | `A-g1.net` | 56.6 | 2,955,841 | 0.3523 | -0.2 | no | |
+| 3 | `B-g1.net` | 57.0 | 2,924,947 | 0.3529 | -0.2 | no | |
+| 4 | `B-g1.net` | 57.3 | 2,923,989 | 0.3516 | -0.2 | no | |
+| 5 | `B-g1.net` | 57.3 | 2,923,655 | 0.3527 | +0.6 | yes | +0.8 |
+
+Generation 0's "best" is the player with no network, so its +1.2 is also a margin against no
+network. Guessing the share kept gives a log-loss of 0.631 to 0.635 on the same held-out rows.
+
+Loop B's networks tried here before a generation:
+
+| network | margin against the best here | taken |
+|---|---|---|
+| `B-g1.net` (before generation 3, against `A-g1.net`) | +2.7 | yes |
+| `B-g3.net` (before generation 5, against `B-g1.net`) | -1.0 | no |
+
+Neither loop pulled the other's generation 0 network in time to try it before generation 1 here.
+
+What the numbers show, without a verdict:
+
+- The best at the end, `A-g5.net`, is +0.8 against the player with no network (0.7 standard
+  errors): lone trial seat 33.6, lone other seat 32.8. The earlier measures here were +1.2
+  (`A-g0.net`) and +0.6 (`A-g1.net`).
+- Two gate margins are beyond two standard errors, both +2.7 (2.2 standard errors): `A-g1.net`
+  over `A-g0.net`, and `B-g1.net` over `A-g1.net`. The three generations after that were each
+  -0.2, and generation 5 was promoted on +0.6.
+- `B-g3.net`, which measured +3.2 against no network on the first machine, was -1.0 here against
+  `B-g1.net`, which measured +1.0 there.
+- Across both loops there are six margins against no network, of five networks: +1.2, +0.6,
+  +0.8 here and +1.4, +1.0, +3.2 on the first machine. All are above 0; one is beyond two
+  standard errors.
+- Held-out log-loss fell from 0.3572 to 0.3535 with the second million rows and has been
+  between 0.3516 and 0.3529 since, with about 2.9 million rows fitted each time.
+- Recording runs at about 57 battles a second with a network at the leaves, 65 with material; a
+  generation takes about 67 minutes, or 90 with a network from the other loop to try and a
+  promotion to measure.
