@@ -740,8 +740,17 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
         if (to_act(s) == Actor::Chance) {
             const double p_hit = (7 - s.strike_number) / 6.0;
             const double e = std::max(0.0, s.dice * p_hit) + owed[static_cast<std::size_t>(s.target)];
-            const int hits = std::clamp(static_cast<int>(e + 1e-9), 0, static_cast<int>(s.dice));
-            owed[static_cast<std::size_t>(s.target)] = e - hits;
+            int hits = std::clamp(static_cast<int>(e + 1e-9), 0, static_cast<int>(s.dice));
+            if (world_ != 0) {
+                // A line of real dice: this strike's roll is fixed by who strikes whom and when, so it is the same in every branch.
+                // ponytail: within a line both sides plan knowing the rolls to come (as in any search over dealt-out chance); averaging over lines is the remedy on offer.
+                std::uint64_t h = world_ + 0x9e3779b97f4a7c15ULL * (1 + s.round * 4096ULL + static_cast<std::uint64_t>(s.phase) * 1024 + static_cast<std::uint64_t>(s.striker + 1) * 32 + static_cast<std::uint64_t>(s.target + 1));
+                h = (h ^ (h >> 30)) * 0xbf58476d1ce4e5b9ULL, h = (h ^ (h >> 27)) * 0x94d049bb133111ebULL, h ^= h >> 31;
+                hits = 0;
+                for (int d = 0; d < s.dice; ++d, h /= 6) hits += static_cast<int>(h % 6) + 1 >= s.strike_number;  // ponytail: 64 bits give 24 fair dice; a Titan of more repeats a pattern
+            } else {
+                owed[static_cast<std::size_t>(s.target)] = e - hits;
+            }
             if (config_.tree_risk > 0) {
                 // What the mean line hides: the roll that kills where the mean only wounds, or fails where the mean kills.
                 // ponytail: blow by blow, so several blows on one creature are charged as if they could not coincide
@@ -767,6 +776,11 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
         for (int i = 0; i < s.unit_count; ++i)
             if (fighting(s.units[i])) v += (s.units[i].side == Side::Attacker ? 1 : -1) * kept[i] * worth(s, s.units[i], stakes_);
         return (me == Side::Attacker ? v : -v) + tail;
+    }
+    if (depth <= 0 && config_.tree_playouts > 0) {
+        double total = 0;
+        for (int k = 0; k < config_.tree_playouts; ++k) total += playout(s, me, leaf_seed_ + static_cast<std::uint64_t>(k), false);
+        return total / config_.tree_playouts + tail;
     }
     if (depth <= 0) return (config_.tree_leaf ? evaluate(s, me, {}) : material(s, me, stakes_)) + tail;
     std::vector<Plan> replies;
@@ -931,7 +945,15 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
         }
         for (std::size_t i = 0; i < plans.size(); ++i) {
             const int deep = (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1;
-            const double v = tree_value(plans[i].end, {}, me, deep, best_value, std::numeric_limits<double>::infinity());
+            double v = 0;
+            leaf_seed_ = base;
+            if (config_.tree_dice > 0) {  // ponytail: a mean over lines cannot be pruned at the root, so each line is searched in full
+                for (int k = 1; k <= config_.tree_dice; ++k)
+                    world_ = base + static_cast<std::uint64_t>(k), v += tree_value(plans[i].end, {}, me, deep, -std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()) / config_.tree_dice;
+                world_ = 0;
+            } else {
+                v = tree_value(plans[i].end, {}, me, deep, best_value, std::numeric_limits<double>::infinity());
+            }
             if (v > best_value) best_value = v, best = i;
         }
         holding_ = false;

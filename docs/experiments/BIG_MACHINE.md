@@ -1425,6 +1425,48 @@ and push the log after each numbered group, and stop a group that has not finish
 
 ("4 6 0" is the game's player against itself: the noise.) No write-up or verdict: the laptop reads the logs.
 
+### E105 — real dice in the battle search (both machines; **stop what is left of E104**, pull and **rebuild**)
+
+E104's remaining runs (depth 6/8 with width) are withdrawn: stop them, push the logs as they are.
+
+E104 found that a deeper or wider tree does not win more battles. This block changes how the tree
+scores instead. Two settings for the +x player, passed through `EXTRA` to `tools/tree_scale.sh`
+(same arguments as E104; width stays 0):
+
+- `--x-tree-dice K`: the tree is searched down K lines of real dice and a placement is worth its
+  mean over them (today: one line, every roll its average).
+- `--x-tree-playouts N`: a leaf of the tree is N playouts to the battle's end with real dice
+  (today: the material on the field at the leaf).
+
+    T="plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre"
+    M="marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger"
+    run() {  # run NAME "DEPTH DEFEND" "EXTRA" [RISK]: the two battles at 200 each way, then the three sets
+      for B in "$T" "$M"; do EXTRA="$3" RISK=$4 tools/tree_scale.sh $1 200 $2 0 "$B"; done
+      EXTRA="$3" RISK=$4 tools/tree_scale.sh $1 20 $2 0 --suite tests/scenarios/titan-defence.txt
+      EXTRA="$3" RISK=$4 tools/tree_scale.sh $1 20 $2 0 --suite tests/scenarios/challenges.txt
+      EXTRA="$3" RISK=$4 tools/tree_scale.sh $1 8  $2 0 --setups tests/scenarios/person-battles.tsv
+    }
+
+**First machine** (dice lines; log `E105-dice`):
+
+    run E105-dice "4 6" "--x-tree-dice 2"
+    run E105-dice "4 6" "--x-tree-dice 4"
+    run E105-dice "4 6" "--x-tree-dice 8"
+    run E105-dice "4 6" "--x-tree-dice 4" 0         # the +x player's kill-risk charge off: the dice lines show the risk themselves
+    run E105-dice "4 6" "--x-tree-dice 4 --x-tree-playouts 2"
+
+**Second machine** (leaf playouts; log `E105-playouts`):
+
+    run E105-playouts "2 2" "--x-tree-playouts 2"
+    run E105-playouts "2 2" "--x-tree-playouts 8"
+    run E105-playouts "4 4" "--x-tree-playouts 2"
+    run E105-playouts "4 6" "--x-tree-playouts 2"
+    run E105-playouts "4 6" "--x-tree-playouts 8"
+
+Commit and push the log after each `run`. Stop a `run` that has not finished in three hours and note
+it in the log. No write-up or verdict: the laptop reads the logs and queues the game trial of
+whatever is ahead.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -57,6 +57,8 @@ const char* const kUsage =
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
     "                      --x-tree-risk R: unlikely kills charged at R times the worth;\n"
+    "  --x-tree-dice K     the +x player's tree is searched down K lines of real dice and averaged (E105)\n"
+    "  --x-tree-playouts N a leaf of the +x player's tree is N playouts to the end with real dice (E105)\n"
     "  --x-tree-wide W     the +x player's tree has more placements at every node (E104): 1 more styles and gang-ups, 2 and formations, 3 and random ones;\n"
     "                      --base-tree N,M: the plain deep player searches N deep (M as defender) whatever the +x player does\n"
     "  --tree-all          the plain deep player searches the tree too (--x-tree, --x-tree-defend, --x-tree-risk), so that +x differs from it only by --x-tree-leaf (leaves by the one-ply evaluation)\n"
@@ -567,7 +569,7 @@ int main(int argc, char** argv) {
     bool formations = false;
     bool positions_trial = false;
     int x_samples = 0, x_candidates = 0;
-    int x_tree = 0, x_tree_defend = 0, x_tree_wide = 0, base_tree = 0, base_tree_defend = 0;
+    int x_tree = 0, x_tree_defend = 0, x_tree_wide = 0, x_tree_dice = 0, x_tree_playouts = 0, base_tree = 0, base_tree_defend = 0;
     double x_tree_risk = 0;
     bool x_tree_leaf = false, tree_all = false;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
@@ -629,6 +631,8 @@ int main(int argc, char** argv) {
         else if (arg == "--x-focus") x_focus = std::atof(value().c_str());
         else if (arg == "--x-tree") x_tree = std::atoi(value().c_str());
         else if (arg == "--x-tree-defend") x_tree_defend = std::atoi(value().c_str());
+        else if (arg == "--x-tree-dice") x_tree_dice = std::atoi(value().c_str());
+        else if (arg == "--x-tree-playouts") x_tree_playouts = std::atoi(value().c_str());
         else if (arg == "--x-tree-wide") x_tree_wide = std::atoi(value().c_str());
         else if (arg == "--base-tree") {  // N,M: the plain deep player searches the tree N deep (M as defender), whatever --x-tree says
             const std::string v = value();
@@ -723,8 +727,8 @@ int main(int argc, char** argv) {
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
-        if (p.experiment) c.tree_wide = x_tree_wide;
-        if (!p.experiment && base_tree > 0) c.tree = base_tree, c.tree_defend = base_tree_defend, c.tree_risk = x_tree_risk;
+        if (p.experiment) c.tree_wide = x_tree_wide, c.tree_dice = x_tree_dice, c.tree_playouts = x_tree_playouts;
+        if (!p.experiment && base_tree > 0) c.tree = base_tree, c.tree_defend = base_tree_defend, c.tree_risk = 0.5;  // the game's own charge, whatever the +x player is given
         if (p.experiment) c.tree_leaf = x_tree_leaf;
         c.field = p.experiment ? field_x : field_base;
         return c;

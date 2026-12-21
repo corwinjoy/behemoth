@@ -7,13 +7,16 @@
 #   tools/tree_scale.sh E104 20 6 8 2 --suite tests/scenarios/titan-defence.txt
 #   tools/tree_scale.sh E104 40 4 6 3 "plains left A: angel lion | D: titan troll"
 #
+# EXTRA in the environment is passed to battle_lab as more options for the +x player (E105:
+# --x-tree-dice K, --x-tree-playouts N); RISK is its kill-risk charge (0.5).
+#
 # Appends to docs/experiments/results/NAME.log one block: the settings, then battle_lab's
 # comparison ("first player" is the +x player; its wins as attacker and as defender, its edge).
 name=$1; n=$2; d=$3; dd=$4; w=$5; shift 5
 out=docs/experiments/results/$name.log
 {
-  echo "== depth $d/$dd wide $w, $n battles each way: $*"
+  echo "== depth $d/$dd wide $w${EXTRA:+, $EXTRA}${RISK:+, risk $RISK}, $n battles each way: $*"
   /usr/bin/time -f "   %e s" build/release/battle_lab --batch "$n" --compare --attacker deep+x --defender deep \
-    --base-tree 4,6 --x-tree "$d" --x-tree-defend "$dd" --x-tree-risk 0.5 --x-tree-wide "$w" "$@" 2>&1 | tail -5
+    --base-tree 4,6 --x-tree "$d" --x-tree-defend "$dd" --x-tree-risk "${RISK:-0.5}" --x-tree-wide "$w" $EXTRA "$@" 2>&1 | tail -5
 } >> "$out"
 tail -6 "$out"
