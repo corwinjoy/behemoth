@@ -4,3 +4,10 @@
 12-20 23:02    fit: 1000391 rows, 52652 held out: held-out log-loss 0.3566 (guessing the share kept, 0.327: 0.6317), extra rms 57.3 points (its spread 81.5)
 12-20 23:24    the candidate against the best: lone trial seat 33.0 (the two others 32.6 / 30.8); lone other seat 31.6 (the two trial 31.6 / 33.2); margin +1.4, 3000 games a line-up
 12-20 23:24  generation 0: promoted
+12-20 23:47    A-g0.net against the best here: lone trial seat 32.9 (the two others 31.7 / 32.6); lone other seat 32.3 (the two trial 33.7 / 31.0); margin +0.6, 3000 games a line-up
+12-20 23:47  generation 1: A-g0.net taken as the best
+12-21 00:31  generation 1: 150000 battles recorded, 1023912 rows, 56.9 battles a second, leaves by A-g0.net
+12-21 00:31    fit: 1973108 rows, 103847 held out: held-out log-loss 0.3546 (guessing the share kept, 0.331: 0.6354), extra rms 56.7 points (its spread 80.8)
+12-21 00:54    the candidate against the best: lone trial seat 32.5 (the two others 32.0 / 33.0); lone other seat 32.3 (the two trial 32.3 / 32.6); margin +0.2, 3000 games a line-up
+12-21 00:54  generation 1: promoted
+12-21 01:17    the new best against the player with no network: lone trial seat 33.2 (the two others 30.2 / 33.1); lone other seat 32.2 (the two trial 32.4 / 32.4); margin +1.0, 3000 games a line-up
