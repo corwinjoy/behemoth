@@ -1467,6 +1467,37 @@ Commit and push the log after each `run`. Stop a `run` that has not finished in 
 it in the log. No write-up or verdict: the laptop reads the logs and queues the game trial of
 whatever is ahead.
 
+### E106 — leaf playouts only where a creature is prized (both machines; pull and **rebuild**; ahead of what is left of E105)
+
+E105 so far: leaf playouts lose fewer creatures in battles around a Titan (+35 to +55 outcome score)
+and defend Marsh 140 worse (-3 to -6% wins); two dice lines are level or behind. The user's idea:
+play the leaves out only in a battle where some creature is worth far more than its points (a
+Titan, or one the masterboard's stakes prize), and keep the mean line elsewhere.
+`--x-tree-playouts-over R` / `battle_tree_playouts_over=R`: the playouts only where some
+creature's worth is over R times its points. The width setting is deleted (E104); `tree_scale.sh`
+still takes a WIDE argument, pass 0. Of E105's dice lines, finish `--x-tree-dice 4` and `8` after
+this block, and drop the last two.
+
+**Second machine — battles** (log `E106-prized`). `sampled-titan.txt` is new: the 107 battles of
+`sampled.txt` with a Titan in them, none of them looked at before.
+
+    for e in "--x-tree-playouts 2 --x-tree-playouts-over 2" "--x-tree-playouts 4 --x-tree-playouts-over 2"; do
+      EXTRA="$e" tools/tree_scale.sh E106-prized 10 4 6 0 --suite tests/scenarios/sampled-titan.txt
+      EXTRA="$e" tools/tree_scale.sh E106-prized 20 4 6 0 --suite tests/scenarios/titan-defence.txt
+      EXTRA="$e" tools/tree_scale.sh E106-prized 20 4 6 0 --suite tests/scenarios/challenges.txt
+      EXTRA="$e" tools/tree_scale.sh E106-prized 8  4 6 0 --setups tests/scenarios/person-battles.tsv
+    done
+
+**First machine — games** (in games the Titan's stake is 50 over its points, so R is low: 2 takes
+in Titans up to about power 12, 1.5 any Titan and more of the prized creatures):
+
+    tools/trial.sh E106-over2 "battle_tree_playouts=2,battle_tree_playouts_over=2" 3000 ai+r+h
+    tools/trial.sh E106-over15 "battle_tree_playouts=2,battle_tree_playouts_over=1.5" 3000 ai+r+h
+
+When the second machine has finished its battles it takes the second game trial if the first has
+not reached it, then E105's `--x-tree-dice 4` and `8` runs. Commit and push each log as it
+finishes. No write-up or verdict: the laptop reads the logs.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

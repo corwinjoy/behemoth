@@ -78,7 +78,7 @@ struct BattleAiConfig {
     bool tree_leaf = false;  // on trial (E098): the tree's leaves are scored by the one-ply evaluation (what the enemy can reach next, a Titan's danger and exposure, ground), not by material alone
     const FieldNet* field = nullptr;  // on trial (E100): the tree's leaves are valued by this network - each creature's stake times its chance of being kept, and the points to come
     double explore = 0;  // for recording (E100): this share of the tree player's maneuvers take one of its candidate placements at random
-    int tree_wide = 0;       // on trial (E104): more and more various placements at every node of the tree - 1: more styles and orderings, every enemy ganged up on; 2: and the choke-point formations; 3: and random placements
+    double tree_playouts_over = 0;  // on trial (E106): > 0, the leaf playouts only in a battle where some creature's worth (the masterboard's stakes; without them a Titan's 1000 over its points) is more than this many times its points - elsewhere the mean line
     int tree_dice = 0;       // on trial (E105): > 0, the tree is searched down this many lines of real dice (the same rolls for every placement) and a placement is worth its mean over them, not its value down the one mean line
     int tree_playouts = 0;   // on trial (E105): > 0, a leaf of the tree is worth the mean of this many playouts to the battle's end with real dice (the same dice at every leaf), not its material
     int tree_defend = 0;     // > 0: the defender searches this deep instead (E090: it defends the Tower far better at 6 than at 4; +2.9 in games at 6 and at 8)
@@ -153,7 +153,6 @@ private:
     Action choose_strike(const BattleState& state, int depth, bool fewest_first = false) const;
     Plan stand_plan(const BattleState& start) const;
     void portfolio(const BattleState& start, std::vector<Plan>& out);
-    void wide_plans(const BattleState& start, std::vector<Plan>& out);
     double tree_value(BattleState state, std::array<double, kMaxUnits> owed, Side me, int depth, double alpha, double beta, double tail = 0);
     double strike_value(const BattleState& state, Side me, int depth) const;
     double value(const BattleState& state, Side me) const;  // scorer if over, else material
@@ -163,6 +162,7 @@ private:
     Stakes stakes_;
     std::mt19937_64 rng_;
     std::uint64_t world_ = 0;      // tree_dice: the line of dice being searched (0: the mean line)
+    bool leaf_playouts_ = false;   // tree_playouts, and it applies to the decision in hand
     std::uint64_t leaf_seed_ = 0;  // tree_playouts: the dice of this decision's leaf playouts
     // The rest of the maneuver planned at its start, and the state each step expects.
     std::vector<Action> plan_;

@@ -1,6 +1,6 @@
 #!/bin/sh
 # How much better does a side fight with a deeper tree and more placements at every node (E104)?
-# The +x player with the tree DEPTH deep (DEFEND as defender) and --x-tree-wide WIDE, against the
+# The +x player with the tree DEPTH deep (DEFEND as defender) (WIDE is kept for the old logs' sake: pass 0), against the
 # game's own (4 deep, 6 as defender, wide 0), each way over a set of battles.
 #
 #   tools/tree_scale.sh NAME BATTLES DEPTH DEFEND WIDE SET...
@@ -17,6 +17,6 @@ out=docs/experiments/results/$name.log
 {
   echo "== depth $d/$dd wide $w${EXTRA:+, $EXTRA}${RISK:+, risk $RISK}, $n battles each way: $*"
   /usr/bin/time -f "   %e s" build/release/battle_lab --batch "$n" --compare --attacker deep+x --defender deep \
-    --base-tree 4,6 --x-tree "$d" --x-tree-defend "$dd" --x-tree-risk "${RISK:-0.5}" --x-tree-wide "$w" $EXTRA "$@" 2>&1 | tail -5
+    --base-tree 4,6 --x-tree "$d" --x-tree-defend "$dd" --x-tree-risk "${RISK:-0.5}" $EXTRA "$@" 2>&1 | tail -5
 } >> "$out"
 tail -6 "$out"
