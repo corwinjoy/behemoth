@@ -108,3 +108,41 @@ the network at the defender's leaves, the tree player attacking, 22 battles, 100
 
 Level, battle by battle as well as in the mean. With the games gate level too (best against no
 network +0.6 and +1.0 of 3,000 games), the network at this size plays as material does.
+
+## Big run
+
+### Loop B (first machine)
+
+`tools/field_loop.py --name B --hours 8`, 192 threads, built at ff4752c, 20 December 22:17 to
+21 December 04:17 UTC. Loop B ran on the first machine and A on the second at the user's word (the
+queue has them the other way round). It stopped by itself after 6.0 hours and 4 generations, with
+no time left for a fifth; nothing failed. Log: `results/E100-loop-B.log`; networks in
+`results/E100-nets/`. Each generation records 150,000 battles; margins are of 3,000 games a
+line-up, +- 1.2.
+
+| generation | leaves while recording | battles a second | rows fitted | held-out log-loss | margin against the best | promoted | margin against no network |
+|---|---|---|---|---|---|---|---|
+| 0 | material | 64.6 | 1,000,391 | 0.3566 | +1.4 | yes | not measured |
+| 1 | `A-g0.net` | 56.9 | 1,973,108 | 0.3546 | +0.2 | yes | +1.0 |
+| 2 | `B-g1.net` | 57.1 | 2,943,336 | 0.3507 | -2.9 | no | |
+| 3 | `A-g1.net` | 56.6 | 2,915,048 | 0.3517 | +1.3 | yes | +3.2 |
+
+Guessing the share kept gives a log-loss of 0.632 to 0.637 on the same held-out rows.
+
+Loop A's networks tried here before a generation:
+
+| network | margin against the best here | taken |
+|---|---|---|
+| `A-g0.net` (before generation 1) | +0.6 | yes |
+| `A-g1.net` (before generation 3) | +1.5 | yes |
+
+What the numbers show, without a verdict:
+
+- The best at the end, `B-g3.net`, is +3.2 against the player with no network (2.7 standard
+  errors): lone trial seat 33.4, lone other seat 30.2. The earlier measure, `B-g1.net`, was +1.0.
+- Of the gate margins only generation 2's is beyond two standard errors, and it is behind (-2.9);
+  the three promotions were by +1.4, +0.2 and +1.3, each level by the rule (the loop promotes on
+  any margin above 0).
+- Held-out log-loss fell from 0.3566 to 0.3507 as the rows grew from one to three million, and
+  was 0.3517 at generation 3.
+- Recording runs at about 57 battles a second with a network at the leaves, 65 with material.
