@@ -61,4 +61,4 @@
    1822.75 s
 == depth 6/8 wide 2, 20 battles each way: --suite tests/scenarios/titan-defence.txt
 == depth 6/8 wide 2, 20 battles each way: --suite tests/scenarios/challenges.txt
-# group 6 8 2 stopped at the user's word at 11:06 UTC on 21 December, after about 65 minutes on its first set (titan-defence), with nothing to report; its other two sets were not started
+# group 6 8 2 stopped at the user's word at 11:06 UTC on 21 December: its first set (titan-defence) was killed after about 65 minutes with no result; the challenges header above is from the few seconds before the rest was killed; no set of this group has a result
