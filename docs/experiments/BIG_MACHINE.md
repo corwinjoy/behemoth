@@ -1393,6 +1393,38 @@ follows, and its Titan attacks are too bold.
 Commit and push the four logs (not the .tsv files). No write-up or verdict is needed: the laptop reads
 the tables.
 
+### E104 — how much do depth and width buy a side in battle? (both machines; pull and **rebuild**; ahead of anything else)
+
+A measurement in battles, no games. The +x player's tree is deeper and/or has more placements at
+every node (`--x-tree-wide`: 1 more styles and gang-ups, 2 and choke-point formations, 3 and random
+placements); it fights the game's own player (4 deep, 6 as defender) each way. `tools/tree_scale.sh
+NAME BATTLES DEPTH DEFEND WIDE SET...` appends one block to `docs/experiments/results/NAME.log`.
+Wide and deep runs are slow (wide 2 is about 18 times the game's player): run in this order, commit
+and push the log after each numbered group, and stop a group that has not finished in three hours
+(note it in the log).
+
+    T="plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre"
+    M="marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger"
+
+**First machine** (`NAME` = `E104-one`): the two battles above, 200 battles each way.
+
+    # 1. depth alone          2. width alone           3. both
+    for B in "$T" "$M"; do
+      for c in "2 2 0" "4 6 0" "6 8 0" "8 10 0"; do tools/tree_scale.sh E104-one 200 $c "$B"; done
+      for c in "4 6 1" "4 6 2" "4 6 3";          do tools/tree_scale.sh E104-one 200 $c "$B"; done
+      for c in "6 8 2" "6 8 3";                  do tools/tree_scale.sh E104-one 200 $c "$B"; done
+    done
+
+**Second machine** (`NAME` = `E104-sets`): the curated sets.
+
+    for c in "6 8 0" "4 6 1" "4 6 2" "4 6 3" "6 8 2"; do
+      tools/tree_scale.sh E104-sets 20 $c --suite tests/scenarios/titan-defence.txt
+      tools/tree_scale.sh E104-sets 20 $c --suite tests/scenarios/challenges.txt
+      tools/tree_scale.sh E104-sets 8  $c --setups tests/scenarios/person-battles.tsv
+    done
+
+("4 6 0" is the game's player against itself: the noise.) No write-up or verdict: the laptop reads the logs.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

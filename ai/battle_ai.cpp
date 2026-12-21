@@ -648,10 +648,84 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
         if (prize >= 0) one_ply_plans(start, Style{1, 1, prize}, 1, out);
         if (weak >= 0 && weak != prize) one_ply_plans(start, Style{1, 1, weak}, 1, out);
     }
+    if (config_.tree_wide > 0) wide_plans(start, out);
     Plan stand = stand_plan(start);
     const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };
     if (std::none_of(out.begin(), out.end(), same)) out.push_back(std::move(stand));
     std::sort(out.begin(), out.end(), [](const Plan& a, const Plan& b) { return a.value > b.value; });
+}
+
+// More placements, and more various (tree_wide, E104), for the side to move; the same placement twice is dropped.
+// ponytail: the formation moves are those of plan_maneuver's holding plans, written again here; one helper if this stays.
+void BattleAi::wide_plans(const BattleState& start, std::vector<Plan>& out) {
+    const Side me = start.active;
+    one_ply_plans(start, {}, 4, out);
+    for (const Style& style : {Style{2.0, 0.5}, Style{1.0, 0.0}, Style{0.3, 2.0}, Style{1.0, 3.0}}) one_ply_plans(start, style, 2, out);
+    for (int i = 0; i < start.unit_count; ++i)
+        if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, i}, 1, out);
+    if (config_.tree_wide >= 2) {
+        BattleState t = start;
+        std::vector<Action> opening;
+        for (Action a = hold_step(t); a.kind == Action::Reinforce || a.kind == Action::Summon; a = hold_step(t)) opening.push_back(a), apply(t, a);
+        const auto finish = [&](std::vector<Action> actions, BattleState end) {
+            actions.push_back({Action::DoneManeuver});
+            apply(end, actions.back());
+            out.push_back({std::move(actions), end, evaluate(end, me)});
+        };
+        for (const Formation& f : defensive_formations(t, me, 6)) {
+            std::vector<std::size_t> order(f.units.size());
+            for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
+            const auto depth = [&](int hex) {
+                int d = 99;
+                for (int h : kEntryHexes[static_cast<std::size_t>(t.entry_side(me))])
+                    if (h >= 0) d = std::min(d, hex_range(hex, h));
+                return d;
+            };
+            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return depth(f.hexes[a]) > depth(f.hexes[b]); });
+            BattleState s = t;
+            std::vector<Action> actions = opening;
+            bool made = true;
+            for (std::size_t k : order) {
+                if (s.units[f.units[k]].hex == f.hexes[k]) continue;
+                if (!(reachable(s, f.units[k]) & (1u << f.hexes[k]))) {
+                    made = false;
+                    break;
+                }
+                actions.push_back({Action::Move, static_cast<std::int8_t>(f.units[k]), static_cast<std::int8_t>(f.hexes[k])});
+                apply(s, actions.back());
+            }
+            if (made) finish(std::move(actions), s);
+        }
+        if (config_.tree_wide >= 3) {  // each creature, in a random order, to a hex drawn from those it can reach, or left where it is
+            std::vector<Action> legal;
+            for (int n = 0; n < 8; ++n) {
+                BattleState s = t;
+                std::vector<Action> actions = opening;
+                for (int step = 0; step < kMaxUnits; ++step) {
+                    legal_actions(s, legal);
+                    std::erase_if(legal, [](const Action& a) { return a.kind != Action::Move; });
+                    if (legal.empty() || rng_() % 8 == 0) break;
+                    const int unit = legal[rng_() % legal.size()].unit;  // ponytail: a creature with more hexes to go to is drawn more often
+                    std::erase_if(legal, [&](const Action& a) { return a.unit != unit; });
+                    actions.push_back(legal[rng_() % legal.size()]);
+                    apply(s, actions.back());
+                }
+                // Creatures still off the field must come on if they can (the defender's first turn aside): let the quick player finish.
+                for (Action a = hold_step(s); a.kind != Action::DoneManeuver; a = hold_step(s)) actions.push_back(a), apply(s, a);
+                finish(std::move(actions), s);
+            }
+        }
+    }
+    std::vector<Plan> kept;
+    for (Plan& p : out)
+        if (std::none_of(kept.begin(), kept.end(), [&](const Plan& k) {
+                if (k.end.unit_count != p.end.unit_count) return false;
+                for (int i = 0; i < p.end.unit_count; ++i)
+                    if (k.end.units[i].hex != p.end.units[i].hex || k.end.units[i].alive != p.end.units[i].alive) return false;
+                return true;
+            }))
+            kept.push_back(std::move(p));
+    out = std::move(kept);
 }
 
 // Minimax over whole placements (E084). `state` is just after a maneuver: its strikes are
@@ -846,6 +920,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     std::size_t best = 0;
     double best_value = -std::numeric_limits<double>::infinity();
     if (config_.tree > 0) {
+        if (config_.tree_wide > 0) wide_plans(start, plans);
         plans.push_back(stand_plan(start));
         if (config_.explore > 0 && uniform01(rng_) < config_.explore) return plans[rng_() % plans.size()].actions;
         if (audit) {

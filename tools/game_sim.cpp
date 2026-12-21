@@ -130,6 +130,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
     if (key == "battle_focus") return c.battle.focus = v, true;
     if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
+    if (key == "battle_tree_wide") return c.battle.tree_wide = static_cast<int>(v), true;
     if (key == "battle_tree_defend") return c.battle.tree_defend = static_cast<int>(v), true;
     if (key == "battle_tree_risk") return c.battle.tree_risk = v, true;
     if (key == "battle_tree_leaf") return c.battle.tree_leaf = v > 0, true;
@@ -619,11 +620,13 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
         }
         const double n = static_cast<double>(samples.size()), mean = sum / n, sd = std::sqrt(std::max(squares / n - mean * mean, 0.0));
         std::printf("%6d  %s%7.0f  %8.0f +- %-5.0f  %5.0f%%  %s\n", static_cast<int>(i + 1), person ? "*" : " ", played, mean, sd, 100.0 * as_well / n, what.c_str());
-        // The battle again as the game's own players fight it (the GUI's: deep battle AI, told what each creature is
+        // The battle again as the game's own players fight it (the GUI's: its battle AI as the game sets it, told what each creature is
         // worth to the game), and with the attacker's player as --x sets it.
         for (const bool tried : {false, true}) {
+            if (tried && !std::getenv("BH_TRIED")) break;  // ponytail: the --x pass only when asked for; make it a flag if it is used again
             const int fights = 48;
-            std::atomic<int> next{0}, attacker_won{0}, defender_won{0};
+            std::atomic<int> next{0}, attacker_won{0}, defender_won{0}, as_good{0};
+            std::atomic<long> margins{0};
             std::vector<std::thread> pool;
             for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t)
                 pool.emplace_back([&] {
@@ -632,14 +635,15 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
                         std::vector<std::unique_ptr<MasterAi>> ais;
                         for (int p = 0; p < g.player_count; ++p) {
                             MasterAiConfig c = tried && p == g.legions[g.attacker].owner ? trial : MasterAiConfig{};
-                            c.battle = BattleAiConfig::deep();
                             c.seed = c.battle.seed = static_cast<std::uint64_t>(f) * 100 + static_cast<std::uint64_t>(p);
                             ais.push_back(std::make_unique<MasterAi>(c, std::make_shared<BattleEstimator>(0)));
                         }
                         std::mt19937_64 dice(static_cast<std::uint64_t>(f) + 7);
                         const int att = g.attacker, def = g.defender;
                         std::vector<GameAction> actions;
+                        BattleState end = g.battle;
                         while (g.stage == Stage::Battle) {
+                            end = g.battle;
                             const int actor = to_act(g);
                             if (actor == kChance) {
                                 legal_actions(g, actions);
@@ -654,10 +658,12 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
                         }
                         const bool a = g.legions[att].height() > 0, d = g.legions[def].height() > 0;
                         attacker_won += a && !d, defender_won += d && !a;
+                        const double m = sign * margin(end.units, end.unit_count, began);
+                        margins += std::lround(m), as_good += m >= played;
                     }
                 });
             for (std::thread& t : pool) t.join();
-            std::printf("        the game's players, %s: attacker wins %d, defender wins %d of %d\n", tried ? "attacker as --x" : "as they are", attacker_won.load(), defender_won.load(), fights);
+            std::printf("        the game's players, %s: attacker wins %d, defender wins %d of %d; margin %.0f, %d did as well as was played\n", tried ? "attacker as --x" : "as they are", attacker_won.load(), defender_won.load(), fights, static_cast<double>(margins.load()) / fights, as_good.load());
         }
     }
     return 0;
