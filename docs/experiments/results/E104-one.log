@@ -1,0 +1,21 @@
+# 2026-12-21T07:56:45+00:00  first machine, built at f0e67f0, 192 threads
+== depth 2/2 wide 0, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 4 s
+  attacker wins: first player 97.8%, second player 99.2%
+  first player's edge: -0.8% wins (s.e. 0.5), -9.9 outcome score (s.e. 5.8)
+   4.38 s
+== depth 4/6 wide 0, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 7 s
+  attacker wins: first player 97.0%, second player 97.0%
+  first player's edge: +0.0% wins (s.e. 0.0), +0.0 outcome score (s.e. 0.0)
+   7.36 s
+== depth 6/8 wide 0, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 13 s
+  attacker wins: first player 99.5%, second player 95.8%
+  first player's edge: +1.9% wins (s.e. 0.7), +28.6 outcome score (s.e. 9.1)
+   13.37 s
+== depth 8/10 wide 0, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 28 s
+  attacker wins: first player 99.8%, second player 97.8%
+  first player's edge: +1.0% wins (s.e. 0.4), +15.8 outcome score (s.e. 4.5)
+   28.36 s
