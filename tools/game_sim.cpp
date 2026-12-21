@@ -763,6 +763,7 @@ int main(int argc, char** argv) {
     std::string opening_log;  // one row per player: what it did on its first turn and how it ended
     std::string record_battles;  // file: the setup of every battle fought, for battle_gen --setups
     std::string record_flee;  // file: every flee choice met, as raw GameStates, for --flee-eval
+    std::string record_attacks;  // --record-attacks FILE.tsv (E102): every attack and every turn, with the judge's standing of the mover before and after and how the game ended
     std::string record_moves;  // PREFIX: every lookahead move decision's candidates, their features and gains (.tsv), and
                                // its position (.pos/.leg/.reach)
     std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
@@ -809,6 +810,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--record-flee") record_flee = next();
         else if (arg == "--record-moves") record_moves = next();
+        else if (arg == "--record-attacks") record_attacks = next();
         else if (arg == "--battles") battles = next();
         else if (arg == "--maneuvers") maneuvers = next();
         else if (arg == "--flee-eval") flee_eval = next();
@@ -920,6 +922,8 @@ int main(int argc, char** argv) {
     std::FILE* fight_file = record_net.empty() ? nullptr : std::fopen((record_net + ".fight").c_str(), "wb");
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
+    std::FILE* attacks_file = record_attacks.empty() ? nullptr : std::fopen(record_attacks.c_str(), "w");
+    if (attacks_file) std::fputs("game\tturn\tplayer\tkind\twon_battle\tbefore\tafter\theight\tvalue\tdef_value\ttitan\theight_after\tvalue_after\tgone\twon_game\n", attacks_file);
     std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen((record_moves + ".tsv").c_str(), "w");
     std::FILE* move_pos = moves_file ? std::fopen((record_moves + ".pos").c_str(), "wb") : nullptr;
     std::FILE* move_leg = moves_file ? std::fopen((record_moves + ".leg").c_str(), "wb") : nullptr;
@@ -1008,6 +1012,28 @@ int main(int argc, char** argv) {
             std::vector<std::uint8_t> lands, fights;
             std::string battle_rows;  // --record-battles
             std::vector<GameState> flee_states;  // --record-flee
+            // --record-attacks. kind A: an attack - the judge's standing of the attacker's player as the engagement was
+            // picked (before) and when its turn was over (after), the legion then, and whether it was gone by that
+            // player's next turn. kind T: a turn, the mover's standing when it was over (before = after).
+            struct Attack {
+                int turn, player, legion, land;
+                double before, after = -1;
+                int height, value, def_value, titan, won = 0, height_after = 0, value_after = 0, gone = -1;
+            };
+            std::vector<Attack> attacks;
+            std::size_t attacks_open = 0;
+            int attacks_turn = -1, attacks_mover = -1;
+            const auto close_attacks = [&](const GameState& s) {
+                const auto stands = [&](int p) { return s.stage == Stage::Over ? double(s.winner == p) : s.players[p].alive ? net_standing(s, p) : 0.0; };
+                for (Attack& k : attacks) {
+                    const Legion& l = s.legions[k.legion < 0 ? 0 : k.legion];
+                    const bool there = k.legion >= 0 && l.owner == k.player && l.height() > 0;
+                    if (k.after < 0) k.after = stands(k.player), k.won = there && l.land == k.land, k.height_after = k.won ? l.height() : 0, k.value_after = k.won ? legion_value(s, k.legion) : 0;
+                    else if (k.gone < 0 && k.won && (s.stage == Stage::Over || s.mover == k.player)) k.gone = !there;
+                }
+                if (attacks_mover >= 0 && s.stage != Stage::Over) attacks.push_back({attacks_turn, attacks_mover, -1, -1, stands(attacks_mover), stands(attacks_mover), 0, 0, 0, 0});
+                attacks_open = attacks.size();
+            };
             NetPosition np;
             int out_at[kMaxPlayers];
             std::fill(out_at, out_at + kMaxPlayers, -1);
@@ -1038,6 +1064,10 @@ int main(int argc, char** argv) {
             };
             while (s.stage != Stage::Over && s.turn <= turn_limit) {
                 note_out();
+                if (attacks_file && s.stage != Stage::Setup && s.turn != attacks_turn) {
+                    close_attacks(s);
+                    attacks_turn = s.turn, attacks_mover = s.mover;
+                }
                 // One turn in three: positions a turn apart are nearly the same.
                 if (pos_file && s.turn != net_recorded && s.stage != Stage::Setup) {
                     net_recorded = s.turn;
@@ -1119,6 +1149,12 @@ int main(int argc, char** argv) {
                     legal_actions(s, actions);
                     do a = actions[seat.rng() % actions.size()];
                     while (a.kind == GameAction::Concede);
+                }
+                if (attacks_file && s.stage == Stage::PickEngagement) {
+                    const int l = legion_at(s, a.land, s.mover), e = enemy_at(s, a.land, s.mover);
+                    if (l >= 0 && e >= 0)
+                        attacks.push_back({s.turn, s.mover, l, a.land, net_standing(s, s.mover), -1, s.legions[l].height(), legion_value(s, l), legion_value(s, e),
+                                           s.legions[l].count(Creature::Titan) > 0});
                 }
                 if (verbose && s.stage == Stage::PickEngagement)
                     std::printf("  engagement: %s  attacks  %s\n", describe(s, legion_at(s, a.land, s.mover)).c_str(),
@@ -1242,6 +1278,13 @@ int main(int argc, char** argv) {
                 }
                 std::fputs(text.c_str(), moves_file);
             }
+            if (attacks_file && s.stage == Stage::Over && s.winner >= 0) {
+                close_attacks(s);
+                const std::lock_guard<std::mutex> lock(rows_mutex);
+                for (const Attack& k : attacks)
+                    std::fprintf(attacks_file, "%ld\t%d\t%d\t%c\t%d\t%.4f\t%.4f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", g, k.turn, k.player, k.legion < 0 ? 'T' : 'A', k.won, k.before,
+                                 k.after, k.height, k.value, k.def_value, k.titan, k.height_after, k.value_after, k.gone, s.winner == k.player);
+            }
             if (flee_file && !flee_states.empty()) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 std::fwrite(flee_states.data(), sizeof(GameState), flee_states.size(), flee_file);
@@ -1273,6 +1316,7 @@ int main(int argc, char** argv) {
     if (rows) std::fclose(rows);
     if (battles_file) std::fclose(battles_file);
     if (flee_file) std::fclose(flee_file);
+    if (attacks_file) std::fclose(attacks_file);
     if (moves_file) std::fclose(moves_file), std::fclose(move_pos), std::fclose(move_leg), std::fclose(move_reach);
     if (opening_file) std::fclose(opening_file);
     if (pos_file) std::fclose(pos_file), std::fclose(leg_file), std::fclose(reach_file), std::fclose(land_file), std::fclose(fight_file);

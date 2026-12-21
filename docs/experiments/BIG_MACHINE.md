@@ -1379,6 +1379,20 @@ finished generation. When it ends, add a "## Big run" section to `E100-field-net
 table (battles a second, held-out log-loss, margin against the best, promoted or not, margin against no network), and push.
 No verdict. Each machine writes up its own log (A's and B's tables in the same section).
 
+### E102 — is a won attack worth what the judge says? (one machine, after its E100 loop ends; pull and **rebuild**)
+
+A measurement, no trial. The person's report: the AI's attacks win but leave the winner weak to what
+follows, and its Titan attacks are too bold.
+
+    G=build/release/game_sim; R=docs/experiments/results
+    $G --players ai+r+h,ai+r+h,ai+r+h --games 6000 --record-attacks /tmp/E102-3.tsv > $R/E102-games-3.log 2>&1
+    $G --players ai+r+h,ai+r+h --games 4000 --record-attacks /tmp/E102-2.tsv > $R/E102-games-2.log 2>&1
+    tools/attack_calibration.py /tmp/E102-3.tsv > $R/E102-attacks-3.log
+    tools/attack_calibration.py /tmp/E102-2.tsv > $R/E102-attacks-2.log
+
+Commit and push the four logs (not the .tsv files). No write-up or verdict is needed: the laptop reads
+the tables.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
