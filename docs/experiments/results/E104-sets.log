@@ -59,3 +59,6 @@
   attacker wins: first player 78.2%, second player 75.9%
   first player's edge: +1.2% wins (s.e. 0.9), +5.3 outcome score (s.e. 9.0)
    1822.75 s
+== depth 6/8 wide 2, 20 battles each way: --suite tests/scenarios/titan-defence.txt
+== depth 6/8 wide 2, 20 battles each way: --suite tests/scenarios/challenges.txt
+# group 6 8 2 stopped at the user's word at 11:06 UTC on 21 December, after about 65 minutes on its first set (titan-defence), with nothing to report; its other two sets were not started
