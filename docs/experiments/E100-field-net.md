@@ -95,3 +95,16 @@ after the loop's 8 epochs, 0.385 after 24 - the features do say who survives; 8 
 machines' generations are some 25 times larger). The tree player with the 24-epoch network at its leaves against the same player
 with material there, 600 battles each way of the sampled suite: +0.3% wins (s.e. 0.9), +12.1 of outcome (s.e. 8.6). Level, and
 not worse, from a network fitted to very little.
+
+## Titan-defence suite with loop A's best network (laptop, 21 December)
+
+`tools/titan_defence.sh E100-suite-A-g1 100 --field-net docs/experiments/results/E100-nets/A-g1.net`:
+the network at the defender's leaves, the tree player attacking, 22 battles, 100 fights each.
+
+| defender's leaves | Titan dead | creatures lost |
+|---|---|---|
+| material (E098 base, 300 fights) | 21.9% | 3.15 |
+| A-g1.net (100 fights) | 21.5% | 3.02 |
+
+Level, battle by battle as well as in the mean. With the games gate level too (best against no
+network +0.6 and +1.0 of 3,000 games), the network at this size plays as material does.
