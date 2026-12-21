@@ -3,6 +3,7 @@
 docs/rules/TitanRules.txt
 build/
 docs/rules/Titan_v3.txt
+docs/rules/errata.html
 gui/.tools/
 gui/bin/
 gui/.godot/

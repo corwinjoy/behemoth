@@ -502,8 +502,12 @@ against Colossus' own scenarios (`tests/test_battle.cpp`).
 
 ## 11. Clarifications
 
-From Bruno Wolff III's "Titan Errata and Clarifications" (January 2008;
-archived from wolff.to/titan/errata.shtml). Wolff ran the Avaloncon Titan
+From Bruno Wolff III's "Titan Errata and Clarifications"
+(<http://wolff.to/titan/errata.html>, last updated 6 October 2013; restated
+here in our own words, with thanks - the page itself is not in this repo, a
+local copy may live at `docs/rules/errata.html`, git-ignored). The 2013 update
+adds only the over-7 legion correction [4.1], which the engine never needs, and
+notes on scoring that do not affect play. Wolff ran the Avaloncon Titan
 tournament and answered rules questions on Avalon Hill's behalf, so these are
 treated as authoritative where the rulebook is silent or ambiguous. Rulebook
 sections in brackets. Points marked *(Colossus)* are not covered by Wolff and
