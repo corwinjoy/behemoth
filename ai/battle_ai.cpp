@@ -848,6 +848,12 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     if (config_.tree > 0) {
         plans.push_back(stand_plan(start));
         if (config_.explore > 0 && uniform01(rng_) < config_.explore) return plans[rng_() % plans.size()].actions;
+        if (audit) {
+            const int deep = (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1;
+            const double inf = std::numeric_limits<double>::infinity();
+            for (const Plan& p : plans) audit->rated.emplace_back(p.end, tree_value(p.end, {}, me, deep, -inf, inf));
+            if (audit->also) audit->rated.emplace_back(*audit->also, tree_value(*audit->also, {}, me, deep, -inf, inf));
+        }
         for (std::size_t i = 0; i < plans.size(); ++i) {
             const int deep = (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1;
             const double v = tree_value(plans[i].end, {}, me, deep, best_value, std::numeric_limits<double>::infinity());

@@ -125,6 +125,15 @@ public:
     // Whether that maneuver takes up or keeps a position to be held (ai/formations.h).
     bool holding() const { return holding_; }
 
+    // Diagnostic (game_sim --maneuvers): when set, the tree's next maneuver values every candidate in full
+    // (no pruning at the root) and leaves each end position and value here; `also`, a position a person
+    // ended the same maneuver in, is valued the same way and comes last.
+    struct Audit {
+        const BattleState* also = nullptr;
+        std::vector<std::pair<BattleState, double>> rated;
+    };
+    Audit* audit = nullptr;
+
     // Heuristic value of an unfinished position for `me`, in the scorer's units.
     double evaluate(const BattleState& state, Side me, const Style& style = {}) const;
 

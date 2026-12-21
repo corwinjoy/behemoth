@@ -433,6 +433,119 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
 
 // --battles FILE: every battle of a saved game's record against the deep battle player's own
 // playouts of it. The margin is the value the attacker has left less the defender's, seen from
+// Every maneuver a person made in the battles of a saved game, as the game's tree search sees it: was the
+// placement among the search's candidates, and what does the search make of it beside its own choice?
+// ponytail: no stakes (the creatures at their points), so a Titan or a muster piece counts as any other.
+int review_maneuvers(const std::string& path, const MasterAiConfig& config) {
+    std::string bytes = read_file(path), start;
+    std::vector<std::string> moves;
+    bool seen = false;
+    GameState r;
+    if (!read_record(bytes, start, moves, seen) || !from_text(start, r).empty()) {
+        std::fprintf(stderr, "game_sim: %s has no game record to go over\n", path.c_str());
+        return 2;
+    }
+    std::string humans;
+    if (const std::size_t pos = bytes.find("\nhumans "); pos != std::string::npos) humans = bytes.substr(pos + 8, bytes.find('\n', pos + 1) - pos - 8);
+    const auto where = [](const BattleState& b, Side side) {
+        std::string text;
+        for (int i = 0; i < b.unit_count; ++i)
+            if (const Unit& u = b.units[i]; u.side == side && u.alive)
+                text += std::string(" ") + info(u.type).name + (u.hex >= 0 ? std::string("@") + kBattleHexLabel[static_cast<std::size_t>(u.hex)] : "-off");
+        return text;
+    };
+    // Alike creatures may change places: the same kinds, as hurt, on the same hexes.
+    const auto same = [](const BattleState& a, const BattleState& b, Side side) {
+        const auto stand = [&](const BattleState& s) {
+            std::vector<std::array<int, 3>> v;
+            for (int i = 0; i < s.unit_count; ++i)
+                if (const Unit& u = s.units[i]; u.side == side && u.alive) v.push_back({static_cast<int>(u.type), u.hits, u.hex});
+            std::sort(v.begin(), v.end());
+            return v;
+        };
+        return stand(a) == stand(b);
+    };
+    std::printf("%s (a person: %s). Values are the tree search's, for the side moving; 'in' = the person's placement was a candidate.\n", path.c_str(), humans.c_str());
+    BattleState began{};
+    int from = -1, total = 0, among = 0, at_least = 0;
+    double short_of = 0;
+    for (std::size_t i = 0; i < moves.size(); ++i) {
+        GameAction a;
+        if (!find_action(r, moves[i], a)) {
+            std::fprintf(stderr, "game_sim: move %d of the record cannot be made: %s\n", static_cast<int>(i + 1), moves[i].c_str());
+            return 2;
+        }
+        const bool battle = r.stage == Stage::Battle && r.battle.phase == Phase::Maneuver;
+        const Side side = r.battle.active;
+        const int owner = battle ? r.legions[side == Side::Attacker ? r.attacker : r.defender].owner : -1;
+        const bool person = battle && humans.find(kPlayerName[owner]) != std::string::npos;
+        if (person && from < 0) began = r.battle, from = static_cast<int>(i + 1);
+        apply(r, a);
+        if (r.stage != Stage::Battle) from = -1;
+        if (from < 0 || !(a.kind == GameAction::Battle && a.battle.kind == Action::DoneManeuver)) continue;
+        const BattleState ended = r.stage == Stage::Battle ? r.battle : began;
+        if (r.stage == Stage::Battle) {
+            BattleAi ai(config.battle);
+            BattleAi::Audit audit;
+            audit.also = &ended;
+            ai.audit = &audit;
+            ai.choose(began);
+            if (audit.rated.size() > 1) {
+                const double played = audit.rated.back().second;
+                audit.rated.pop_back();
+                std::size_t best = 0;
+                bool in = false;
+                for (std::size_t k = 0; k < audit.rated.size(); ++k) {
+                    if (audit.rated[k].second > audit.rated[best].second) best = k;
+                    in = in || same(audit.rated[k].first, ended, side);
+                }
+                const double top = audit.rated[best].second;
+                ++total, among += in, at_least += played >= top - 1e-9, short_of += std::min(played - top, 0.0);
+                std::printf("move %d, land %d, round %d, %s: %d candidates, the person's %s, valued %.1f against the search's best %.1f (%+.1f)\n", from,
+                            kLands[r.legions[r.defender].land].label, began.round, side == Side::Attacker ? "attacker" : "defender", static_cast<int>(audit.rated.size()),
+                            in ? "in" : "NOT in", played, top, played - top);
+                std::printf("    person:%s\n    search:%s\n", where(ended, side).c_str(), where(audit.rated[best].first, side).c_str());
+                // Who is right? Both positions fought to the end by the game's battle player on both sides, with dice.
+                if (std::abs(played - top) > 5) {
+                    double mean[2], won[2];
+                    for (int which = 0; which < 2; ++which) {
+                        const BattleState& from_here = which ? audit.rated[best].first : ended;
+                        const int fights = 16;
+                        std::atomic<int> next{0}, wins{0};
+                        std::atomic<long> margin{0};
+                        std::vector<std::thread> pool;
+                        for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t)
+                            pool.emplace_back([&] {
+                                for (int f; (f = next++) < fights;) {
+                                    BattleAiConfig c = config.battle;
+                                    c.seed = static_cast<std::uint64_t>(f) * 2 + 11;
+                                    BattleAi attacker(c);
+                                    c.seed += 1;
+                                    BattleAi defender(c);
+                                    std::mt19937_64 dice(static_cast<std::uint64_t>(f) + 5);
+                                    BattleState s = from_here;
+                                    play_out(s, attacker, defender, dice);
+                                    long m = 0;
+                                    for (int u = 0; u < s.unit_count; ++u)
+                                        if (s.units[u].alive && !s.units[u].slain()) m += (s.units[u].side == side ? 1 : -1) * s.units[u].value();
+                                    const BattleResult res = result(s);
+                                    margin += m, wins += side == Side::Attacker ? res.defender_eliminated && !res.attacker_eliminated : !res.defender_eliminated;
+                                }
+                            });
+                        for (std::thread& th : pool) th.join();
+                        mean[which] = static_cast<double>(margin) / fights, won[which] = 100.0 * wins / fights;
+                    }
+                    std::printf("    fought on 16 times: from the person's, margin %.0f and %.0f%% won; from the search's, margin %.0f and %.0f%% won\n", mean[0], won[0], mean[1], won[1]);
+                }
+            }
+        }
+        from = -1;
+    }
+    std::printf("%d maneuvers by a person: %d were among the candidates; %d were valued as high as the search's best; the rest fell short by %.1f on average\n", total, among,
+                at_least, total > at_least ? short_of / (total - at_least) : 0.0);
+    return 0;
+}
+
 // the person's side where a person fought; far above the playouts' is a battle the AI plays worse
 // than it was played (or luck: the last column says how many playouts did as well).
 int review_battles(const std::string& path, int playouts, const MasterAiConfig& trial) {
@@ -641,6 +754,7 @@ int main(int argc, char** argv) {
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
+    std::string maneuvers;  // --maneuvers: a saved game whose maneuvers by a person are set against the tree search's candidates and values
     std::string battles;  // --battles: a saved game whose battles are set against the deep player's playouts of them
     std::string record;  // file for the standing model's training rows
     std::vector<int> o_splits = {0, 1, 2, 3, 4, 5, 6}, o_six = {0, 1, 2, 3, 4}, o_mulligans;
@@ -696,6 +810,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record-flee") record_flee = next();
         else if (arg == "--record-moves") record_moves = next();
         else if (arg == "--battles") battles = next();
+        else if (arg == "--maneuvers") maneuvers = next();
         else if (arg == "--flee-eval") flee_eval = next();
         else if (arg == "--eval-rollouts") eval_rollouts = std::atoi(next().c_str());
         else if (arg == "--eval-mode") eval_mode = std::atoi(next().c_str());  // the reference's battles: 2 the battle AI, 1 the quick players
@@ -759,6 +874,7 @@ int main(int argc, char** argv) {
                                  "                [--playouts N] [--threads T] [--seed S] [--verbose] [--x weight=value,...]\n"
                                  "                [--explain FILE.behemoth]  (what the lookahead makes of a game saved by the GUI: a snapshot or a saved game)\n"
                                  "                [--hold-estimate]  (battle estimates in which the defender may stand back and wait, as the GUI's are)\n"
+                                 "                [--maneuvers FILE.behemoth]  (every maneuver a person made in a saved game's battles: was it among the tree search's candidates, and its value beside the search's best)\n"
                                  "                [--battles FILE.behemoth]  (every battle of a saved game against the deep battle player's playouts of it; --playouts N, default 64)\n"
         "                [--review FILE.behemoth [--review-out DIR]]  (a saved game gone over: each movement phase as played, as the lookahead\n"
                                  "                    and the planner would play it, compared by --rollouts rollouts --horizon turns ahead; the turns that differ\n"
@@ -782,6 +898,7 @@ int main(int argc, char** argv) {
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!battles.empty()) return review_battles(battles, std::max(playouts, 64), trial);
+    if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
     const auto model = std::make_shared<BattleEstimator>(0), refit = std::make_shared<BattleEstimator>(0);
