@@ -188,7 +188,7 @@ What the numbers show, without a verdict:
   -0.2, and generation 5 was promoted on +0.6.
 - `B-g3.net`, which measured +3.2 against no network on the first machine, was -1.0 here against
   `B-g1.net`, which measured +1.0 there.
-- Across both loops there are six margins against no network, of five networks: +1.2, +0.6,
+- Across both loops there are six margins against no network, one for each of six networks: +1.2, +0.6,
   +0.8 here and +1.4, +1.0, +3.2 on the first machine. All are above 0; one is beyond two
   standard errors.
 - Held-out log-loss fell from 0.3572 to 0.3535 with the second million rows and has been
