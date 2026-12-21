@@ -24,3 +24,28 @@
   attacker wins: first player 77.0%, second player 76.6%
   first player's edge: +0.2% wins (s.e. 1.0), +6.6 outcome score (s.e. 7.9)
    83.87 s
+== depth 4/6 wide 0, --x-tree-dice 4, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 35 s
+  attacker wins: first player 98.2%, second player 96.2%
+  first player's edge: +1.0% wins (s.e. 0.8), +4.5 outcome score (s.e. 9.3)
+   34.76 s
+== depth 4/6 wide 0, --x-tree-dice 4, 200 battles each way: marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
+200 battles each way over 1 scenario, 70 s
+  attacker wins: first player 91.8%, second player 85.8%
+  first player's edge: +3.0% wins (s.e. 1.5), +5.0 outcome score (s.e. 3.7)
+   70.26 s
+== depth 4/6 wide 0, --x-tree-dice 4, 20 battles each way: --suite tests/scenarios/titan-defence.txt
+440 battles each way over 22 scenarios, 73 s
+  attacker wins: first player 18.9%, second player 19.4%
+  first player's edge: -0.3% wins (s.e. 0.8), -8.7 outcome score (s.e. 10.2)
+   73.06 s
+== depth 4/6 wide 0, --x-tree-dice 4, 20 battles each way: --suite tests/scenarios/challenges.txt
+240 battles each way over 12 scenarios, 199 s
+  attacker wins: first player 51.2%, second player 50.4%
+  first player's edge: +0.4% wins (s.e. 1.9), +4.2 outcome score (s.e. 9.3)
+   199.28 s
+== depth 4/6 wide 0, --x-tree-dice 4, 8 battles each way: --setups tests/scenarios/person-battles.tsv
+448 battles each way over 56 scenarios, 140 s
+  attacker wins: first player 78.1%, second player 77.1%
+  first player's edge: +0.5% wins (s.e. 0.9), +10.3 outcome score (s.e. 7.2)
+   140.45 s
