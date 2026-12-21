@@ -79,3 +79,7 @@
   attacker wins: first player 87.2%, second player 83.5%
   first player's edge: +1.9% wins (s.e. 1.6), +3.7 outcome score (s.e. 4.1)
    557.98 s
+== depth 6/8 wide 2, 200 battles each way: marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
+Command terminated by signal 15
+   2100.57 s
+# 2026-12-21T11:06:49+00:00  stopped at the user's word during the run above (depth 6/8 wide 2, Marsh), 2,100 s in; depth 6/8 wide 3 on the Marsh not run
