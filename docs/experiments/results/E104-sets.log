@@ -1,0 +1,16 @@
+# second machine, build 535d355, 192 threads
+== depth 6/8 wide 0, 20 battles each way: --suite tests/scenarios/titan-defence.txt
+440 battles each way over 22 scenarios, 29 s
+  attacker wins: first player 19.9%, second player 17.8%
+  first player's edge: +1.0% wins (s.e. 0.8), +19.1 outcome score (s.e. 10.9)
+   29.38 s
+== depth 6/8 wide 0, 20 battles each way: --suite tests/scenarios/challenges.txt
+240 battles each way over 12 scenarios, 100 s
+  attacker wins: first player 57.9%, second player 52.9%
+  first player's edge: +2.5% wins (s.e. 1.8), +20.4 outcome score (s.e. 8.9)
+   99.81 s
+== depth 6/8 wide 0, 8 battles each way: --setups tests/scenarios/person-battles.tsv
+448 battles each way over 56 scenarios, 54 s
+  attacker wins: first player 81.4%, second player 79.5%
+  first player's edge: +0.9% wins (s.e. 0.8), +4.0 outcome score (s.e. 5.6)
+   53.67 s
