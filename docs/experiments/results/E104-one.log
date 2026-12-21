@@ -64,3 +64,18 @@
   attacker wins: first player 82.5%, second player 89.8%
   first player's edge: -3.6% wins (s.e. 1.6), -13.6 outcome score (s.e. 4.0)
    62.13 s
+== depth 4/6 wide 1, 200 battles each way: marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
+200 battles each way over 1 scenario, 69 s
+  attacker wins: first player 87.2%, second player 88.5%
+  first player's edge: -0.6% wins (s.e. 1.4), -2.9 outcome score (s.e. 3.6)
+   69.14 s
+== depth 4/6 wide 2, 200 battles each way: marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
+200 battles each way over 1 scenario, 288 s
+  attacker wins: first player 88.2%, second player 84.8%
+  first player's edge: +1.8% wins (s.e. 1.6), +0.6 outcome score (s.e. 4.1)
+   287.59 s
+== depth 4/6 wide 3, 200 battles each way: marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
+200 battles each way over 1 scenario, 558 s
+  attacker wins: first player 87.2%, second player 83.5%
+  first player's edge: +1.9% wins (s.e. 1.6), +3.7 outcome score (s.e. 4.1)
+   557.98 s
