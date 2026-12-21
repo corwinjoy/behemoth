@@ -550,6 +550,85 @@ int review_maneuvers(const std::string& path, const MasterAiConfig& config) {
     return 0;
 }
 
+// A person's strikes in a saved game beside the battle player's own choice in the same position (E107).
+// ponytail: no stakes, as in review_maneuvers; and a different striker first is only counted, since the order alone may not matter.
+int review_strikes(const std::string& path, const MasterAiConfig& config) {
+    std::string bytes = read_file(path), start;
+    std::vector<std::string> moves;
+    bool seen = false;
+    GameState r;
+    if (!read_record(bytes, start, moves, seen) || !from_text(start, r).empty()) {
+        std::fprintf(stderr, "game_sim: %s has no game record to go over\n", path.c_str());
+        return 2;
+    }
+    std::string humans;
+    if (const std::size_t pos = bytes.find("\nhumans "); pos != std::string::npos) humans = bytes.substr(pos + 8, bytes.find('\n', pos + 1) - pos - 8);
+    const auto text = [](const BattleState& b, const Action& a) {
+        const auto unit = [&](int i) { return std::string(info(b.units[i].type).name) + "@" + kBattleHexLabel[static_cast<std::size_t>(b.units[i].hex)]; };
+        switch (a.kind) {
+            case Action::Strike: return unit(a.unit) + " strikes " + unit(a.target) + " (" + std::to_string(a.dice) + " dice at " + std::to_string(a.strike_number) + ")";
+            case Action::Carry: return "carries to " + unit(a.target);
+            case Action::NoCarry: return std::string("no carry");
+            default: return std::string("done striking");
+        }
+    };
+    int total = 0, same = 0, order = 0, target = 0, declared = 0, stop = 0, carry = 0;
+    double gap = 0, gap_won = 0;
+    int gaps = 0;
+    for (std::size_t i = 0; i < moves.size(); ++i) {
+        GameAction a;
+        if (!find_action(r, moves[i], a)) {
+            std::fprintf(stderr, "game_sim: move %d of the record cannot be made: %s\n", static_cast<int>(i + 1), moves[i].c_str());
+            return 2;
+        }
+        const BattleState& b = r.battle;
+        if (r.stage == Stage::Battle && a.kind == GameAction::Battle && (b.phase == Phase::Strike || b.phase == Phase::StrikeBack) && to_act(b) != Actor::Chance) {
+            const Side side = to_act(b) == Actor::Attacker ? Side::Attacker : Side::Defender;
+            std::vector<Action> legal;
+            legal_actions(b, legal);
+            if (legal.size() > 1 && humans.find(kPlayerName[r.legions[side == Side::Attacker ? r.attacker : r.defender].owner]) != std::string::npos) {
+                BattleAi ai(config.battle);
+                const Action mine = a.battle, its = ai.choose(b);
+                ++total;
+                const char* what = nullptr;
+                if (mine == its) ++same;
+                else if (mine.kind == Action::Carry || mine.kind == Action::NoCarry) ++carry, what = "carry";
+                else if (mine.kind != its.kind) ++stop, what = "stops or goes on";
+                else if (mine.unit != its.unit) ++order;
+                else if (mine.target != its.target) ++target, what = "target";
+                else ++declared, what = "declared";
+                if (what) std::printf("move %d, land %d, round %d, %s: the person %s; the AI %s\n", static_cast<int>(i + 1), kLands[r.legions[r.defender].land].label, b.round, what, text(b, mine).c_str(), text(b, its).c_str());
+                if (what) {  // who is right: both fought on by the game's battle player, the same dice. ponytail: review_maneuvers's loop again, one thread
+                    double mean[2] = {}, won[2] = {};
+                    const int fights = 64;
+                    for (int which = 0; which < 2; ++which)
+                        for (int f = 0; f < fights; ++f) {
+                            BattleAiConfig c = config.battle;
+                            c.seed = static_cast<std::uint64_t>(f) * 2 + 11;
+                            BattleAi attacker(c);
+                            c.seed += 1;
+                            BattleAi defender(c);
+                            std::mt19937_64 dice(static_cast<std::uint64_t>(f) + 5);
+                            BattleState s = b;
+                            apply(s, which ? its : mine);
+                            play_out(s, attacker, defender, dice);
+                            for (int u = 0; u < s.unit_count; ++u)
+                                if (s.units[u].alive && !s.units[u].slain()) mean[which] += (s.units[u].side == side ? 1.0 : -1.0) * s.units[u].value() / fights;
+                            const BattleResult res = result(s);
+                            won[which] += 100.0 / fights * (side == Side::Attacker ? res.defender_eliminated && !res.attacker_eliminated : !res.defender_eliminated);
+                        }
+                    std::printf("    fought on %d times: the person's, margin %.1f and %.0f%% won; the AI's, margin %.1f and %.0f%% won\n", fights, mean[0], won[0], mean[1], won[1]);
+                    gap += mean[0] - mean[1], gap_won += won[0] - won[1], ++gaps;
+                }
+            }
+        }
+        apply(r, a);
+    }
+    if (gaps) std::printf("where they differ (%d), fought on: the person's is ahead by %.1f in margin and %.1f%% in wins on average\n", gaps, gap / gaps, gap_won / gaps);
+    std::printf("%d strike choices by a person: %d as the AI's; %d another creature first; %d another target; %d another declaration; %d stop/go on; %d carry\n", total, same, order, target, declared, stop, carry);
+    return 0;
+}
+
 // the person's side where a person fought; far above the playouts' is a battle the AI plays worse
 // than it was played (or luck: the last column says how many playouts did as well).
 int review_battles(const std::string& path, int playouts, const MasterAiConfig& trial) {
@@ -828,6 +907,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record-attacks") record_attacks = next();
         else if (arg == "--battles") battles = next();
         else if (arg == "--maneuvers") maneuvers = next();
+        else if (arg == "--strikes") return review_strikes(next(), [&] { MasterAiConfig c; return c; }());
         else if (arg == "--flee-eval") flee_eval = next();
         else if (arg == "--eval-rollouts") eval_rollouts = std::atoi(next().c_str());
         else if (arg == "--eval-mode") eval_mode = std::atoi(next().c_str());  // the reference's battles: 2 the battle AI, 1 the quick players
