@@ -9,3 +9,7 @@
 12-21 00:31    the candidate against the best: lone trial seat 34.2 (the two others 30.4 / 32.1); lone other seat 31.5 (the two trial 33.7 / 32.5); margin +2.7, 3000 games a line-up
 12-21 00:31  generation 1: promoted
 12-21 00:53    the new best against the player with no network: lone trial seat 32.3 (the two others 32.1 / 32.7); lone other seat 31.7 (the two trial 30.9 / 33.9); margin +0.6, 3000 games a line-up
+12-21 01:37  generation 2: 150000 battles recorded, 1026900 rows, 56.6 battles a second, leaves by A-g1.net
+12-21 01:37    fit: 2955841 rows, 155570 held out: held-out log-loss 0.3523 (guessing the share kept, 0.331: 0.6343), extra rms 55.9 points (its spread 80.1)
+12-21 02:01    the candidate against the best: lone trial seat 31.8 (the two others 33.1 / 32.6); lone other seat 32.0 (the two trial 33.9 / 30.9); margin -0.2, 3000 games a line-up
+12-21 02:01  generation 2: not promoted
