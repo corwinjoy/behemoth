@@ -19,3 +19,23 @@
   attacker wins: first player 77.8%, second player 78.5%
   first player's edge: -0.3% wins (s.e. 0.6), -2.7 outcome score (s.e. 8.5)
    42.95 s
+== depth 4/6 wide 0, --x-tree-playouts 4 --x-tree-playouts-over 2, 10 battles each way: --suite tests/scenarios/sampled-titan.txt
+1070 battles each way over 107 scenarios, 110 s
+  attacker wins: first player 49.4%, second player 48.2%
+  first player's edge: +0.6% wins (s.e. 0.6), +6.6 outcome score (s.e. 10.1)
+   109.99 s
+== depth 4/6 wide 0, --x-tree-playouts 4 --x-tree-playouts-over 2, 20 battles each way: --suite tests/scenarios/titan-defence.txt
+440 battles each way over 22 scenarios, 45 s
+  attacker wins: first player 23.8%, second player 22.4%
+  first player's edge: +0.7% wins (s.e. 0.9), +25.3 outcome score (s.e. 12.0)
+   45.42 s
+== depth 4/6 wide 0, --x-tree-playouts 4 --x-tree-playouts-over 2, 20 battles each way: --suite tests/scenarios/challenges.txt
+240 battles each way over 12 scenarios, 33 s
+  attacker wins: first player 54.0%, second player 54.0%
+  first player's edge: +0.0% wins (s.e. 0.6), +8.5 outcome score (s.e. 8.1)
+   32.58 s
+== depth 4/6 wide 0, --x-tree-playouts 4 --x-tree-playouts-over 2, 8 battles each way: --setups tests/scenarios/person-battles.tsv
+448 battles each way over 56 scenarios, 71 s
+  attacker wins: first player 78.6%, second player 77.5%
+  first player's edge: +0.6% wins (s.e. 0.6), +2.7 outcome score (s.e. 8.1)
+   71.14 s
