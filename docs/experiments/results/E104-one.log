@@ -19,3 +19,18 @@
   attacker wins: first player 99.8%, second player 97.8%
   first player's edge: +1.0% wins (s.e. 0.4), +15.8 outcome score (s.e. 4.5)
    28.36 s
+== depth 4/6 wide 1, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 41 s
+  attacker wins: first player 98.0%, second player 96.2%
+  first player's edge: +0.9% wins (s.e. 0.6), +10.8 outcome score (s.e. 7.3)
+   41.40 s
+== depth 4/6 wide 2, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 139 s
+  attacker wins: first player 95.8%, second player 97.8%
+  first player's edge: -1.0% wins (s.e. 0.7), -0.5 outcome score (s.e. 7.9)
+   139.45 s
+== depth 4/6 wide 3, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 306 s
+  attacker wins: first player 96.8%, second player 96.5%
+  first player's edge: +0.1% wins (s.e. 0.8), +11.5 outcome score (s.e. 9.1)
+   305.65 s
