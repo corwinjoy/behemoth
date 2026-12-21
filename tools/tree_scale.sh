@@ -7,8 +7,8 @@
 #   tools/tree_scale.sh E104 20 6 8 2 --suite tests/scenarios/titan-defence.txt
 #   tools/tree_scale.sh E104 40 4 6 3 "plains left A: angel lion | D: titan troll"
 #
-# EXTRA in the environment is passed to battle_lab as more options for the +x player (E105:
-# --x-tree-dice K, --x-tree-playouts N); RISK is its kill-risk charge (0.5).
+# EXTRA in the environment is passed to battle_lab as more options for the +x player;
+# RISK is its kill-risk charge (0.5).
 #
 # Appends to docs/experiments/results/NAME.log one block: the settings, then battle_lab's
 # comparison ("first player" is the +x player; its wins as attacker and as defender, its edge).

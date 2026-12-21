@@ -32,3 +32,18 @@ at 8. Logs: `results/E105-dice.log`, `results/E105-playouts.log`. Edge in wins /
 - Two dice lines are level or behind; four are level (M alone at two standard errors), at 5 to 7
   times the cost. A laptop sample of 72 battles each way had four lines +6.2% ± 3.2 on the
   challenges; at 240 each way it is +0.4% ± 1.9.
+
+## Verdict (21 December)
+
+Eight dice lines (second machine, +x against the game's 4/6 player; wins / outcome):
+
+| Battles | 8 lines |
+|---|---|
+| T | +0.2% ± 0.7 / −1.5 ± 8.0 |
+| M | +1.6% ± 1.4 / +1.5 ± 3.6 |
+| Titan-defence | +1.2% ± 0.8 / +9.4 ± 11.1 |
+| Challenges | +0.1% ± 2.0 / +6.9 ± 9.8 |
+| The person's 56 | +1.0% ± 0.9 / +16.1 ± 7.4 |
+
+Level in wins at 2, 4 and 8 lines, at two to five times the cost. Leaf playouts went to E106 and lost
+there in games. `tree_dice` and `tree_playouts` are deleted (default play unchanged on fixed seeds).

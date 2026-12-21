@@ -18,3 +18,17 @@ defender's Titan was worth 5000 and its own creatures a tenth of their points.
 `tools/titan_defence.sh`, 40 battles each: Titan dead 23.7%, creatures lost 3.30, against 21.9% and
 3.15 for the ordinary attacker (E098, 300 each). **No harder to defend against: the ordinary
 attacker already goes for the Titan as hard as its search can.** `--hunter` is removed.
+
+## The yardstick: how much of the person's edge is the old opponent's weakness?
+
+The person's 56 battles were fought against the battle AI of 13-19 December. Today's tree player in
+the person's seat against that older playout player, 30 fights a battle:
+
+| Seat | Battles | The person won | Today's AI expects |
+|---|---|---|---|
+| Attacker | 25 | 80% | 75% |
+| Defender | 31 | 32% | 20% |
+| All | 56 | 30 | 25.1 |
+
+So against the same opponent the person is about five battles in 56 ahead of today's AI, nearly all
+of it defending. The gap is real but smaller than the +14.5 measured with today's AI on both sides.

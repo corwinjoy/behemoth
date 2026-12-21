@@ -1469,6 +1469,8 @@ whatever is ahead.
 
 ### E106 — leaf playouts only where a creature is prized (both machines; pull and **rebuild**; ahead of what is left of E105)
 
+**Done (21 December): behind in games, level on fresh battles; the settings are deleted. Nothing is queued.**
+
 E105 so far: leaf playouts lose fewer creatures in battles around a Titan (+35 to +55 outcome score)
 and defend Marsh 140 worse (-3 to -6% wins); two dice lines are level or behind. The user's idea:
 play the leaves out only in a battle where some creature is worth far more than its points (a
