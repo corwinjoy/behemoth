@@ -1,0 +1,114 @@
+# The battles a person fought in the saved games of 13-19 December (game_sim --battles FILE --playouts -1), as battle_lab --setups reads them.
+# Above each: the game's move, the land and legions, the person's side, and the margin they got (their creatures' value left less the enemy's).
+# move 195, land 106  Red 106: Cyclops Gargoyle Gargoyle on Blue 106: Cyclops Gargoyle Gargoyle: the person defender, margin -18
+Brush	5	12	0	1	Cyclops Gargoyle	Cyclops Gargoyle Gargoyle	Cyclops Gargoyle Gargoyle
+# move 492, land 3  Blue 3: Minotaur Minotaur Ranger Ranger Ranger Titan Unicorn on Red 3: Angel Cyclops Cyclops Cyclops Gorgon Gorgon: the person attacker, margin 56
+Brush	3	12	66	1	Cyclops Gargoyle Gorgon	Minotaur Minotaur Ranger Ranger Ranger Titan Unicorn	Angel Cyclops Cyclops Cyclops Gorgon Gorgon
+# move 572, land 3  Red 3: Troll Troll Troll on Blue 3: Angel Angel Minotaur Ranger Titan: the person defender, margin 92
+Brush	1	66	144	0	-	Troll Troll Troll	Angel Angel Minotaur Ranger Titan
+# move 640, land 25  Blue 25: Guardian Ranger Ranger Ranger Ranger on Red 25: Centaur Centaur Centaur: the person attacker, margin 88
+Woods	5	192	66	1	Centaur Warbear	Guardian Ranger Ranger Ranger Ranger	Centaur Centaur Centaur
+# move 789, land 123  Blue 123: Angel Guardian Ranger Ranger Ranger Ranger on Red 123: Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon Gorgon: the person attacker, margin 0
+Brush	1	228	66	1	Cyclops Gargoyle Gorgon	Angel Guardian Ranger Ranger Ranger Ranger	Gargoyle Gargoyle Gargoyle Gorgon Gorgon Gorgon Gorgon
+# move 860, land 123  Red 123: Gargoyle Gorgon Gorgon Gorgon Ranger on Blue 123: Angel Guardian: the person defender, margin -64
+Brush	1	66	336	0	-	Gargoyle Gorgon Gorgon Gorgon Ranger	Angel Guardian
+# move 920, land 9  Blue 9: Dragon Dragon Minotaur Minotaur Ogre Troll on Red 9: Cyclops Cyclops: the person attacker, margin 98
+Hills	5	336	114	1	-	Dragon Dragon Minotaur Minotaur Ogre Troll	Cyclops Cyclops
+# move 1124, land 127  Red 127: Cyclops Cyclops Gargoyle Gorgon Gorgon on Blue 127: Guardian Lion Lion Lion Warbear Warbear: the person defender, margin -30
+Brush	5	114	386	1	-	Cyclops Cyclops Gargoyle Gorgon Gorgon	Guardian Lion Lion Lion Warbear Warbear
+# move 1268, land 134  Red 134: Cyclops Cyclops Gorgon Gorgon Gorgon Titan on Blue 134: Guardian Ranger Ranger Ranger Wyvern: the person defender, margin -8
+Brush	3	219	386	1	-	Cyclops Cyclops Gorgon Gorgon Gorgon Titan	Guardian Ranger Ranger Ranger Wyvern
+# move 1386, land 31  Red 31: Cyclops Cyclops Gorgon Gorgon on Blue 31: Lion Lion Lion Minotaur Minotaur Ranger: the person defender, margin -12
+Brush	3	361	386	1	-	Cyclops Cyclops Gorgon Gorgon	Lion Lion Lion Minotaur Minotaur Ranger
+# move 323, land 34  Red 34: Cyclops Gargoyle Gargoyle on Blue 34: Cyclops Gargoyle Gargoyle: the person defender, margin -0
+Plains	5	18	12	1	-	Cyclops Gargoyle Gargoyle	Cyclops Gargoyle Gargoyle
+# move 367, land 34  Blue 34: Angel Lion Lion Lion Ranger on Red 34: Angel: the person attacker, margin 85
+Plains	5	12	60	0	-	Angel Lion Lion Lion Ranger	Angel
+# move 469, land 120  Green 120: Gargoyle Gargoyle Ranger Ranger Titan on Blue 120: Centaur Centaur Centaur Warbear: the person defender, margin -48
+Brush	5	34	36	1	-	Gargoyle Gargoyle Ranger Ranger Titan	Centaur Centaur Centaur Warbear
+# move 956, land 20  Red 20: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon on Blue 20: Ranger Ranger Ranger Ranger Troll Troll: the person defender, margin -18
+Plains	1	60	36	0	Centaur Lion Ranger	Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon	Ranger Ranger Ranger Ranger Troll Troll
+# move 1186, land 1  Red 1: Ranger Ranger Troll Troll on Blue 1: Ranger Ranger Ranger: the person defender, margin 32
+Plains	1	232	36	1	Centaur Lion Ranger	Ranger Ranger Troll Troll	Ranger Ranger Ranger
+# move 1437, land 142  Blue 142: Behemoth Behemoth Cyclops Gorgon Gorgon Serpent on Green 142: Angel Gorgon Gorgon Gorgon Ranger Troll Troll: the person attacker, margin 36
+Swamp	1	100	253	1	Troll	Behemoth Behemoth Cyclops Gorgon Gorgon Serpent	Angel Gorgon Gorgon Gorgon Ranger Troll Troll
+# move 1606, land 4000  Red 4000: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon on Blue 4000: Giant Titan Warbear Warbear Warlock Warlock: the person defender, margin 104
+Tundra	1	232	242	1	Giant Troll Warbear	Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon	Giant Titan Warbear Warbear Warlock Warlock
+# move 1931, land 11  Green 11: Guardian Ranger Ranger Ranger Troll on Blue 11: Ranger Ranger Ranger: the person defender, margin -56
+Woods	5	283	380	0	-	Guardian Ranger Ranger Ranger Troll	Ranger Ranger Ranger
+# move 2034, land 135  Red 135: Ogre Ogre Ogre Troll on Blue 135: Lion Lion Ranger: the person defender, margin -24
+Jungle	1	370	380	1	-	Ogre Ogre Ogre Troll	Lion Lion Ranger
+# move 2133, land 135  Blue 135: Angel Angel Serpent on Red 135: Angel Angel Ogre Ogre: the person attacker, margin 60
+Jungle	1	398	416	1	-	Angel Angel Serpent	Angel Angel Ogre Ogre
+# move 2230, land 20  Green 20: Gargoyle Ranger Troll Troll on Blue 20: Lion Lion Lion: the person defender, margin -28
+Plains	5	331	470	1	Centaur Lion	Gargoyle Ranger Troll Troll	Lion Lion Lion
+# move 2630, land 12  Red 12: Gorgon Gorgon Gorgon Gorgon Guardian Titan Warlock on Blue 12: Behemoth Behemoth Cyclops Cyclops Gorgon Gorgon: the person defender, margin -4
+Jungle	5	416	497	0	Behemoth Serpent	Gorgon Gorgon Gorgon Gorgon Guardian Titan Warlock	Behemoth Behemoth Cyclops Cyclops Gorgon Gorgon
+# move 2724, land 134  Blue 134: Troll Troll on Green 134: Lion Lion: the person attacker, margin 16
+Brush	5	497	518	1	-	Troll Troll	Lion Lion
+# move 2870, land 117  Blue 117: Lion Ranger Troll Warbear Warbear Wyvern Wyvern on Green 117: Angel Gargoyle Gargoyle Lion Lion Ranger Troll: the person attacker, margin 50
+Marsh	5	527	518	0	Ogre Troll	Lion Ranger Troll Warbear Warbear Wyvern Wyvern	Angel Gargoyle Gargoyle Lion Lion Ranger Troll
+# move 3059, land 31  Blue 31: Ranger Troll on Green 31: Guardian Lion Lion Lion Ranger Troll: the person attacker, margin -101
+Brush	3	671	518	1	-	Ranger Troll	Guardian Lion Lion Lion Ranger Troll
+# move 3164, land 130  Green 130: Angel Angel Archangel Behemoth Behemoth Titan Warlock on Blue 130: Angel Warlock: the person defender, margin -200
+Brush	5	606	728	0	-	Angel Angel Archangel Behemoth Behemoth Titan Warlock	Angel Warlock
+# move 3340, land 14  Green 14: Angel Angel Archangel Behemoth Behemoth Titan Warlock on Blue 14: Angel Archangel Troll Troll Wyvern: the person defender, margin -92
+Swamp	5	650	728	0	Wyvern	Angel Angel Archangel Behemoth Behemoth Titan Warlock	Angel Archangel Troll Troll Wyvern
+# move 3473, land 14  Blue 14: Angel Minotaur Minotaur Unicorn Unicorn Warbear Warbear on Green 14: Angel Behemoth Titan Warlock: the person attacker, margin 34
+Swamp	3	728	763	1	-	Angel Minotaur Minotaur Unicorn Unicorn Warbear Warbear	Angel Behemoth Titan Warlock
+# move 149, land 7  Green 7: Centaur Gargoyle Gargoyle Lion Titan on Blue 7: Centaur Centaur: the person attacker, margin 63
+Desert	3	0	0	1	-	Centaur Gargoyle Gargoyle Lion Titan	Centaur Centaur
+# move 221, land 138  Blue 138: Angel Gargoyle Lion Lion Ranger on Green 138: Gargoyle Ogre Ogre Troll: the person defender, margin -58
+Plains	5	0	24	0	-	Angel Gargoyle Lion Lion Ranger	Gargoyle Ogre Ogre Troll
+# move 357, land 3  Red 3: Gargoyle Titan Troll Troll Warlock Warlock on Green 3: Angel Cyclops Gargoyle Gargoyle Lion Lion Titan: the person defender, margin 6
+Brush	3	0	24	1	Cyclops Gargoyle	Gargoyle Titan Troll Troll Warlock Warlock	Angel Cyclops Gargoyle Gargoyle Lion Lion Titan
+# move 350, land 140  Blue 140: Angel Centaur Centaur Cyclops Cyclops Cyclops Gorgon on Green 140: Ogre Ogre Ranger Ranger Ranger: the person defender, margin 16
+Marsh	1	0	0	0	Ogre Ranger Troll	Angel Centaur Centaur Cyclops Cyclops Cyclops Gorgon	Ogre Ogre Ranger Ranger Ranger
+# move 300, land 106  Green 106: Cyclops Cyclops Titan Troll Troll on Blue 106: Centaur Centaur: the person defender, margin -92
+Brush	5	12	0	1	-	Cyclops Cyclops Titan Troll Troll	Centaur Centaur
+# move 455, land 126  Green 126: Cyclops Cyclops Cyclops Gargoyle Gargoyle on Blue 126: Ogre Ogre: the person attacker, margin 78
+Marsh	1	120	0	1	Ogre Troll	Cyclops Cyclops Cyclops Gargoyle Gargoyle	Ogre Ogre
+# move 549, land 131  Green 131: Angel Ranger on Red 131: Cyclops Gargoyle Gargoyle: the person attacker, margin 40
+Marsh	5	144	0	1	-	Angel Ranger	Cyclops Gargoyle Gargoyle
+# move 677, land 11  Red 11: Angel Gargoyle Ranger Ranger Warbear on Green 11: Centaur Centaur Centaur Lion Warbear: the person defender, margin -46
+Woods	5	0	186	0	Centaur Warbear	Angel Gargoyle Ranger Ranger Warbear	Centaur Centaur Centaur Lion Warbear
+# move 233, land 104  Green 104: Cyclops Gargoyle Gargoyle on Blue 104: Cyclops Gargoyle Gargoyle: the person defender, margin 30
+Jungle	1	0	0	1	Cyclops Gargoyle	Cyclops Gargoyle Gargoyle	Cyclops Gargoyle Gargoyle
+# move 391, land 131  Blue 131: Cyclops Cyclops Gargoyle on Red 131: Centaur Centaur Centaur Lion: the person attacker, margin 18
+Marsh	5	42	21	1	-	Cyclops Cyclops Gargoyle	Centaur Centaur Centaur Lion
+# move 501, land 200  Blue 200: Cyclops Cyclops Cyclops on Green 200: Ogre Ogre Ogre: the person attacker, margin 36
+Tower	3	93	0	1	Centaur Gargoyle Guardian Ogre	Cyclops Cyclops Cyclops	Ogre Ogre Ogre
+# move 747, land 2000  Blue 2000: Ranger Ranger Ranger Troll Troll Troll on Green 2000: Cyclops Lion Lion Ranger Titan: the person attacker, margin 48
+Tundra	1	141	0	1	-	Ranger Ranger Ranger Troll Troll Troll	Cyclops Lion Lion Ranger Titan
+# move 993, land 14  Red 14: Cyclops Cyclops Cyclops Gorgon Gorgon on Blue 14: Ogre Ogre Troll Troll Troll: the person defender, margin -12
+Swamp	3	45	406	1	Troll Wyvern	Cyclops Cyclops Cyclops Gorgon Gorgon	Ogre Ogre Troll Troll Troll
+# move 1125, land 129  Red 129: Gorgon Gorgon Gorgon Minotaur Ranger Ranger Titan on Blue 129: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon: the person defender, margin -46
+Plains	3	151	406	0	-	Gorgon Gorgon Gorgon Minotaur Ranger Ranger Titan	Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon
+# move 1209, land 14  Blue 14: Angel Angel Ranger Troll Troll on Red 14: Angel Cyclops Cyclops: the person attacker, margin 96
+Swamp	3	427	265	1	-	Angel Angel Ranger Troll Troll	Angel Cyclops Cyclops
+# move 1269, land 29  Blue 29: Gorgon Ranger on Red 29: Lion Lion Ranger Ranger: the person attacker, margin -31
+Plains	1	487	265	0	Centaur Lion Ranger	Gorgon Ranger	Lion Lion Ranger Ranger
+# move 1435, land 25  Red 25: Guardian Ranger Troll Troll on Blue 25: Gorgon Lion Lion Lion Ranger: the person defender, margin 45
+Woods	5	299	501	1	-	Guardian Ranger Troll Troll	Gorgon Lion Lion Lion Ranger
+# move 1491, land 124  Blue 124: Lion Lion Lion on Red 124: Angel Gorgon Titan: the person attacker, margin -50
+Plains	3	573	299	2	-	Lion Lion Lion	Angel Gorgon Titan
+# move 1598, land 124  Blue 124: Angel Behemoth Lion Lion Titan on Red 124: Angel Gorgon Titan: the person attacker, margin 72
+Plains	1	641	344	2	-	Angel Behemoth Lion Lion Titan	Angel Gorgon Titan
+# move 194, land 142  Green 142: Angel Centaur Centaur Cyclops Gargoyle Gargoyle on Red 142: Angel Gargoyle Ogre Ogre Troll Troll Troll: the person defender, margin 56
+Swamp	1	0	0	0	Troll Wyvern	Angel Centaur Centaur Cyclops Gargoyle Gargoyle	Angel Gargoyle Ogre Ogre Troll Troll Troll
+# move 335, land 8  Blue 8: Angel Cyclops Gargoyle Gargoyle Ogre Ogre on Red 8: Cyclops Gargoyle Gargoyle Lion Titan Warlock: the person defender, margin 59
+Marsh	1	0	90	0	-	Angel Cyclops Gargoyle Gargoyle Ogre Ogre	Cyclops Gargoyle Gargoyle Lion Titan Warlock
+# move 636, land 1  Red 1: Angel Angel Guardian Ranger Ranger Ranger on Green 1: Cyclops Cyclops Ranger Ranger Titan Troll: the person attacker, margin 72
+Plains	1	242	0	1	Centaur Lion Ranger	Angel Angel Guardian Ranger Ranger Ranger	Cyclops Cyclops Ranger Ranger Titan Troll
+# move 750, land 10  Blue 10: Gorgon Gorgon Minotaur Ranger Ranger Titan on Red 10: Ranger Troll Troll Warbear: the person defender, margin -74
+Brush	3	0	386	0	-	Gorgon Gorgon Minotaur Ranger Ranger Titan	Ranger Troll Troll Warbear
+# move 935, land 6  Blue 6: Behemoth Cyclops Gorgon Gorgon Gorgon on Red 6: Griffon Lion Lion Lion Ranger: the person defender, margin -54
+Plains	5	66	434	0	Centaur Lion Ranger	Behemoth Cyclops Gorgon Gorgon Gorgon	Griffon Lion Lion Lion Ranger
+# move 1165, land 20  Red 20: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon on Blue 20: Gorgon Gorgon Gorgon Gorgon Ranger Ranger Titan: the person attacker, margin -52
+Plains	1	450	175	1	Centaur Lion Ranger	Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon	Gorgon Gorgon Gorgon Gorgon Ranger Ranger Titan
+# move 1312, land 102  Blue 102: Angel Cyclops Cyclops Gorgon Gorgon Gorgon on Red 102: Angel Angel Ranger Ranger Ranger Ranger: the person defender, margin 40
+Brush	1	295	450	1	-	Angel Cyclops Cyclops Gorgon Gorgon Gorgon	Angel Angel Ranger Ranger Ranger Ranger
+# move 1438, land 104  Red 104: Warlock Warlock on Blue 104: Cyclops Cyclops Cyclops: the person attacker, margin 20
+Jungle	1	564	295	2	Behemoth Cyclops Gargoyle	Warlock Warlock	Cyclops Cyclops Cyclops
+# move 1640, land 21  Red 21: Lion Minotaur Minotaur Ranger Titan Troll Warlock on Blue 21: Angel Titan Warlock Warlock: the person attacker, margin 99
+Desert	5	642	295	2	-	Lion Minotaur Minotaur Ranger Titan Troll Warlock	Angel Titan Warlock Warlock

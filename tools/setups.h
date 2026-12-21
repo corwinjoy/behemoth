@@ -22,6 +22,21 @@ inline std::vector<Creature> legion_of(const std::string& text) {
     return out;
 }
 
+// One setup as load_setups reads it, newline included.
+inline std::string setup_row(const BattleSetup& b) {
+    const auto list = [](const std::vector<Creature>& l) {
+        std::string text;
+        for (Creature c : l) text += (text.empty() ? "" : " ") + std::string(info(c).name);
+        return text.empty() ? std::string("-") : text;
+    };
+    std::vector<Creature> reinforce;
+    for (int c = 0; c < kCreatureCount; ++c)
+        if (b.reinforcements & (1u << c)) reinforce.push_back(static_cast<Creature>(c));
+    return std::string(kTerrainName[static_cast<std::size_t>(b.terrain)]) + '\t' + std::to_string(static_cast<int>(b.attacker_side)) + '\t' + std::to_string(b.attacker_score) +
+           '\t' + std::to_string(b.defender_score) + '\t' + (b.summon_archangel ? "2" : b.summon_angel ? "1" : "0") + '\t' + list(reinforce) + '\t' + list(b.attacker) + '\t' +
+           list(b.defender) + '\n';
+}
+
 // Setups written by game_sim --record-battles: terrain, entry side, the two
 // scores, summon (0, 1 an Angel, 2 an Archangel), reinforcements, attacker,
 // defender - tab separated, creature names space separated, "-" for none.

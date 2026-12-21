@@ -34,6 +34,7 @@
 #include <thread>
 #include <vector>
 
+#include "tools/setups.h"
 #include "ai/master_ai.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
@@ -600,6 +601,12 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
         fighting = false;
         // ponytail: the units as they stood before the battle's last action, so the last strike's dead still count as alive.
         const int began = static_cast<int>(setup.attacker.size() + setup.defender.size());
+        // --playouts -1: only the person's battles as battle_lab --setups reads them (tests/scenarios/person-battles.tsv),
+        // each under a comment with the person's side and margin.
+        if (playouts < 0) {
+            if (person) std::printf("# move %d, land %s: the person %s, margin %.0f\n%s", static_cast<int>(i + 1), what.c_str(), sign < 0 ? "defender" : "attacker", sign * margin(last.units, last.unit_count, began), setup_row(setup).c_str());
+            continue;
+        }
         std::vector<BattleSample> samples;
         samples.reserve(static_cast<std::size_t>(playouts));
         estimate_battle(setup, playouts, 1000 + i, BattleAiConfig::deep(), &samples, nullptr, static_cast<int>(std::thread::hardware_concurrency()));
@@ -899,7 +906,7 @@ int main(int argc, char** argv) {
     if (verbose) threads = 1, games = 1;
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
-    if (!battles.empty()) return review_battles(battles, std::max(playouts, 64), trial);
+    if (!battles.empty()) return review_battles(battles, playouts < 0 ? -1 : std::max(playouts, 64), trial);
     if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
@@ -1198,18 +1205,7 @@ int main(int argc, char** argv) {
                     titan_attacked[s.legions[s.attacker].owner] = s.turn;
                 if (battles_file && was != Stage::Battle && s.stage == Stage::Battle) {
                     const BattleSetup b = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
-                    const auto list = [](const std::vector<Creature>& l) {
-                        std::string text;
-                        for (Creature c : l) text += (text.empty() ? "" : " ") + std::string(info(c).name);
-                        return text.empty() ? std::string("-") : text;
-                    };
-                    std::vector<Creature> reinforce;
-                    for (int c = 0; c < kCreatureCount; ++c)
-                        if (b.reinforcements & (1u << c)) reinforce.push_back(static_cast<Creature>(c));
-                    battle_rows += std::string(kTerrainName[static_cast<std::size_t>(b.terrain)]) + '\t' + std::to_string(static_cast<int>(b.attacker_side)) + '\t' +
-                                   std::to_string(b.attacker_score) + '\t' + std::to_string(b.defender_score) + '\t' +
-                                   (b.summon_archangel ? "2" : b.summon_angel ? "1" : "0") + '\t' + list(reinforce) + '\t' + list(b.attacker) + '\t' +
-                                   list(b.defender) + '\n';
+                    battle_rows += setup_row(b);
                 }
                 if (opening_file)
                     for (int p = 0; p < n; ++p)
