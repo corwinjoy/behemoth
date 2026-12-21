@@ -13,3 +13,9 @@
 12-21 01:37    fit: 2955841 rows, 155570 held out: held-out log-loss 0.3523 (guessing the share kept, 0.331: 0.6343), extra rms 55.9 points (its spread 80.1)
 12-21 02:01    the candidate against the best: lone trial seat 31.8 (the two others 33.1 / 32.6); lone other seat 32.0 (the two trial 33.9 / 30.9); margin -0.2, 3000 games a line-up
 12-21 02:01  generation 2: not promoted
+12-21 02:24    B-g1.net against the best here: lone trial seat 33.2 (the two others 32.5 / 30.9); lone other seat 30.5 (the two trial 32.6 / 33.7); margin +2.7, 3000 games a line-up
+12-21 02:24  generation 3: B-g1.net taken as the best
+12-21 03:08  generation 3: 150000 battles recorded, 1025203 rows, 57.0 battles a second, leaves by B-g1.net
+12-21 03:08    fit: 2924947 rows, 153944 held out: held-out log-loss 0.3529 (guessing the share kept, 0.333: 0.6349), extra rms 56.4 points (its spread 79.7)
+12-21 03:32    the candidate against the best: lone trial seat 33.0 (the two others 30.7 / 33.1); lone other seat 33.2 (the two trial 32.7 / 31.3); margin -0.2, 3000 games a line-up
+12-21 03:32  generation 3: not promoted
