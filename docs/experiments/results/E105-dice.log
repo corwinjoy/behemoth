@@ -1,0 +1,26 @@
+# second machine (at the user's word; the block has these lines for the first), build 91a3437, 192 threads
+== depth 4/6 wide 0, --x-tree-dice 2, 200 battles each way: plains left A: angel lion lion lion ranger ranger ranger | D: titan troll troll lion lion ogre ogre
+200 battles each way over 1 scenario, 19 s
+  attacker wins: first player 96.2%, second player 96.8%
+  first player's edge: -0.2% wins (s.e. 0.7), -9.0 outcome score (s.e. 8.5)
+   19.47 s
+== depth 4/6 wide 0, --x-tree-dice 2, 200 battles each way: marsh right A: angel centaur centaur cyclops cyclops cyclops gorgon | D: ogre ogre ranger ranger ranger | reinforce=ranger
+200 battles each way over 1 scenario, 31 s
+  attacker wins: first player 88.0%, second player 88.5%
+  first player's edge: -0.2% wins (s.e. 1.5), -3.0 outcome score (s.e. 3.8)
+   31.16 s
+== depth 4/6 wide 0, --x-tree-dice 2, 20 battles each way: --suite tests/scenarios/titan-defence.txt
+440 battles each way over 22 scenarios, 40 s
+  attacker wins: first player 18.5%, second player 21.2%
+  first player's edge: -1.4% wins (s.e. 0.8), -24.9 outcome score (s.e. 11.4)
+   39.88 s
+== depth 4/6 wide 0, --x-tree-dice 2, 20 battles each way: --suite tests/scenarios/challenges.txt
+240 battles each way over 12 scenarios, 103 s
+  attacker wins: first player 49.0%, second player 55.8%
+  first player's edge: -3.4% wins (s.e. 1.9), -10.8 outcome score (s.e. 9.9)
+   102.73 s
+== depth 4/6 wide 0, --x-tree-dice 2, 8 battles each way: --setups tests/scenarios/person-battles.tsv
+448 battles each way over 56 scenarios, 84 s
+  attacker wins: first player 77.0%, second player 76.6%
+  first player's edge: +0.2% wins (s.e. 1.0), +6.6 outcome score (s.e. 7.9)
+   83.87 s
