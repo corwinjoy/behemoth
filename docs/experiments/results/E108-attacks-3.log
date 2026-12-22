@@ -1,0 +1,35 @@
+5832 games, 354895 turns, 89448 attacks
+
+turns with no attack                           n 284015   judge  37.6%   won the game  37.6% +- 0.1    -0.0
+turns with an attack                           n  70880   judge  43.0%   won the game  42.3% +- 0.2    -0.7
+  no attack, judge 0.0-0.2                     n  58574   judge  10.9%   won the game  11.3% +- 0.1    +0.4
+  no attack, judge 0.2-0.4                     n 129591   judge  30.9%   won the game  31.1% +- 0.1    +0.2
+  no attack, judge 0.4-0.6                     n  50572   judge  47.9%   won the game  47.5% +- 0.2    -0.3
+  no attack, judge 0.6-0.8                     n  22986   judge  69.5%   won the game  68.8% +- 0.3    -0.6
+  no attack, judge 0.8-1.0                     n  22292   judge  90.5%   won the game  89.4% +- 0.2    -1.2
+
+attacks lost                                   n  18211   judge  31.2%   won the game  30.6% +- 0.3    -0.6
+attacks won                                    n  71237   judge  50.2%   won the game  49.6% +- 0.2    -0.6   winner gone by its next turn  7.5%
+attacks won, as picked (the judge before)      n  71237   judge  46.2%   won the game  49.6% +- 0.2    +3.4   winner gone by its next turn  7.5%
+  won, other legion, 1-2 left                  n   6428   judge  49.6%   won the game  48.6% +- 0.6    -1.0   winner gone by its next turn 14.1%
+  won, other legion, 3-4 left                  n  14641   judge  51.4%   won the game  51.2% +- 0.4    -0.3   winner gone by its next turn 12.2%
+  won, other legion, 5-7 left                  n  27620   judge  50.8%   won the game  50.1% +- 0.3    -0.7   winner gone by its next turn  6.7%
+  won, Titan legion, 1-2 left                  n   1251   judge  41.0%   won the game  41.5% +- 1.4    +0.5   winner gone by its next turn  9.7%
+  won, Titan legion, 3-4 left                  n   4651   judge  51.2%   won the game  50.4% +- 0.7    -0.7   winner gone by its next turn  5.0%
+  won, Titan legion, 5-7 left                  n  16646   judge  48.7%   won the game  48.1% +- 0.4    -0.7   winner gone by its next turn  2.6%
+
+  won, 0-34% of the legion's value left        n   1028   judge  50.0%   won the game  48.3% +- 1.6    -1.7   winner gone by its next turn 15.7%
+  won, 34-67% of the legion's value left       n   7671   judge  54.2%   won the game  53.5% +- 0.6    -0.7   winner gone by its next turn 12.8%
+  won, 67-100% of the legion's value left      n  62538   judge  49.7%   won the game  49.1% +- 0.2    -0.6   winner gone by its next turn  6.8%
+
+fought attacks: the battle model as the attack was picked, beside what happened
+  Titan legion, model wins 0.00-0.50  n   2094   lost: model 73.6% real 59.9% +- 1.1   Titan dead: model 73.6% real 59.9%   value kept: model  15.7 real  38.7   won the game 22.4%
+  Titan legion, model wins 0.50-0.70  n   1858   lost: model 39.0% real 29.7% +- 1.1   Titan dead: model 39.0% real 29.7%   value kept: model  42.6 real  74.5   won the game 42.6%
+  Titan legion, model wins 0.70-0.85  n   2410   lost: model 22.0% real 17.1% +- 0.8   Titan dead: model 22.0% real 17.1%   value kept: model  60.9 real  93.8   won the game 50.4%
+  Titan legion, model wins 0.85-0.95  n   3181   lost: model  9.3% real  8.3% +- 0.5   Titan dead: model  9.3% real  8.3%   value kept: model  78.4 real 105.9   won the game 50.6%
+  Titan legion, model wins 0.95-1.00  n   7688   lost: model  1.3% real  1.1% +- 0.1   Titan dead: model  1.3% real  1.1%   value kept: model  98.8 real 123.4   won the game 46.1%
+  other legion, model wins 0.00-0.50  n  14981   lost: model 82.6% real 74.1% +- 0.4   value kept: model   6.6 real  16.0   won the game 43.6%
+  other legion, model wins 0.50-0.70  n   4576   lost: model 39.7% real 38.3% +- 0.7   value kept: model  25.1 real  40.2   won the game 48.8%
+  other legion, model wins 0.70-0.85  n   4813   lost: model 22.3% real 27.2% +- 0.6   value kept: model  34.2 real  46.7   won the game 48.5%
+  other legion, model wins 0.85-0.95  n   4641   lost: model  9.5% real 17.3% +- 0.6   value kept: model  44.3 real  56.2   won the game 48.5%
+  other legion, model wins 0.95-1.00  n  10973   lost: model  1.2% real  4.5% +- 0.2   value kept: model  63.1 real  75.4   won the game 48.8%
