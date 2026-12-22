@@ -52,3 +52,10 @@ How it was run: a first launch at 22:06 had the battle option mistyped by my wra
 again at 22:07 with the commands as queued.
 
 Logs: `results/E115-{rush,defence}-{rush,deep}-back16.log`, `results/E115-back16.log`.
+
+## Verdict
+
+Kept on trial, not on. Choosing by real dice keeps most of the battle gain of E114 (Titan dead -4 to -7
+points) for a third of its cost in creatures, and games move from -1.2 to +0.8 +- 0.86: level, on the
+right side. The always-back mode is deleted. E116 widens the choice to more hexes for the Titan and
+measures the game margin with more games.

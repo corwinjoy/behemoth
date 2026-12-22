@@ -1634,6 +1634,24 @@ Laptop, 40 fights against `rush`: Plains Lions 40% dead to 12% (always back: 8%)
 Table in `docs/experiments/E115-titan-back-chosen.md`: each battle run's last line beside E112's base and
 E114's back, and the trial's two shares and margin. No verdict.
 
+### E116 — the Titan's opening hex chosen by playouts, more hexes (first machine; pull and **rebuild**)
+
+E115 chose between the search's own opening and the Titan on the one farthest hex: Titan dead -4 to -7
+points in battles, games +0.8 +- 0.86. `--x-titan-hexes K` (`battle_titan_hexes=K`) tries the Titan on
+each of the K farthest hexes (99: every hex it can enter). Laptop, Desert Lions against `rush`, 40
+fights: 85% dead with 1 hex, 55% with 4, 48% with all.
+
+    for k in 4 99; do for s in rush defence; do for a in rush deep; do
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E116-$s-$a-h$k 200 --game-stakes 50 --x-titan-back 16 --x-titan-hexes $k
+    done; done; done
+    tools/trial.sh E116-h1  "battle_titan_back=16" 12000 ai+r+h
+    tools/trial.sh E116-h4  "battle_titan_back=16,battle_titan_hexes=4" 12000 ai+r+h
+    tools/trial.sh E116-h99 "battle_titan_back=16,battle_titan_hexes=99" 12000 ai+r+h
+
+Table in `docs/experiments/E116-titan-hexes.md`: battle runs beside E112's base and E115's (1 hex), with
+the wall time of each battle run if run one at a time; the three trials' shares and margins, and the
+time of a part of each (the cost of the extra playouts). No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -710,38 +710,44 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
 
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
-    if (config_.titan_back && me == Side::Defender && start.round == 1)
+    // A defending Titan's opening (E111-E116): the search's own, or the Titan entered first on one of the hexes farthest from
+    // where the attacker comes in and the rest placed by the search - whichever does best over quick playouts on the same real dice.
+    if (config_.titan_back > 0 && me == Side::Defender && start.round == 1)
         for (int i = 0; i < start.unit_count; ++i) {
             if (start.units[i].side != me || start.units[i].type != Creature::Titan || start.units[i].hex >= 0) continue;
             std::vector<Action> legal;
             legal_actions(start, legal);
-            Action best{Action::DoneManeuver};
-            int far = -1;
+            std::vector<std::pair<int, Action>> entries;  // by distance from the attacker's entry
             for (const Action& a : legal) {
                 if (a.kind != Action::Move || a.unit != i) continue;
                 int d = 99;
                 for (int h : kEntryHexes[static_cast<std::size_t>(start.entry_side(Side::Attacker))])
                     if (h >= 0) d = std::min(d, hex_range(a.target, h));
-                if (d > far) far = d, best = a;
+                entries.emplace_back(d, a);
             }
-            if (far < 0) break;
-            BattleState s = start;
-            apply(s, best);
-            std::vector<Action> rest = plan_maneuver(s);
-            rest.insert(rest.begin(), best);
-            if (config_.titan_back == 1) return rest;
+            std::stable_sort(entries.begin(), entries.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            if (entries.size() > static_cast<std::size_t>(config_.titan_hexes)) entries.resize(static_cast<std::size_t>(config_.titan_hexes));
             const int n = config_.titan_back;
             config_.titan_back = 0;
-            const std::vector<Action> own = plan_maneuver(start);
+            std::vector<std::vector<Action>> openings{plan_maneuver(start)};
+            for (const auto& [d, a] : entries) {
+                BattleState s = start;
+                apply(s, a);
+                openings.push_back(plan_maneuver(s));
+                openings.back().insert(openings.back().begin(), a);
+            }
             config_.titan_back = n;
             const std::uint64_t base = rng_();
-            double gain = 0;  // the same dice for both
-            for (const std::vector<Action>* plan : {static_cast<const std::vector<Action>*>(&rest), &own}) {
+            std::size_t best = 0;
+            double best_value = -std::numeric_limits<double>::infinity();
+            for (std::size_t o = 0; o < openings.size(); ++o) {
                 BattleState end = start;
-                for (const Action& a : *plan) apply(end, a);
-                for (int k = 0; k < n; ++k) gain += (plan == &rest ? 1 : -1) * playout(end, me, base + static_cast<std::uint64_t>(k), false);
+                for (const Action& a : openings[o]) apply(end, a);
+                double v = 0;
+                for (int k = 0; k < n; ++k) v += playout(end, me, base + static_cast<std::uint64_t>(k), false);
+                if (v > best_value) best_value = v, best = o;
             }
-            return gain > 0 ? rest : own;
+            return openings[best];
         }
     holding_ = false;
     std::vector<Plan> plans;
