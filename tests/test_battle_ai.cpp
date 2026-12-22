@@ -373,3 +373,23 @@ TEST_CASE("the deep defender takes up a position where the ground offers one") {
     plain.choose(start_battle(setup));
     CHECK(!plain.holding());
 }
+
+TEST_CASE("a hopeless defender still brings its Titan on (22 December game, land 127)") {
+    BattleSetup setup;
+    setup.attacker = {C::Angel, C::Angel, C::Archangel, C::Centaur, C::Centaur, C::Titan, C::Warlock};
+    setup.defender = {C::Angel, C::Titan};
+    for (int terrain = 0; terrain < kTerrainCount; ++terrain) {
+        setup.terrain = static_cast<Terrain>(terrain);
+        BattleState s = start_battle(setup);
+        BattleAiConfig config = BattleAiConfig::light();  // the game's player
+        config.weights.reach_threat = 1, config.tree = 4, config.tree_defend = 6, config.tree_risk = 0.5;
+        BattleAi ai(config);
+        Stakes stakes;  // as in a game: a Titan is worth its points and 50
+        for (; stakes.count < s.unit_count; ++stakes.count) stakes.of[stakes.count] = s.units[stakes.count].value() + (s.units[stakes.count].type == C::Titan ? 50 : 0);
+        ai.set_stakes(stakes);
+        while (s.phase == Phase::Maneuver && s.active == D) apply(s, ai.choose(s));
+        bool titan = false;
+        for (int i = 0; i < s.unit_count; ++i) titan |= s.units[i].alive && s.units[i].side == D && s.units[i].type == C::Titan;
+        CHECK_MESSAGE(titan, "terrain ", terrain);
+    }
+}

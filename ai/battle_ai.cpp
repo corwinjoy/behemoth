@@ -790,6 +790,8 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
             }
             if (move.kind == Action::Move) actions.push_back(move), apply(s, move);
         }
+        // Whatever is still off the field comes on (the Titan in round 1): left off, it is slain (22 December game, land 127).
+        for (Action a = hold_step(s); a.kind != Action::DoneManeuver; a = hold_step(s)) actions.push_back(a), apply(s, a);
         actions.push_back({Action::DoneManeuver});
         apply(s, actions.back());
         plans.push_back({std::move(actions), s, evaluate(s, me)});
