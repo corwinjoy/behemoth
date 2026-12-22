@@ -45,6 +45,7 @@ const char* const kUsage =
     "                      PLAYER fast+x or deep+x is the player under trial (--xw, --positions-trial)\n"
     "                      PLAYER is human, random, shy (stands back and shoots, never closes), rush (everything onto the enemy Titan, E110), fast (one-ply AI) or deep (AI that\n"
     "                      plays each candidate placement out)\n"
+    "  --d-layout K        --batch: the defender's first maneuver is the random placement K, the same in every battle (E111)\n"
     "  --samples N         deep players: playouts per candidate placement\n"
     "  --candidates N      deep players: placements examined in depth\n"
     "  --seed N            dice and player seed (default 1)\n"
@@ -343,6 +344,9 @@ struct ScriptMove {
 std::vector<ScriptMove> d_script;
 
 // Both sides' players for one run; each AI keeps its own plan.
+long d_layout = 0;  // --d-layout K: the defender's first maneuver is the random placement K, the same in every battle of the batch (E111); 0: its own
+Rng layout_rng;
+
 struct Table {
     Player attacker, defender;
     BattleAi attacker_ai, defender_ai;
@@ -364,6 +368,12 @@ struct Table {
                     }
                 return done;
             }
+        if (!a && d_layout > 0 && s.round == 1 && s.phase == Phase::Maneuver) {
+            std::vector<Action> on;
+            for (const Action& x : actions)
+                if (x.kind == Action::Move && s.units[static_cast<std::size_t>(x.unit)].hex < 0) on.push_back(x);
+            return on.empty() ? Action{Action::DoneManeuver} : on[layout_rng() % on.size()];
+        }
         switch (a ? attacker : defender) {
         case Player::Shy:
             for (const Action& done : actions)
@@ -418,6 +428,7 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     const long count = per_setup * static_cast<long>(setups.size());
     for (long i = 0; i < count; ++i) {
         BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
+        layout_rng.seed(static_cast<std::uint64_t>(d_layout));
         if (game_stakes > 0) {
             Stakes k;
             for (; k.count < s.unit_count; ++k.count) k.of[k.count] = s.units[k.count].value() + (s.units[k.count].type == Creature::Titan ? game_stakes : 0);
@@ -427,6 +438,13 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
             legal_actions(s, actions);
             const Action a = table.choose(s, actions);
             reinforced += a.kind == Action::Reinforce;
+            if (d_layout > 0 && i == 0 && a.kind == Action::DoneManeuver && s.round == 1 && s.active == Side::Defender) {
+                std::printf("  layout:");
+                for (int u = 0; u < s.unit_count; ++u)
+                    if (const Unit& unit = s.units[static_cast<std::size_t>(u)]; unit.side == Side::Defender && unit.hex >= 0)
+                        std::printf(" %s@%s", short_name(unit.type).c_str(), kBattleHexLabel[static_cast<std::size_t>(unit.hex)]);
+                std::printf("\n");
+            }
             apply(s, a);
             ++actions_total;
         }
@@ -672,6 +690,7 @@ int main(int argc, char** argv) {
         else if (arg == "--explore") explore = std::atof(value().c_str());
         else if (arg == "--titan-stake") titan_stake = std::atof(value().c_str());
         else if (arg == "--game-stakes") game_stakes = std::atof(value().c_str());
+        else if (arg == "--d-layout") d_layout = std::atol(value().c_str());
         else if (arg == "--field-check") field_check = value();
         else if (arg == "--stakes") {
             const std::string v = value();

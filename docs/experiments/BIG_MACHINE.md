@@ -1555,6 +1555,24 @@ does the Titan die, by attacker and by what the Titan is worth?
 Commit and push the twelve logs, with their last lines (the means) in a table in
 `docs/experiments/E110-rush.md`. No verdict.
 
+### E111 — random openings for a defending Titan legion (whichever machine is free; pull and **rebuild**; battles only)
+
+E110 left no yardstick: how seldom does the Titan die under a good opening placement? `battle_lab` has
+`--d-layout K` (the defender's first maneuver is the random placement K, the same in every battle of
+the batch; from round 2 the game's tree player defends). `tools/titan_layouts.py` fights every battle
+of a suite with the defender's own opening and with 400 random ones, 10 fights each against the `rush`
+attacker and the tree attacker, then fights the best 10 of each battle and the own opening 200 times on
+fresh dice. It uses every core by itself; run the three one after another.
+
+    tools/titan_layouts.py E111-rush-50 tests/scenarios/titan-rush.txt
+    tools/titan_layouts.py E111-rush-1000 tests/scenarios/titan-rush.txt --stake 1000
+    tools/titan_layouts.py E111-defence-50 tests/scenarios/titan-defence.txt
+
+Commit and push each `.tsv` and `.log` from `docs/experiments/results/` as it finishes (the `.tsv` is the
+data a placement network would be fitted to; keep it). Put the last line of each log (own opening
+against best random opening) in a table in `docs/experiments/E111-layouts.md`, with the wall time of
+each run. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
