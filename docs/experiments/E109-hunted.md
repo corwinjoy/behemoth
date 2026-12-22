@@ -48,3 +48,10 @@ even. `hunt=2` against the game's own player is -0.3, well under one standard er
 shares differ between the two line-ups in both trials, so both settings change the games played.
 
 Logs: `results/E109-hunt05-doubt4.log`, `results/E109-hunt2.log`.
+
+## Verdict (22 December)
+
+Caution with the Titan's legion does not pay among hunters either: `titan_doubt=2` level in both
+hunting fields (-0.2, 0.0), `titan_doubt=4` leaning behind (-1.6). `hunt=2` itself is level (-0.3).
+No setting changes. Self-play still cannot see the caution a person punishes; the gap is looked for
+in the battle (E110).

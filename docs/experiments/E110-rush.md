@@ -45,3 +45,19 @@ What it shows:
 - `deep` costs the defender more creatures than `rush` in every cell.
 
 Logs: `results/E110-{titan-rush,titan-defence}-{rush,deep}-{50,200,1000}.log`.
+
+## Verdict (22 December)
+
+The Titan's worth is part of the gap and not the whole of it. Against `rush` a worth of 1,000 takes
+7 to 12 points off the Titan's deaths, and the Titan still dies in 29% of the rush battles; against
+the tree attacker on those battles the worth changes nothing (37%). Battle by battle at 1,000: Plains,
+four Rangers and a Troll on the 11-4 Titan with three Gorgons and two Cyclops, 29% to `rush` and 42%
+to the tree attacker; Plains, Angel and two Rangers on Titan, Angel, Lion, 74 to 80%.
+The stake stays 50 (E093, E094: higher is behind in games).
+
+What the benchmark lacks is a yardstick: how seldom the Titan dies under good defence. Earlier
+attempts at the search itself are on record and are not repeated here: blows taken together (E095,
+level), worst-case dice (E098, nothing at 60 battles, stopped), a scripted sealed corner (E098, worse).
+
+Found on the way: the going-down-fighting plan left the Titan off the board in round 1 (slain; the
+22 December game, land 127). Fixed in 97cd040, with a test; these runs were played before the fix.
