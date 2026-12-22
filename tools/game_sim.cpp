@@ -952,13 +952,14 @@ int main(int argc, char** argv) {
         else if (arg == "--horizon") horizon = std::atoi(next().c_str());
         else if (arg == "--strong") base = trial = MasterAiConfig::strong();  // rollouts and horizon still from the flags
         else if (arg == "--candidates") candidates = std::atoi(next().c_str());
-        else if (arg == "--x") {  // weights for the +x players: points=0.7,caution=1.5
+        else if (arg == "--x" || arg == "--base-x") {  // weights for the +x players: points=0.7,caution=1.5; --base-x: for the others (E109)
+            MasterAiConfig& to = arg == "--x" ? trial : base;
             std::stringstream list(next());
             for (std::string item; std::getline(list, item, ',');) {
                 const std::size_t eq = item.find('=');
                 const std::string key = item.substr(0, eq);
                 const double v = std::atof(item.substr(eq + 1).c_str());
-                if (!set_trial(trial, key, v)) {
+                if (!set_trial(to, key, v)) {
                     std::fprintf(stderr, "game_sim: unknown weight %s\n", key.c_str());
                     return 2;
                 }

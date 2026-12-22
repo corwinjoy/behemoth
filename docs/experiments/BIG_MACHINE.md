@@ -1517,6 +1517,28 @@ win, chance the Titan dies, value kept) and what happened.
 Commit and push the four logs (the tables at the end of the two `attacks` logs are the result).
 Keep `/tmp/E108-3.tsv` and `/tmp/E108-2.tsv` on the machine; a later block may read them.
 
+### E109 — does caution pay when the others hunt? (both machines; pull and **rebuild**)
+
+E108 and E102: against AIs the Titan's attacks are priced correctly, and every caution setting is
+level in self-play. The person's play punishes a thinned Titan legion; the AIs' may not. `--base-x`
+(new) gives settings to the plain seats, so the field can be made to hunt (`hunt`: credit for
+standing where the next roll may carry a legion onto an enemy Titan's legion it would beat) and a
+careful player (`titan_doubt`: the Titan's own attack must be ahead by that many standard errors)
+tried in it.
+
+**First machine:**
+
+    tools/trial.sh E109-hunt05-doubt2 "hunt=0.5,titan_doubt=2" 6000 ai+r+h --base-x hunt=0.5
+    tools/trial.sh E109-hunt2-doubt2  "hunt=2,titan_doubt=2"   6000 ai+r+h --base-x hunt=2
+
+**Second machine:**
+
+    tools/trial.sh E109-hunt05-doubt4 "hunt=0.5,titan_doubt=4" 6000 ai+r+h --base-x hunt=0.5
+    tools/trial.sh E109-hunt2         "hunt=2"                 6000 ai+r+h
+
+(The last asks whether a harder hunt is itself a gain; `hunt=0.5` was +1.7 +- 0.9 in E058.) Commit and
+push the logs with a short table in `docs/experiments/E109-hunted.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
