@@ -43,7 +43,7 @@ const char* const kUsage =
     "  --attacker PLAYER   who plays the attacker (default deep)\n"
     "  --defender PLAYER   who plays the defender (default deep)\n"
     "                      PLAYER fast+x or deep+x is the player under trial (--xw, --positions-trial)\n"
-    "                      PLAYER is human, random, shy (stands back and shoots, never closes), fast (one-ply AI) or deep (AI that\n"
+    "                      PLAYER is human, random, shy (stands back and shoots, never closes), rush (everything onto the enemy Titan, E110), fast (one-ply AI) or deep (AI that\n"
     "                      plays each candidate placement out)\n"
     "  --samples N         deep players: playouts per candidate placement\n"
     "  --candidates N      deep players: placements examined in depth\n"
@@ -53,6 +53,7 @@ const char* const kUsage =
     "                      (one per line, # for comments) and print the totals\n"
     "  --formations        print where the defender would best stand to be attacked\n"
     "  --x-samples N, --x-candidates N   the +x player's own budget, where it is to differ\n"
+    "  --game-stakes X     --batch: a Titan is worth its points + X to both players, as in a game (50), not the lab's 1,000\n"
     "  --stakes A,D        single battles: the players are told each attacking creature is worth A times its points to the game, each defending one D times\n"
     "  --d-script MOVES    the defender's maneuvers for the first rounds: 1:Ogre>B1,2:Ogre@B1>C3 (round:Creature[@from]>to)\n"
     "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
@@ -280,7 +281,7 @@ void print_result(const BattleState& s) {
         if (s.units[i].alive) std::printf("  survivor: %s\n", unit_name(s, i).c_str());
 }
 
-enum class Player { Human, Random, Fast, Deep, Shy };
+enum class Player { Human, Random, Fast, Deep, Shy, Rush };
 struct Spec {
     Player player;
     bool experiment;
@@ -310,6 +311,25 @@ bool shy_move(const BattleState& s, const std::vector<Action>& actions, Action& 
         apply(t, a);
         const double gain = score(t, a.unit) - score(s, a.unit);
         if (gain > best) best = gain, out = a, found = true;
+    }
+    return found;
+}
+
+// What a person does to an exposed Titan (E110): every creature goes as near the enemy Titan as it can and strikes it when it
+// can, whatever the mean dice say of its chances. False if there is no Titan or nothing to do for it (the AI then plays).
+bool rush_action(const BattleState& s, const std::vector<Action>& actions, Action& out) {
+    int titan = -1;
+    for (int e = 0; e < s.unit_count; ++e)
+        if (s.units[e].alive && s.units[e].type == Creature::Titan && s.units[e].hex >= 0 && s.units[e].side != (to_act(s) == Actor::Attacker ? Side::Attacker : Side::Defender)) titan = e;
+    if (titan < 0) return false;
+    int best = 99;
+    bool found = false;
+    for (const Action& a : actions) {
+        if (a.kind == Action::Strike && a.target == titan) { out = a; return true; }
+        if (a.kind != Action::Move) continue;
+        const int was = s.units[a.unit].hex < 0 ? 99 : hex_range(s.units[a.unit].hex, s.units[titan].hex);
+        const int d = hex_range(a.target, s.units[titan].hex);
+        if (d < was && d < best) best = d, out = a, found = true;
     }
     return found;
 }
@@ -349,6 +369,9 @@ struct Table {
             for (const Action& done : actions)
                 if (Action move; done.kind == Action::DoneManeuver) return shy_move(s, actions, move) ? move : done;
             return (a ? attacker_ai : defender_ai).choose(s);
+        case Player::Rush:
+            if (Action move; rush_action(s, actions, move)) return move;
+            return (a ? attacker_ai : defender_ai).choose(s);
         case Player::Human: {
             const Action ai = actions.size() > 1 ? (a ? attacker_ai : defender_ai).choose(s) : actions[0];
             std::printf("  AI would: %s\n", describe(s, ai).c_str());
@@ -383,6 +406,8 @@ void play(const BattleSetup& setup, Table& table) {
     print_result(s);
 }
 
+double game_stakes = 0;  // --game-stakes: in --batch, a Titan is worth its points + this to both players, as in a game (E110); 0: the lab's 1,000
+
 void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table) {
     long attacker = 0, defender = 0, mutual = 0, time_loss = 0, actions_total = 0;
     long reinforced = 0, rounds = 0, attacker_dead = 0, defender_dead = 0, attacker_value = 0;
@@ -393,6 +418,11 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
     const long count = per_setup * static_cast<long>(setups.size());
     for (long i = 0; i < count; ++i) {
         BattleState s = start_battle(setups[static_cast<std::size_t>(i) % setups.size()]);
+        if (game_stakes > 0) {
+            Stakes k;
+            for (; k.count < s.unit_count; ++k.count) k.of[k.count] = s.units[k.count].value() + (s.units[k.count].type == Creature::Titan ? game_stakes : 0);
+            table.attacker_ai.set_stakes(k), table.defender_ai.set_stakes(k);
+        }
         while (s.phase != Phase::Over) {
             legal_actions(s, actions);
             const Action a = table.choose(s, actions);
@@ -588,6 +618,7 @@ int main(int argc, char** argv) {
             if (v == "random") return {Player::Random, x};
             if (v == "fast") return {Player::Fast, x};
             if (v == "shy") return {Player::Shy, x};
+            if (v == "rush") return {Player::Rush, x};
             if (v != "deep") die("player must be human, random, fast or deep, not '" + v + "'");
             return {Player::Deep, x};
         };
@@ -640,6 +671,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record") record_path = value();
         else if (arg == "--explore") explore = std::atof(value().c_str());
         else if (arg == "--titan-stake") titan_stake = std::atof(value().c_str());
+        else if (arg == "--game-stakes") game_stakes = std::atof(value().c_str());
         else if (arg == "--field-check") field_check = value();
         else if (arg == "--stakes") {
             const std::string v = value();

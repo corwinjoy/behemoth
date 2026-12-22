@@ -13,10 +13,10 @@ set -e
 name=$1; n=$2; shift 2
 out=docs/experiments/results/$name.log; mkdir -p docs/experiments/results
 lab=$(pwd)/build/release/battle_lab
-grep -v '^#' tests/scenarios/titan-defence.txt | grep . | tr '\n' '\0' | xargs -0 -P "$(nproc)" -I{} sh -c '
-  o=$("$1" --batch "$2" --tree-all --attacker deep --defender deep+x --x-tree 4 --x-tree-defend 6 --x-tree-risk 0.5 $3 "$4" 2>&1)
+grep -v '^#' "${SUITE:-tests/scenarios/titan-defence.txt}" | grep . | tr '\n' '\0' | xargs -0 -P "$(nproc)" -I{} sh -c '
+  o=$("$1" --batch "$2" --tree-all --attacker "$5" --defender deep+x --x-tree 4 --x-tree-defend 6 --x-tree-risk 0.5 $3 "$4" 2>&1)
   echo "$4 ; attacker wins $(echo "$o" | awk "/attacker wins/{print \$3}") ; $(echo "$o" | grep -o "defender [0-9.]*\$") ;$(echo "$o" | sed -n "s/.*defender dead, of those that fought://p")"
-' sh "$lab" "$n" "$*" {} | sort > "$out"
+' sh "$lab" "$n" "$*" {} "${ATT:-deep}" | sort > "$out"
 awk -F';' '{ for (i = 1; i <= NF; i++) if (match($i, /Tit [0-9]+%/)) { t += substr($i, RSTART + 4, RLENGTH - 5); k++ } if (match($0, /defender [0-9.]+ ;/)) l += substr($0, RSTART + 9, RLENGTH - 11) }
   END { printf "mean over %d battles: Titan dead %.1f%%, creatures lost %.2f\n", k, t / k, l / k }' "$out" >> "$out"
 cat "$out"

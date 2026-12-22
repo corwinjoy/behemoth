@@ -1,0 +1,8 @@
+# Battles from the person's games of 21 December where a Titan was, or could have been, killed by going straight for it (E110).
+brush left A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops | reinforce=gorgon
+brush bottom A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops | reinforce=gorgon
+plains left A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops
+plains left A: angel ranger | D: titan angel
+plains left A: angel ranger ranger | D: titan angel lion
+woods left A: ranger ranger ranger | D[300]: titan cyclops cyclops gargoyle
+desert right A: lion lion lion ranger | D[200]: titan ogre ogre troll | summon=angel

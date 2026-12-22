@@ -1539,6 +1539,22 @@ tried in it.
 (The last asks whether a harder hunt is itself a gain; `hunt=0.5` was +1.7 +- 0.9 in E058.) Commit and
 push the logs with a short table in `docs/experiments/E109-hunted.md`. No verdict.
 
+### E110 — a Titan rushed (whichever machine is free first; pull and **rebuild**; battles only, ahead of anything left of E109)
+
+21 December game, final battle: the AI's Titan (11-4) stood in the open and four Rangers went
+straight at it and killed it. `battle_lab` has a new scripted attacker, `rush` (every creature as near
+the enemy Titan as it can get, striking it whenever it can), and `--game-stakes X` (in `--batch` a
+Titan is worth its points + X to both players, as in a game, where X is 50; without it the lab's
+1,000). `tools/titan_defence.sh` takes the attacker in `ATT` and the suite in `SUITE`. How often
+does the Titan die, by attacker and by what the Titan is worth?
+
+    for suite in titan-rush titan-defence; do for att in rush deep; do for stake in 50 200 1000; do
+      ATT=$att SUITE=tests/scenarios/$suite.txt tools/titan_defence.sh E110-$suite-$att-$stake 100 --game-stakes $stake
+    done; done; done
+
+Commit and push the twelve logs, with their last lines (the means) in a table in
+`docs/experiments/E110-rush.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
