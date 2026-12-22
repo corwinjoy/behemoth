@@ -1469,7 +1469,7 @@ whatever is ahead.
 
 ### E106 — leaf playouts only where a creature is prized (both machines; pull and **rebuild**; ahead of what is left of E105)
 
-**Done (21 December): behind in games, level on fresh battles; the settings are deleted. Nothing is queued.**
+**Done (21 December): behind in games, level on fresh battles; the settings are deleted.**
 
 E105 so far: leaf playouts lose fewer creatures in battles around a Titan (+35 to +55 outcome score)
 and defend Marsh 140 worse (-3 to -6% wins); two dice lines are level or behind. The user's idea:
@@ -1499,6 +1499,23 @@ in Titans up to about power 12, 1.5 any Titan and more of the prized creatures):
 When the second machine has finished its battles it takes the second game trial if the first has
 not reached it, then E105's `--x-tree-dice 4` and `8` runs. Commit and push each log as it
 finishes. No write-up or verdict: the laptop reads the logs.
+
+### E108 — is the battle model right about the Titan's own attacks? (one machine; pull and **rebuild**)
+
+The person's report: the AI's Titan attacks are too bold, from (1) the dice's spread and the risk to
+the Titan being understated and (2) what a thinned Titan legion costs afterwards. E102 found the
+judge right about (2) against AIs. This measures (1): the lookahead settles its battles with the
+battle model, and `--record-attacks` now writes that model's answer beside every attack (chance to
+win, chance the Titan dies, value kept) and what happened.
+
+    G=build/release/game_sim; R=docs/experiments/results
+    $G --players ai+r+h,ai+r+h,ai+r+h --games 6000 --record-attacks /tmp/E108-3.tsv > $R/E108-games-3.log 2>&1
+    tools/attack_calibration.py /tmp/E108-3.tsv > $R/E108-attacks-3.log
+    $G --players ai+r+h,ai+r+h --games 4000 --record-attacks /tmp/E108-2.tsv > $R/E108-games-2.log 2>&1
+    tools/attack_calibration.py /tmp/E108-2.tsv > $R/E108-attacks-2.log
+
+Commit and push the four logs (the tables at the end of the two `attacks` logs are the result).
+Keep `/tmp/E108-3.tsv` and `/tmp/E108-2.tsv` on the machine; a later block may read them.
 
 ## When something is unclear
 

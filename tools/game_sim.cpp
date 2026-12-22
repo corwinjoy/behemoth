@@ -35,6 +35,7 @@
 #include <vector>
 
 #include "tools/setups.h"
+#include "ai/battle_model.h"
 #include "ai/master_ai.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
@@ -1015,7 +1016,7 @@ int main(int argc, char** argv) {
     std::FILE* battles_file = record_battles.empty() ? nullptr : std::fopen(record_battles.c_str(), "w");
     std::FILE* flee_file = record_flee.empty() ? nullptr : std::fopen(record_flee.c_str(), "wb");
     std::FILE* attacks_file = record_attacks.empty() ? nullptr : std::fopen(record_attacks.c_str(), "w");
-    if (attacks_file) std::fputs("game\tturn\tplayer\tkind\twon_battle\tbefore\tafter\theight\tvalue\tdef_value\ttitan\theight_after\tvalue_after\tgone\twon_game\n", attacks_file);
+    if (attacks_file) std::fputs("game\tturn\tplayer\tkind\twon_battle\tbefore\tafter\theight\tvalue\tdef_value\ttitan\theight_after\tvalue_after\tgone\twon_game\tp_win\tp_titan\tp_left\tfought\tdied\n", attacks_file);
     std::FILE* moves_file = record_moves.empty() ? nullptr : std::fopen((record_moves + ".tsv").c_str(), "w");
     std::FILE* move_pos = moves_file ? std::fopen((record_moves + ".pos").c_str(), "wb") : nullptr;
     std::FILE* move_leg = moves_file ? std::fopen((record_moves + ".leg").c_str(), "wb") : nullptr;
@@ -1111,6 +1112,8 @@ int main(int argc, char** argv) {
                 int turn, player, legion, land;
                 double before, after = -1;
                 int height, value, def_value, titan, won = 0, height_after = 0, value_after = 0, gone = -1;
+                double p_win = 0, p_titan = 0, p_left = 0;  // the battle model's estimate as the attack was picked (E108)
+                int fought = 0, died = 0;  // a battle was fought (the defender did not flee); the attacker's player was out when its turn ended
             };
             std::vector<Attack> attacks;
             std::size_t attacks_open = 0;
@@ -1120,7 +1123,7 @@ int main(int argc, char** argv) {
                 for (Attack& k : attacks) {
                     const Legion& l = s.legions[k.legion < 0 ? 0 : k.legion];
                     const bool there = k.legion >= 0 && l.owner == k.player && l.height() > 0;
-                    if (k.after < 0) k.after = stands(k.player), k.won = there && l.land == k.land, k.height_after = k.won ? l.height() : 0, k.value_after = k.won ? legion_value(s, k.legion) : 0;
+                    if (k.after < 0) k.died = !s.players[k.player].alive, k.after = stands(k.player), k.won = there && l.land == k.land, k.height_after = k.won ? l.height() : 0, k.value_after = k.won ? legion_value(s, k.legion) : 0;
                     else if (k.gone < 0 && k.won && (s.stage == Stage::Over || s.mover == k.player)) k.gone = !there;
                 }
                 if (attacks_mover >= 0 && s.stage != Stage::Over) attacks.push_back({attacks_turn, attacks_mover, -1, -1, stands(attacks_mover), stands(attacks_mover), 0, 0, 0, 0});
@@ -1247,6 +1250,10 @@ int main(int argc, char** argv) {
                     if (l >= 0 && e >= 0)
                         attacks.push_back({s.turn, s.mover, l, a.land, net_standing(s, s.mover), -1, s.legions[l].height(), legion_value(s, l), legion_value(s, e),
                                            s.legions[l].count(Creature::Titan) > 0});
+                    if (l >= 0 && e >= 0) {
+                        const BattleEstimate b = model_estimate(battle_setup(s, l, e, static_cast<EntrySide>(s.legions[l].entry_side)));
+                        attacks.back().p_win = b.attacker_wins, attacks.back().p_titan = b.attacker_titan_dies, attacks.back().p_left = b.attacker_left;
+                    }
                 }
                 if (verbose && s.stage == Stage::PickEngagement)
                     std::printf("  engagement: %s  attacks  %s\n", describe(s, legion_at(s, a.land, s.mover)).c_str(),
@@ -1288,6 +1295,9 @@ int main(int argc, char** argv) {
                 }
                 if (was != Stage::Battle && s.stage == Stage::Battle && s.legions[s.attacker].count(Creature::Titan))
                     titan_attacked[s.legions[s.attacker].owner] = s.turn;
+                if (was != Stage::Battle && s.stage == Stage::Battle)
+                    for (Attack& k : attacks)
+                        if (k.after < 0 && k.legion == s.attacker) k.fought = 1;
                 if (battles_file && was != Stage::Battle && s.stage == Stage::Battle) {
                     const BattleSetup b = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
                     battle_rows += setup_row(b);
@@ -1363,8 +1373,8 @@ int main(int argc, char** argv) {
                 close_attacks(s);
                 const std::lock_guard<std::mutex> lock(rows_mutex);
                 for (const Attack& k : attacks)
-                    std::fprintf(attacks_file, "%ld\t%d\t%d\t%c\t%d\t%.4f\t%.4f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", g, k.turn, k.player, k.legion < 0 ? 'T' : 'A', k.won, k.before,
-                                 k.after, k.height, k.value, k.def_value, k.titan, k.height_after, k.value_after, k.gone, s.winner == k.player);
+                    std::fprintf(attacks_file, "%ld\t%d\t%d\t%c\t%d\t%.4f\t%.4f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.3f\t%.3f\t%.1f\t%d\t%d\n", g, k.turn, k.player, k.legion < 0 ? 'T' : 'A', k.won, k.before,
+                                 k.after, k.height, k.value, k.def_value, k.titan, k.height_after, k.value_after, k.gone, s.winner == k.player, k.p_win, k.p_titan, k.p_left, k.fought, k.died);
             }
             if (flee_file && !flee_states.empty()) {
                 const std::lock_guard<std::mutex> lock(rows_mutex);
