@@ -1,0 +1,85 @@
+brush left A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops | reinforce=gorgon
+  layout    0  Titan dead: rush  16%  tree   6%   lost: 0.32 1.01   own
+  layout  360  Titan dead: rush  17%  tree   8%   lost: 0.48 0.57   Tit@B1 Gor@F3 Gor@C1 Gor@F2 Cyc@D2 Cyc@F1
+  layout  206  Titan dead: rush  36%  tree   8%   lost: 0.70 1.22   Tit@B1 Gor@F1 Gor@C1 Gor@F3 Cyc@E1 Cyc@E2
+  layout  303  Titan dead: rush   6%  tree   2%   lost: 0.85 1.07   Tit@F3 Gor@D3 Gor@C1 Gor@F1 Cyc@D2 Cyc@D1
+  layout  100  Titan dead: rush   7%  tree   1%   lost: 0.54 1.07   Tit@C1 Gor@D3 Gor@F1 Gor@F2 Cyc@D1 Cyc@E2
+  layout  278  Titan dead: rush   6%  tree   2%   lost: 0.53 1.26   Tit@F3 Gor@D3 Gor@E3 Gor@C1 Cyc@E1 Cyc@E2
+  layout   57  Titan dead: rush   4%  tree   7%   lost: 0.49 0.95   Tit@F3 Gor@E3 Gor@D3 Gor@F2 Cyc@F1 Cyc@D1
+  layout  221  Titan dead: rush   6%  tree   1%   lost: 0.83 0.94   Tit@F3 Gor@B1 Gor@D1 Gor@F1 Cyc@E2 Cyc@D2
+  layout  316  Titan dead: rush  13%  tree   2%   lost: 0.78 0.96   Tit@C2 Gor@F2 Gor@B1 Gor@D2 Cyc@F1 Cyc@E2
+  layout   44  Titan dead: rush  20%  tree   4%   lost: 0.37 1.57   Tit@E3 Gor@F3 Gor@F2 Gor@C2 Cyc@D2 Cyc@E1
+  layout  142  Titan dead: rush   4%  tree   4%   lost: 0.49 1.35   Tit@F3 Gor@C1 Gor@D3 Gor@E3 Cyc@E2 Cyc@E1
+brush bottom A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops | reinforce=gorgon
+  layout    0  Titan dead: rush   0%  tree   2%   lost: 2.10 2.92   own
+  layout  290  Titan dead: rush   4%  tree   6%   lost: 0.47 1.14   Tit@F2 Gor@C4 Gor@D5 Gor@C5 Cyc@D6 Cyc@E4
+  layout   96  Titan dead: rush   4%  tree   6%   lost: 0.94 0.80   Tit@B4 Gor@D4 Gor@E4 Gor@C5 Cyc@D5 Cyc@F3
+  layout  263  Titan dead: rush   8%  tree   2%   lost: 0.88 0.91   Tit@D4 Gor@B4 Gor@C4 Gor@F2 Cyc@D5 Cyc@F3
+  layout   27  Titan dead: rush   8%  tree   6%   lost: 1.09 0.92   Tit@B4 Gor@F2 Gor@D4 Gor@F3 Cyc@E4 Cyc@E5
+  layout   28  Titan dead: rush   4%  tree   8%   lost: 0.94 1.46   Tit@D4 Gor@D6 Gor@F2 Gor@D5 Cyc@F4 Cyc@E4
+  layout  113  Titan dead: rush   2%  tree   8%   lost: 1.06 1.33   Tit@D4 Gor@F3 Gor@F2 Gor@E3 Cyc@C5 Cyc@F4
+  layout  234  Titan dead: rush   4%  tree   6%   lost: 1.06 1.08   Tit@B4 Gor@D5 Gor@D4 Gor@C4 Cyc@F4 Cyc@D6
+  layout   37  Titan dead: rush   2%  tree  10%   lost: 0.51 1.25   Tit@F2 Gor@D5 Gor@E3 Gor@B4 Cyc@E4 Cyc@E5
+  layout   83  Titan dead: rush   2%  tree   0%   lost: 0.85 1.49   Tit@E4 Gor@F3 Gor@D6 Gor@D5 Cyc@E5 Cyc@F4
+  layout  293  Titan dead: rush   0%  tree   0%   lost: 0.72 2.02   Tit@E4 Gor@E5 Gor@C4 Gor@B4 Cyc@D5 Cyc@D6
+plains left A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops
+  layout    0  Titan dead: rush  39%  tree  36%   lost: 1.21 1.04   own
+  layout  221  Titan dead: rush   2%  tree   4%   lost: 1.03 1.52   Tit@D2 Gor@F1 Gor@D1 Gor@E3 Cyc@E2 Cyc@E1
+  layout  188  Titan dead: rush   4%  tree   1%   lost: 1.61 1.29   Tit@E2 Gor@F1 Gor@C2 Gor@D1 Cyc@D2 Cyc@E1
+  layout  236  Titan dead: rush  12%  tree  21%   lost: 0.82 0.89   Tit@B1 Gor@D2 Gor@F1 Gor@D3 Cyc@E2 Cyc@C1
+  layout  322  Titan dead: rush   4%  tree   8%   lost: 0.96 1.18   Tit@F2 Gor@D2 Gor@E2 Gor@F1 Cyc@E1 Cyc@C1
+  layout  148  Titan dead: rush   7%  tree   3%   lost: 1.54 1.21   Tit@D2 Gor@C1 Gor@F1 Gor@E3 Cyc@D1 Cyc@E1
+  layout  180  Titan dead: rush   8%  tree   2%   lost: 0.82 1.08   Tit@A1 Gor@B1 Gor@F1 Gor@C1 Cyc@E2 Cyc@D2
+  layout  289  Titan dead: rush   6%  tree   2%   lost: 0.77 1.28   Tit@A1 Gor@B1 Gor@E3 Gor@E1 Cyc@D2 Cyc@F2
+  layout    2  Titan dead: rush   4%  tree   3%   lost: 1.04 1.36   Tit@F2 Gor@E2 Gor@C2 Gor@E1 Cyc@F1 Cyc@D1
+  layout   90  Titan dead: rush   4%  tree   0%   lost: 0.72 1.80   Tit@F4 Gor@C2 Gor@F3 Gor@E1 Cyc@D2 Cyc@F2
+  layout  155  Titan dead: rush   4%  tree   3%   lost: 1.15 1.52   Tit@E3 Gor@F3 Gor@E2 Gor@D3 Cyc@C1 Cyc@F2
+plains left A: angel ranger | D: titan angel
+  layout    0  Titan dead: rush  20%  tree  26%   lost: 0.99 1.07   own
+  layout   18  Titan dead: rush  20%  tree  26%   lost: 0.99 1.07   Tit@D1 Ang@E1
+  layout  218  Titan dead: rush  20%  tree  26%   lost: 0.99 1.07   Tit@D1 Ang@F1
+  layout  295  Titan dead: rush  20%  tree  26%   lost: 0.99 1.07   Tit@D1 Ang@E1
+  layout  324  Titan dead: rush  20%  tree  26%   lost: 0.99 1.07   Tit@D1 Ang@F1
+  layout  354  Titan dead: rush  20%  tree  26%   lost: 0.99 1.07   Tit@D1 Ang@E1
+  layout   80  Titan dead: rush  24%  tree  26%   lost: 1.06 1.07   Tit@F1 Ang@D1
+  layout  120  Titan dead: rush  24%  tree  26%   lost: 1.06 1.06   Tit@E1 Ang@F1
+  layout  191  Titan dead: rush  24%  tree  26%   lost: 1.06 1.06   Tit@E1 Ang@F1
+  layout  205  Titan dead: rush  24%  tree  26%   lost: 1.06 1.06   Tit@F1 Ang@E1
+  layout   29  Titan dead: rush  20%  tree  62%   lost: 0.99 1.61   Tit@D1 Ang@F3
+plains left A: angel ranger ranger | D: titan angel lion
+  layout    0  Titan dead: rush  68%  tree  64%   lost: 2.60 2.28   own
+  layout   41  Titan dead: rush  32%  tree  57%   lost: 1.48 1.65   Tit@C1 Ang@B2 Lio@C2
+  layout  130  Titan dead: rush  35%  tree  46%   lost: 1.51 1.91   Tit@F2 Ang@D4 Lio@F3
+  layout   47  Titan dead: rush  38%  tree  43%   lost: 1.42 1.48   Tit@E2 Ang@D3 Lio@F2
+  layout  190  Titan dead: rush  62%  tree  60%   lost: 1.20 1.29   Tit@F2 Ang@B2 Lio@F3
+  layout  132  Titan dead: rush  62%  tree  48%   lost: 1.21 2.03   Tit@D2 Ang@E4 Lio@D3
+  layout  143  Titan dead: rush  62%  tree  48%   lost: 1.20 2.00   Tit@E2 Ang@F4 Lio@E3
+  layout  265  Titan dead: rush  62%  tree  48%   lost: 1.20 2.03   Tit@E2 Ang@F3 Lio@E3
+  layout  197  Titan dead: rush  60%  tree  46%   lost: 1.62 2.00   Tit@C1 Ang@D3 Lio@C2
+  layout  313  Titan dead: rush  41%  tree  56%   lost: 1.25 2.25   Tit@F2 Ang@E3 Lio@D3
+  layout    5  Titan dead: rush  55%  tree  64%   lost: 2.23 2.23   Tit@E1 Ang@C2 Lio@B1
+woods left A: ranger ranger ranger | D[300]: titan cyclops cyclops gargoyle
+  layout    0  Titan dead: rush  22%  tree  20%   lost: 0.82 0.86   own
+  layout  330  Titan dead: rush   8%  tree   4%   lost: 0.34 1.25   Tit@F2 Cyc@F1 Cyc@E1 Gar@C1
+  layout   37  Titan dead: rush   8%  tree  30%   lost: 0.67 1.27   Tit@D3 Cyc@F1 Cyc@D2 Gar@F2
+  layout  299  Titan dead: rush   4%  tree   4%   lost: 0.28 1.86   Tit@F2 Cyc@F1 Cyc@E2 Gar@E1
+  layout  399  Titan dead: rush   4%  tree   4%   lost: 0.28 1.86   Tit@F2 Cyc@F1 Cyc@E2 Gar@E1
+  layout    1  Titan dead: rush   4%  tree   1%   lost: 0.56 1.28   Tit@D3 Cyc@D2 Cyc@F2 Gar@C1
+  layout  152  Titan dead: rush   4%  tree   1%   lost: 0.56 1.28   Tit@D3 Cyc@D2 Cyc@F2 Gar@C1
+  layout  394  Titan dead: rush   4%  tree   0%   lost: 0.55 1.25   Tit@D3 Cyc@F2 Cyc@D2 Gar@C1
+  layout  103  Titan dead: rush   6%  tree   5%   lost: 0.90 1.27   Tit@E2 Cyc@F1 Cyc@E1 Gar@C1
+  layout  109  Titan dead: rush  10%  tree   4%   lost: 0.52 1.92   Tit@F2 Cyc@E1 Cyc@F1 Gar@B1
+  layout  120  Titan dead: rush   8%  tree   2%   lost: 0.64 1.94   Tit@D3 Cyc@F2 Cyc@D2 Gar@F3
+desert right A: lion lion lion ranger | D[200]: titan ogre ogre troll | summon=angel
+  layout    0  Titan dead: rush  44%  tree  96%   lost: 1.66 3.33   own
+  layout  318  Titan dead: rush  26%  tree  55%   lost: 1.17 1.87   Tit@B2 Ogr@B4 Ogr@A2 Tro@B3
+  layout  183  Titan dead: rush  23%  tree  63%   lost: 1.48 1.99   Tit@B2 Ogr@A2 Ogr@A3 Tro@B4
+  layout  354  Titan dead: rush  26%  tree  51%   lost: 1.39 1.88   Tit@B2 Ogr@B3 Ogr@A2 Tro@B4
+  layout  349  Titan dead: rush  41%  tree  58%   lost: 1.31 1.14   Tit@B2 Ogr@B3 Ogr@A1 Tro@B4
+  layout   49  Titan dead: rush  36%  tree  53%   lost: 1.85 1.78   Tit@B3 Ogr@A2 Ogr@A1 Tro@B4
+  layout  296  Titan dead: rush  36%  tree  53%   lost: 1.85 1.78   Tit@B3 Ogr@A2 Ogr@A1 Tro@B4
+  layout   14  Titan dead: rush  33%  tree  57%   lost: 1.40 1.10   Tit@B2 Ogr@A1 Ogr@B3 Tro@B4
+  layout   33  Titan dead: rush  33%  tree  57%   lost: 1.40 1.10   Tit@B2 Ogr@A1 Ogr@B3 Tro@B4
+  layout  106  Titan dead: rush  60%  tree  60%   lost: 2.10 1.41   Tit@B2 Ogr@A2 Ogr@A3 Tro@A1
+  layout  227  Titan dead: rush  60%  tree  60%   lost: 2.10 1.41   Tit@B2 Ogr@A2 Ogr@A3 Tro@A1
+mean over 7 battles, Titan dead (both attackers): own opening 32.8%, best random opening 15.6%
