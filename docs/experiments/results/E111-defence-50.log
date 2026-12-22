@@ -1,0 +1,265 @@
+plains right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   0%  tree   0%   lost: 0.33 0.87   own
+  layout    1  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D4 Gar@C5 Gar@B2 Cen@D1 Cen@C2 Lio@B4 Cyc@A3
+  layout    4  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D4 Gar@A1 Gar@C1 Cen@D2 Cen@B3 Lio@B2 Cyc@A2
+  layout   20  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D6 Gar@C3 Gar@B4 Cen@C5 Cen@B1 Lio@C2 Cyc@B3
+  layout   28  Titan dead: rush   3%  tree   3%   lost: 0.03 0.03   Tit@D1 Gar@B4 Gar@A2 Cen@D2 Cen@C5 Lio@A1 Cyc@B3
+  layout   30  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D1 Gar@C3 Gar@A2 Cen@D6 Cen@B1 Lio@C4 Cyc@B2
+  layout   37  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D3 Gar@C4 Gar@B1 Cen@A1 Cen@C5 Lio@A2 Cyc@A3
+  layout   50  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D5 Gar@A2 Gar@C3 Cen@A1 Cen@C4 Lio@B4 Cyc@B3
+  layout   53  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D3 Gar@C2 Gar@A3 Cen@B1 Cen@C3 Lio@A1 Cyc@B3
+  layout   60  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D5 Gar@A1 Gar@C3 Cen@D4 Cen@A3 Lio@B2 Cyc@B3
+  layout   62  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@D3 Gar@C3 Gar@C5 Cen@B3 Cen@C2 Lio@B1 Cyc@B2
+plains right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   0%  tree   0%   lost: 1.24 1.78   own
+  layout  187  Titan dead: rush   6%  tree   9%   lost: 0.25 0.66   Tit@D1 Gar@A3 Gar@A2 Cen@B2 Cen@C2 Lio@B4 Cyc@B3
+  layout   30  Titan dead: rush   6%  tree   6%   lost: 0.34 0.64   Tit@D1 Gar@C3 Gar@A2 Cen@D6 Cen@B1 Lio@C4 Cyc@B2
+  layout   40  Titan dead: rush   0%  tree  26%   lost: 1.23 0.27   Tit@C3 Gar@A2 Gar@C1 Cen@C5 Cen@B2 Lio@B1 Cyc@B3
+  layout   20  Titan dead: rush  11%  tree   6%   lost: 0.43 1.09   Tit@D6 Gar@C3 Gar@B4 Cen@C5 Cen@B1 Lio@C2 Cyc@B3
+  layout  385  Titan dead: rush   0%  tree   1%   lost: 0.40 1.18   Tit@B1 Gar@A3 Gar@C3 Cen@B2 Cen@A2 Lio@A1 Cyc@B3
+  layout  351  Titan dead: rush   4%  tree   0%   lost: 0.76 1.32   Tit@C5 Gar@B4 Gar@C3 Cen@D4 Cen@D1 Lio@C1 Cyc@B3
+  layout  396  Titan dead: rush   0%  tree  20%   lost: 1.37 1.00   Tit@C1 Gar@A1 Gar@A3 Cen@C5 Cen@B3 Lio@B2 Cyc@A2
+  layout  121  Titan dead: rush   0%  tree   4%   lost: 1.16 1.19   Tit@C1 Gar@C3 Gar@C4 Cen@B4 Cen@A1 Lio@C2 Cyc@B1
+  layout  202  Titan dead: rush   0%  tree   0%   lost: 1.08 1.50   Tit@A3 Gar@C5 Gar@B3 Cen@A1 Cen@D1 Lio@A2 Cyc@B2
+  layout  210  Titan dead: rush   0%  tree   0%   lost: 1.23 1.23   Tit@B3 Gar@B2 Gar@A3 Cen@C2 Cen@D1 Lio@A2 Cyc@B4
+plains right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   4%  tree   6%   lost: 2.60 3.65   own
+  layout  317  Titan dead: rush   8%  tree  10%   lost: 1.43 1.82   Tit@B2 Gar@A3 Gar@C1 Cen@C2 Cen@A2 Lio@A1 Cyc@B1
+  layout   81  Titan dead: rush   1%  tree  12%   lost: 1.70 2.02   Tit@B4 Gar@C2 Gar@C5 Cen@D5 Cen@D3 Lio@A2 Cyc@B2
+  layout  169  Titan dead: rush   1%  tree   2%   lost: 1.57 2.33   Tit@B3 Gar@A1 Gar@C1 Cen@D1 Cen@C4 Lio@B2 Cyc@B4
+  layout  146  Titan dead: rush   4%  tree   4%   lost: 1.85 2.21   Tit@B1 Gar@C2 Gar@A3 Cen@D4 Cen@D6 Lio@B3 Cyc@A2
+  layout   14  Titan dead: rush   0%  tree   4%   lost: 1.69 2.36   Tit@C4 Gar@C1 Gar@C5 Cen@A2 Cen@D5 Lio@C3 Cyc@A3
+  layout   65  Titan dead: rush   4%  tree   4%   lost: 2.17 2.87   Tit@A2 Gar@B3 Gar@A3 Cen@D1 Cen@D2 Lio@C1 Cyc@B2
+  layout  308  Titan dead: rush   6%  tree   2%   lost: 2.25 1.95   Tit@B1 Gar@C1 Gar@A3 Cen@A1 Cen@C3 Lio@B4 Cyc@B3
+  layout   43  Titan dead: rush   2%  tree   6%   lost: 1.92 3.04   Tit@B1 Gar@B3 Gar@C1 Cen@A1 Cen@B4 Lio@C3 Cyc@B2
+  layout  245  Titan dead: rush   6%  tree   6%   lost: 2.25 2.48   Tit@B1 Gar@C1 Gar@C3 Cen@C5 Cen@D3 Lio@A1 Cyc@B3
+  layout  123  Titan dead: rush   0%  tree   4%   lost: 2.92 3.63   Tit@A3 Gar@B2 Gar@C4 Cen@B3 Cen@A1 Lio@B4 Cyc@A2
+plains right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush  40%  tree  43%   lost: 1.09 1.91   own
+  layout  148  Titan dead: rush   6%  tree  10%   lost: 1.66 2.21   Tit@B4 Gar@A1 Gar@B1 Cen@C1 Cen@D5 Lio@C5 Cyc@A2
+  layout  107  Titan dead: rush   4%  tree  13%   lost: 1.56 2.40   Tit@B2 Gar@A1 Gar@B4 Cen@C4 Cen@B3 Lio@A3 Cyc@A2
+  layout  220  Titan dead: rush  19%  tree  10%   lost: 1.16 2.51   Tit@B4 Gar@B3 Gar@A3 Cen@C2 Cen@A2 Lio@C1 Cyc@B2
+  layout  331  Titan dead: rush  14%  tree  13%   lost: 2.25 2.46   Tit@B4 Gar@A1 Gar@B2 Cen@B3 Cen@D3 Lio@A3 Cyc@A2
+  layout   13  Titan dead: rush   6%  tree   6%   lost: 2.40 2.54   Tit@C1 Gar@C5 Gar@C2 Cen@B3 Cen@D2 Lio@B1 Cyc@B4
+  layout   78  Titan dead: rush  11%  tree   9%   lost: 1.57 2.81   Tit@B3 Gar@A1 Gar@C1 Cen@D3 Cen@C2 Lio@B1 Cyc@A2
+  layout   58  Titan dead: rush   5%  tree   1%   lost: 2.07 2.73   Tit@B2 Gar@C5 Gar@B1 Cen@A1 Cen@D5 Lio@A2 Cyc@B3
+  layout  306  Titan dead: rush  13%  tree   6%   lost: 2.04 3.53   Tit@D1 Gar@C5 Gar@B4 Cen@D2 Cen@A2 Lio@C4 Cyc@B2
+  layout  100  Titan dead: rush  10%  tree   5%   lost: 1.69 2.79   Tit@D6 Gar@C2 Gar@B1 Cen@D5 Cen@C3 Lio@C4 Cyc@B3
+  layout   98  Titan dead: rush   2%  tree  16%   lost: 2.98 2.77   Tit@A3 Gar@B4 Gar@C3 Cen@A2 Cen@A1 Lio@C2 Cyc@B1
+plains right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  41%  tree  34%   lost: 1.01 2.42   own
+  layout   56  Titan dead: rush  22%  tree  23%   lost: 2.21 3.71   Tit@B2 Gar@B1 Gar@C3 Cen@A2 Cen@C5 Lio@A3 Cyc@B3
+  layout  356  Titan dead: rush  11%  tree  10%   lost: 3.59 3.54   Tit@A3 Gar@A1 Gar@C3 Cen@C5 Cen@B3 Lio@B4 Cyc@B2
+  layout  223  Titan dead: rush   6%  tree   4%   lost: 3.71 3.23   Tit@A1 Gar@A3 Gar@B1 Cen@C1 Cen@B4 Lio@C3 Cyc@B3
+  layout  145  Titan dead: rush   4%  tree  30%   lost: 2.92 4.37   Tit@C1 Gar@C2 Gar@C5 Cen@C4 Cen@D5 Lio@A2 Cyc@B4
+  layout  324  Titan dead: rush  16%  tree  16%   lost: 1.08 1.96   Tit@D6 Gar@B4 Gar@B1 Cen@C2 Cen@A2 Lio@C4 Cyc@A1
+  layout   73  Titan dead: rush  14%  tree  31%   lost: 3.37 2.77   Tit@C5 Gar@C4 Gar@C2 Cen@D1 Cen@B1 Lio@A2 Cyc@B4
+  layout  181  Titan dead: rush  21%  tree  24%   lost: 1.46 3.52   Tit@B4 Gar@B3 Gar@C4 Cen@C2 Cen@C5 Lio@C3 Cyc@A2
+  layout  246  Titan dead: rush   7%  tree  50%   lost: 3.04 2.85   Tit@C2 Gar@C5 Gar@C3 Cen@A2 Cen@B3 Lio@A3 Cyc@B1
+  layout  235  Titan dead: rush  23%  tree  20%   lost: 3.56 3.86   Tit@B4 Gar@C2 Gar@C3 Cen@D4 Cen@D5 Lio@A2 Cyc@B3
+  layout   87  Titan dead: rush  30%  tree  28%   lost: 3.32 3.00   Tit@D3 Gar@C1 Gar@A3 Cen@A1 Lio@A2
+plains right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  44%  tree  50%   lost: 3.72 5.49   own
+  layout   55  Titan dead: rush  42%  tree  62%   lost: 4.72 5.30   Tit@C4 Gar@A3 Gar@B1 Cen@D1 Cen@D4 Lio@C2 Cyc@B2
+  layout  155  Titan dead: rush  54%  tree  59%   lost: 1.94 2.87   Tit@C4 Gar@B1 Gar@A1 Cen@A3 Cen@D3 Lio@C2 Cyc@B2
+  layout   56  Titan dead: rush  50%  tree  57%   lost: 5.33 5.44   Tit@B2 Gar@B1 Gar@C3 Cen@A2 Cen@C5 Lio@A3 Cyc@B3
+  layout  210  Titan dead: rush  34%  tree  57%   lost: 4.69 5.71   Tit@B3 Gar@B2 Gar@A3 Cen@C2 Cen@D1 Lio@A2 Cyc@B4
+  layout  194  Titan dead: rush  37%  tree  68%   lost: 4.87 5.70   Tit@B3 Gar@C5 Gar@B4 Cen@B2 Cen@B1 Lio@A2 Cyc@A3
+  layout  169  Titan dead: rush  46%  tree  52%   lost: 5.08 5.97   Tit@B3 Gar@A1 Gar@C1 Cen@D1 Cen@C4 Lio@B2 Cyc@B4
+  layout  203  Titan dead: rush  55%  tree  60%   lost: 3.16 3.39   Tit@C3 Gar@C1 Gar@B1 Cen@A2 Cen@C5 Lio@C2 Cyc@B4
+  layout   24  Titan dead: rush  50%  tree  68%   lost: 2.52 3.31   Tit@C3 Gar@C5 Gar@B3 Cen@A1 Cen@D6 Lio@C4 Cyc@A3
+  layout  318  Titan dead: rush  38%  tree  64%   lost: 3.78 4.86   Tit@C3 Gar@C2 Gar@C4 Cen@A1 Cen@D2 Lio@B4 Cyc@B3
+  layout  177  Titan dead: rush  26%  tree  64%   lost: 4.59 5.33   Tit@B3 Gar@C4 Gar@C5 Cen@C2 Cen@B2 Lio@C3 Cyc@B4
+plains right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  72%  tree  82%   lost: 5.96 6.30   own
+  layout  152  Titan dead: rush  36%  tree  72%   lost: 4.59 5.21   Tit@C3 Gar@B2 Gar@C4 Cen@A1 Cen@D3 Lio@C5 Cyc@A2
+  layout  340  Titan dead: rush  60%  tree  58%   lost: 3.88 5.75   Tit@C1 Gar@B4 Gar@A3 Cen@C4 Cen@D1 Lio@B3 Cyc@B2
+  layout  391  Titan dead: rush  58%  tree  79%   lost: 5.29 5.66   Tit@C4 Gar@C5 Gar@B3 Cen@D4 Cen@A3 Lio@C2 Cyc@A2
+  layout   27  Titan dead: rush  54%  tree  74%   lost: 4.26 4.59   Tit@C3 Gar@B4 Gar@A3 Cen@C1 Cen@D3 Lio@A2 Cyc@B2
+  layout  140  Titan dead: rush  57%  tree  75%   lost: 5.83 6.31   Tit@B3 Gar@B4 Gar@C4 Cen@C3 Cen@C1 Lio@A2 Cyc@B2
+  layout  190  Titan dead: rush  65%  tree  78%   lost: 4.64 5.11   Tit@C3 Gar@B3 Gar@B4 Cen@D4 Cen@D5 Lio@A1 Cyc@A3
+  layout  302  Titan dead: rush  61%  tree  76%   lost: 4.89 5.21   Tit@C4 Gar@B2 Gar@A3 Cen@D6 Cen@D4 Lio@A1 Cyc@A2
+  layout  307  Titan dead: rush  46%  tree  67%   lost: 4.89 5.52   Tit@C4 Gar@C2 Gar@C5 Cen@D4 Cen@B3 Lio@C1 Cyc@B1
+  layout  157  Titan dead: rush  66%  tree  69%   lost: 4.34 4.77   Tit@C3 Gar@B1 Gar@A3 Cen@A2 Cen@D4 Lio@C5 Cyc@B2
+  layout  295  Titan dead: rush  57%  tree  86%   lost: 5.50 5.37   Tit@A2 Gar@B3 Gar@C3 Cen@C5 Cen@C4 Lio@C2 Cyc@A1
+brush right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   0%  tree   0%   lost: 0.43 0.83   own
+  layout    3  Titan dead: rush   8%  tree   8%   lost: 0.09 0.09   Tit@D3 Gar@C2 Gar@C5 Cen@B1 Cen@C3 Lio@B2 Cyc@A1
+  layout    9  Titan dead: rush   8%  tree  10%   lost: 0.09 0.10   Tit@D3 Gar@B4 Gar@C4 Cen@C5 Cen@C2 Lio@B3 Cyc@A2
+  layout   28  Titan dead: rush  10%  tree   0%   lost: 0.10 0.00   Tit@B4 Gar@B1 Gar@C2 Cen@A3 Cen@C3 Lio@B3 Cyc@A2
+  layout   34  Titan dead: rush  10%  tree   9%   lost: 0.10 0.09   Tit@D4 Gar@C1 Gar@C4 Cen@B2 Cen@C3 Lio@B3 Cyc@B4
+  layout   38  Titan dead: rush   0%  tree   0%   lost: 0.01 0.01   Tit@C5 Gar@B4 Gar@A1 Cen@C4 Cen@A2 Lio@B3 Cyc@B1
+  layout   40  Titan dead: rush   9%  tree  10%   lost: 0.09 0.10   Tit@D3 Gar@A1 Gar@B1 Cen@B2 Cen@A3 Lio@B3 Cyc@A2
+  layout   41  Titan dead: rush  10%  tree   8%   lost: 0.10 0.09   Tit@D4 Gar@C3 Gar@C2 Cen@B3 Cen@A1 Lio@A2 Cyc@B4
+  layout   42  Titan dead: rush  10%  tree   8%   lost: 0.10 0.08   Tit@D4 Gar@C1 Gar@C5 Cen@C3 Cen@B1 Lio@A2 Cyc@B3
+  layout   68  Titan dead: rush   7%  tree   7%   lost: 0.07 0.07   Tit@D3 Gar@B1 Gar@A3 Cen@C3 Cen@D4 Lio@A1 Cyc@B4
+  layout   70  Titan dead: rush   8%  tree   8%   lost: 0.09 0.09   Tit@D3 Gar@C5 Gar@C4 Cen@C1 Cen@A3 Lio@B4 Cyc@A1
+brush right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   0%  tree   0%   lost: 1.31 1.82   own
+  layout   38  Titan dead: rush   8%  tree   8%   lost: 1.04 1.20   Tit@C5 Gar@B4 Gar@A1 Cen@C4 Cen@A2 Lio@B3 Cyc@B1
+  layout  166  Titan dead: rush   0%  tree  14%   lost: 1.27 0.81   Tit@C3 Gar@B1 Gar@C5 Cen@A1 Cen@A3 Lio@A2 Cyc@B4
+  layout   92  Titan dead: rush   2%  tree   0%   lost: 0.91 1.38   Tit@C1 Gar@C2 Gar@C3 Cen@B2 Cen@B3 Lio@A3 Cyc@B1
+  layout   10  Titan dead: rush   0%  tree   0%   lost: 1.30 1.67   Tit@C1 Gar@A1 Gar@B4 Cen@A2 Cen@C3 Lio@B1 Cyc@B2
+  layout  218  Titan dead: rush   0%  tree   0%   lost: 1.07 1.22   Tit@C2 Gar@C5 Gar@B4 Cen@C1 Cen@C4 Lio@A3 Cyc@B2
+  layout  144  Titan dead: rush   0%  tree   4%   lost: 1.10 1.10   Tit@A2 Gar@A1 Gar@B1 Cen@C2 Cen@B4 Lio@C1 Cyc@B3
+  layout  279  Titan dead: rush  10%  tree   0%   lost: 1.00 1.57   Tit@C1 Gar@C2 Gar@C5 Cen@A1 Cen@B1 Lio@B4 Cyc@A2
+  layout   69  Titan dead: rush   4%  tree   0%   lost: 0.34 1.96   Tit@C1 Gar@B2 Gar@C2 Cen@D4 Cen@A3 Lio@C3 Cyc@B1
+  layout  122  Titan dead: rush   1%  tree   2%   lost: 1.74 0.69   Tit@C4 Gar@B2 Gar@B1 Cen@A1 Cen@A3 Lio@B4 Cyc@A2
+  layout  230  Titan dead: rush   1%  tree   0%   lost: 1.44 1.45   Tit@C3 Gar@C2 Gar@C5 Cen@B4 Cen@C1 Lio@A3 Cyc@B2
+brush right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   6%  tree   4%   lost: 2.23 3.12   own
+  layout  306  Titan dead: rush   4%  tree  13%   lost: 1.78 1.62   Tit@B2 Gar@C1 Gar@A1 Cen@C2 Cen@B3 Lio@B4 Cyc@A2
+  layout  193  Titan dead: rush   8%  tree   4%   lost: 1.65 2.15   Tit@B1 Gar@C1 Gar@B4 Cen@D4 Cen@A3 Lio@B2 Cyc@B3
+  layout  284  Titan dead: rush  10%  tree  16%   lost: 1.52 1.95   Tit@B3 Gar@B1 Gar@C2 Cen@C5 Cen@A2 Lio@B4 Cyc@A1
+  layout  170  Titan dead: rush   4%  tree   4%   lost: 1.58 1.56   Tit@B2 Gar@C1 Gar@C4 Cen@C5 Cen@B3 Lio@C2 Cyc@B1
+  layout  167  Titan dead: rush   4%  tree   5%   lost: 1.49 1.88   Tit@B3 Gar@B4 Gar@C4 Cen@A2 Cen@C2 Lio@A3 Cyc@B2
+  layout   24  Titan dead: rush   7%  tree  12%   lost: 1.79 2.37   Tit@B3 Gar@A1 Gar@C5 Cen@B1 Cen@B2 Lio@A2 Cyc@A3
+  layout   65  Titan dead: rush   0%  tree   4%   lost: 1.00 2.16   Tit@B3 Gar@C4 Gar@B2 Cen@C5 Cen@D3 Lio@C1 Cyc@A3
+  layout   46  Titan dead: rush  12%  tree  21%   lost: 1.67 2.31   Tit@B2 Gar@A3 Gar@C3 Cen@D3 Cen@B4 Lio@B3 Cyc@A2
+  layout  322  Titan dead: rush   2%  tree   2%   lost: 2.07 2.84   Tit@A3 Gar@C4 Gar@B3 Cen@A1 Cen@C5 Lio@A2 Cyc@B2
+  layout  214  Titan dead: rush   2%  tree  11%   lost: 2.39 2.03   Tit@B2 Gar@A3 Gar@C5 Cen@C2 Cen@D4 Lio@A1 Cyc@B3
+brush right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   4%  tree   4%   lost: 1.81 2.67   own
+  layout   24  Titan dead: rush  16%  tree  12%   lost: 0.84 1.49   Tit@B3 Gar@A1 Gar@C5 Cen@B1 Cen@B2 Lio@A2 Cyc@A3
+  layout   20  Titan dead: rush  11%  tree   2%   lost: 1.04 1.51   Tit@C1 Gar@B4 Gar@C2 Cen@A2 Cen@A1 Lio@C3 Cyc@B2
+  layout   50  Titan dead: rush   6%  tree   7%   lost: 1.83 1.88   Tit@C3 Gar@A1 Gar@C2 Cen@D4 Cen@C4 Lio@B4 Cyc@A2
+  layout  269  Titan dead: rush  22%  tree   6%   lost: 1.45 2.17   Tit@C5 Gar@C4 Gar@B2 Cen@A1 Cen@A3 Lio@C2 Cyc@B3
+  layout   12  Titan dead: rush  16%  tree   4%   lost: 1.30 1.81   Tit@C1 Gar@C4 Gar@C3 Cen@A3 Cen@B4 Lio@B1 Cyc@B2
+  layout  341  Titan dead: rush   8%  tree   8%   lost: 1.27 1.83   Tit@B3 Gar@C1 Gar@C4 Cen@A2 Cen@B1 Lio@A1 Cyc@B2
+  layout   65  Titan dead: rush  14%  tree   4%   lost: 1.46 2.34   Tit@B3 Gar@C4 Gar@B2 Cen@C5 Cen@D3 Lio@C1 Cyc@A3
+  layout   93  Titan dead: rush   3%  tree   9%   lost: 2.33 2.78   Tit@B2 Gar@C5 Gar@C3 Cen@C2 Cen@D3 Lio@B3 Cyc@B1
+  layout  150  Titan dead: rush   2%  tree   2%   lost: 1.68 1.95   Tit@C2 Gar@A3 Gar@C4 Cen@B4 Cen@D3 Lio@B2 Cyc@B1
+  layout  229  Titan dead: rush  10%  tree  14%   lost: 2.08 2.58   Tit@A2 Gar@B1 Gar@A3 Cen@B4 Cen@C3 Lio@C2 Cyc@B2
+brush right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  15%  tree  16%   lost: 1.26 1.45   own
+  layout  278  Titan dead: rush  10%  tree  21%   lost: 1.19 1.23   Tit@D3 Gar@A1 Gar@C4 Cen@A3 Cen@B1 Lio@B3 Cyc@B4
+  layout  313  Titan dead: rush  30%  tree  38%   lost: 1.41 1.17   Tit@C5 Gar@B2 Gar@B1 Cen@C2 Cen@A2 Lio@B4 Cyc@A1
+  layout  305  Titan dead: rush  10%  tree  20%   lost: 1.47 2.15   Tit@C2 Gar@A2 Gar@C3 Cen@B2 Cen@B3 Lio@A3 Cyc@B1
+  layout  142  Titan dead: rush   2%  tree  17%   lost: 1.75 3.45   Tit@A2 Gar@B3 Gar@B2 Cen@C3 Cen@D3 Lio@A1 Cyc@B4
+  layout  400  Titan dead: rush  13%  tree   8%   lost: 2.66 3.17   Tit@A3 Gar@B2 Gar@B1 Cen@D3 Cen@D4 Lio@C1 Cyc@A1
+  layout  230  Titan dead: rush  24%  tree  18%   lost: 1.76 1.93   Tit@C3 Gar@C2 Gar@C5 Cen@B4 Cen@C1 Lio@A3 Cyc@B2
+  layout  156  Titan dead: rush   0%  tree   8%   lost: 1.41 1.96   Tit@B3 Gar@B1 Gar@A3 Cen@A2 Cen@C3 Lio@A1 Cyc@B2
+  layout  183  Titan dead: rush  22%  tree  13%   lost: 1.73 3.23   Tit@A2 Gar@A1 Gar@C5 Cen@A3 Cen@B4 Cyc@B3
+  layout   85  Titan dead: rush  12%  tree  10%   lost: 1.61 2.62   Tit@C1 Gar@C2 Gar@C4 Cen@B1 Cen@B3 Lio@A2 Cyc@B2
+  layout   54  Titan dead: rush   8%  tree  10%   lost: 2.81 3.35   Tit@A2 Gar@A3 Gar@B3 Cen@B1 Cen@B2 Lio@B4 Cyc@A1
+brush right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  48%  tree  74%   lost: 3.71 6.32   own
+  layout  229  Titan dead: rush  44%  tree  72%   lost: 4.74 6.14   Tit@A2 Gar@B1 Gar@A3 Cen@B4 Cen@C3 Lio@C2 Cyc@B2
+  layout  353  Titan dead: rush  48%  tree  80%   lost: 4.84 5.70   Tit@A2 Gar@C2 Gar@C3 Cen@B1 Cen@B2 Lio@A1 Cyc@B3
+  layout  251  Titan dead: rush  48%  tree  78%   lost: 4.47 5.35   Tit@A3 Gar@A2 Gar@B4 Cen@B1 Cen@C3 Lio@C2 Cyc@A1
+  layout   79  Titan dead: rush  58%  tree  80%   lost: 5.51 5.34   Tit@B1 Gar@A2 Gar@B2 Cen@A1 Cen@C2 Lio@A3 Cyc@B3
+  layout  236  Titan dead: rush  42%  tree  80%   lost: 4.87 5.76   Tit@B2 Gar@B1 Gar@A3 Cen@C1 Cen@C5 Lio@C2 Cyc@B3
+  layout  272  Titan dead: rush  58%  tree  82%   lost: 4.89 2.83   Tit@B1 Gar@B2 Gar@B3 Cen@A1 Cen@A2 Lio@B4 Cyc@A3
+  layout  303  Titan dead: rush  68%  tree  68%   lost: 4.71 5.54   Tit@B1 Gar@A3 Gar@C2 Cen@C4 Cen@B4 Lio@C3 Cyc@A2
+  layout  233  Titan dead: rush  47%  tree  75%   lost: 4.92 6.07   Tit@B3 Gar@B4 Gar@C3 Cen@C1 Cen@C2 Lio@A3 Cyc@A2
+  layout  352  Titan dead: rush  58%  tree  70%   lost: 5.51 5.33   Tit@B1 Gar@B3 Gar@C2 Cen@A1 Cen@C1 Lio@B4 Cyc@A3
+  layout  294  Titan dead: rush  58%  tree  84%   lost: 4.62 5.52   Tit@B2 Gar@A2 Gar@B1 Cen@A3 Cen@B4 Lio@C1 Cyc@A1
+brush right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  82%  tree  94%   lost: 5.67 6.58   own
+  layout  339  Titan dead: rush  64%  tree  87%   lost: 6.25 6.62   Tit@A2 Gar@B3 Gar@C5 Cen@B4 Cen@B2 Lio@A1 Cyc@A3
+  layout  112  Titan dead: rush  56%  tree  84%   lost: 4.30 5.17   Tit@C3 Gar@C1 Gar@B2 Cen@B3 Cen@D3 Lio@B4 Cyc@A3
+  layout   26  Titan dead: rush  67%  tree  88%   lost: 5.38 5.54   Tit@B1 Gar@C2 Gar@B3 Cen@A2 Cen@C1 Lio@A3 Cyc@A1
+  layout    5  Titan dead: rush  58%  tree  91%   lost: 5.39 6.29   Tit@A1 Gar@A2 Gar@C1 Cen@B4 Cen@B1 Lio@A3 Cyc@B3
+  layout  201  Titan dead: rush  76%  tree  72%   lost: 4.26 5.27   Tit@B4 Gar@A3 Gar@B2 Cen@C2 Cen@C3 Lio@A1 Cyc@A2
+  layout  105  Titan dead: rush  62%  tree  94%   lost: 5.45 5.92   Tit@B3 Gar@B1 Gar@A1 Cen@A2 Cen@D4 Lio@B4 Cyc@A3
+  layout  369  Titan dead: rush  68%  tree  90%   lost: 5.83 6.22   Tit@A1 Gar@C1 Gar@C2 Cen@A2 Cen@D3 Lio@B4 Cyc@B3
+  layout   39  Titan dead: rush  54%  tree  84%   lost: 5.54 5.69   Tit@B3 Gar@A2 Gar@A1 Cen@C3 Cen@C5 Lio@C1 Cyc@B4
+  layout  230  Titan dead: rush  90%  tree  87%   lost: 1.64 1.92   Tit@C3 Gar@C2 Gar@C5 Cen@B4 Cen@C1 Lio@A3 Cyc@B2
+  layout  206  Titan dead: rush  84%  tree  84%   lost: 1.52 3.85   Tit@C2 Gar@C3 Gar@C1 Cen@B2 Cen@B4 Lio@B1 Cyc@B3
+tower right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush   0%  tree   5%   lost: 0.01 0.05   own
+  layout    5  Titan dead: rush   0%  tree  10%   lost: 0.01 0.10   Tit@D3 Gar@C4 Gar@E4 Cen@D4 Cen@D5 Lio@E3 Cyc@C3
+  layout    7  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@C3 Gar@E4 Gar@C4 Cen@D5 Cen@D3 Lio@E3 Cyc@D4
+  layout   11  Titan dead: rush   0%  tree  10%   lost: 0.01 0.10   Tit@D3 Gar@E4 Gar@C4 Cen@D5 Cen@D4 Lio@E3 Cyc@C3
+  layout   12  Titan dead: rush   0%  tree  10%   lost: 0.01 0.10   Tit@D3 Gar@E4 Gar@C4 Cen@D5 Cen@D4 Lio@E3 Cyc@C3
+  layout   28  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@C3 Gar@D4 Gar@E4 Cen@C4 Cen@E3 Lio@D3 Cyc@D5
+  layout   32  Titan dead: rush   0%  tree  10%   lost: 0.00 0.10   Tit@D3 Gar@E3 Gar@E4 Cen@C3 Cen@C4 Lio@D5 Cyc@D4
+  layout   33  Titan dead: rush  10%  tree  10%   lost: 0.10 0.10   Tit@C3 Gar@E3 Gar@D4 Cen@D5 Cen@D3 Lio@C4 Cyc@E4
+  layout   36  Titan dead: rush   0%  tree  10%   lost: 0.00 0.10   Tit@D3 Gar@E4 Gar@D5 Cen@C3 Cen@C4 Lio@E3 Cyc@D4
+  layout   46  Titan dead: rush   0%  tree  10%   lost: 0.01 0.10   Tit@D3 Gar@E3 Gar@D5 Cen@C4 Cen@E4 Lio@D4 Cyc@C3
+  layout   48  Titan dead: rush   0%  tree  10%   lost: 0.00 0.10   Tit@D3 Gar@E3 Gar@C4 Cen@D5 Cen@C3 Lio@D4 Cyc@E4
+tower right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush  25%  tree  26%   lost: 0.33 0.36   own
+  layout  111  Titan dead: rush   0%  tree   0%   lost: 0.91 0.11   Tit@D4 Gar@E3 Gar@C3 Cen@E4 Cen@D5 Lio@C4 Cyc@D3
+  layout  196  Titan dead: rush   0%  tree   0%   lost: 0.60 0.85   Tit@D4 Gar@E4 Gar@E3 Cen@C4 Cen@D5 Lio@C3 Cyc@D3
+  layout   18  Titan dead: rush   5%  tree   1%   lost: 0.28 1.20   Tit@C4 Gar@D3 Gar@E4 Cen@E3 Cen@D5 Lio@D4 Cyc@C3
+  layout   70  Titan dead: rush  26%  tree   2%   lost: 0.36 1.12   Tit@C4 Gar@C3 Gar@D3 Cen@E3 Cen@E4 Lio@D5 Cyc@D4
+  layout  297  Titan dead: rush   0%  tree   0%   lost: 0.52 0.52   Tit@D5 Gar@C3 Gar@E4 Cen@E3 Cen@D4 Lio@C4 Cyc@D3
+  layout  356  Titan dead: rush   0%  tree   0%   lost: 0.58 0.88   Tit@D4 Gar@C4 Gar@E4 Cen@E3 Cen@D5 Lio@C3 Cyc@D3
+  layout   72  Titan dead: rush   0%  tree   0%   lost: 0.58 0.93   Tit@D4 Gar@E3 Gar@C4 Cen@D5 Cen@E4 Lio@C3 Cyc@D3
+  layout  167  Titan dead: rush   0%  tree   0%   lost: 0.93 0.85   Tit@D4 Gar@E4 Gar@C3 Cen@D5 Cen@E3 Lio@C4 Cyc@D3
+  layout  171  Titan dead: rush   0%  tree   0%   lost: 0.92 0.85   Tit@D4 Gar@E4 Gar@C3 Cen@E3 Cen@D5 Lio@C4 Cyc@D3
+  layout   42  Titan dead: rush   0%  tree   2%   lost: 0.84 0.41   Tit@E3 Gar@C4 Gar@C3 Cen@E4 Cen@D4 Lio@D3 Cyc@D5
+tower right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush  22%  tree  24%   lost: 0.36 0.63   own
+  layout  162  Titan dead: rush  18%  tree   0%   lost: 0.51 1.61   Tit@E3 Gar@C3 Gar@D3 Cen@E4 Cen@D4 Lio@C4 Cyc@D5
+  layout  352  Titan dead: rush  18%  tree   0%   lost: 0.53 1.54   Tit@E3 Gar@C3 Gar@D3 Cen@D4 Cen@E4 Lio@C4 Cyc@D5
+  layout  350  Titan dead: rush   2%  tree   6%   lost: 1.62 2.06   Tit@D5 Gar@E4 Gar@C4 Cen@D4 Cen@E3 Lio@D3 Cyc@C3
+  layout  282  Titan dead: rush   0%  tree  16%   lost: 1.17 2.69   Tit@E4 Gar@D3 Gar@D5 Cen@C3 Cen@E3 Lio@D4 Cyc@C4
+  layout  310  Titan dead: rush   0%  tree  11%   lost: 1.39 2.38   Tit@E4 Gar@D5 Gar@D4 Cen@D3 Cen@C4 Lio@E3 Cyc@C3
+  layout   26  Titan dead: rush   0%  tree   9%   lost: 0.91 2.94   Tit@E4 Gar@C3 Gar@D3 Cen@C4 Cen@D5 Lio@D4 Cyc@E3
+  layout  340  Titan dead: rush   2%  tree  14%   lost: 1.33 2.61   Tit@E4 Gar@E3 Gar@D4 Cen@C3 Cen@D3 Lio@C4 Cyc@D5
+  layout  338  Titan dead: rush   0%  tree   6%   lost: 0.61 3.63   Tit@D5 Gar@E4 Gar@D4 Cen@E3 Cen@D3 Lio@C3 Cyc@C4
+  layout   13  Titan dead: rush   0%  tree   4%   lost: 1.58 2.96   Tit@E4 Gar@D4 Gar@E3 Cen@C4 Cen@D3 Lio@D5 Cyc@C3
+  layout  192  Titan dead: rush   2%  tree   5%   lost: 1.48 2.90   Tit@E4 Gar@E3 Gar@D5 Cen@C4 Cen@D4 Lio@D3 Cyc@C3
+tower right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops
+  layout    0  Titan dead: rush  11%  tree   0%   lost: 0.13 0.70   own
+  layout  223  Titan dead: rush  12%  tree  19%   lost: 0.28 0.41   Tit@C3 Gar@D5 Gar@C4 Cen@D4 Cen@E4 Lio@D3 Cyc@E3
+  layout  141  Titan dead: rush  12%  tree   2%   lost: 0.23 0.85   Tit@D3 Gar@D5 Gar@C3 Cen@D4 Cen@E3 Lio@C4 Cyc@E4
+  layout  336  Titan dead: rush  10%  tree   2%   lost: 0.28 0.51   Tit@C3 Gar@E3 Gar@C4 Cen@D4 Cen@E4 Lio@D3 Cyc@D5
+  layout   28  Titan dead: rush  10%  tree   0%   lost: 0.32 0.98   Tit@C3 Gar@D4 Gar@E4 Cen@C4 Cen@E3 Lio@D3 Cyc@D5
+  layout   33  Titan dead: rush  12%  tree   2%   lost: 0.27 0.87   Tit@C3 Gar@E3 Gar@D4 Cen@D5 Cen@D3 Lio@C4 Cyc@E4
+  layout  170  Titan dead: rush  11%  tree   2%   lost: 0.32 0.83   Tit@C3 Gar@E4 Gar@D5 Cen@E3 Cen@C4 Lio@D3 Cyc@D4
+  layout  172  Titan dead: rush  14%  tree   0%   lost: 0.32 0.86   Tit@C3 Gar@D4 Gar@D5 Cen@C4 Cen@E3 Lio@D3 Cyc@E4
+  layout  312  Titan dead: rush   8%  tree   2%   lost: 0.28 1.31   Tit@C3 Gar@E4 Gar@E3 Cen@D4 Cen@C4 Lio@D3 Cyc@D5
+  layout    3  Titan dead: rush  22%  tree   4%   lost: 0.68 1.16   Tit@C4 Gar@C3 Gar@E4 Cen@D4 Cen@E3 Lio@D5 Cyc@D3
+  layout  334  Titan dead: rush   4%  tree   2%   lost: 0.41 0.92   Tit@E3 Gar@E4 Gar@C3 Cen@D4 Cen@C4 Lio@D5 Cyc@D3
+tower right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  10%  tree  21%   lost: 1.12 0.80   own
+  layout   14  Titan dead: rush   2%  tree   4%   lost: 0.99 1.48   Tit@D4 Gar@E3 Gar@D3 Cen@E4 Cen@D5 Lio@C4 Cyc@C3
+  layout   34  Titan dead: rush   2%  tree   6%   lost: 1.27 1.76   Tit@D4 Gar@D5 Gar@C3 Cen@E4 Cen@E3 Lio@D3 Cyc@C4
+  layout  131  Titan dead: rush   6%  tree  12%   lost: 1.17 2.46   Tit@E4 Gar@C4 Gar@D4 Cen@E3 Cen@D5 Lio@C3 Cyc@D3
+  layout  108  Titan dead: rush   4%  tree   5%   lost: 1.60 1.73   Tit@D4 Gar@E3 Gar@D3 Cen@D5 Cen@C4 Lio@E4 Cyc@C3
+  layout   72  Titan dead: rush   4%  tree   3%   lost: 0.89 1.32   Tit@D4 Gar@E3 Gar@C4 Cen@D5 Cen@E4 Lio@C3 Cyc@D3
+  layout  217  Titan dead: rush   2%  tree   5%   lost: 1.21 1.78   Tit@D4 Gar@E4 Gar@D3 Cen@E3 Cen@D5 Lio@C3 Cyc@C4
+  layout  219  Titan dead: rush   2%  tree   4%   lost: 1.20 1.72   Tit@D4 Gar@C3 Gar@C4 Cen@E4 Cen@E3 Lio@D5 Cyc@D3
+  layout   67  Titan dead: rush   4%  tree  14%   lost: 1.33 2.13   Tit@D5 Gar@D3 Gar@C4 Cen@D4 Cen@E4 Lio@C3 Cyc@E3
+  layout  192  Titan dead: rush   5%  tree   0%   lost: 0.61 1.65   Tit@E4 Gar@E3 Gar@D5 Cen@C4 Cen@D4 Lio@D3 Cyc@C3
+  layout  202  Titan dead: rush   4%  tree  14%   lost: 1.33 2.13   Tit@D5 Gar@D3 Gar@C4 Cen@D4 Cen@E4 Lio@C3 Cyc@E3
+tower right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  15%  tree  25%   lost: 3.28 3.65   own
+  layout  196  Titan dead: rush   9%  tree  13%   lost: 2.53 2.67   Tit@D4 Gar@E4 Gar@E3 Cen@C4 Cen@D5 Lio@C3 Cyc@D3
+  layout   59  Titan dead: rush  16%  tree  26%   lost: 2.86 3.42   Tit@E3 Gar@D5 Gar@E4 Cen@C4 Cen@C3 Lio@D4 Cyc@D3
+  layout  111  Titan dead: rush  16%  tree   8%   lost: 2.60 2.59   Tit@D4 Gar@E3 Gar@C3 Cen@E4 Cen@D5 Lio@C4 Cyc@D3
+  layout  201  Titan dead: rush  14%  tree  10%   lost: 2.82 3.48   Tit@D4 Gar@E4 Gar@C3 Cen@C4 Cen@D5 Lio@E3 Cyc@D3
+  layout  262  Titan dead: rush  18%  tree  12%   lost: 2.93 2.79   Tit@D4 Gar@E3 Gar@C3 Cen@E4 Cen@C4 Lio@D5 Cyc@D3
+  layout  224  Titan dead: rush  16%  tree  14%   lost: 2.73 3.62   Tit@D4 Gar@E3 Gar@C3 Cen@D5 Cen@C4 Lio@E4 Cyc@D3
+  layout   99  Titan dead: rush  20%  tree  23%   lost: 3.73 3.85   Tit@E4 Gar@D5 Gar@D3 Cen@D4 Cen@E3 Lio@C4 Cyc@C3
+  layout  400  Titan dead: rush  20%  tree  23%   lost: 3.73 3.85   Tit@E4 Gar@D5 Gar@D3 Cen@D4 Cen@E3 Lio@C4 Cyc@C3
+  layout  356  Titan dead: rush  12%  tree   8%   lost: 2.54 2.49   Tit@D4 Gar@C4 Gar@E4 Cen@E3 Cen@D5 Lio@C3 Cyc@D3
+  layout    3  Titan dead: rush   7%  tree  20%   lost: 3.02 2.62   Tit@C4 Gar@C3 Gar@E4 Cen@D4 Cen@E3 Lio@D5 Cyc@D3
+tower right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
+  layout    0  Titan dead: rush  16%  tree  38%   lost: 3.04 4.29   own
+  layout  196  Titan dead: rush  16%  tree  22%   lost: 3.20 4.63   Tit@D4 Gar@E4 Gar@E3 Cen@C4 Cen@D5 Lio@C3 Cyc@D3
+  layout  390  Titan dead: rush  16%  tree  22%   lost: 3.27 4.22   Tit@D4 Gar@E3 Gar@D3 Cen@E4 Cen@D5 Lio@C3 Cyc@C4
+  layout  274  Titan dead: rush  20%  tree  28%   lost: 2.65 3.08   Tit@E3 Gar@D4 Gar@C4 Cen@D5 Cen@E4 Lio@C3 Cyc@D3
+  layout   40  Titan dead: rush   9%  tree  32%   lost: 2.81 3.62   Tit@C4 Gar@E4 Gar@C3 Cen@D4 Cen@E3 Lio@D3 Cyc@D5
+  layout  126  Titan dead: rush  12%  tree  16%   lost: 2.99 3.98   Tit@C4 Gar@E4 Gar@E3 Cen@D4 Cen@D3 Lio@C3 Cyc@D5
+  layout  156  Titan dead: rush  11%  tree  30%   lost: 2.93 3.56   Tit@E3 Gar@C4 Gar@E4 Cen@D3 Cen@D5 Lio@D4 Cyc@C3
+  layout   29  Titan dead: rush  21%  tree  24%   lost: 3.54 3.62   Tit@C4 Gar@D3 Gar@D5 Cen@E4 Cen@E3 Lio@C3 Cyc@D4
+  layout  158  Titan dead: rush  12%  tree  22%   lost: 2.85 4.55   Tit@D4 Gar@C4 Gar@E4 Cen@E3 Cen@D5 Lio@D3 Cyc@C3
+  layout  377  Titan dead: rush  17%  tree  25%   lost: 3.29 3.75   Tit@D4 Gar@C4 Gar@D5 Cen@C3 Cen@E4 Lio@D3 Cyc@E3
+  layout  224  Titan dead: rush  21%  tree  28%   lost: 3.27 4.66   Tit@D4 Gar@E3 Gar@C3 Cen@D5 Cen@C4 Lio@E4 Cyc@D3
+woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle | reinforce=centaur
+  layout    0  Titan dead: rush  64%  tree  76%   lost: 4.57 5.33   own
+  layout  163  Titan dead: rush  63%  tree  79%   lost: 2.67 5.42   Cen@C5 Ogr@E4 Ogr@D6 Tit@D5 Cen@F3 Gar@C4
+  layout  349  Titan dead: rush  56%  tree  59%   lost: 4.12 4.09   Cen@B4 Ogr@F4 Ogr@F3 Tit@D5 Cen@B3 Gar@D4
+  layout   84  Titan dead: rush  58%  tree  50%   lost: 2.38 2.84   Cen@C4 Ogr@F4 Ogr@C5 Tit@E4 Cen@B4 Gar@D5
+  layout   25  Titan dead: rush  56%  tree  55%   lost: 3.21 3.29   Cen@E4 Ogr@C5 Ogr@F3 Tit@D5 Cen@F4 Gar@B4
+  layout  375  Titan dead: rush  62%  tree  44%   lost: 2.65 3.56   Cen@F3 Ogr@F4 Ogr@C5 Tit@E4 Cen@D5 Gar@C4
+  layout  383  Titan dead: rush  60%  tree  54%   lost: 3.44 3.62   Cen@B3 Ogr@D6 Ogr@D5 Tit@B4 Cen@C5 Gar@F4
+  layout  294  Titan dead: rush  49%  tree  81%   lost: 4.89 5.88   Cen@F3 Ogr@E4 Ogr@D5 Tit@F4 Cen@B4 Gar@F2
+  layout  183  Titan dead: rush  41%  tree  74%   lost: 3.15 2.80   Cen@F2 Ogr@F3 Ogr@E4 Tit@B4 Cen@D5 Gar@C4
+  layout  193  Titan dead: rush  64%  tree  56%   lost: 2.58 3.58   Cen@C5 Ogr@D6 Ogr@F3 Tit@D5 Cen@D4 Gar@F4
+  layout  130  Titan dead: rush  56%  tree  82%   lost: 3.79 2.85   Cen@D4 Ogr@F3 Ogr@D5 Tit@C4 Cen@B4 Gar@C5
+mean over 22 battles, Titan dead (both attackers): own opening 25.9%, best random opening 15.3%
