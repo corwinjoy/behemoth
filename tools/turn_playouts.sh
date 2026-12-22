@@ -24,7 +24,7 @@ for save in "$@"; do
     share() { $G --players "$seats" --from "$1" --games "$n" 2>&1 | grep ' wins ' | sed -n "${seat}p" | sed 's/.*wins *\([0-9.]*\)%.*/\1/'; }
     turn() { sed -n 2p "$1" | awk -F': ' '{ m = split($0, a, " -> "); print m - 1, ($0 ~ /Titan[^;]*->/ ? "T" : "-") }' ; }
     a=$(share "$p"); b=$(share "$l")
-    echo "$(basename "$save" | .behemoth) $(basename "$p" -played.behemoth) ; played $a ; lookahead $b ; diff $(echo "$a $b" | awk '{ printf "%+.1f", $1 - $2 }') ; moved $(turn "$p") / $(turn "$l")" | tee -a "$out"
+    echo "$(basename "$save" .behemoth) $(basename "$p" -played.behemoth) ; played $a ; lookahead $b ; diff $(echo "$a $b" | awk '{ printf "%+.1f", $1 - $2 }') ; moved $(turn "$p") / $(turn "$l")" | tee -a "$out"
   done
 done
 awk -F';' '{ split($4, d, " "); split($5, m, " "); k++; t += d[2]; if (m[2] > m[5]) { mk++; mt += d[2] } if (m[3] == "T" && m[6] == "-") { tk++; tt += d[2] } }
