@@ -134,6 +134,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_tree_defend") return c.battle.tree_defend = static_cast<int>(v), true;
     if (key == "battle_tree_risk") return c.battle.tree_risk = v, true;
     if (key == "battle_tree_leaf") return c.battle.tree_leaf = v > 0, true;
+    if (key == "battle_tree_random") return c.battle.tree_random = static_cast<int>(v), true;
     if (key == "battle_tree") return c.battle.tree = static_cast<int>(v), true;
     if (key == "battle_reach_threat") return c.battle.weights.reach_threat = v, true;
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
@@ -409,6 +410,12 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
         std::printf("  played     %+5.0f +-%3.0f  %s\n", 1000 * played.gain, 1000 * played.error, turn_text(before, afters[1]).c_str());
         std::printf("  lookahead      0       %s\n", turn_text(before, afters[0]).c_str());
         std::printf("  planner    %+5.0f +-%3.0f  %s\n", 1000 * gains[2].gain, 1000 * gains[2].error, turn_text(before, afters[2]).c_str());
+        if (!same && !out.empty())  // both turns as made, for playing on from (tools/turn_playouts.sh): which is ahead in play, whatever the rollouts say?
+            for (int k = 0; k < 2; ++k) {
+                std::string text = to_text(afters[static_cast<std::size_t>(k)]);
+                text.insert(text.find('\n') + 1, std::string("# ") + kPlayerName[before.mover] + (k ? " played: " : " lookahead: ") + turn_text(before, afters[static_cast<std::size_t>(k)]) + "\n");
+                if (std::FILE* f = std::fopen((out + "/after-" + std::to_string(first) + (k ? "-played" : "-lookahead") + ".behemoth").c_str(), "w")) std::fputs(text.c_str(), f), std::fclose(f);
+            }
         if ((verdict != 0 || static_cast<int>(first) == at) && !out.empty()) {
             std::string text = to_text(before);
             char note[160];

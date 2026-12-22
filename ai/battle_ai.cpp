@@ -849,6 +849,19 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     double best_value = -std::numeric_limits<double>::infinity();
     if (config_.tree > 0) {
         plans.push_back(stand_plan(start));
+        if (me == Side::Defender && start.round == 1)
+            for (int k = 0; k < config_.tree_random; ++k) {
+                BattleState s = start;
+                std::vector<Action> actions, legal;
+                for (;;) {
+                    legal_actions(s, legal);
+                    std::erase_if(legal, [&](const Action& a) { return a.kind != Action::Move || s.units[a.unit].hex >= 0; });
+                    if (legal.empty()) break;
+                    actions.push_back(legal[rng_() % legal.size()]), apply(s, actions.back());
+                }
+                actions.push_back({Action::DoneManeuver}), apply(s, actions.back());
+                plans.push_back({std::move(actions), s, 0});
+            }
         if (config_.explore > 0 && uniform01(rng_) < config_.explore) return plans[rng_() % plans.size()].actions;
         if (audit) {
             const int deep = (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1;

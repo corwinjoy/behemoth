@@ -814,8 +814,14 @@ Opening MasterAi::opening_for(const GameState& s, int player) const {
 // The first turn: the mulligan, and what to do with a 6.
 GameAction MasterAi::choose_first_move(const GameState& s, std::vector<GameAction> actions) {
     const Opening o = opening_for(s, s.mover);
+    // A 3 from Towers 200, 400 and 600 ends in the Marsh, where two Ogres muster a Troll: with the Ogres beside the Titan it is
+    // kept. The study's games (opening_planner2.tsv, by Tower and pair): rolling again there gains -0.1 +- 0.6, against +1.7
+    // with the Centaurs beside the Titan and +1.1 and +3.2 from the other Towers.
+    bool keep = false;
+    for (const Legion& l : s.legions)
+        keep |= s.roll == 3 && l.owner == s.mover && l.count(C::Titan) && l.count(C::Ogre) == 2 && kLands[s.players[idx(s.mover)].tower].label % 200 == 0;
     for (const GameAction& a : actions)
-        if (a.kind == GameAction::Mulligan && o.mulligan >= 0 && (o.mulligan >> (s.roll - 1) & 1)) return a;
+        if (a.kind == GameAction::Mulligan && !keep && o.mulligan >= 0 && (o.mulligan >> (s.roll - 1) & 1)) return a;
     if (s.roll == 6 && o.six >= 0) {
         const auto home = [&](int land) {
             for (int p = 0; p < s.player_count; ++p)

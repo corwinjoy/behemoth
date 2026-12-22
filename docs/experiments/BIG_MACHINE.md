@@ -1573,6 +1573,32 @@ data a placement network would be fitted to; keep it). Put the last line of each
 against best random opening) in a table in `docs/experiments/E111-layouts.md`, with the wall time of
 each run. No verdict.
 
+### E112 — random openings as candidates for the search (one machine; pull and **rebuild**; battles only)
+
+E111: the best of 400 random openings loses the Titan far less often than the defender's own (38.6% to
+16.7% on `titan-rush`). Does the tree search pick such an opening when it is among its candidates?
+`--x-tree-random N` adds N random placements to the defender's round-1 candidates. Eight runs, one after another:
+
+    for s in rush defence; do for a in rush deep; do
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E112-$s-$a-base 200 --game-stakes 50
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E112-$s-$a-r20 200 --game-stakes 50 --x-tree-random 20
+    done; done
+
+Push the logs; put the last line of each (Titan dead, creatures lost) in a table in
+`docs/experiments/E112-random-candidates.md`, base beside r20, with wall times. No verdict.
+
+### E113 — the person's turns played on (the other machine; pull and **rebuild**)
+
+In the three games of 21-22 December the person (Red, who won all three) moved more legions and moved the
+Titan's legion more than the lookahead would, and the lookahead's one-turn rollouts mark 42 of those 56
+turns as behind. Which turn is ahead when the game is played to its end? `tools/turn_playouts.sh` plays
+on from both turns, the AI in every seat.
+
+    tools/turn_playouts.sh E113-turns 1000 tests/games/play-1222-turn85.behemoth tests/games/play-1222-turn72.behemoth tests/games/play-1221-turn48.behemoth
+
+Push
+`results/E113-turns.log`; put its last line and wall time in `docs/experiments/E113-turns.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
