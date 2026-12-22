@@ -1,0 +1,23 @@
+brush right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 57.50% ; defender 6.05 ; Cen 91% Cyc 90% Gar 92% Lio 78% Tit 72%
+brush right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.50% ; defender 1.67 ; Cen 25% Cyc 7% Gar 44% Lio 20% Tit 1%
+brush right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.11 ; Cen 1% Cyc 0% Gar 2% Lio 0% Tit 4%
+brush right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 85.00% ; defender 6.53 ; Cen 89% Cyc 93% Gar 98% Lio 95% Tit 90%
+brush right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 17.50% ; defender 1.62 ; Cen 32% Cyc 4% Gar 29% Lio 12% Tit 25%
+brush right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 16.50% ; defender 1.56 ; Cen 28% Cyc 0% Gar 30% Lio 18% Tit 22%
+brush right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 5.50% ; defender 2.15 ; Cen 46% Cyc 9% Gar 38% Lio 26% Tit 12%
+plains right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 36.00% ; defender 5.19 ; Cen 78% Cyc 72% Gar 83% Lio 76% Tit 48%
+plains right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 3.00% ; defender 1.32 ; Cen 28% Cyc 0% Gar 28% Lio 12% Tit 8%
+plains right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.14 ; Cen 3% Cyc 0% Gar 2% Lio 0% Tit 4%
+plains right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 76.50% ; defender 6.17 ; Cen 86% Cyc 84% Gar 94% Lio 88% Tit 84%
+plains right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 36.00% ; defender 2.03 ; Cen 48% Cyc 2% Gar 26% Lio 8% Tit 46%
+plains right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 35.50% ; defender 1.28 ; Cen 14% Cyc 3% Gar 20% Lio 16% Tit 42%
+plains right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 1.50% ; defender 2.38 ; Cen 52% Cyc 9% Gar 44% Lio 28% Tit 8%
+tower right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 24.00% ; defender 2.25 ; Cen 24% Cyc 28% Gar 43% Lio 30% Tit 34%
+tower right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 7.50% ; defender 0.48 ; Cen 7% Cyc 0% Gar 6% Lio 0% Tit 22%
+tower right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.05 ; Cen 0% Cyc 0% Gar 0% Lio 0% Tit 4%
+tower right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 24.50% ; defender 4.17 ; Cen 53% Cyc 54% Gar 75% Lio 70% Tit 36%
+tower right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.50% ; defender 0.69 ; Cen 7% Cyc 6% Gar 21% Lio 4% Tit 3%
+tower right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 13.00% ; defender 0.96 ; Cen 11% Cyc 4% Gar 18% Lio 14% Tit 19%
+tower right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 10.00% ; defender 0.97 ; Cen 14% Cyc 0% Gar 16% Lio 16% Tit 21%
+woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle | reinforce=centaur ; attacker wins 68.00% ; defender 5.15 ; Cen 87% Gar 92% Ogr 82% Tit 72%
+mean over 22 battles: Titan dead 30.8%, creatures lost 2.41

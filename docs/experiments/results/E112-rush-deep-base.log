@@ -1,0 +1,8 @@
+brush bottom A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops | reinforce=gorgon ; attacker wins 5.50% ; defender 1.25 ; Cyc 8% Gor 29% Tit 12%
+brush left A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops | reinforce=gorgon ; attacker wins 4.00% ; defender 1.21 ; Cyc 5% Gor 33% Tit 6%
+desert right A: lion lion lion ranger | D[200]: titan ogre ogre troll | summon=angel ; attacker wins 84.50% ; defender 3.61 ; Ogr 94% Tit 94% Tro 78%
+plains left A: angel ranger ranger | D: titan angel lion ; attacker wins 28.50% ; defender 2.06 ; Ang 70% Lio 68% Tit 69%
+plains left A: angel ranger | D: titan angel ; attacker wins 24.50% ; defender 1.54 ; Ang 100% Tit 54%
+plains left A[491]: ranger ranger ranger ranger troll | D[546]: titan gorgon gorgon gorgon cyclops cyclops ; attacker wins 9.50% ; defender 1.86 ; Cyc 6% Gor 54% Tit 12%
+woods left A: ranger ranger ranger | D[300]: titan cyclops cyclops gargoyle ; attacker wins 12.00% ; defender 0.72 ; Cyc 2% Gar 44% Tit 24%
+mean over 7 battles: Titan dead 38.7%, creatures lost 1.75
