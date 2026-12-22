@@ -35,3 +35,13 @@ afterwards; the four runs against `deep` failed at once without a fight and were
 19:55. The commands themselves were as queued.
 
 Logs: `results/E112-{rush,defence}-{rush,deep}-{base,r20}.log`, `results/E112-times.log`.
+
+## Verdict
+
+The search cannot tell a safe opening from an unsafe one: with safe openings among its candidates it
+takes those that save creatures and the Titan dies as often or more (+5.4 on `titan-defence` against the
+rush). More candidates are not the fix (as E104 found for width); `tree_random` is left in only for
+E114's comparison and goes when that is judged. What the E111 data says instead: grouped by battle, the
+hex the Titan stands on in round 1 explains 54-86% of the variance in its death rate on `titan-rush`
+and over 70% in most of `titan-defence` that are in doubt; the safe hexes are the back rank (4-7% dead
+there against 90%+ in the middle of the field). E114 tries that directly.

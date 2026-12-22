@@ -75,6 +75,7 @@ struct BattleAiConfig {
     // maneuvers deep (the placement itself is the first), each side choosing from a small
     // portfolio of whole placements and every strike resolved by its expected hits.
     int tree = 0;
+    bool titan_back = false; // on trial (E114): a defending Titan enters first, on the hex farthest from where the attacker comes in (E111: where the Titan stands in round 1 explains three quarters of how often it dies)
     int tree_random = 0;     // on trial (E112): this many random opening placements join the defender's round-1 candidates (E111: some random openings keep a Titan far better than the AI's own)
     bool tree_leaf = false;  // on trial (E098): the tree's leaves are scored by the one-ply evaluation (what the enemy can reach next, a Titan's danger and exposure, ground), not by material alone
     const FieldNet* field = nullptr;  // on trial (E100): the tree's leaves are valued by this network - each creature's stake times its chance of being kept, and the points to come

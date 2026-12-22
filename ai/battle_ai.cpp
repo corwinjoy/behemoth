@@ -710,6 +710,27 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
 
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
+    if (config_.titan_back && me == Side::Defender && start.round == 1)
+        for (int i = 0; i < start.unit_count; ++i) {
+            if (start.units[i].side != me || start.units[i].type != Creature::Titan || start.units[i].hex >= 0) continue;
+            std::vector<Action> legal;
+            legal_actions(start, legal);
+            Action best{Action::DoneManeuver};
+            int far = -1;
+            for (const Action& a : legal) {
+                if (a.kind != Action::Move || a.unit != i) continue;
+                int d = 99;
+                for (int h : kEntryHexes[static_cast<std::size_t>(start.entry_side(Side::Attacker))])
+                    if (h >= 0) d = std::min(d, hex_range(a.target, h));
+                if (d > far) far = d, best = a;
+            }
+            if (far < 0) break;
+            BattleState s = start;
+            apply(s, best);
+            std::vector<Action> rest = plan_maneuver(s);
+            rest.insert(rest.begin(), best);
+            return rest;
+        }
     holding_ = false;
     std::vector<Plan> plans;
     one_ply_plans(start, {}, config_.maneuver_orderings, plans);

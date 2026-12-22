@@ -1599,6 +1599,25 @@ on from both turns, the AI in every seat.
 Push
 `results/E113-turns.log`; put its last line and wall time in `docs/experiments/E113-turns.md`. No verdict.
 
+### E114 — a defending Titan enters at the back (first machine; pull and **rebuild**)
+
+E112: the search does not pick the safe openings when they are among its candidates. E111's data: where
+the Titan alone stands in round 1 explains about three quarters of how often it dies, and the safe hexes
+are those farthest from where the attacker comes in. `--x-titan-back` (`battle_titan_back=1` in games):
+the defending Titan enters first, on the farthest hex; the search places the rest. Battles (the bases
+are E112's `-base` logs, same options):
+
+    for s in rush defence; do for a in rush deep; do
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E114-$s-$a-back 200 --game-stakes 50 --x-titan-back
+    done; done
+
+then one game trial:
+
+    tools/trial.sh E114-back "battle_titan_back=1" 6000 ai+r+h
+
+Table in `docs/experiments/E114-titan-back.md`: each battle run's last line beside E112's base, and the
+trial's two shares and margin. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -618,6 +618,7 @@ int main(int argc, char** argv) {
     double x_tree_risk = 0;
     bool x_tree_leaf = false, tree_all = false;
     long x_tree_random = 0;
+    bool x_titan_back = false;
     double x_focus = -1;  // the +x deep player's own focus (< 0: as the other's)
     double stake_a = 0, stake_d = 0;
     std::string record_path, field_check;
@@ -684,6 +685,7 @@ int main(int argc, char** argv) {
         }
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
         else if (arg == "--x-tree-leaf") x_tree_leaf = true;
+        else if (arg == "--x-titan-back") x_titan_back = true;
         else if (arg == "--x-tree-random" && i + 1 < argc) x_tree_random = std::atol(argv[++i]);
         else if (arg == "--tree-all") tree_all = true;
         else if (arg == "--field-net") field_x = load_field_net(value());
@@ -775,7 +777,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
         if (!p.experiment && base_tree > 0) c.tree = base_tree, c.tree_defend = base_tree_defend, c.tree_risk = 0.5;  // the game's own charge, whatever the +x player is given
-        if (p.experiment) c.tree_leaf = x_tree_leaf, c.tree_random = static_cast<int>(x_tree_random);
+        if (p.experiment) c.tree_leaf = x_tree_leaf, c.tree_random = static_cast<int>(x_tree_random), c.titan_back = x_titan_back;
         c.field = p.experiment ? field_x : field_base;
         return c;
     };
