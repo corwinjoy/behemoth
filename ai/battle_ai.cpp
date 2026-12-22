@@ -729,7 +729,19 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
             apply(s, best);
             std::vector<Action> rest = plan_maneuver(s);
             rest.insert(rest.begin(), best);
-            return rest;
+            if (config_.titan_back == 1) return rest;
+            const int n = config_.titan_back;
+            config_.titan_back = 0;
+            const std::vector<Action> own = plan_maneuver(start);
+            config_.titan_back = n;
+            const std::uint64_t base = rng_();
+            double gain = 0;  // the same dice for both
+            for (const std::vector<Action>* plan : {static_cast<const std::vector<Action>*>(&rest), &own}) {
+                BattleState end = start;
+                for (const Action& a : *plan) apply(end, a);
+                for (int k = 0; k < n; ++k) gain += (plan == &rest ? 1 : -1) * playout(end, me, base + static_cast<std::uint64_t>(k), false);
+            }
+            return gain > 0 ? rest : own;
         }
     holding_ = false;
     std::vector<Plan> plans;

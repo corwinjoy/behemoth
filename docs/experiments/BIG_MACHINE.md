@@ -1608,7 +1608,7 @@ the defending Titan enters first, on the farthest hex; the search places the res
 are E112's `-base` logs, same options):
 
     for s in rush defence; do for a in rush deep; do
-      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E114-$s-$a-back 200 --game-stakes 50 --x-titan-back
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E114-$s-$a-back 200 --game-stakes 50 --x-titan-back 1
     done; done
 
 then one game trial:
@@ -1617,6 +1617,22 @@ then one game trial:
 
 Table in `docs/experiments/E114-titan-back.md`: each battle run's last line beside E112's base, and the
 trial's two shares and margin. No verdict.
+
+### E115 — the Titan at the back or the search's own opening, chosen by playouts (first machine; pull and **rebuild**)
+
+E114: always entering the Titan at the back saves it in battles (-5 to -10 points dead) but costs
+creatures where it was safe, and games came to -1.2. `--x-titan-back 16` (`battle_titan_back=16`): both
+openings are played out 16 times by the quick players on the same real dice and the better is taken.
+Laptop, 40 fights against `rush`: Plains Lions 40% dead to 12% (always back: 8%); Tower Rangers 22% to
+20% with 0.62 creatures lost (always back: 1.52); Plains Cyclops and Gargoyles 38% to 25% (always back: 38%).
+
+    for s in rush defence; do for a in rush deep; do
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E115-$s-$a-back16 200 --game-stakes 50 --x-titan-back 16
+    done; done
+    tools/trial.sh E115-back16 "battle_titan_back=16" 6000 ai+r+h
+
+Table in `docs/experiments/E115-titan-back-chosen.md`: each battle run's last line beside E112's base and
+E114's back, and the trial's two shares and margin. No verdict.
 
 ## When something is unclear
 

@@ -39,3 +39,10 @@ What it shows:
 - In games the margin is -1.2 +- 0.86, 1.4 standard errors on the behind side: level by the rule.
 
 Logs: `results/E114-{rush,defence}-{rush,deep}-back.log`, `results/E114-back.log`.
+
+## Verdict
+
+Not turned on. The rule does what E111 said it would in battles (the Titan dies 5-10 points less often)
+but pays in creatures where the Titan was safe already - Tower against three Rangers: creatures lost
+0.57 to 3.74 - and does nothing against fliers (Angel and Rangers: 60% to 61%). In games that comes
+to -1.2 +- 0.86. E115 makes it a choice: this opening or the search's own, by quick playouts on real dice.
