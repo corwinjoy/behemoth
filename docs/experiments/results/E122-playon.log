@@ -1,0 +1,11 @@
+#### tests/positions/play-1223/g1 (the person's seat: 3)
+move 1126: played 32.3 lookahead 28.3  | move 1126, turn 48, Green rolls 2  ** PLAYED BEHIND **   played       -96 +- 20  136: Behemoth Lion Lion Lion 
+move 1153: played 42.0 lookahead 34.7  | move 1153, turn 50, Green rolls 5  ** PLAYED BEHIND **   played       -34 +- 14  131: Troll Troll -> 126 Marsh
+move 1176: played 50.7 lookahead 36.7  | move 1176, turn 52, Green rolls 2   played       -20 +- 35  126: Troll Troll Troll -> 124 Plains; 133: Lion Li
+move 1351: played 56.3 lookahead 61.3  | move 1351, turn 54, Green rolls 4   played       -22 +- 18  131: Lion Lion Lion -> 35 Desert; 1: Behemoth Lion
+move 153: played 28.7 lookahead 28.3  | move 153, turn 18, Green rolls 4  ** PLAYED BEHIND **   played        -9 +-  1  10: Angel Cyclops Gargoyle Gar
+move 1568: played 67.3 lookahead 59.7  | move 1568, turn 56, Green rolls 3  ** PLAYED BEHIND **   played       -41 +- 12  15: Unicorn Unicorn Unicorn -
+move 1594: played 76.3 lookahead 71.7  | move 1594, turn 58, Green rolls 3  ** PLAYED BEHIND **   played       -19 +-  1  18: Unicorn Unicorn Unicorn U
+move 1621: played 79.3 lookahead 61.3  | move 1621, turn 60, Green rolls 6   played        +0 +- 21  115: Unicorn Unicorn Unicorn Unicorn -> 17 Brush; 
+move 1713: played 75.7 lookahead 72.3  | move 1713, turn 62, Green rolls 2  ** PLAYED BEHIND **   played       -92 +-  8  5: Cyclops Gargoyle Gargoyle 
+move 1809: played 82.7 lookahead 80.7  | move 1809, turn 64, Green rolls 6  ** PLAYED BEHIND **   played       -16 +-  3  17: Unicorn Unicorn Unicorn U
