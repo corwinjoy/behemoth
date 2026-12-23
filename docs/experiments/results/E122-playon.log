@@ -39,3 +39,8 @@ move 1734: played 98.0 lookahead 98.3  | move 1734, turn 78, Blue rolls 6   play
 move 1754: played 97.0 lookahead 97.7  | move 1754, turn 80, Blue rolls 1  ** PLAYED BEHIND **   played        -1 +-  0  118: Gorgon Gorgon -> 117 Mars
 move 1778: played 99.3 lookahead 99.3  | move 1778, turn 82, Blue rolls 6   played        -0 +-  0  117: Gorgon Gorgon -> 23 Hills; 141: Angel Behemoth
 move 1805: played 99.7 lookahead 98.7  | move 1805, turn 84, Blue rolls 6  ** PLAYED BEHIND **   played      -436 +-124  135: Angel Behemoth Behemoth S
+move 313: played 33.0 lookahead 34.0  | move 313, turn 23, Blue rolls 2  ** PLAYED BEHIND **   played       -30 +-  4  103: Cyclops Cyclops Ranger Tit
+move 350: played 31.0 lookahead 18.0  | move 350, turn 26, Blue rolls 3   played       -25 +- 25  5: Cyclops Cyclops Cyclops Ranger Titan -> 104 Jungl
+move 426: played 12.0 lookahead 21.0  | move 426, turn 32, Blue rolls 1   played        -2 +-  7  102: Behemoth Cyclops Cyclops Cyclops Gorgon Ranger 
+move 564: played 21.7 lookahead 20.7  | move 564, turn 35, Blue rolls 1   played        -6 +-  4  101: Behemoth Cyclops Gorgon Ranger Titan -> 100 Tow
+move 592: played 25.0 lookahead 23.3  | move 592, turn 38, Blue rolls 5   played        +9 +-  4  100: Behemoth Cyclops Gorgon Ranger Titan Warlock ->
