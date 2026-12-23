@@ -80,3 +80,12 @@ move 521: played 68.3 lookahead 65.7  | move 521, turn 29, Green rolls 1  ** PLA
 move 549: played 60.3 lookahead 61.0  | move 549, turn 31, Green rolls 4   played       +10 +-  6  120: Lion Lion Lion -> 21 Desert (attacks 21: Centa
 move 800: played 49.7 lookahead 52.7  | move 800, turn 33, Green rolls 4  ** PLAYED BEHIND **   played       -37 +-  5  27: Titan Troll Troll Warlock 
 move 822: played 27.0 lookahead 37.0  | move 822, turn 35, Green rolls 4  ** PLAYED BEHIND **   played       -74 +- 19  31: Titan Troll Troll Warlock 
+move 841: played 30.0 lookahead 26.7  | move 841, turn 37, Green rolls 3  ** PLAYED BEHIND **   played       -18 +-  4  108: Cyclops Cyclops Cyclops G
+#### tests/positions/play-1223/g5 (the person's seat: 3)
+move 1100: played 9.3 lookahead 14.7  | move 1100, turn 51, Green rolls 3  ** PLAYED BEHIND **   played       -33 +- 10  113: Cyclops Cyclops Cyclops 
+move 1232: played 14.3 lookahead 14.7  | move 1232, turn 55, Green rolls 4  ** PLAYED BEHIND **   played        -6 +-  3  20: Cyclops Cyclops Cyclops -
+move 1342: played 24.7 lookahead 27.0  | move 1342, turn 57, Green rolls 4   played        +3 +-  5  36: Angel Minotaur Titan Unicorn Warlock -> 3000 M
+move 1364: played 33.0 lookahead 28.3  | move 1364, turn 59, Green rolls 2  ** PLAYED BEHIND **   played       -42 +-  9  3000: Angel Minotaur Minotaur
+move 1386: played 24.3 lookahead 28.7  | move 1386, turn 61, Green rolls 1  ** PLAYED BEHIND **   played       -44 +-  3  136: Guardian Ranger Ranger R
+move 1533: played 19.3 lookahead 21.0  | move 1533, turn 63, Green rolls 6   played        -0 +-  0  600: Ranger Ranger Ranger -> 131 Marsh; 16: Angel 
+move 1655: played 17.0 lookahead 17.0  | move 1655, turn 65, Green rolls 1   played       -38 +- 36  22: Angel Minotaur Titan Warlock -> 23 Hills; 1: G
