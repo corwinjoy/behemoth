@@ -1,0 +1,23 @@
+brush right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 57.50% ; defender 5.71 ; Cen 86% Cyc 76% Gar 90% Lio 74% Tit 69%
+brush right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 1.73 ; Cen 11% Cyc 8% Gar 52% Lio 40% Tit 0%
+brush right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.68 ; Cen 22% Cyc 0% Gar 10% Lio 3% Tit 0%
+brush right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 86.00% ; defender 6.20 ; Cen 86% Cyc 80% Gar 96% Lio 85% Tit 92%
+brush right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 1.50% ; defender 2.48 ; Cen 45% Cyc 24% Gar 46% Lio 40% Tit 2%
+brush right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 13.50% ; defender 2.45 ; Cen 58% Cyc 18% Gar 27% Lio 38% Tit 18%
+brush right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 5.50% ; defender 2.33 ; Cen 36% Cyc 19% Gar 40% Lio 48% Tit 15%
+plains right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 41.50% ; defender 5.38 ; Cen 78% Cyc 78% Gar 86% Lio 78% Tit 54%
+plains right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 1.79 ; Cen 28% Cyc 4% Gar 51% Lio 16% Tit 0%
+plains right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.61 ; Cen 14% Cyc 0% Gar 16% Lio 2% Tit 0%
+plains right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 71.50% ; defender 6.01 ; Cen 90% Cyc 82% Gar 88% Lio 82% Tit 79%
+plains right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.50% ; defender 2.90 ; Cen 49% Cyc 26% Gar 62% Lio 37% Tit 6%
+plains right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 12.00% ; defender 3.14 ; Cen 49% Cyc 45% Gar 50% Lio 48% Tit 24%
+plains right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 2.00% ; defender 3.40 ; Cen 65% Cyc 27% Gar 72% Lio 31% Tit 8%
+tower right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 8.50% ; defender 3.94 ; Cen 66% Cyc 64% Gar 70% Lio 42% Tit 14%
+tower right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.50% ; defender 1.22 ; Cen 38% Cyc 4% Gar 18% Lio 5% Tit 1%
+tower right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.31 ; Cen 4% Cyc 0% Gar 8% Lio 4% Tit 1%
+tower right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 24.50% ; defender 4.14 ; Cen 52% Cyc 48% Gar 77% Lio 71% Tit 36%
+tower right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.50% ; defender 1.41 ; Cen 24% Cyc 18% Gar 30% Lio 14% Tit 1%
+tower right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 5.00% ; defender 1.97 ; Cen 62% Cyc 4% Gar 17% Lio 24% Tit 10%
+tower right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 12.00% ; defender 1.46 ; Cen 26% Cyc 4% Gar 26% Lio 19% Tit 19%
+woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle | reinforce=centaur ; attacker wins 52.00% ; defender 2.75 ; Cen 44% Gar 49% Ogr 32% Tit 54%
+mean over 22 battles: Titan dead 22.9%, creatures lost 2.82
