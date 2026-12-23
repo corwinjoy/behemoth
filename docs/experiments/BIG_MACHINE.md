@@ -1712,6 +1712,22 @@ for the Titan's legion, off in these seats).
 Table in `docs/experiments/E119-attack-doubt.md`: the two shares and margin of each (+- 0.86),
 and the mean game length of each line-up. No verdict.
 
+### E120 — musters valued several turns ahead (whichever machine is free; pull and **rebuild**)
+
+From the user's play (snapshots of 22 December): the planner takes a Ranger (20) before a Cyclops
+(18) though the Gargoyles that make the Cyclops are about to be split away and the Trolls that
+make the Ranger stay, and gives a third Troll nothing for the Warbear or Wyvern it leads to.
+`muster_future=D`: `ground` looks D of the legion's own turns ahead, for the legion as this
+turn's muster leaves it, shedding a pair at seven (`muster_future()` in `ai/master_ai.cpp`).
+
+    tools/trial.sh E120-future3 "muster_future=3" 6000 ai+r+h
+    tools/trial.sh E120-future5 "muster_future=5" 6000 ai+r+h
+    tools/trial.sh E120-future5-ground6 "muster_future=5,ground=0.6" 6000 ai+r+h
+
+Table in `docs/experiments/E120-muster-future.md`: the two shares and margin of each (+- 0.86),
+mean game length, and the seconds a part (the term is memoised; say if it slows the games).
+No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

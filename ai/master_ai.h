@@ -96,6 +96,7 @@ struct MasterAiConfig {
     int titan_keeps = 5;
     double ground = 0.3;       // on from 14 December (0.6 until E023); > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
+    int muster_future = 0;     // on trial (E120); > 0: ground looks this many of the legion's own turns ahead, for the legion as this turn's muster leaves it, and sheds a pair at seven (muster_future() in master_ai.cpp)
     double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
     double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
     double stake_mix = 0.5;  // on from 17 December at 0.5 (E069 +2.6, E074 +3.2 +- 0.61 over 12,000 games a line-up; 0.25 level with it, 0.75 +1.2): the share of a creature's battle stake that is the judge's, the rest its points (none of it, plain_battle, was behind)

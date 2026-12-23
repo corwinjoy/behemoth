@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <string>
+#include <unordered_map>
 
 #include "ai/battle_model.h"
 #include "ai/standing_net.h"
@@ -29,6 +31,53 @@ double worth(const GameState& s, const Legion& l) {
     for (int c = 0; c < kCreatureCount; ++c)
         if (l.creatures[idx(c)]) total += l.creatures[idx(c)] * worth(c, titan_power);
     return total;
+}
+
+// muster_future (E120): the worth a legion can expect to add by mustering in its next `depth` turns, alone on the
+// board: each turn it sees the roll, then stays, or moves and musters what serves it best from there on. A legion
+// that reaches seven sheds its two cheapest creatures (not lords), as a split would: what only they could muster is
+// gone, so the muster that needs them comes first, and a third Troll counts for the Warbear it leads to.
+// ponytail: other legions, teleports and the stock are not looked at; the memo is per thread and never emptied.
+void shed_at_seven(Counts& c) {
+    int height = 0;
+    for (const auto n : c) height += n;
+    for (int shed = height >= kMaxLegion ? 2 : 0; shed > 0; --shed) {
+        int cheapest = -1;
+        for (int k = 0; k < kCreatureCount; ++k)
+            if (c[idx(k)] && !kCreatures[idx(k)].lord && (cheapest < 0 || worth(k, 0) < worth(cheapest, 0))) cheapest = k;
+        if (cheapest >= 0) --c[idx(cheapest)];
+    }
+}
+
+double muster_future(const Counts& c, int land, int depth) {
+    if (depth <= 0) return 0;
+    thread_local std::unordered_map<std::string, double> memo;
+    std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
+    key += static_cast<char>(land), key += static_cast<char>(depth);
+    if (const auto it = memo.find(key); it != memo.end()) return it->second;
+    static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
+    int height = 0;
+    for (const auto n : c) height += n;
+    double total = 0;
+    for (int roll = 1; roll <= 6; ++roll) {
+        LandMask ends, fights;
+        normal_moves(land, roll, {}, ends, fights);
+        double best = muster_future(c, land, depth - 1);  // stays
+        for (std::size_t d = 0; d < kLandCount; ++d) {
+            if (!ends[d]) continue;
+            best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1));
+            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
+            for (int m = 0; m < kCreatureCount; ++m) {
+                if (!(options & (1u << m))) continue;
+                Counts grown = c;
+                ++grown[idx(m)];
+                shed_at_seven(grown);
+                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1));
+            }
+        }
+        total += best;
+    }
+    return memo[key] = total / 6;
 }
 
 // The best creature the legion could muster on `terrain`, or -1.
@@ -933,8 +982,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     // legion could move to on each roll from there, averaged. `taller`: it musters this turn first.
     // ponytail: the recruit is the best for the legion as it is now, not as this turn's muster leaves
     // it; my own legions in the way and the enemy's moves before then are not looked at.
-    const auto ground = [&](int legion, int land, bool taller) {
+    const auto ground = [&](int legion, int land, int recruit) {
         const Legion& l = s.legions[legion];
+        const bool taller = recruit >= 0;
         // mobility (STRATEGY_IDEAS 29): the lands the legion could go to from there, a roll's average.
         double ways = 0;
         if (config_.mobility > 0) {
@@ -944,6 +994,12 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 ways += static_cast<double>((ends | fights).count());
             }
             ways *= config_.mobility / 6;
+        }
+        if (config_.muster_future > 0) {  // E120: the same over several turns, for the legion as this turn's muster leaves it
+            Counts c = l.creatures;
+            if (taller) ++c[idx(recruit)];
+            shed_at_seven(c);
+            return config_.ground * muster_future(c, land, config_.muster_future) + ways;
         }
         if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
         const LandMask* in = entered(land);
@@ -985,7 +1041,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay_risk[a.legion] = risk(l, mine, mine, l.land);
-            stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, false);
+            stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, -1);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -998,7 +1054,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         double value;
         if (foe < 0) {
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
-            value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit >= 0);
+            value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -1009,7 +1065,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 if (flees) {
                     const double r = risk(l, mine, mine, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit >= 0);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
@@ -1020,7 +1076,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
-                    value += e.attacker_wins * (recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit >= 0));
+                    value += e.attacker_wins * (recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit));
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;
