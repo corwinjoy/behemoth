@@ -40,3 +40,10 @@ It does slow the games with the depth and with the number of seats that have it:
 the setting to set beside these; E118's parts, on build `086fb83` earlier the same day, took 385 to
 400 s, but that build predates the attacking Titan's entry by playouts becoming the default (`cb8af37`),
 which may account for part of the difference.
+
+## Verdict (23 December)
+
+Level in self-play: +1.1, +0.1 and -0.7, all within two standard errors, at up to half again the
+time. `muster_future` stays off in the self-play default and stays at 5 in `strong()` (the GUI's
+player and hints), where the user's snapshots of 22 December showed it choosing the muster a person
+would; the `ground=0.6` pairing is not taken up.
