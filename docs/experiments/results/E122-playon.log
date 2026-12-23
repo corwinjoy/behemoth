@@ -110,3 +110,6 @@ move 507: played 21.0 lookahead 39.7  | move 507, turn 31, Red rolls 6  ** PLAYE
 move 537: played 38.3 lookahead 42.0  | move 537, turn 34, Red rolls 6  ** PLAYED BEHIND **   played       -65 +-  0  27: Lion Minotaur Ranger Ranger 
 move 564: played 34.0 lookahead 49.0  | move 564, turn 37, Red rolls 5  ** PLAYED BEHIND **   played      -243 +-  4  35: Minotaur Ranger Ranger Range
 move 596: played 32.3 lookahead 16.0  | move 596, turn 40, Red rolls 6  ** PLAYED BEHIND **   played       -56 +-  6  27: Angel Cyclops Cyclops Cyclop
+move 623: played 34.3 lookahead 36.0  | move 623, turn 43, Red rolls 5   played        -2 +-  1  33: Angel Behemoth Cyclops Cyclops Ranger -> 133 Plai
+move 692: played 13.7 lookahead 9.0  | move 692, turn 46, Red rolls 5  ** PLAYED BEHIND **   played       -27 +-  4  34: Minotaur Ranger Ranger Range
+move 99: played 35.0 lookahead 44.0  | move 99, turn 13, Red rolls 2  ** PLAYED BEHIND **   played       -34 +-  5  34: Gargoyle Gargoyle Lion Lion R
