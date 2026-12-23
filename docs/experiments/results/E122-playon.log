@@ -52,3 +52,10 @@ move 1357: played 53.7 lookahead 96.3  | move 1357, turn 49, Red rolls 6  ** PLA
 move 1458: played 67.3 lookahead 70.3  | move 1458, turn 51, Red rolls 5  ** PLAYED BEHIND **   played       -44 +-  2  131: Angel Angel Griffon Minota
 move 1480: played 67.3 lookahead 69.3  | move 1480, turn 53, Red rolls 2  ** PLAYED BEHIND **   played      -102 +- 16  36: Angel Angel Griffon Minotau
 move 1513: played 72.3 lookahead 72.0  | move 1513, turn 55, Red rolls 4  ** PLAYED BEHIND **   played       -12 +-  3  36: Lion Lion Lion -> 3000 Moun
+move 1541: played 66.0 lookahead 67.0  | move 1541, turn 57, Red rolls 4  ** PLAYED BEHIND **   played      -196 +- 19  5000: Angel Angel Dragon Griffo
+move 1659: played 62.0 lookahead 52.7  | move 1659, turn 59, Red rolls 4  ** PLAYED BEHIND **   played       -58 +- 11  32: Angel Angel Dragon Griffon 
+move 1683: played 49.0 lookahead 60.0  | move 1683, turn 61, Red rolls 5  ** PLAYED BEHIND **   played      -162 +- 17  128: Angel Angel Dragon Griffon
+move 1705: played 58.3 lookahead 50.7  | move 1705, turn 63, Red rolls 1  ** PLAYED BEHIND **   played       -58 +-  8  123: Angel Angel Dragon Griffon
+move 1725: played 53.0 lookahead 57.0  | move 1725, turn 65, Red rolls 3  ** PLAYED BEHIND **   played       -26 +-  6  122: Angel Angel Dragon Griffon
+move 1747: played 45.0 lookahead 57.3  | move 1747, turn 67, Red rolls 6  ** PLAYED BEHIND **   played      -758 +- 82  21: Angel Angel Dragon Griffon 
+move 262: played 19.0 lookahead 16.7  | move 262, turn 19, Red rolls 5  ** PLAYED BEHIND **   played        -6 +-  0  21: Griffon Lion Lion Lion Range
