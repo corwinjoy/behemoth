@@ -298,18 +298,20 @@ double MasterAi::judge(const GameState& s, int player) const {
 char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     if (s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
     const Legion& l = s.legions[a.legion];
-    if (!l.count(Creature::Titan)) return 0;
+    const bool titan = l.count(Creature::Titan) > 0;
     const bool attack = enemy_at(s, a.land, s.mover) >= 0;
-    if (config_.titan_tower > 0 && !attack && a.land != l.land && kLands[idx(l.land)].terrain == Terrain::Tower) {
+    if (titan && config_.titan_tower > 0 && !attack && a.land != l.land && kLands[idx(l.land)].terrain == Terrain::Tower) {
         Reach reach(s);
         const double mine = worth(s, l);
         for (int e = 0; e < kMaxLegions; ++e)
             if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner && reach(e, l.land) > 0 && worth(s, s.legions[e]) >= 0.8 * mine) return 2;
     }
-    if (config_.titan_doubt <= 0 || !attack) return 0;
+    // attack_doubt (E119): the same for any legion's attack - the player not attacked gains by a costly win.
+    const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : config_.attack_doubt > 0 ? 3 : 0;
+    if (!kind) return 0;
     int alive = 0;
     for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
-    return alive >= 3 ? 1 : 0;
+    return alive >= 3 ? kind : 0;
 }
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
@@ -400,7 +402,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : config_.titan_tower;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : config_.attack_doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {

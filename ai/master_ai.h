@@ -153,6 +153,7 @@ struct MasterAiConfig {
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
     int titan_split = 1;  // on from 17 December at the person's request, untrialled (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
                                // least 1 - this and the Titan dying at most this often (a person's play: two Centaurs for 24 points and an Angel)
+    double attack_doubt = 0;   // on trial (E119); > 0, with three or more players in: any attack must beat the best move that is not one by this many standard errors
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured

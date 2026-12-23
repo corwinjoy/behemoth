@@ -1694,6 +1694,24 @@ entry 42% / 31% / 56%; hurt 100: 38% / 19% / 48%; hurt 300: 23% / 23% / 29%.
 Table in `docs/experiments/E118-titan-wounds.md`: the trials' shares and margins; the battle runs beside
 E115's `-back16` logs (the same options without the weight). No verdict.
 
+### E119 — a safety margin before any attack (whichever machine is free; pull and **rebuild**)
+
+The user's point: with three or more players a costly win helps the player not attacked, and
+the dice and the hidden defender call for a margin of safety. The planner's weights of points
+and of enemy losses are already known to be flat (E026: both at 0.35 level, at 0.8 behind;
+E048: `points` 0.3 and `enemy_loss` 0.25 level), because the lookahead decides. So the margin
+goes there: `attack_doubt` (with three or more players in, any attack must beat the best move
+that is not an attack by this many standard errors of its rollouts; `titan_doubt` is the same
+for the Titan's legion, off in these seats).
+
+    tools/trial.sh E119-doubt1 "attack_doubt=1" 6000 ai+r+h
+    tools/trial.sh E119-doubt2 "attack_doubt=2" 6000 ai+r+h
+    tools/trial.sh E119-doubt3 "attack_doubt=3" 6000 ai+r+h
+    tools/trial.sh E119-both2  "attack_doubt=2,titan_doubt=2" 6000 ai+r+h
+
+Table in `docs/experiments/E119-attack-doubt.md`: the two shares and margin of each (+- 0.86),
+and the mean game length of each line-up. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
