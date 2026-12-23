@@ -404,3 +404,20 @@ is surely better (ideas 3, 17, 18). `muster_judge` (7, 23) level or behind, remo
 for the rest of the list: a decision handed to the lookahead moved more than every hand term
 for it together. Next of that kind: which creatures a split sheds and whether a six splits
 (14, 20), and fleeing.
+
+**22 December, from the four games of that day gone over (`--review` and `--battles`), queued
+for later; nothing changed yet.** By the AI's own playouts of each battle fought, the person's 16
+attacks win 78% on average (2 under half); the AI's 25 win 66% (8 under half, six of them into a
+Titan legion). Two of the eight were forced (a legion just split with one land to go to).
+
+- **The battle estimate against a strong Titan legion.** Rangers x3 Trolls x3 on Angel Minotaur x2
+  Titan Unicorn x2 Warlock in the Woods (game of 18:43, move 1396): the planner's estimate gives
+  the attacker 62%, fought out it wins 19%. First measure the estimate against fought-out battles
+  over Titan-legion defences (late Titans especially), then refit or correct.
+- **What is assumed of a legion not seen.** Cyclops x3 Gorgons x3 on the same legion (move 888):
+  seeing every legion the estimate is 12% and the attack is not examined; seeing only what it
+  knew, the player attacks on 3 of 3 seeds. Read what it took the legion to be; a margin on
+  attacks into legions not fully known is the remedy (close to E119's `attack_doubt`).
+- **The lookahead scores the person's Titan-kill attacks as large losses** (-691 for the Tower 200
+  attack that won the game; AI against AI the attacking Titan dies 62%). Not acted on.
+- **Splits were not compared** in these four games.
