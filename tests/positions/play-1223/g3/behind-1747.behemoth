@@ -1,0 +1,25 @@
+behemoth 1
+# saves/turn 67 2026-12-22T21-53-41.behemoth, move 1747: Red rolls 6.
+# played (-758 +- 82 thousandths of standing over the lookahead's turn, 16 rollouts): 21: Angel Angel Dragon Griffon Griffon Hydra Titan -> 200 Tower (attacks 200: Angel Gorgon Gorgon Gorgon Gorgon Titan Warlock); 6000: Ranger Ranger Troll Troll -> 41 Marsh; 113: Lion Lion Lion Minotaur Minotaur -> 107 Desert; 129: Centaur Lion Lion Lion -> 35 Desert; 103: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 4 Hills (attacks 4: Angel Centaur Centaur Ranger Troll Troll); 115: Angel Centaur Centaur Centaur Centaur Lion Lion -> 21 Desert
+# lookahead: 21: Angel Angel Dragon Griffon Griffon Hydra Titan -> 132 Swamp (attacks 132: Griffon Griffon Hydra Wyvern); 6000: Ranger Ranger Troll Troll -> 41 Marsh; 113: Lion Lion Lion Minotaur Minotaur -> 17 Brush; 129: Centaur Lion Lion Lion -> 35 Desert; 1000: Lion Lion Lion Minotaur Minotaur Ranger -> 4 Hills (attacks 4: Angel Centaur Centaur Ranger Troll Troll); 103: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 139 Desert
+game turn=67 stage=Move mover=Red roll=6
+player Red tower=300 score=781 turns=26 markers=15
+player Blue tower=200 score=146 turns=14 markers=0 dead
+player Green tower=100 score=334 turns=26 mulligan_used
+legion Red 21: Angel Angel Dragon Griffon Griffon Hydra Titan
+legion Red 6000: Ranger Ranger Troll Troll
+legion Green 4: Angel Centaur Centaur Ranger Troll Troll
+legion Red 113: Lion Lion Lion Minotaur Minotaur
+legion Green 200: Angel Gorgon Gorgon Gorgon Gorgon Titan Warlock
+legion Green 137: Cyclops Cyclops Hydra Hydra Hydra Wyvern Wyvern
+legion Green 42: Angel Hydra Hydra Hydra Hydra Hydra
+legion Red 34: Minotaur Minotaur Ranger Ranger Troll Unicorn
+legion Red 129: Centaur Lion Lion Lion
+legion Red 1000: Lion Lion Lion Minotaur Minotaur Ranger
+legion Green 136: Lion Lion
+legion Green 132: Griffon Griffon Hydra Wyvern
+legion Red 28: Minotaur Minotaur
+legion Red 103: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon slot=16
+legion Red 115: Angel Centaur Centaur Centaur Centaur Lion Lion slot=18
+stock Angel=11 Archangel=6 Behemoth=17 Centaur=9 Colossus=10 Cyclops=2 Dragon=17 Gargoyle=8 Giant=18 Gorgon=14 Griffon=12 Guardian=6 Hydra=0 Lion=0 Minotaur=13 Ogre=15 Ranger=0 Serpent=10 Titan=3 Troll=5 Unicorn=11 Warbear=21 Warlock=5 Wyvern=13
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=8 acquire_last=7 battle_units=11

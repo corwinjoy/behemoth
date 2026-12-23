@@ -1,0 +1,27 @@
+behemoth 1
+# saves/turn 68 2026-12-23T01-36-25.behemoth, move 1153: Green rolls 5.
+# played (-34 +- 14 thousandths of standing over the lookahead's turn, 16 rollouts): 131: Troll Troll -> 126 Marsh; 34: Lion Lion -> 133 Plains; 34: Behemoth Lion Lion Titan Warlock -> 41 Marsh; 104: Behemoth Cyclops Cyclops Cyclops Gorgon -> 141 Brush; 31: Angel Dragon -> 36 Marsh; 110: Lion Ranger Ranger Unicorn Unicorn -> 15 Plains; 39: Unicorn Warbear Warbear -> 134 Brush; 105: Ogre Ogre Ogre -> 142 Swamp
+# lookahead: 131: Troll Troll -> 36 Marsh; 34: Lion Lion -> 133 Plains; 104: Behemoth Cyclops Cyclops Cyclops Gorgon -> 141 Brush; 110: Lion Ranger Ranger Unicorn Unicorn -> 15 Plains; 39: Unicorn Warbear Warbear -> 134 Brush; 131: Gargoyle Gargoyle Lion Ranger Troll -> 126 Marsh
+game turn=50 stage=Move mover=Green roll=5
+player Red tower=500 score=511 turns=21 markers=17 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=176 turns=20
+legion Red 400: Gargoyle Guardian Ranger Titan Warlock
+legion Red 2: Angel Archangel Cyclops
+legion Green 131: Troll Troll
+legion Green 34: Lion Lion
+legion Green 34: Behemoth Lion Lion Titan Warlock
+legion Green 104: Behemoth Cyclops Cyclops Cyclops Gorgon
+legion Red 115: Guardian Lion Ranger Ranger Ranger Ranger
+legion Green 31: Angel Dragon
+legion Green 2000: Giant Giant Unicorn Unicorn Unicorn Unicorn
+legion Green 110: Lion Ranger Ranger Unicorn Unicorn slot=10
+legion Green 39: Unicorn Warbear Warbear
+legion Red 139: Lion Lion Lion Ranger slot=13
+legion Green 131: Gargoyle Gargoyle Lion Ranger Troll
+legion Red 119: Lion Ranger Ranger Troll
+legion Red 21: Cyclops Gargoyle Gargoyle
+legion Green 105: Ogre Ogre Ogre
+legion Red 120: Angel Angel Cyclops Cyclops Cyclops Gorgon Gorgon
+stock Angel=14 Archangel=5 Behemoth=16 Centaur=17 Colossus=10 Cyclops=11 Dragon=17 Gargoyle=8 Giant=16 Gorgon=14 Griffon=18 Guardian=4 Hydra=10 Lion=13 Minotaur=19 Ogre=18 Ranger=0 Serpent=10 Titan=3 Troll=13 Unicorn=5 Warbear=15 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=2 acquire_last=1 battle_units=11

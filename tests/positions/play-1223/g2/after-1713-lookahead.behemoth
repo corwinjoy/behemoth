@@ -1,0 +1,17 @@
+behemoth 1
+# Blue lookahead: 118: Behemoth Behemoth -> 115 Plains; 123: Cyclops Gargoyle -> 120 Brush; 110: Gorgon Gorgon Gorgon Gorgon Guardian Serpent -> 13 Marsh; 24: Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon -> 27 Marsh; 117: Behemoth Behemoth Cyclops Cyclops Gorgon -> 114 Jungle; 21: Lion Lion Lion Ranger Warlock -> 24 Brush
+game turn=76 stage=Muster mover=Blue roll=3
+player Red tower=500 score=136 turns=28
+player Blue tower=200 score=818 turns=27 markers=16 mulligan_used
+player Green tower=100 score=371 turns=20 markers=0 dead
+legion Red 600: Gorgon Gorgon Gorgon Gorgon Titan Warlock Warlock
+legion Blue 121: Gorgon Gorgon
+legion Blue 100: Angel Behemoth Behemoth Gorgon Gorgon Titan Warlock entered=Bottom
+legion Blue 115: Behemoth Behemoth moved from=118
+legion Blue 120: Cyclops Gargoyle moved from=123
+legion Blue 13: Gorgon Gorgon Gorgon Gorgon Guardian Serpent moved from=110 slot=7
+legion Blue 27: Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon moved from=24
+legion Blue 114: Behemoth Behemoth Cyclops Cyclops Gorgon moved from=117 slot=11
+legion Blue 24: Lion Lion Lion Ranger Warlock moved from=21 slot=16
+stock Angel=17 Archangel=6 Behemoth=11 Centaur=18 Colossus=10 Cyclops=0 Dragon=18 Gargoyle=6 Giant=18 Gorgon=1 Griffon=18 Guardian=5 Hydra=10 Lion=13 Minotaur=17 Ogre=18 Ranger=0 Serpent=8 Titan=3 Troll=8 Unicorn=11 Warbear=20 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=16 acquire_next=9 acquire_last=8 battle_units=11

@@ -1,0 +1,21 @@
+behemoth 1
+# Blue lookahead: 141: Angel Behemoth Behemoth Serpent Titan Warlock -> 135 Jungle; 16: Behemoth Behemoth -> 26 Jungle; 113: Cyclops Gargoyle Gargoyle Gargoyle Gargoyle -> 17 Brush; 120: Gargoyle Gorgon Guardian Serpent Serpent -> 114 Jungle; 134: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Gorgon -> 129 Plains (attacks 129: Gorgon Gorgon Gorgon Gorgon); 200: Cyclops Cyclops Gorgon Ogre Serpent -> 15 Plains
+game turn=82 stage=PickEngagement mover=Blue roll=6
+player Red tower=500 score=136 turns=31
+player Blue tower=200 score=818 turns=30 markers=13 mulligan_used
+player Green tower=100 score=371 turns=20 markers=0 dead
+legion Red 600: Gorgon Titan Warlock Warlock
+legion Blue 117: Gorgon Gorgon
+legion Blue 135: Angel Behemoth Behemoth Serpent Titan Warlock moved from=141
+legion Blue 26: Behemoth Behemoth moved from=16
+legion Blue 17: Cyclops Gargoyle Gargoyle Gargoyle Gargoyle moved from=113
+legion Red 129: Gorgon Gorgon Gorgon Gorgon
+legion Blue 3: Gargoyle Gorgon Gorgon
+legion Blue 114: Gargoyle Gorgon Guardian Serpent Serpent moved from=120
+legion Blue 129: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Gorgon moved from=134 entered=Left
+legion Blue 19: Gorgon Gorgon Gorgon
+legion Blue 200: Behemoth Behemoth
+legion Blue 15: Cyclops Cyclops Gorgon Ogre Serpent moved from=200
+legion Blue 400: Lion Lion Lion Ranger Warlock Warlock slot=16
+stock Angel=17 Archangel=6 Behemoth=11 Centaur=18 Colossus=10 Cyclops=0 Dragon=18 Gargoyle=0 Giant=18 Gorgon=0 Griffon=18 Guardian=5 Hydra=10 Lion=13 Minotaur=17 Ogre=17 Ranger=0 Serpent=5 Titan=3 Troll=8 Unicorn=11 Warbear=20 Warlock=1 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=16 acquire_next=9 acquire_last=8 battle_units=11

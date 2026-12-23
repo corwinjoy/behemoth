@@ -1,0 +1,22 @@
+behemoth 1
+# Green played: 600: Ranger Ranger Ranger -> 131 Marsh; 16: Angel Minotaur Titan Warlock -> 22 Marsh; 600: Guardian Guardian Ranger Troll -> 1 Plains; 141: Behemoth Behemoth -> 135 Jungle; 141: Gorgon Gorgon Gorgon Serpent Serpent -> 2 Woods (attacks 2: Cyclops Cyclops Lion Lion Ranger Ranger)
+game turn=63 stage=PickEngagement mover=Green roll=6
+player Red tower=500 score=55 turns=17 markers=0 dead
+player Blue tower=300 score=589 turns=23 markers=16
+player Green tower=100 score=292 turns=22
+legion Blue 101: Gargoyle Gargoyle
+legion Blue 104: Lion Lion Ranger
+legion Blue 13: Guardian Titan Warlock Warlock Warlock
+legion Green 131: Ranger Ranger Ranger moved from=600
+legion Green 22: Angel Minotaur Titan Warlock moved from=16
+legion Green 1: Guardian Guardian Ranger Troll moved from=600
+legion Blue 112: Centaur Centaur Centaur Ranger Ranger Ranger Ranger
+legion Blue 122: Angel Ranger Ranger Troll Troll Troll
+legion Green 135: Behemoth Behemoth moved from=141
+legion Green 1000: Lion Lion Ranger Ranger Ranger
+legion Blue 2: Cyclops Cyclops Lion Lion Ranger Ranger
+legion Green 2: Gorgon Gorgon Gorgon Serpent Serpent moved from=141 entered=Left slot=12
+legion Blue 10: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon slot=14
+legion Blue 121: Ogre Ogre Ogre Troll Troll Troll slot=16
+stock Angel=16 Archangel=6 Behemoth=15 Centaur=17 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=4 Giant=18 Gorgon=11 Griffon=18 Guardian=3 Hydra=10 Lion=15 Minotaur=15 Ogre=18 Ranger=1 Serpent=8 Titan=3 Troll=10 Unicorn=9 Warbear=21 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Green donor=7 acquire_next=3 acquire_last=2 battle_units=13

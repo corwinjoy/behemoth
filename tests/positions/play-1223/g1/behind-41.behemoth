@@ -1,0 +1,14 @@
+behemoth 1
+# saves/turn 68 2026-12-23T01-36-25.behemoth, move 41: Green rolls 2.
+# played (-48 +- 1 thousandths of standing over the lookahead's turn, 16 rollouts): 200: Centaur Centaur Gargoyle Titan Warlock -> 11 Woods; 8: Angel Gargoyle Ogre Ogre Troll -> 10 Brush
+# lookahead: 8: Angel Gargoyle Ogre Ogre Troll -> 10 Brush
+game turn=6 stage=Move mover=Green roll=2
+player Red tower=500 score=0 turns=2 mulligan_used
+player Blue tower=400 score=0 turns=2
+player Green tower=100 score=0 turns=1
+legion Red 500: Centaur Centaur Gargoyle Lion Titan Warlock
+legion Red 28: Angel Gargoyle Ogre Ogre Troll Troll
+legion Blue 20: Centaur Centaur Gargoyle Lion Titan
+legion Blue 21: Angel Gargoyle Ogre Ogre Troll
+legion Green 200: Centaur Centaur Gargoyle Titan Warlock
+legion Green 8: Angel Gargoyle Ogre Ogre Troll

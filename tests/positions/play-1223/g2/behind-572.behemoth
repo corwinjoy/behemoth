@@ -1,0 +1,28 @@
+behemoth 1
+# saves/turn 84 2026-12-23T00-27-41.behemoth, move 572: Green rolls 2.
+# played (-12 +- 0 thousandths of standing over the lookahead's turn, 16 rollouts): 138: Cyclops Ranger Ranger Ranger Troll Troll -> 40 Jungle; 22: Ogre Ogre Troll -> 24 Brush; 32: Minotaur Minotaur Ogre Troll Troll Troll Wyvern -> 130 Brush; 137: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 135 Jungle; 136: Ranger Ranger Troll Troll Troll -> 34 Plains; 1: Ranger Ranger -> 2000 Tundra
+# lookahead: 138: Cyclops Ranger Ranger Ranger Troll Troll -> 136 Marsh; 22: Ogre Ogre Troll -> 24 Brush; 32: Minotaur Minotaur Ogre Troll Troll Troll Wyvern -> 130 Brush; 137: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 135 Jungle; 136: Ranger Ranger Troll Troll Troll -> 34 Plains; 1: Ranger Ranger -> 6000 Tundra
+game turn=36 stage=Move mover=Green roll=2
+player Red tower=500 score=62 turns=12
+player Blue tower=200 score=61 turns=12 mulligan_used
+player Green tower=100 score=77 turns=11
+legion Red 200: Gorgon Lion Titan Warlock Warlock
+legion Red 13: Cyclops Cyclops Gargoyle Ranger Ranger Troll Troll
+legion Blue 100: Behemoth Cyclops Gorgon Ranger Titan Warlock
+legion Blue 132: Angel Cyclops Cyclops Cyclops
+legion Green 300: Cyclops Minotaur Titan Warlock Warlock Warlock
+legion Green 138: Cyclops Ranger Ranger Ranger Troll Troll
+legion Blue 101: Cyclops Cyclops
+legion Blue 500: Cyclops Cyclops Cyclops Gargoyle Guardian
+legion Green 22: Ogre Ogre Troll
+legion Green 32: Minotaur Minotaur Ogre Troll Troll Troll Wyvern
+legion Blue 127: Centaur Centaur Lion Lion Lion
+legion Red 116: Ogre Ogre Troll
+legion Green 137: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon
+legion Green 113: Cyclops Gargoyle Gargoyle
+legion Red 119: Centaur Centaur Lion
+legion Green 136: Ranger Ranger Troll Troll Troll
+legion Green 1: Ranger Ranger entered=Right slot=17
+legion Red 106: Cyclops Cyclops Gorgon Gorgon entered=Left
+stock Angel=17 Archangel=6 Behemoth=17 Centaur=19 Colossus=10 Cyclops=6 Dragon=18 Gargoyle=7 Giant=18 Gorgon=19 Griffon=18 Guardian=5 Hydra=10 Lion=20 Minotaur=18 Ogre=18 Ranger=17 Serpent=10 Titan=3 Troll=12 Unicorn=12 Warbear=21 Warlock=0 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=5 acquire_next=1 battle_units=7

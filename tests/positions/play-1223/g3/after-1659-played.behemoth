@@ -1,0 +1,23 @@
+behemoth 1
+# Red played: 32: Angel Angel Dragon Griffon Titan -> 128 Desert; 27: Lion Lion Lion -> 33 Jungle; 113: Angel Cyclops Cyclops Gorgon Gorgon -> 109 Brush; 124: Angel Centaur Centaur Centaur Lion Lion -> 121 Swamp (attacks 121: Troll Troll Troll)
+game turn=59 stage=PickEngagement mover=Red roll=4
+player Red tower=300 score=757 turns=22 markers=15
+player Blue tower=200 score=146 turns=14 markers=0 dead
+player Green tower=100 score=334 turns=22 mulligan_used
+legion Red 128: Angel Angel Dragon Griffon Titan moved from=32
+legion Red 2000: Ranger Ranger
+legion Green 34: Angel Centaur Ranger Troll entered=Left
+legion Red 18: Lion Lion Lion Minotaur Minotaur
+legion Green 10: Angel Gorgon Gorgon Gorgon Gorgon Titan Warlock
+legion Green 101: Cyclops Hydra Hydra Wyvern Wyvern
+legion Green 41: Angel Hydra Hydra Hydra Hydra Lion Lion
+legion Red 27: Minotaur Minotaur Ranger Ranger entered=Left
+legion Red 33: Lion Lion Lion moved from=27
+legion Red 15: Lion Lion Lion Ranger
+legion Green 121: Troll Troll Troll
+legion Green 139: Griffon Griffon Hydra
+legion Red 32: Minotaur Minotaur
+legion Red 109: Angel Cyclops Cyclops Gorgon Gorgon moved from=113 slot=16
+legion Red 121: Angel Centaur Centaur Centaur Lion Lion moved from=124 entered=Right slot=18
+stock Angel=11 Archangel=6 Behemoth=17 Centaur=12 Colossus=10 Cyclops=4 Dragon=17 Gargoyle=8 Giant=18 Gorgon=15 Griffon=13 Guardian=6 Hydra=3 Lion=0 Minotaur=15 Ogre=15 Ranger=0 Serpent=10 Titan=3 Troll=9 Unicorn=12 Warbear=21 Warlock=5 Wyvern=14
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=4 acquire_last=3 battle_units=11

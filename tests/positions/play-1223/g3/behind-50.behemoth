@@ -1,0 +1,14 @@
+behemoth 1
+# saves/turn 67 2026-12-22T21-53-41.behemoth, move 50: Red rolls 2.
+# played (-30 +- 3 thousandths of standing over the lookahead's turn, 16 rollouts): 3000: Centaur Centaur Lion Lion Ogre Titan -> 16 Woods; 12: Angel Cyclops Cyclops Gargoyle Gargoyle Ogre -> 112 Marsh
+# lookahead: 12: Angel Cyclops Cyclops Gargoyle Gargoyle Ogre -> 112 Marsh
+game turn=7 stage=Move mover=Red roll=2
+player Red tower=300 score=0 turns=2
+player Blue tower=200 score=0 turns=2
+player Green tower=100 score=0 turns=2 mulligan_used
+legion Red 3000: Centaur Centaur Lion Lion Ogre Titan
+legion Red 12: Angel Cyclops Cyclops Gargoyle Gargoyle Ogre
+legion Blue 400: Centaur Centaur Gargoyle Titan Warlock
+legion Blue 5: Angel Gargoyle Gargoyle Ogre Ogre Troll
+legion Green 100: Centaur Centaur Gargoyle Lion Titan Warlock
+legion Green 42: Angel Gargoyle Ogre Ogre Troll Troll

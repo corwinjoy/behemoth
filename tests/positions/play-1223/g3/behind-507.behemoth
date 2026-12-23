@@ -1,0 +1,28 @@
+behemoth 1
+# saves/turn 67 2026-12-22T21-53-41.behemoth, move 507: Green rolls 6.
+# played (-23 +- 3 thousandths of standing over the lookahead's turn, 16 rollouts): 138: Angel Angel Gorgon Titan Warlock -> 2 Woods; 9: Cyclops Cyclops Ranger Wyvern Wyvern -> 19 Jungle; 136: Ogre Ogre Ogre Ranger Troll Troll -> 42 Swamp
+# lookahead: 14: Troll Troll Troll Wyvern -> 20 Plains (attacks 20: Lion Lion Ranger); 9: Cyclops Cyclops Ranger Wyvern Wyvern -> 19 Jungle; 7: Gargoyle Gargoyle Griffon Lion Lion Lion -> 13 Marsh
+game turn=33 stage=Move mover=Green roll=6
+player Red tower=300 score=39 turns=11
+player Blue tower=200 score=12 turns=11
+player Green tower=100 score=126 turns=10 mulligan_used
+legion Red 21: Griffon Griffon Minotaur Ranger Ranger Titan
+legion Green 14: Troll Troll Troll Wyvern
+legion Blue 102: Cyclops Cyclops Lion Lion Ranger Titan Warlock
+legion Blue 132: Angel Cyclops Cyclops Troll Troll Troll
+legion Green 138: Angel Angel Gorgon Titan Warlock
+legion Green 9: Cyclops Cyclops Ranger Wyvern Wyvern
+legion Green 7: Gargoyle Gargoyle Griffon Lion Lion Lion
+legion Red 34: Centaur Centaur Centaur Lion Lion Minotaur Ranger
+legion Green 136: Ogre Ogre Ogre Ranger Troll Troll
+legion Green 140: Lion Lion Ranger Ranger Ranger
+legion Red 28: Centaur Centaur Ogre Ogre Troll Troll
+legion Blue 131: Cyclops Gargoyle Gargoyle
+legion Green 3: Cyclops Gargoyle Gargoyle
+legion Red 27: Lion Lion Ranger Ranger Ranger Ranger
+legion Blue 123: Ogre Ogre Troll
+legion Green 135: Cyclops Cyclops Cyclops Gorgon
+legion Red 20: Lion Lion Ranger
+legion Green 134: Centaur Centaur
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=16 Colossus=10 Cyclops=15 Dragon=18 Gargoyle=10 Giant=18 Gorgon=22 Griffon=15 Guardian=6 Hydra=10 Lion=14 Minotaur=19 Ogre=16 Ranger=13 Serpent=10 Titan=3 Troll=17 Unicorn=12 Warbear=21 Warlock=4 Wyvern=15
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=8

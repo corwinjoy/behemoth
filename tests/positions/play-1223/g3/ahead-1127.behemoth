@@ -1,0 +1,28 @@
+behemoth 1
+# saves/turn 67 2026-12-22T21-53-41.behemoth, move 1127: Green rolls 6.
+# played (+91 +- 30 thousandths of standing over the lookahead's turn, 16 rollouts): 111: Ranger Ranger Ranger -> 105 Plains; 37: Cyclops Griffon Griffon Hydra Lion Lion -> 3 Brush (attacks 3: Angel Ogre Ogre Troll Troll); 135: Behemoth Cyclops Cyclops Cyclops Gorgon -> 129 Plains (attacks 129: Guardian Lion Ranger Ranger Ranger Ranger); 38: Centaur Centaur -> 2 Woods
+# lookahead: 111: Ranger Ranger Ranger -> 105 Plains; 37: Cyclops Griffon Griffon Hydra Lion Lion -> 3 Brush (attacks 3: Angel Ogre Ogre Troll Troll); 38: Centaur Centaur -> 132 Swamp
+game turn=48 stage=Move mover=Green roll=6
+player Red tower=300 score=441 turns=17 markers=16
+player Blue tower=200 score=146 turns=14 markers=0 dead
+player Green tower=100 score=144 turns=16 mulligan_used
+legion Red 15: Angel Angel Griffon Minotaur Minotaur Titan entered=Bottom
+legion Red 2000: Ranger Ranger
+legion Green 111: Ranger Ranger Ranger
+legion Red 34: Lion Lion Lion
+legion Green 10: Angel Angel Gorgon Gorgon Gorgon Titan Warlock
+legion Green 111: Cyclops Hydra Wyvern Wyvern
+legion Green 37: Cyclops Griffon Griffon Hydra Lion Lion
+legion Red 4: Lion Lion Lion Minotaur Minotaur Ranger Ranger
+legion Green 130: Ogre Ogre Ogre Ranger Troll Troll
+legion Red 3: Angel Ogre Ogre Troll Troll slot=10
+legion Green 131: Cyclops Gargoyle Gargoyle
+legion Green 135: Behemoth Cyclops Cyclops Cyclops Gorgon
+legion Red 129: Guardian Lion Ranger Ranger Ranger Ranger entered=Bottom
+legion Green 133: Cyclops Cyclops Cyclops Gorgon slot=15
+legion Red 120: Cyclops Cyclops Gargoyle Gargoyle Lion Lion Ranger
+legion Green 38: Centaur Centaur
+legion Red 29: Centaur Centaur Lion
+legion Green 19: Cyclops Cyclops Cyclops Gorgon slot=21
+stock Angel=13 Archangel=6 Behemoth=17 Centaur=16 Colossus=10 Cyclops=7 Dragon=18 Gargoyle=8 Giant=18 Gorgon=18 Griffon=13 Guardian=5 Hydra=8 Lion=7 Minotaur=17 Ogre=15 Ranger=0 Serpent=10 Titan=3 Troll=14 Unicorn=12 Warbear=21 Warlock=5 Wyvern=14
+engagement attacker=-1 defender=-1 defender_owner=Green donor=10 acquire_next=5 acquire_last=4 battle_units=10

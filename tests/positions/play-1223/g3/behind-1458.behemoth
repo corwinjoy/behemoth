@@ -1,0 +1,25 @@
+behemoth 1
+# saves/turn 67 2026-12-22T21-53-41.behemoth, move 1458: Red rolls 5.
+# played (-44 +- 2 thousandths of standing over the lookahead's turn, 16 rollouts): 131: Angel Angel Griffon Minotaur Minotaur Titan -> 36 Marsh; 140: Lion Lion Lion Minotaur Minotaur Ranger Ranger -> 135 Jungle; 114: Cyclops Gargoyle Gargoyle -> 109 Brush; 31: Archangel Ranger Ranger -> 30 Woods; 120: Angel Cyclops Cyclops Lion Ranger -> 115 Plains
+# lookahead: 140: Lion Lion Lion Minotaur Minotaur Ranger Ranger -> 135 Jungle; 114: Cyclops Gargoyle Gargoyle -> 109 Brush; 31: Archangel Ranger Ranger -> 126 Marsh (attacks 126: Ogre Ogre Ogre Ranger Troll Troll Troll); 120: Angel Cyclops Cyclops Lion Ranger -> 115 Plains; 35: Centaur Centaur Lion Lion -> 40 Jungle
+game turn=51 stage=Move mover=Red roll=5
+player Red tower=300 score=654 turns=18 markers=16
+player Blue tower=200 score=146 turns=14 markers=0 dead
+player Green tower=100 score=224 turns=18 mulligan_used
+legion Red 131: Angel Angel Griffon Minotaur Minotaur Titan entered=Right
+legion Red 2000: Ranger Ranger
+legion Green 101: Lion Lion Ranger Ranger Ranger
+legion Red 34: Lion Lion Lion
+legion Green 106: Angel Gorgon Gorgon Gorgon Gorgon Titan Warlock
+legion Green 107: Cyclops Hydra Hydra Wyvern Wyvern
+legion Green 7: Angel Griffon Griffon Hydra Hydra Lion Lion
+legion Red 140: Lion Lion Lion Minotaur Minotaur Ranger Ranger
+legion Green 126: Ogre Ogre Ogre Ranger Troll Troll Troll
+legion Red 114: Cyclops Gargoyle Gargoyle
+legion Red 31: Archangel Ranger Ranger slot=13
+legion Green 133: Cyclops Cyclops Cyclops Gorgon slot=15
+legion Red 120: Angel Cyclops Cyclops Lion Ranger
+legion Green 6: Centaur Centaur Centaur Lion
+legion Red 35: Centaur Centaur Lion Lion
+stock Angel=13 Archangel=5 Behemoth=17 Centaur=15 Colossus=10 Cyclops=5 Dragon=18 Gargoyle=8 Giant=18 Gorgon=17 Griffon=13 Guardian=6 Hydra=6 Lion=2 Minotaur=17 Ogre=15 Ranger=0 Serpent=10 Titan=3 Troll=13 Unicorn=12 Warbear=21 Warlock=5 Wyvern=14
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=7 acquire_last=6 battle_units=9

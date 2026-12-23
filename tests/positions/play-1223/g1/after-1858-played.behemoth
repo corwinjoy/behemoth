@@ -1,0 +1,23 @@
+behemoth 1
+# Green played: 23: Unicorn Unicorn Unicorn Unicorn Unicorn -> 29 Plains; 104: Cyclops Cyclops Gargoyle Gargoyle -> 140 Marsh; 1000: Griffon Griffon Lion Lion Lion Lion Minotaur -> 6 Plains; 40: Behemoth Behemoth Serpent Serpent Titan Warlock -> 123 Brush (attacks 123: Cyclops Cyclops Gargoyle Gargoyle Gorgon); 122: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon -> 400 Tower (attacks 400: Guardian Guardian Ranger Titan Warlock); 15: Angel Colossus Dragon Dragon -> 4000 Tundra; 17: Unicorn Unicorn Warbear Warbear Warbear -> 23 Hills; 12: Angel Cyclops Cyclops Lion Lion Troll Troll -> 108 Marsh; 3: Ogre Ogre Troll -> 9 Hills
+game turn=68 stage=PickEngagement mover=Green roll=6 teleport_used
+player Red tower=500 score=684 turns=30 markers=21 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=468 turns=29
+legion Red 400: Guardian Guardian Ranger Titan Warlock
+legion Green 29: Unicorn Unicorn Unicorn Unicorn Unicorn moved from=23
+legion Green 140: Cyclops Cyclops Gargoyle Gargoyle moved from=104
+legion Green 6: Griffon Griffon Lion Lion Lion Lion Minotaur moved from=1000
+legion Green 123: Behemoth Behemoth Serpent Serpent Titan Warlock moved teleported from=40 entered=Right
+legion Green 400: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon moved from=122 entered=Bottom
+legion Green 138: Lion Lion Lion
+legion Green 4000: Angel Colossus Dragon Dragon moved from=15
+legion Green 10: Angel Colossus Giant Giant Unicorn Unicorn
+legion Green 7: Griffon Lion Lion Lion moved
+legion Green 23: Unicorn Unicorn Warbear Warbear Warbear moved from=17 slot=11
+legion Red 123: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Green 108: Angel Cyclops Cyclops Lion Lion Troll Troll moved from=12 slot=14
+legion Green 9: Ogre Ogre Troll moved from=3 slot=17
+legion Red 135: Angel Cyclops Cyclops Gorgon Gorgon Gorgon
+stock Angel=14 Archangel=6 Behemoth=14 Centaur=17 Colossus=8 Cyclops=2 Dragon=16 Gargoyle=7 Giant=16 Gorgon=9 Griffon=14 Guardian=4 Hydra=10 Lion=1 Minotaur=18 Ogre=18 Ranger=0 Serpent=8 Titan=3 Troll=10 Unicorn=0 Warbear=14 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=5 acquire_last=4 battle_units=6

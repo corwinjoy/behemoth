@@ -1,0 +1,22 @@
+behemoth 1
+# saves/turn 84 2026-12-23T00-27-41.behemoth, move 1754: Blue rolls 1.
+# played (-1 +- 0 thousandths of standing over the lookahead's turn, 16 rollouts): 118: Gorgon Gorgon -> 117 Marsh; 40: Angel Behemoth Behemoth Serpent Titan Warlock -> 141 Brush; 21: Behemoth Behemoth -> 16 Woods; 114: Cyclops Gargoyle Gargoyle Gargoyle -> 113 Brush; 100: Gorgon Gorgon -> 3 Brush; 19: Gorgon Guardian Serpent Serpent -> 120 Brush; 33: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Gorgon -> 134 Brush; 108: Behemoth Behemoth Cyclops Cyclops Gorgon Serpent -> 200 Tower; 24: Lion Lion Lion Ranger Warlock -> 400 Tower
+# lookahead: 40: Angel Behemoth Behemoth Serpent Titan Warlock -> 141 Brush; 21: Behemoth Behemoth -> 22 Marsh; 114: Cyclops Gargoyle Gargoyle Gargoyle -> 113 Brush; 100: Gorgon Gorgon -> 3 Brush; 19: Gorgon Guardian Serpent Serpent -> 120 Brush; 24: Lion Lion Lion Ranger Warlock -> 400 Tower
+game turn=80 stage=Move mover=Blue roll=1
+player Red tower=500 score=136 turns=30
+player Blue tower=200 score=818 turns=29 markers=14 mulligan_used
+player Green tower=100 score=371 turns=20 markers=0 dead
+legion Red 600: Gorgon Titan Warlock Warlock
+legion Blue 118: Gorgon Gorgon
+legion Blue 40: Angel Behemoth Behemoth Serpent Titan Warlock
+legion Blue 21: Behemoth Behemoth
+legion Blue 114: Cyclops Gargoyle Gargoyle Gargoyle
+legion Red 133: Gorgon Gorgon Gorgon Gorgon
+legion Blue 100: Gorgon Gorgon
+legion Blue 19: Gorgon Guardian Serpent Serpent
+legion Blue 33: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Gorgon
+legion Blue 19: Gorgon Gorgon Gorgon
+legion Blue 108: Behemoth Behemoth Cyclops Cyclops Gorgon Serpent slot=11
+legion Blue 24: Lion Lion Lion Ranger Warlock slot=16
+stock Angel=17 Archangel=6 Behemoth=11 Centaur=18 Colossus=10 Cyclops=0 Dragon=18 Gargoyle=3 Giant=18 Gorgon=0 Griffon=18 Guardian=5 Hydra=10 Lion=13 Minotaur=17 Ogre=18 Ranger=0 Serpent=5 Titan=3 Troll=8 Unicorn=11 Warbear=20 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=16 acquire_next=9 acquire_last=8 battle_units=11

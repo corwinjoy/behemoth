@@ -1,0 +1,21 @@
+behemoth 1
+# Green played: 131: Ranger Ranger Ranger Ranger -> 36 Marsh; 23: Angel Minotaur Minotaur Titan Warlock -> 32 Hills; 2: Guardian Guardian Lion Ranger Troll -> 7 Desert; 134: Behemoth Behemoth Serpent -> 129 Plains; 1: Lion Lion Lion Ranger Ranger Ranger -> 3000 Mountains
+game turn=67 stage=Muster mover=Green roll=5
+player Red tower=500 score=55 turns=17 markers=0 dead
+player Blue tower=300 score=589 turns=25 markers=17
+player Green tower=100 score=390 turns=24
+legion Blue 140: Gargoyle Gargoyle
+legion Blue 100: Guardian Lion Lion Lion Ranger
+legion Blue 17: Guardian Titan Warlock Warlock Warlock
+legion Green 36: Ranger Ranger Ranger Ranger moved from=131
+legion Green 32: Angel Minotaur Minotaur Titan Warlock moved from=23
+legion Green 7: Guardian Guardian Lion Ranger Troll moved from=2
+legion Blue 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger
+legion Blue 400: Angel Guardian Ranger Ranger Troll Troll Troll
+legion Green 129: Behemoth Behemoth Serpent moved from=134
+legion Green 3000: Lion Lion Lion Ranger Ranger Ranger moved from=1
+legion Green 3: Angel Gorgon Gorgon Serpent Serpent slot=12
+legion Blue 300: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian slot=14
+legion Blue 117: Ogre Ogre Ogre Troll Troll Troll Troll slot=16
+stock Angel=15 Archangel=6 Behemoth=15 Centaur=17 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=4 Giant=18 Gorgon=10 Griffon=18 Guardian=0 Hydra=10 Lion=12 Minotaur=14 Ogre=18 Ranger=0 Serpent=7 Titan=3 Troll=9 Unicorn=9 Warbear=21 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=4 acquire_last=3 battle_units=11

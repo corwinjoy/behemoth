@@ -1,0 +1,21 @@
+behemoth 1
+# Green lookahead: 22: Angel Minotaur Titan Warlock -> 23 Hills; 2: Angel Gorgon Serpent Serpent -> 3 Brush
+game turn=65 stage=Muster mover=Green roll=1
+player Red tower=500 score=55 turns=17 markers=0 dead
+player Blue tower=300 score=589 turns=24 markers=17
+player Green tower=100 score=390 turns=23
+legion Blue 140: Gargoyle Gargoyle
+legion Blue 101: Lion Lion Lion Ranger
+legion Blue 16: Guardian Titan Warlock Warlock Warlock
+legion Green 131: Ranger Ranger Ranger Ranger
+legion Green 23: Angel Minotaur Titan Warlock moved from=22
+legion Green 1: Guardian Guardian Lion Ranger Troll
+legion Blue 112: Centaur Centaur Centaur Ranger Ranger Ranger Ranger
+legion Blue 122: Angel Ranger Ranger Troll Troll Troll
+legion Green 135: Behemoth Behemoth Serpent
+legion Green 1000: Lion Lion Ranger Ranger Ranger
+legion Green 3: Angel Gorgon Serpent Serpent moved from=2 slot=12
+legion Blue 13: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon slot=14
+legion Blue 118: Ogre Ogre Ogre Troll Troll Troll slot=16
+stock Angel=15 Archangel=6 Behemoth=15 Centaur=17 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=4 Giant=18 Gorgon=11 Griffon=18 Guardian=3 Hydra=10 Lion=13 Minotaur=15 Ogre=18 Ranger=0 Serpent=7 Titan=3 Troll=10 Unicorn=9 Warbear=21 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=4 acquire_last=3 battle_units=11

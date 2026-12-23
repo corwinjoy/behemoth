@@ -1,0 +1,25 @@
+behemoth 1
+# Green lookahead: 37: Angel Minotaur Minotaur Titan Unicorn Warlock -> 4 Hills; 31: Ranger Ranger -> 126 Marsh; 118: Behemoth Cyclops Cyclops Cyclops Gorgon -> 114 Jungle (attacks 114: Gargoyle Gargoyle)
+game turn=45 stage=PickEngagement mover=Green roll=5
+player Red tower=500 score=55 turns=15
+player Blue tower=300 score=227 turns=15
+player Green tower=100 score=52 turns=14
+legion Red 1000: Gorgon Lion Lion Minotaur Minotaur Titan entered=Left
+legion Red 17: Cyclops Cyclops Gargoyle Ranger Ranger Ranger
+legion Blue 100: Angel Titan Warlock Warlock Warlock
+legion Blue 122: Angel Gorgon Ranger Ranger Ranger Troll
+legion Green 4: Angel Minotaur Minotaur Titan Unicorn Warlock moved from=37
+legion Green 500: Guardian Ranger Ranger Troll Troll
+legion Blue 105: Centaur Centaur Centaur Lion Lion Ranger
+legion Blue 141: Minotaur Ogre Ogre Ogre Troll Troll
+legion Blue 113: Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon
+legion Green 126: Ranger Ranger moved from=31
+legion Blue 200: Gargoyle Lion Lion
+legion Red 132: Centaur Centaur Centaur Lion
+legion Green 114: Behemoth Cyclops Cyclops Cyclops Gorgon moved from=118 entered=Right
+legion Red 23: Gargoyle Gargoyle
+legion Blue 123: Cyclops Cyclops
+legion Blue 114: Gargoyle Gargoyle
+legion Green 117: Gargoyle Gargoyle
+stock Angel=15 Archangel=6 Behemoth=17 Centaur=17 Colossus=10 Cyclops=12 Dragon=18 Gargoyle=6 Giant=18 Gorgon=17 Griffon=18 Guardian=5 Hydra=10 Lion=17 Minotaur=16 Ogre=18 Ranger=16 Serpent=10 Titan=3 Troll=18 Unicorn=11 Warbear=21 Warlock=2 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red donor=10 acquire_next=3 acquire_last=2 battle_units=11

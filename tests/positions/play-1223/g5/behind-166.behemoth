@@ -1,0 +1,20 @@
+behemoth 1
+# saves/turn 73 2026-12-22T18-43-03.behemoth, move 166: Green rolls 2.
+# played (-33 +- 7 thousandths of standing over the lookahead's turn, 16 rollouts): 1: Gargoyle Lion Lion Titan Warlock -> 1000 Mountains (attacks 1000: Ogre Ogre); 135: Angel Cyclops Gargoyle Gargoyle Troll Troll -> 133 Plains; 1: Centaur Centaur -> 3 Brush
+# lookahead: 1: Gargoyle Lion Lion Titan Warlock -> 3 Brush; 1: Centaur Centaur -> 1000 Mountains (attacks 1000: Ogre Ogre)
+game turn=15 stage=Move mover=Green roll=2
+player Red tower=500 score=40 turns=5
+player Blue tower=300 score=0 turns=5
+player Green tower=100 score=0 turns=4
+legion Red 29: Centaur Centaur Cyclops Lion Lion Titan
+legion Red 41: Gargoyle Gargoyle Ranger Troll Troll entered=Right
+legion Blue 200: Centaur Centaur Gargoyle Lion Titan Warlock Warlock
+legion Blue 104: Angel Cyclops Gargoyle Gargoyle Troll Troll
+legion Green 1: Gargoyle Lion Lion Titan Warlock
+legion Green 135: Angel Cyclops Gargoyle Gargoyle Troll Troll
+legion Red 1000: Ogre Ogre
+legion Blue 105: Ogre Ogre
+legion Green 1: Centaur Centaur
+legion Red 23: Gargoyle Gargoyle
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=25 Dragon=18 Gargoyle=11 Giant=18 Gorgon=25 Griffon=18 Guardian=6 Hydra=10 Lion=23 Minotaur=21 Ogre=19 Ranger=27 Serpent=10 Titan=3 Troll=21 Unicorn=12 Warbear=21 Warlock=3 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=1 battle_units=8

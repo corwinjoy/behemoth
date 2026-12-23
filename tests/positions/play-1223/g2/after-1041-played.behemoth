@@ -1,0 +1,27 @@
+behemoth 1
+# Blue played: 122: Behemoth Cyclops Cyclops Gorgon Guardian -> 24 Brush (attacks 24: Ogre Ogre Troll); 36: Centaur Centaur Centaur Lion Lion Lion -> 4000 Tundra; 106: Ranger Warlock -> 103 Marsh
+game turn=47 stage=PickEngagement mover=Blue roll=3
+player Red tower=500 score=94 turns=16
+player Blue tower=200 score=169 turns=15 mulligan_used
+player Green tower=100 score=290 turns=15
+legion Red 10: Gorgon Gorgon Gorgon Titan Warlock Warlock
+legion Green 130: Ogre Troll
+legion Blue 106: Angel Behemoth Behemoth Gorgon Titan
+legion Green 134: Troll Troll
+legion Green 113: Angel Cyclops Cyclops Titan Warlock Warlock Warlock
+legion Green 34: Cyclops Cyclops Ranger Ranger Ranger Ranger Ranger
+legion Red 9: Gargoyle Lion
+legion Blue 24: Behemoth Cyclops Cyclops Gorgon Guardian moved from=122 entered=Right
+legion Green 24: Ogre Ogre Troll
+legion Green 27: Minotaur Minotaur Ranger Troll Troll Wyvern
+legion Blue 4000: Centaur Centaur Centaur Lion Lion Lion moved from=36
+legion Blue 122: Cyclops Gargoyle
+legion Green 129: Angel Cyclops Cyclops Cyclops
+legion Green 107: Cyclops Gargoyle Gargoyle
+legion Red 115: Centaur Lion Lion entered=Left
+legion Green 138: Ranger Ranger Ranger Ranger Ranger Troll
+legion Blue 103: Ranger Warlock moved from=106
+legion Green 16: Ranger Ranger Ranger
+legion Green 41: Troll Troll
+stock Angel=15 Archangel=6 Behemoth=15 Centaur=18 Colossus=10 Cyclops=2 Dragon=18 Gargoyle=6 Giant=18 Gorgon=14 Griffon=18 Guardian=5 Hydra=10 Lion=18 Minotaur=17 Ogre=18 Ranger=9 Serpent=10 Titan=3 Troll=11 Unicorn=12 Warbear=21 Warlock=0 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=1 battle_units=6

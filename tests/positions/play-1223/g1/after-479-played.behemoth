@@ -1,0 +1,19 @@
+behemoth 1
+# Green played: 4000: Gargoyle Gargoyle -> 23 Hills; 112: Ogre Ogre Ogre Troll -> 110 Plains; 24: Angel Cyclops Cyclops Troll Troll Warbear -> 122 Marsh; 16: Centaur Centaur Centaur Unicorn Warbear Warbear -> 22 Marsh; 12: Gargoyle Gargoyle -> 112 Marsh
+game turn=28 stage=Muster mover=Green roll=2
+player Red tower=500 score=204 turns=10 markers=20 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=46 turns=9
+legion Red 126: Gargoyle Ranger Ranger Ranger Titan Warlock
+legion Red 200: Angel Cyclops Gargoyle
+legion Green 23: Gargoyle Gargoyle moved from=4000
+legion Green 110: Ogre Ogre Ogre Troll moved from=112
+legion Green 12: Cyclops Cyclops Lion Titan Warlock
+legion Green 122: Angel Cyclops Cyclops Troll Troll Warbear moved from=24
+legion Red 39: Centaur Centaur Centaur Lion Lion Ranger Warbear
+legion Green 18: Guardian Minotaur Minotaur Troll Troll
+legion Green 22: Centaur Centaur Centaur Unicorn Warbear Warbear moved from=16
+legion Red 120: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Green 112: Gargoyle Gargoyle moved from=12
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=17 Colossus=10 Cyclops=16 Dragon=18 Gargoyle=10 Giant=18 Gorgon=23 Griffon=18 Guardian=5 Hydra=10 Lion=21 Minotaur=19 Ogre=18 Ranger=18 Serpent=10 Titan=3 Troll=19 Unicorn=11 Warbear=17 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=9 acquire_next=2 acquire_last=1 battle_units=10

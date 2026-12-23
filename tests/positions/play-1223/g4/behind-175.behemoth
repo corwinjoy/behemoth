@@ -1,0 +1,23 @@
+behemoth 1
+# saves/turn 47 2026-12-22T20-42-22.behemoth, move 175: Green rolls 1.
+# played (-26 +- 0 thousandths of standing over the lookahead's turn, 16 rollouts): 500: Gargoyle Gargoyle Titan Troll Troll Warlock -> 31 Brush; 129: Angel Cyclops Lion Lion Ranger -> 128 Desert; 133: Centaur Centaur -> 132 Swamp; 28: Ogre Ogre -> 23 Hills; 129: Gargoyle Gargoyle -> 500 Tower
+# lookahead: 500: Gargoyle Gargoyle Titan Troll Troll Warlock -> 27 Marsh; 129: Angel Cyclops Lion Lion Ranger -> 128 Desert; 129: Gargoyle Gargoyle -> 500 Tower
+game turn=21 stage=Move mover=Green roll=1
+player Red tower=600 score=0 turns=7
+player Blue tower=300 score=0 turns=7 mulligan_used
+player Green tower=200 score=0 turns=6
+legion Red 140: Gargoyle Ranger Ranger Ranger Titan Troll Troll
+legion Red 7: Angel Cyclops Cyclops Lion Lion Lion
+legion Blue 16: Centaur Centaur Centaur Cyclops Lion Lion Titan
+legion Blue 102: Angel Cyclops Cyclops Gorgon Ogre Ogre Troll
+legion Green 500: Gargoyle Gargoyle Titan Troll Troll Warlock
+legion Green 129: Angel Cyclops Lion Lion Ranger
+legion Red 121: Ogre Ogre Troll Troll
+legion Red 10: Cyclops Gargoyle Gargoyle
+legion Blue 109: Gargoyle Gargoyle
+legion Green 133: Centaur Centaur
+legion Red 4: Ranger Ranger Ranger
+legion Blue 22: Gargoyle Gargoyle
+legion Green 28: Ogre Ogre
+legion Red 13: Centaur Centaur
+legion Green 129: Gargoyle Gargoyle

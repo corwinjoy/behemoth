@@ -1,0 +1,23 @@
+behemoth 1
+# saves/turn 73 2026-12-22T18-43-03.behemoth, move 1364: Green rolls 2.
+# played (-42 +- 9 thousandths of standing over the lookahead's turn, 16 rollouts): 3000: Angel Minotaur Minotaur Titan Unicorn Warlock -> 16 Woods; 34: Guardian Ranger Ranger Ranger Ranger -> 136 Marsh; 138: Behemoth Behemoth Gorgon Gorgon Serpent -> 40 Jungle
+# lookahead: 3000: Angel Minotaur Minotaur Titan Unicorn Warlock -> 16 Woods; 34: Guardian Ranger Ranger Ranger Ranger -> 136 Marsh; 1: Lion Ranger Ranger Ranger -> 2000 Tundra; 138: Behemoth Behemoth Gorgon Gorgon Serpent -> 40 Jungle
+game turn=59 stage=Move mover=Green roll=2
+player Red tower=500 score=55 turns=17 markers=0 dead
+player Blue tower=300 score=589 turns=21 markers=15
+player Green tower=100 score=172 turns=20
+legion Blue 106: Gargoyle Gargoyle
+legion Blue 105: Lion Lion Ranger
+legion Blue 200: Guardian Titan Warlock Warlock Warlock
+legion Blue 13: Ranger Ranger Ranger Troll Troll
+legion Green 3000: Angel Minotaur Minotaur Titan Unicorn Warlock
+legion Green 34: Guardian Ranger Ranger Ranger Ranger
+legion Blue 112: Centaur Centaur Centaur Ranger Ranger Ranger Ranger
+legion Blue 123: Angel Angel Ranger Troll Troll Troll
+legion Green 1: Lion Ranger Ranger Ranger slot=9
+legion Blue 101: Cyclops Cyclops Lion Lion Ranger Ranger
+legion Green 138: Behemoth Behemoth Gorgon Gorgon Serpent slot=12
+legion Blue 108: Cyclops Cyclops Gorgon Gorgon slot=14
+legion Blue 121: Ogre Ogre Ogre Troll Troll Troll slot=16
+stock Angel=15 Archangel=6 Behemoth=15 Centaur=17 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=5 Giant=18 Gorgon=13 Griffon=18 Guardian=4 Hydra=10 Lion=16 Minotaur=15 Ogre=18 Ranger=2 Serpent=9 Titan=3 Troll=12 Unicorn=10 Warbear=21 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Green donor=2 acquire_next=6 acquire_last=5 battle_units=10

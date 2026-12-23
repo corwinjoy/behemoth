@@ -1,0 +1,357 @@
+saves/turn 73 2026-12-22T18-43-03.behemoth: 2073 moves, played by a person: Green. Gains in thousandths of standing over the lookahead's turn, +- standard error (16 rollouts, 1 turns ahead).
+
+move 26, turn 4, Red rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  129: Centaur Centaur Gargoyle Lion Titan -> 127 Brush; 27: Angel Gargoyle Ogre Ogre Troll -> 31 Brush
+  lookahead      0       129: Centaur Centaur Gargoyle Lion Titan -> 127 Brush; 27: Angel Gargoyle Ogre Ogre Troll -> 31 Brush
+  planner      -19 +-  0  129: Centaur Centaur Gargoyle Lion Titan -> 31 Brush
+
+move 34, turn 5, Blue rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  13: Angel Gargoyle Ogre Ogre Troll -> 114 Jungle
+  lookahead      0       13: Angel Gargoyle Ogre Ogre Troll -> 114 Jungle
+  planner       +0 +-  0  13: Angel Gargoyle Ogre Ogre Troll -> 114 Jungle
+
+move 40, turn 6, Green rolls 1  (the lookahead plays the same)
+  played        +0 +-  0  101: Centaur Centaur Gargoyle Lion Titan -> 100 Tower; 41: Angel Gargoyle Ogre Ogre Troll -> 42 Swamp
+  lookahead      0       101: Centaur Centaur Gargoyle Lion Titan -> 100 Tower; 41: Angel Gargoyle Ogre Ogre Troll -> 42 Swamp
+  planner       +0 +-  0  101: Centaur Centaur Gargoyle Lion Titan -> 100 Tower; 41: Angel Gargoyle Ogre Ogre Troll -> 42 Swamp
+
+move 48, turn 7, Red rolls 5  (the lookahead plays the same)
+  played        +0 +-  0  127: Centaur Centaur Gargoyle Gargoyle Lion Titan -> 122 Marsh; 31: Angel Gargoyle Gargoyle Ogre Ogre Troll -> 36 Marsh
+  lookahead      0       127: Centaur Centaur Gargoyle Gargoyle Lion Titan -> 122 Marsh; 31: Angel Gargoyle Gargoyle Ogre Ogre Troll -> 36 Marsh
+  planner      -36 +-  1  127: Centaur Centaur Gargoyle Gargoyle Lion Titan -> 30 Woods; 31: Angel Gargoyle Gargoyle Ogre Ogre Troll -> 36 Marsh
+
+move 55, turn 8, Blue rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  114: Angel Gargoyle Gargoyle Ogre Ogre Troll -> 111 Swamp
+  lookahead      0       114: Angel Gargoyle Gargoyle Ogre Ogre Troll -> 111 Swamp
+  planner       +0 +-  0  114: Angel Gargoyle Gargoyle Ogre Ogre Troll -> 111 Swamp
+
+move 61, turn 9, Green rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  42: Angel Gargoyle Ogre Ogre Troll Troll -> 38 Brush
+  lookahead      0       42: Angel Gargoyle Ogre Ogre Troll Troll -> 38 Brush
+  planner       +0 +-  0  42: Angel Gargoyle Ogre Ogre Troll Troll -> 38 Brush
+
+move 68, turn 10, Red rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  122: Centaur Centaur Gargoyle Gargoyle Lion Titan -> 24 Brush; 36: Ogre Ogre -> 1000 Mountains
+  lookahead      0       122: Centaur Centaur Gargoyle Gargoyle Lion Titan -> 24 Brush; 36: Ogre Ogre -> 1000 Mountains
+  planner      -16 +-  0  122: Centaur Centaur Gargoyle Gargoyle Lion Titan -> 24 Brush; 36: Angel Gargoyle Gargoyle Troll Troll -> 1000 Mountains
+
+move 76, turn 11, Blue rolls 1  (the lookahead plays the same)
+  played        +0 +-  0  115: Centaur Centaur Gargoyle Lion Titan -> 300 Tower; 111: Angel Gargoyle Gargoyle Troll Troll -> 110 Plains
+  lookahead      0       115: Centaur Centaur Gargoyle Lion Titan -> 300 Tower; 111: Angel Gargoyle Gargoyle Troll Troll -> 110 Plains
+  planner       +0 +-  0  115: Centaur Centaur Gargoyle Lion Titan -> 300 Tower; 111: Angel Gargoyle Gargoyle Troll Troll -> 110 Plains
+
+move 84, turn 12, Green rolls 3  ** PLAYED BEHIND **
+  played       -55 +-  8  100: Centaur Centaur Gargoyle Lion Titan Warlock -> 1 Plains; 38: Angel Gargoyle Gargoyle Troll Troll -> 135 Jungle; 38: Ogre Ogre -> 41 Marsh
+  lookahead      0       100: Centaur Centaur Gargoyle Lion Titan Warlock -> 141 Brush; 38: Angel Gargoyle Gargoyle Troll Troll -> 41 Marsh; 38: Ogre Ogre -> 135 Jungle
+  planner      -27 +-  2  100: Centaur Centaur Gargoyle Lion Titan Warlock -> 1 Plains; 38: Angel Gargoyle Gargoyle Troll Troll -> 41 Marsh; 38: Ogre Ogre -> 35 Desert
+
+move 95, turn 13, Red rolls 5  (the lookahead plays the same)
+  played        +0 +-  0  24: Centaur Centaur Cyclops Lion Titan -> 29 Plains; 36: Angel Gargoyle Gargoyle Troll Troll -> 41 Marsh (attacks 41: Ogre Ogre Troll); 24: Gargoyle Gargoyle -> 23 Hills
+  lookahead      0       24: Centaur Centaur Cyclops Lion Titan -> 29 Plains; 36: Angel Gargoyle Gargoyle Troll Troll -> 41 Marsh (attacks 41: Ogre Ogre Troll); 24: Gargoyle Gargoyle -> 23 Hills
+  planner       -7 +-  1  24: Centaur Centaur Cyclops Lion Titan -> 29 Plains; 36: Angel Gargoyle Gargoyle Troll Troll -> 41 Marsh (attacks 41: Ogre Ogre Troll)
+
+move 156, turn 14, Blue rolls 6  (the lookahead plays the same)
+  played        +0 +-  0  300: Centaur Centaur Gargoyle Lion Titan Warlock -> 200 Tower; 110: Angel Gargoyle Gargoyle Troll Troll -> 104 Jungle; 111: Ogre Ogre -> 105 Plains
+  lookahead      0       300: Centaur Centaur Gargoyle Lion Titan Warlock -> 200 Tower; 110: Angel Gargoyle Gargoyle Troll Troll -> 104 Jungle; 111: Ogre Ogre -> 105 Plains
+  planner       -9 +-  1  300: Centaur Centaur Gargoyle Lion Titan Warlock -> 100 Tower; 110: Angel Gargoyle Gargoyle Troll Troll -> 104 Jungle
+
+move 166, turn 15, Green rolls 2  ** PLAYED BEHIND **
+  played       -33 +-  7  1: Gargoyle Lion Lion Titan Warlock -> 1000 Mountains (attacks 1000: Ogre Ogre); 135: Angel Cyclops Gargoyle Gargoyle Troll Troll -> 133 Plains; 1: Centaur Centaur -> 3 Brush
+  lookahead      0       1: Gargoyle Lion Lion Titan Warlock -> 3 Brush; 1: Centaur Centaur -> 1000 Mountains (attacks 1000: Ogre Ogre)
+  planner       +0 +-  0  1: Gargoyle Lion Lion Titan Warlock -> 3 Brush; 1: Centaur Centaur -> 1000 Mountains (attacks 1000: Ogre Ogre)
+
+move 235, turn 16, Red rolls 1  (the lookahead plays the same)
+  played        +0 +-  0  29: Centaur Centaur Cyclops Lion Lion Titan -> 5000 Mountains; 41: Gargoyle Gargoyle Ranger Troll Troll -> 100 Tower; 23: Gargoyle Gargoyle -> 24 Brush
+  lookahead      0       29: Centaur Centaur Cyclops Lion Lion Titan -> 5000 Mountains; 41: Gargoyle Gargoyle Ranger Troll Troll -> 100 Tower; 23: Gargoyle Gargoyle -> 24 Brush
+  planner       +0 +-  0  29: Centaur Centaur Cyclops Lion Lion Titan -> 5000 Mountains; 41: Gargoyle Gargoyle Ranger Troll Troll -> 100 Tower; 23: Gargoyle Gargoyle -> 24 Brush
+
+move 246, turn 17, Blue rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  200: Gargoyle Lion Titan Warlock Warlock -> 106 Brush
+  lookahead      0       200: Gargoyle Lion Titan Warlock Warlock -> 106 Brush
+  planner       +0 +-  0  200: Gargoyle Lion Titan Warlock Warlock -> 106 Brush
+
+move 253, turn 18, Green rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  1000: Angel Gargoyle Minotaur Titan Warlock -> 3 Brush; 133: Cyclops Gargoyle Gargoyle Troll Troll -> 130 Brush; 3: Centaur Centaur -> 6 Plains
+  lookahead      0       1000: Angel Gargoyle Minotaur Titan Warlock -> 3 Brush; 133: Cyclops Gargoyle Gargoyle Troll Troll -> 130 Brush; 3: Centaur Centaur -> 6 Plains
+  planner       +0 +-  0  1000: Angel Gargoyle Minotaur Titan Warlock -> 3 Brush; 133: Cyclops Gargoyle Gargoyle Troll Troll -> 130 Brush; 3: Centaur Centaur -> 6 Plains
+
+move 264, turn 19, Red rolls 5
+  played        +3 +-  3  5000: Cyclops Lion Lion Minotaur Titan -> 33 Jungle
+  lookahead      0       5000: Cyclops Lion Lion Minotaur Titan -> 33 Jungle; 100: Gargoyle Gargoyle Gargoyle Ranger Troll Troll -> 139 Desert
+  planner       +0 +-  0  5000: Cyclops Lion Lion Minotaur Titan -> 33 Jungle; 100: Gargoyle Gargoyle Gargoyle Ranger Troll Troll -> 139 Desert
+
+move 270, turn 20, Blue rolls 4  (the lookahead plays the same)
+  played        +0 +-  0  106: Gargoyle Gargoyle Lion Titan Warlock Warlock -> 6 Plains (attacks 6: Centaur Centaur Lion); 104: Angel Cyclops Gargoyle Gargoyle Troll Troll -> 142 Swamp; 200: Centaur Centaur -> 13 Marsh
+  lookahead      0       106: Gargoyle Gargoyle Lion Titan Warlock Warlock -> 6 Plains (attacks 6: Centaur Centaur Lion); 104: Angel Cyclops Gargoyle Gargoyle Troll Troll -> 142 Swamp; 200: Centaur Centaur -> 13 Marsh
+  planner      -59 +-  7  106: Gargoyle Gargoyle Lion Titan Warlock Warlock -> 102 Brush; 104: Angel Cyclops Gargoyle Gargoyle Troll Troll -> 142 Swamp; 200: Centaur Centaur -> 13 Marsh
+
+move 336, turn 21, Green rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  130: Cyclops Cyclops Gargoyle Gargoyle Troll Troll -> 127 Brush
+  lookahead      0       130: Cyclops Cyclops Gargoyle Gargoyle Troll Troll -> 127 Brush
+  planner       +0 +-  0  130: Cyclops Cyclops Gargoyle Gargoyle Troll Troll -> 127 Brush
+
+move 342, turn 22, Red rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  100: Gargoyle Gargoyle Gargoyle Ranger Troll Troll -> 1 Plains
+  lookahead      0       100: Gargoyle Gargoyle Gargoyle Ranger Troll Troll -> 1 Plains
+  planner       -9 +-  0  100: Gargoyle Gargoyle Gargoyle Ranger Troll Troll -> 1 Plains; 5000: Centaur Centaur -> 31 Brush
+
+move 349, turn 23, Blue rolls 2
+  played        -4 +-  6  142: Cyclops Gargoyle Gargoyle Troll Troll Troll -> 140 Marsh; 13: Centaur Centaur -> 115 Plains; 105: Ogre Ogre -> 103 Marsh; 6: Gargoyle Gargoyle -> 10 Brush
+  lookahead      0       6: Angel Lion Lion Titan Warlock -> 108 Marsh; 142: Cyclops Gargoyle Gargoyle Troll Troll Troll -> 140 Marsh; 13: Centaur Centaur -> 115 Plains; 105: Ogre Ogre -> 103 Marsh; 6: Gargoyle Gargoyle -> 10 Brush
+  planner      -36 +-  6  6: Angel Lion Lion Titan Warlock -> 10 Brush; 142: Cyclops Gargoyle Gargoyle Troll Troll Troll -> 140 Marsh; 13: Centaur Centaur -> 115 Plains; 105: Ogre Ogre -> 103 Marsh; 6: Gargoyle Gargoyle -> 108 Marsh
+
+move 362, turn 24, Green rolls 1  ** PLAYED BEHIND **
+  played       -57 +-  1  3: Angel Gargoyle Gargoyle Minotaur Titan Warlock -> 4 Hills; 127: Gargoyle Gargoyle Troll Troll -> 126 Marsh; 127: Cyclops Cyclops Cyclops -> 26 Jungle
+  lookahead      0       3: Angel Gargoyle Gargoyle Minotaur Titan Warlock -> 100 Tower; 127: Gargoyle Gargoyle Troll Troll -> 126 Marsh; 127: Cyclops Cyclops Cyclops -> 26 Jungle
+  planner       +0 +-  0  3: Angel Gargoyle Gargoyle Minotaur Titan Warlock -> 100 Tower; 127: Gargoyle Gargoyle Troll Troll -> 126 Marsh; 127: Cyclops Cyclops Cyclops -> 26 Jungle
+
+move 372, turn 25, Red rolls 3  ** PLAYED BEHIND **
+  played        -9 +-  3  5000: Centaur Centaur -> 31 Brush
+  lookahead      0       1: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 1000 Mountains (attacks 1000: Lion Lion); 5000: Centaur Centaur -> 31 Brush
+  planner       +0 +-  0  1: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 1000 Mountains (attacks 1000: Lion Lion); 5000: Centaur Centaur -> 31 Brush
+
+move 378, turn 26, Blue rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  6: Angel Lion Lion Titan Warlock -> 10 Brush; 140: Cyclops Ranger Troll Troll Troll -> 138 Plains; 115: Centaur Centaur Lion -> 13 Marsh; 103: Ogre Ogre Troll -> 101 Plains; 10: Cyclops Gargoyle Gargoyle -> 12 Jungle
+  lookahead      0       6: Angel Lion Lion Titan Warlock -> 10 Brush; 140: Cyclops Ranger Troll Troll Troll -> 138 Plains; 115: Centaur Centaur Lion -> 13 Marsh; 103: Ogre Ogre Troll -> 101 Plains; 10: Cyclops Gargoyle Gargoyle -> 12 Jungle
+  planner       +0 +-  0  6: Angel Lion Lion Titan Warlock -> 10 Brush; 140: Cyclops Ranger Troll Troll Troll -> 138 Plains; 115: Centaur Centaur Lion -> 13 Marsh; 103: Ogre Ogre Troll -> 101 Plains; 10: Cyclops Gargoyle Gargoyle -> 12 Jungle
+
+move 389, turn 27, Green rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  4: Angel Gargoyle Gargoyle Minotaur Minotaur Titan Warlock -> 102 Brush; 126: Gargoyle Gargoyle Ranger Troll Troll -> 124 Plains
+  lookahead      0       4: Angel Gargoyle Gargoyle Minotaur Minotaur Titan Warlock -> 102 Brush; 126: Gargoyle Gargoyle Ranger Troll Troll -> 124 Plains
+  planner       +0 +-  0  4: Angel Gargoyle Gargoyle Minotaur Minotaur Titan Warlock -> 102 Brush; 126: Gargoyle Gargoyle Ranger Troll Troll -> 124 Plains
+
+move 396, turn 28, Red rolls 1
+  played       -20 +- 13  33: Cyclops Cyclops Lion Lion Minotaur Titan -> 134 Brush; 1: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 2 Woods; 24: Cyclops Gargoyle Gargoyle -> 400 Tower; 31: Centaur Centaur -> 500 Tower
+  lookahead      0       33: Cyclops Cyclops Lion Lion Minotaur Titan -> 134 Brush; 1: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 1000 Mountains (attacks 1000: Lion Lion); 24: Cyclops Gargoyle Gargoyle -> 400 Tower; 31: Centaur Centaur -> 500 Tower
+  planner      -33 +-  7  1: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 1000 Mountains (attacks 1000: Lion Lion); 24: Cyclops Gargoyle Gargoyle -> 400 Tower; 31: Centaur Centaur -> 500 Tower
+
+move 407, turn 29, Blue rolls 1
+  played        -5 +-  3  10: Angel Lion Lion Titan Warlock -> 200 Tower; 138: Cyclops Ranger Ranger Troll Troll Troll -> 137 Brush; 13: Centaur Centaur Lion -> 300 Tower; 101: Ogre Ogre Troll -> 100 Tower; 12: Cyclops Cyclops Gargoyle Gargoyle -> 113 Brush; 140: Gargoyle Gargoyle -> 139 Desert
+  lookahead      0       10: Angel Lion Lion Titan Warlock -> 200 Tower; 138: Cyclops Ranger Ranger Troll Troll Troll -> 137 Brush; 13: Centaur Centaur Lion -> 300 Tower; 101: Ogre Ogre Troll -> 100 Tower; 12: Cyclops Cyclops Gargoyle Gargoyle -> 113 Brush
+  planner       -5 +-  3  10: Angel Lion Lion Titan Warlock -> 200 Tower; 138: Cyclops Ranger Ranger Troll Troll Troll -> 137 Brush; 13: Centaur Centaur Lion -> 300 Tower; 101: Ogre Ogre Troll -> 100 Tower; 12: Cyclops Cyclops Gargoyle Gargoyle -> 113 Brush; 140: Gargoyle Gargoyle -> 139 Desert
+
+move 422, turn 30, Green rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  102: Angel Gargoyle Gargoyle Minotaur Minotaur Titan Warlock -> 142 Swamp; 124: Gargoyle Gargoyle Ranger Ranger Troll Troll -> 122 Marsh
+  lookahead      0       102: Angel Gargoyle Gargoyle Minotaur Minotaur Titan Warlock -> 142 Swamp; 124: Gargoyle Gargoyle Ranger Ranger Troll Troll -> 122 Marsh
+  planner       -7 +-  1  124: Gargoyle Gargoyle Ranger Ranger Troll Troll -> 122 Marsh
+
+move 430, turn 31, Red rolls 4
+  played        -4 +-  3  134: Gorgon Lion Lion Minotaur Titan -> 36 Marsh; 2: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 10 Brush; 400: Cyclops Gargoyle Gargoyle Gargoyle -> 23 Hills; 500: Centaur Centaur Centaur -> 34 Plains; 134: Cyclops Cyclops -> 130 Brush
+  lookahead      0       134: Gorgon Lion Lion Minotaur Titan -> 36 Marsh; 2: Gargoyle Gargoyle Gargoyle Ranger Ranger Troll Troll -> 6 Plains; 400: Cyclops Gargoyle Gargoyle Gargoyle -> 23 Hills; 500: Centaur Centaur Centaur -> 34 Plains; 134: Cyclops Cyclops -> 130 Brush
+  planner      -18 +-  5  134: Gorgon Lion Lion Minotaur Titan -> 130 Brush; 400: Cyclops Gargoyle Gargoyle Gargoyle -> 23 Hills; 500: Centaur Centaur Centaur -> 34 Plains; 134: Cyclops Cyclops -> 36 Marsh
+
+move 442, turn 32, Blue rolls 6  (the lookahead plays the same)
+  played        +0 +-  0  200: Angel Lion Lion Titan Warlock Warlock -> 100 Tower; 137: Cyclops Cyclops Ranger Ranger Troll -> 131 Marsh; 300: Centaur Centaur Centaur Lion -> 110 Plains; 100: Ogre Ogre Ogre Troll -> 4 Hills; 113: Cyclops Cyclops Gargoyle Gargoyle Gorgon -> 17 Brush
+  lookahead      0       200: Angel Lion Lion Titan Warlock Warlock -> 100 Tower; 137: Cyclops Cyclops Ranger Ranger Troll -> 131 Marsh; 300: Centaur Centaur Centaur Lion -> 110 Plains; 100: Ogre Ogre Ogre Troll -> 4 Hills; 113: Cyclops Cyclops Gargoyle Gargoyle Gorgon -> 17 Brush
+  planner     -132 +- 18  200: Angel Lion Lion Titan Warlock Warlock -> 400 Tower; 300: Centaur Centaur Centaur Lion -> 110 Plains; 100: Ogre Ogre Ogre Troll -> 4 Hills; 113: Cyclops Cyclops Gargoyle Gargoyle Gorgon -> 17 Brush; 139: Gargoyle Gargoyle -> 133 Plains; 137: Troll Troll -> 131 Marsh
+
+move 458, turn 33, Green rolls 5  ** PLAYED BEHIND **
+  played        -3 +-  1  142: Angel Minotaur Minotaur Titan Warlock -> 139 Desert (attacks 139: Gargoyle Gargoyle); 122: Ranger Ranger Ranger Troll Troll -> 27 Marsh; 26: Behemoth Cyclops Cyclops Cyclops -> 123 Brush
+  lookahead      0       142: Angel Minotaur Minotaur Titan Warlock -> 139 Desert (attacks 139: Gargoyle Gargoyle); 122: Ranger Ranger Ranger Troll Troll -> 27 Marsh; 26: Behemoth Cyclops Cyclops Cyclops -> 123 Brush; 122: Gargoyle Gargoyle -> 117 Marsh
+  planner      -13 +-  1  142: Angel Minotaur Minotaur Titan Warlock -> 139 Desert (attacks 139: Gargoyle Gargoyle); 122: Ranger Ranger Ranger Troll Troll -> 23 Hills (attacks 23: Cyclops Gargoyle Gargoyle Gargoyle); 26: Behemoth Cyclops Cyclops Cyclops -> 123 Brush
+
+move 470, turn 34, Red rolls 3
+  played       +21 +- 25  36: Gorgon Lion Lion Minotaur Titan -> 1000 Mountains (attacks 1000: Lion Lion); 10: Gargoyle Gargoyle Gargoyle Ranger Ranger -> 13 Marsh; 23: Cyclops Gargoyle Gargoyle Gargoyle -> 26 Jungle; 34: Centaur Centaur Centaur Lion -> 135 Jungle; 10: Troll Troll -> 7 Desert; 130: Cyclops Cyclops Gorgon -> 127 Brush
+  lookahead      0       36: Gorgon Lion Lion Minotaur Titan -> 1000 Mountains (attacks 1000: Lion Lion); 10: Gargoyle Gargoyle Gargoyle Ranger Ranger -> 13 Marsh; 23: Cyclops Gargoyle Gargoyle Gargoyle -> 26 Jungle; 34: Centaur Centaur Centaur Lion -> 39 Woods; 130: Cyclops Cyclops Gorgon -> 127 Brush
+  planner       +0 +-  0  36: Gorgon Lion Lion Minotaur Titan -> 1000 Mountains (attacks 1000: Lion Lion); 10: Gargoyle Gargoyle Gargoyle Ranger Ranger -> 13 Marsh; 23: Cyclops Gargoyle Gargoyle Gargoyle -> 26 Jungle; 34: Centaur Centaur Centaur Lion -> 39 Woods; 130: Cyclops Cyclops Gorgon -> 127 Brush
+
+move 487, turn 35, Blue rolls 5  ** PLAYED BEHIND **
+  played       -30 +-  6  131: Cyclops Cyclops Ranger Ranger Ranger Troll -> 127 Brush (attacks 127: Cyclops Cyclops Gorgon Gorgon); 110: Centaur Centaur Centaur Lion Lion -> 105 Plains; 4: Minotaur Ogre Ogre Ogre Troll -> 142 Swamp (attacks 142: Gargoyle Gargoyle); 100: Lion Lion -> 7 Desert (attacks 7: Troll Troll)
+  lookahead      0       131: Cyclops Cyclops Ranger Ranger Ranger Troll -> 36 Marsh; 110: Centaur Centaur Centaur Lion Lion -> 105 Plains; 4: Minotaur Ogre Ogre Ogre Troll -> 142 Swamp (attacks 142: Gargoyle Gargoyle); 17: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 13 Marsh (attacks 13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger); 100: Lion Lion -> 7 Desert (attacks 7: Troll Troll)
+  planner     -195 +- 23  100: Angel Titan Warlock Warlock Warlock -> 7 Desert (attacks 7: Troll Troll); 131: Cyclops Cyclops Ranger Ranger Ranger Troll -> 127 Brush (attacks 127: Cyclops Cyclops Gorgon Gorgon); 110: Centaur Centaur Centaur Lion Lion -> 105 Plains; 4: Minotaur Ogre Ogre Ogre Troll -> 142 Swamp (attacks 142: Gargoyle Gargoyle); 17: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 22 Marsh
+
+move 649, turn 36, Green rolls 4  (the lookahead plays the same)
+  played        +0 +-  0  139: Angel Minotaur Minotaur Titan Warlock -> 137 Brush (attacks 137: Troll Troll); 123: Behemoth Cyclops Cyclops Cyclops Gorgon -> 119 Plains; 122: Gargoyle Gargoyle -> 118 Desert
+  lookahead      0       139: Angel Minotaur Minotaur Titan Warlock -> 137 Brush (attacks 137: Troll Troll); 123: Behemoth Cyclops Cyclops Cyclops Gorgon -> 119 Plains; 122: Gargoyle Gargoyle -> 118 Desert
+  planner       -6 +-  0  139: Angel Minotaur Minotaur Titan Warlock -> 137 Brush (attacks 137: Troll Troll); 27: Ranger Ranger Ranger Ranger Troll Troll -> 31 Brush; 123: Behemoth Cyclops Cyclops Cyclops Gorgon -> 119 Plains
+
+move 658, turn 37, Red rolls 3
+  played        -5 +-  6  135: Centaur Centaur Centaur Lion -> 132 Swamp
+  lookahead      0       13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger -> 114 Jungle; 135: Centaur Centaur Centaur Lion -> 132 Swamp
+  planner       +0 +-  0  13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger -> 114 Jungle; 135: Centaur Centaur Centaur Lion -> 132 Swamp
+
+move 663, turn 38, Blue rolls 3  ** PLAYED BEHIND **
+  played       -44 +-  3  127: Cyclops Cyclops Ranger Ranger Ranger Troll -> 26 Jungle (attacks 26: Cyclops Cyclops Gargoyle Gargoyle Gargoyle); 17: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 114 Jungle; 7: Angel Lion Lion -> 10 Brush
+  lookahead      0       127: Cyclops Cyclops Ranger Ranger Ranger Troll -> 26 Jungle (attacks 26: Cyclops Cyclops Gargoyle Gargoyle Gargoyle); 17: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 13 Marsh (attacks 13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger); 7: Angel Lion Lion -> 10 Brush
+  planner      -50 +-  4  127: Cyclops Cyclops Ranger Ranger Ranger Troll -> 26 Jungle (attacks 26: Cyclops Cyclops Gargoyle Gargoyle Gargoyle); 105: Centaur Centaur Centaur Lion Lion Ranger -> 102 Brush; 17: Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 20 Plains; 7: Angel Lion Lion -> 10 Brush
+
+move 784, turn 39, Green rolls 1  ** PLAYED AHEAD **
+  played        +4 +-  0  137: Angel Minotaur Minotaur Titan Warlock -> 136 Marsh; 27: Ranger Ranger Ranger Ranger Troll Troll -> 500 Tower; 119: Behemoth Cyclops Cyclops Cyclops Gorgon -> 118 Desert; 118: Gargoyle Gargoyle -> 117 Marsh
+  lookahead      0       137: Angel Minotaur Minotaur Titan Warlock -> 136 Marsh; 27: Ranger Ranger Ranger Ranger Troll Troll -> 500 Tower
+  planner       -1 +-  0  137: Angel Minotaur Minotaur Titan Warlock -> 136 Marsh; 27: Ranger Ranger Ranger Ranger Troll Troll -> 500 Tower; 118: Gargoyle Gargoyle -> 117 Marsh
+
+move 793, turn 40, Red rolls 4  (the lookahead plays the same)
+  played        +0 +-  0  13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger -> 17 Brush
+  lookahead      0       13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger -> 17 Brush
+  planner       +0 +-  0  13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger -> 17 Brush
+
+move 799, turn 41, Blue rolls 5  (the lookahead plays the same)
+  played        +0 +-  0  26: Angel Cyclops Cyclops Ranger Ranger Troll -> 123 Brush
+  lookahead      0       26: Angel Cyclops Cyclops Ranger Ranger Troll -> 123 Brush
+  planner      -77 +- 14  26: Angel Cyclops Cyclops Ranger Ranger Troll -> 123 Brush; 114: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon -> 109 Brush; 10: Lion Lion -> 15 Plains
+
+move 806, turn 42, Green rolls 5  ** PLAYED BEHIND **
+  played        -2 +-  0  136: Angel Minotaur Minotaur Titan Warlock -> 37 Hills; 500: Ranger Ranger -> 31 Brush
+  lookahead      0       136: Angel Minotaur Minotaur Titan Warlock -> 37 Hills; 500: Guardian Ranger Ranger Troll Troll -> 31 Brush
+  planner      -89 +-  0  136: Angel Minotaur Minotaur Titan Warlock -> 132 Swamp (attacks 132: Centaur Centaur Centaur Lion); 500: Ranger Ranger -> 31 Brush
+
+move 814, turn 43, Red rolls 6  (the lookahead plays the same)
+  played        +0 +-  0  17: Gargoyle Gargoyle -> 23 Hills
+  lookahead      0       17: Gargoyle Gargoyle -> 23 Hills
+  planner       +0 +-  0  17: Gargoyle Gargoyle -> 23 Hills
+
+move 823, turn 44, Blue rolls 1  (the lookahead plays the same)
+  played        +0 +-  0  123: Angel Gorgon Ranger Ranger Troll -> 122 Marsh; 142: Minotaur Ogre Ogre Ogre Troll Troll -> 141 Brush; 114: Cyclops Cyclops Cyclops Gorgon Gorgon -> 113 Brush; 10: Lion Lion -> 200 Tower
+  lookahead      0       123: Angel Gorgon Ranger Ranger Troll -> 122 Marsh; 142: Minotaur Ogre Ogre Ogre Troll Troll -> 141 Brush; 114: Cyclops Cyclops Cyclops Gorgon Gorgon -> 113 Brush; 10: Lion Lion -> 200 Tower
+  planner      -43 +-  0  100: Angel Titan Warlock Warlock Warlock -> 101 Plains; 123: Angel Gorgon Ranger Ranger Troll -> 122 Marsh; 105: Centaur Centaur Centaur Lion Lion Ranger -> 104 Jungle; 142: Minotaur Ogre Ogre Ogre Troll Troll -> 141 Brush; 114: Cyclops Cyclops Cyclops Gorgon Gorgon -> 113 Brush; 10: Lion Lion -> 200 Tower
+
+move 834, turn 45, Green rolls 5  ** PLAYED BEHIND **
+  played       -13 +-  2  37: Angel Minotaur Minotaur Titan Unicorn Warlock -> 4 Hills; 31: Ranger Ranger -> 36 Marsh; 118: Behemoth Cyclops Cyclops Cyclops Gorgon -> 114 Jungle (attacks 114: Gargoyle Gargoyle); 117: Gargoyle Gargoyle -> 22 Marsh
+  lookahead      0       37: Angel Minotaur Minotaur Titan Unicorn Warlock -> 4 Hills; 31: Ranger Ranger -> 126 Marsh; 118: Behemoth Cyclops Cyclops Cyclops Gorgon -> 114 Jungle (attacks 114: Gargoyle Gargoyle)
+  planner      -20 +-  1  31: Ranger Ranger -> 36 Marsh; 118: Behemoth Cyclops Cyclops Cyclops Gorgon -> 114 Jungle (attacks 114: Gargoyle Gargoyle)
+
+move 847, turn 46, Red rolls 1  (the lookahead plays the same)
+  played        +0 +-  0  17: Cyclops Cyclops Gargoyle Ranger Ranger Ranger -> 300 Tower; 132: Centaur Centaur Centaur Lion -> 131 Marsh; 23: Gargoyle Gargoyle -> 24 Brush
+  lookahead      0       17: Cyclops Cyclops Gargoyle Ranger Ranger Ranger -> 300 Tower; 132: Centaur Centaur Centaur Lion -> 131 Marsh; 23: Gargoyle Gargoyle -> 24 Brush
+  planner       +0 +-  0  17: Cyclops Cyclops Gargoyle Ranger Ranger Ranger -> 300 Tower; 132: Centaur Centaur Centaur Lion -> 131 Marsh; 23: Gargoyle Gargoyle -> 24 Brush
+
+move 856, turn 47, Blue rolls 5
+  played        -7 +- 10  122: Angel Gorgon Ranger Ranger Ranger Troll -> 22 Marsh (attacks 22: Gargoyle Gargoyle); 141: Minotaur Ogre Ogre Ogre Troll Troll -> 136 Marsh; 113: Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 108 Marsh; 200: Gargoyle Lion Lion -> 10 Brush; 123: Cyclops Cyclops -> 118 Desert
+  lookahead      0       122: Angel Gorgon Ranger Ranger Ranger Troll -> 24 Brush (attacks 24: Cyclops Gargoyle Gargoyle); 141: Minotaur Ogre Ogre Ogre Troll Troll -> 136 Marsh; 113: Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 108 Marsh; 200: Gargoyle Lion Lion -> 10 Brush; 123: Cyclops Cyclops -> 118 Desert
+  planner       -4 +-  1  122: Angel Gorgon Ranger Ranger Ranger Troll -> 24 Brush (attacks 24: Cyclops Gargoyle Gargoyle); 141: Minotaur Ogre Ogre Ogre Troll Troll -> 136 Marsh; 113: Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 108 Marsh; 200: Gargoyle Lion Lion -> 10 Brush
+
+move 870, turn 48, Green rolls 1  (the lookahead plays the same)
+  played        +0 +-  0  4: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 103 Marsh; 500: Guardian Ranger Ranger Troll Troll -> 129 Plains; 36: Ranger Ranger Ranger -> 37 Hills; 114: Behemoth Behemoth Cyclops Cyclops Cyclops Gorgon -> 113 Brush
+  lookahead      0       4: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 103 Marsh; 500: Guardian Ranger Ranger Troll Troll -> 129 Plains; 36: Ranger Ranger Ranger -> 37 Hills; 114: Behemoth Behemoth Cyclops Cyclops Cyclops Gorgon -> 113 Brush
+  planner       +0 +-  0  4: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 103 Marsh; 500: Guardian Ranger Ranger Troll Troll -> 129 Plains; 36: Ranger Ranger Ranger -> 37 Hills; 114: Behemoth Behemoth Cyclops Cyclops Cyclops Gorgon -> 113 Brush
+
+move 881, turn 49, Red rolls 5
+  played        +2 +-  2  300: Cyclops Cyclops Guardian Ranger Ranger -> 17 Brush
+  lookahead      0       300: Cyclops Cyclops Guardian Ranger Ranger -> 17 Brush; 24: Cyclops Gargoyle Gargoyle -> 119 Plains
+  planner       +0 +-  0  300: Cyclops Cyclops Guardian Ranger Ranger -> 17 Brush; 24: Cyclops Gargoyle Gargoyle -> 119 Plains
+
+move 888, turn 50, Blue rolls 6
+  played        +9 +- 33  100: Angel Titan Warlock Warlock Warlock -> 200 Tower; 22: Angel Gorgon Ranger Ranger Ranger Ranger Troll -> 1000 Mountains (attacks 1000: Gorgon Lion Lion Minotaur Minotaur Titan); 136: Minotaur Ranger Troll Troll -> 131 Marsh (attacks 131: Centaur Centaur Centaur Lion); 108: Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 103 Marsh (attacks 103: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock)
+  lookahead      0       100: Angel Titan Warlock Warlock Warlock -> 200 Tower; 22: Angel Gorgon Ranger Ranger Ranger Ranger Troll -> 1000 Mountains (attacks 1000: Gorgon Lion Lion Minotaur Minotaur Titan); 136: Minotaur Ranger Troll Troll -> 37 Hills (attacks 37: Ranger Ranger Ranger); 108: Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 103 Marsh (attacks 103: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock)
+  planner      -91 +- 48  100: Angel Titan Warlock Warlock Warlock -> 200 Tower; 22: Angel Gorgon Ranger Ranger Ranger Ranger Troll -> 1000 Mountains (attacks 1000: Gorgon Lion Lion Minotaur Minotaur Titan); 136: Minotaur Ranger Troll Troll -> 131 Marsh (attacks 131: Centaur Centaur Centaur Lion)
+
+move 1100, turn 51, Green rolls 3  ** PLAYED BEHIND **
+  played       -33 +- 10  113: Cyclops Cyclops Cyclops -> 14 Swamp; 103: Angel Minotaur Titan Unicorn Warlock -> 142 Swamp; 129: Guardian Ranger Ranger Ranger Troll Troll -> 28 Swamp; 113: Behemoth Behemoth Gorgon Gorgon -> 110 Plains
+  lookahead      0       37: Ranger Ranger Ranger -> 40 Jungle; 113: Behemoth Behemoth Gorgon Gorgon -> 110 Plains
+  planner      -49 +-  5  113: Cyclops Cyclops Cyclops -> 110 Plains; 103: Angel Minotaur Titan Unicorn Warlock -> 142 Swamp; 129: Guardian Ranger Ranger Ranger Troll Troll -> 126 Marsh
+
+move 1109, turn 52, Blue rolls 2  (the lookahead plays the same)
+  played        +0 +-  0  1000: Angel Ranger Ranger Troll -> 2 Woods; 105: Centaur Centaur Centaur Lion Lion Ranger -> 103 Marsh; 131: Minotaur Ranger Ranger Troll Troll -> 129 Plains; 10: Cyclops Gargoyle Gargoyle Lion Lion -> 6 Plains; 118: Cyclops Cyclops -> 116 Brush; 136: Ogre Ogre Ogre -> 134 Brush
+  lookahead      0       1000: Angel Ranger Ranger Troll -> 2 Woods; 105: Centaur Centaur Centaur Lion Lion Ranger -> 103 Marsh; 131: Minotaur Ranger Ranger Troll Troll -> 129 Plains; 10: Cyclops Gargoyle Gargoyle Lion Lion -> 6 Plains; 118: Cyclops Cyclops -> 116 Brush; 136: Ogre Ogre Ogre -> 134 Brush
+  planner       -3 +-  0  1000: Angel Ranger Ranger Troll -> 2 Woods; 105: Centaur Centaur Centaur Lion Lion Ranger -> 103 Marsh; 131: Minotaur Ranger Ranger Troll Troll -> 129 Plains; 10: Cyclops Gargoyle Gargoyle Lion Lion -> 6 Plains; 118: Cyclops Cyclops -> 116 Brush
+
+move 1124, turn 53, Green rolls 6  (the lookahead plays the same)
+  played        +0 +-  0  14: Cyclops Cyclops Cyclops -> 20 Plains; 142: Angel Minotaur Titan Unicorn Warlock -> 136 Marsh; 28: Guardian Ranger Ranger Ranger -> 34 Plains; 37: Ranger Ranger Ranger -> 1 Plains; 110: Behemoth Behemoth Gorgon Gorgon -> 104 Jungle
+  lookahead      0       14: Cyclops Cyclops Cyclops -> 20 Plains; 142: Angel Minotaur Titan Unicorn Warlock -> 136 Marsh; 28: Guardian Ranger Ranger Ranger -> 34 Plains; 37: Ranger Ranger Ranger -> 1 Plains; 110: Behemoth Behemoth Gorgon Gorgon -> 104 Jungle
+  planner       +0 +-  0  14: Cyclops Cyclops Cyclops -> 20 Plains; 142: Angel Minotaur Titan Unicorn Warlock -> 136 Marsh; 28: Guardian Ranger Ranger Ranger -> 34 Plains; 37: Ranger Ranger Ranger -> 1 Plains; 110: Behemoth Behemoth Gorgon Gorgon -> 104 Jungle
+
+move 1138, turn 54, Blue rolls 3  (the lookahead plays the same)
+  played        +0 +-  0  2: Angel Ranger Ranger Troll -> 9 Hills; 103: Centaur Centaur Centaur Lion Lion Ranger Ranger -> 6 Plains; 129: Minotaur Ranger Ranger Ranger Troll Troll -> 28 Swamp (attacks 28: Troll Troll Troll Wyvern); 6: Cyclops Gargoyle Gargoyle Lion Lion Ranger -> 11 Woods; 116: Cyclops Cyclops Gorgon -> 113 Brush; 134: Ogre Ogre Ogre -> 131 Marsh
+  lookahead      0       2: Angel Ranger Ranger Troll -> 9 Hills; 103: Centaur Centaur Centaur Lion Lion Ranger Ranger -> 6 Plains; 129: Minotaur Ranger Ranger Ranger Troll Troll -> 28 Swamp (attacks 28: Troll Troll Troll Wyvern); 6: Cyclops Gargoyle Gargoyle Lion Lion Ranger -> 11 Woods; 116: Cyclops Cyclops Gorgon -> 113 Brush; 134: Ogre Ogre Ogre -> 131 Marsh
+  planner      -68 +- 10  2: Angel Ranger Ranger Troll -> 9 Hills; 103: Centaur Centaur Centaur Lion Lion Ranger Ranger -> 142 Swamp; 129: Minotaur Ranger Ranger Ranger Troll Troll -> 28 Swamp (attacks 28: Troll Troll Troll Wyvern); 6: Cyclops Gargoyle Gargoyle Lion Lion Ranger -> 107 Desert; 116: Cyclops Cyclops Gorgon -> 113 Brush; 134: Ogre Ogre Ogre -> 131 Marsh
+
+move 1232, turn 55, Green rolls 4  ** PLAYED BEHIND **
+  played        -6 +-  3  20: Cyclops Cyclops Cyclops -> 26 Jungle; 136: Angel Minotaur Titan Unicorn Warlock -> 36 Marsh; 104: Behemoth Behemoth Gorgon Gorgon Serpent -> 142 Swamp
+  lookahead      0       20: Cyclops Cyclops Cyclops -> 120 Brush; 34: Guardian Ranger Ranger Ranger Ranger -> 38 Brush; 104: Behemoth Behemoth Gorgon Gorgon Serpent -> 142 Swamp
+  planner     -133 +- 82  20: Cyclops Cyclops Cyclops -> 120 Brush; 136: Angel Minotaur Titan Unicorn Warlock -> 36 Marsh; 34: Guardian Ranger Ranger Ranger Ranger -> 38 Brush; 104: Behemoth Behemoth Gorgon Gorgon Serpent -> 142 Swamp
+
+move 1241, turn 56, Blue rolls 5  (the lookahead plays the same)
+  played        +0 +-  0  6: Lion Lion -> 105 Plains; 9: Ranger Ranger Troll -> 14 Swamp; 6: Centaur Centaur Centaur Ranger Ranger -> 13 Marsh; 28: Angel Archangel Ranger Troll Troll Troll -> 26 Jungle (attacks 26: Behemoth Cyclops Cyclops Cyclops); 11: Cyclops Gargoyle Gargoyle Lion Lion Ranger -> 106 Brush; 131: Ogre Ogre Ogre Troll -> 126 Marsh
+  lookahead      0       6: Lion Lion -> 105 Plains; 9: Ranger Ranger Troll -> 14 Swamp; 6: Centaur Centaur Centaur Ranger Ranger -> 13 Marsh; 28: Angel Archangel Ranger Troll Troll Troll -> 26 Jungle (attacks 26: Behemoth Cyclops Cyclops Cyclops); 11: Cyclops Gargoyle Gargoyle Lion Lion Ranger -> 106 Brush; 131: Ogre Ogre Ogre Troll -> 126 Marsh
+  planner      -13 +-  1  6: Lion Lion -> 105 Plains; 200: Angel Guardian Titan Warlock Warlock Warlock -> 10 Brush; 9: Ranger Ranger Troll -> 14 Swamp; 6: Centaur Centaur Centaur Ranger Ranger -> 13 Marsh; 28: Angel Archangel Ranger Troll Troll Troll -> 26 Jungle (attacks 26: Behemoth Cyclops Cyclops Cyclops); 11: Cyclops Gargoyle Gargoyle Lion Lion Ranger -> 106 Brush; 113: Cyclops Cyclops Gorgon Gorgon -> 108 Marsh
+
+move 1342, turn 57, Green rolls 4
+  played        +3 +-  5  36: Angel Minotaur Titan Unicorn Warlock -> 3000 Mountains; 142: Behemoth Behemoth Gorgon Gorgon Serpent -> 138 Plains
+  lookahead      0       36: Angel Minotaur Titan Unicorn Warlock -> 3000 Mountains; 1: Lion Ranger Ranger Ranger -> 5 Jungle; 142: Behemoth Behemoth Gorgon Gorgon Serpent -> 138 Plains
+  planner       -0 +-  5  36: Angel Minotaur Titan Unicorn Warlock -> 3000 Mountains; 34: Guardian Ranger Ranger Ranger Ranger -> 38 Brush; 142: Behemoth Behemoth Gorgon Gorgon Serpent -> 138 Plains
+
+move 1350, turn 58, Blue rolls 5
+  played       +22 +- 15  14: Ranger Ranger Troll Troll -> 13 Marsh; 13: Centaur Centaur Centaur Ranger Ranger Ranger -> 112 Marsh; 26: Angel Angel Ranger Troll Troll Troll -> 123 Brush; 106: Cyclops Cyclops Lion Lion Ranger -> 101 Plains; 113: Cyclops Cyclops Gorgon Gorgon -> 108 Marsh; 126: Ogre Ogre Ogre Troll Troll -> 121 Swamp
+  lookahead      0       14: Ranger Ranger Troll Troll -> 13 Marsh; 13: Centaur Centaur Centaur Ranger Ranger Ranger -> 20 Plains; 26: Angel Angel Ranger Troll Troll Troll -> 123 Brush; 106: Cyclops Cyclops Lion Lion Ranger -> 101 Plains; 113: Cyclops Cyclops Gorgon Gorgon -> 108 Marsh; 126: Ogre Ogre Ogre Troll Troll -> 121 Swamp
+  planner      -14 +-  5  200: Guardian Titan Warlock Warlock Warlock -> 10 Brush; 14: Ranger Ranger Troll Troll -> 13 Marsh; 13: Centaur Centaur Centaur Ranger Ranger Ranger -> 20 Plains; 26: Angel Angel Ranger Troll Troll Troll -> 123 Brush; 106: Cyclops Cyclops Lion Lion Ranger -> 101 Plains; 113: Cyclops Cyclops Gorgon Gorgon -> 108 Marsh; 126: Ogre Ogre Ogre Troll Troll -> 121 Swamp
+
+move 1364, turn 59, Green rolls 2  ** PLAYED BEHIND **
+  played       -42 +-  9  3000: Angel Minotaur Minotaur Titan Unicorn Warlock -> 16 Woods; 34: Guardian Ranger Ranger Ranger Ranger -> 136 Marsh; 138: Behemoth Behemoth Gorgon Gorgon Serpent -> 40 Jungle
+  lookahead      0       3000: Angel Minotaur Minotaur Titan Unicorn Warlock -> 16 Woods; 34: Guardian Ranger Ranger Ranger Ranger -> 136 Marsh; 1: Lion Ranger Ranger Ranger -> 2000 Tundra; 138: Behemoth Behemoth Gorgon Gorgon Serpent -> 40 Jungle
+  planner       -5 +-  1  3000: Angel Minotaur Minotaur Titan Unicorn Warlock -> 16 Woods; 34: Guardian Ranger Ranger Ranger Ranger -> 136 Marsh; 1: Lion Ranger Ranger Ranger -> 6000 Tundra; 138: Behemoth Behemoth Gorgon Gorgon Serpent -> 40 Jungle
+
+move 1374, turn 60, Blue rolls 1
+  played       -12 +- 18  105: Lion Lion Ranger -> 104 Jungle; 200: Guardian Titan Warlock Warlock Warlock -> 6 Plains; 13: Ranger Ranger Ranger Troll Troll -> 14 Swamp; 123: Angel Angel Ranger Troll Troll Troll -> 122 Marsh; 108: Cyclops Cyclops Gorgon Gorgon -> 200 Tower
+  lookahead      0       106: Gargoyle Gargoyle -> 5 Jungle; 105: Lion Lion Ranger -> 104 Jungle; 13: Ranger Ranger Ranger Troll Troll -> 300 Tower; 123: Angel Angel Ranger Troll Troll Troll -> 122 Marsh
+  planner      -23 +-  2  106: Gargoyle Gargoyle -> 5 Jungle; 105: Lion Lion Ranger -> 104 Jungle; 200: Guardian Titan Warlock Warlock Warlock -> 6 Plains; 13: Ranger Ranger Ranger Troll Troll -> 300 Tower; 123: Angel Angel Ranger Troll Troll Troll -> 122 Marsh; 101: Cyclops Cyclops Lion Lion Ranger Ranger -> 100 Tower; 108: Cyclops Cyclops Gorgon Gorgon -> 200 Tower; 121: Ogre Ogre Ogre Troll Troll Troll -> 120 Brush
+
+move 1386, turn 61, Green rolls 1  ** PLAYED BEHIND **
+  played       -44 +-  3  136: Guardian Ranger Ranger Ranger Ranger Troll -> 600 Tower; 1: Lion Ranger Ranger Ranger -> 1000 Mountains; 40: Behemoth Behemoth Gorgon Gorgon Serpent Serpent -> 141 Brush
+  lookahead      0       16: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 17 Brush; 136: Guardian Ranger Ranger Ranger Ranger Troll -> 600 Tower; 1: Lion Ranger Ranger Ranger -> 1000 Mountains; 40: Behemoth Behemoth Gorgon Gorgon Serpent Serpent -> 141 Brush
+  planner       +0 +-  0  16: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 17 Brush; 136: Guardian Ranger Ranger Ranger Ranger Troll -> 600 Tower; 1: Lion Ranger Ranger Ranger -> 1000 Mountains; 40: Behemoth Behemoth Gorgon Gorgon Serpent Serpent -> 141 Brush
+
+move 1396, turn 62, Blue rolls 5  (the lookahead plays the same)
+  played        +0 +-  0  106: Gargoyle Gargoyle -> 101 Plains; 6: Guardian Titan Warlock Warlock Warlock -> 13 Marsh; 14: Ranger Ranger Ranger Troll Troll Troll -> 16 Woods (attacks 16: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock); 101: Cyclops Cyclops Lion Lion Ranger Ranger -> 2 Woods; 200: Cyclops Cyclops Gargoyle Gorgon Gorgon -> 10 Brush
+  lookahead      0       106: Gargoyle Gargoyle -> 101 Plains; 6: Guardian Titan Warlock Warlock Warlock -> 13 Marsh; 14: Ranger Ranger Ranger Troll Troll Troll -> 16 Woods (attacks 16: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock); 101: Cyclops Cyclops Lion Lion Ranger Ranger -> 2 Woods; 200: Cyclops Cyclops Gargoyle Gorgon Gorgon -> 10 Brush
+  planner      -69 +- 20  14: Ranger Ranger Ranger Troll Troll Troll -> 16 Woods (attacks 16: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock); 200: Cyclops Cyclops Gargoyle Gorgon Gorgon -> 10 Brush; 121: Ogre Ogre Ogre Troll Troll Troll -> 116 Brush
+
+move 1533, turn 63, Green rolls 6
+  played        -0 +-  0  600: Ranger Ranger Ranger -> 131 Marsh; 16: Angel Minotaur Titan Warlock -> 22 Marsh; 600: Guardian Guardian Ranger Troll -> 1 Plains; 141: Behemoth Behemoth -> 135 Jungle; 141: Gorgon Gorgon Gorgon Serpent Serpent -> 2 Woods (attacks 2: Cyclops Cyclops Lion Lion Ranger Ranger)
+  lookahead      0       16: Angel Minotaur Titan Warlock -> 22 Marsh; 600: Guardian Guardian Ranger Troll -> 1 Plains; 141: Behemoth Behemoth -> 135 Jungle; 141: Gorgon Gorgon Gorgon Serpent Serpent -> 2 Woods (attacks 2: Cyclops Cyclops Lion Lion Ranger Ranger)
+  planner      -68 +- 20  600: Ranger Ranger Ranger -> 131 Marsh; 16: Angel Minotaur Titan Warlock -> 22 Marsh; 600: Guardian Guardian Ranger Troll -> 1 Plains; 141: Behemoth Behemoth -> 135 Jungle; 1000: Lion Lion Ranger Ranger Ranger -> 2 Woods (attacks 2: Cyclops Cyclops Lion Lion Ranger Ranger)
+
+move 1645, turn 64, Blue rolls 3  ** PLAYED BEHIND **
+  played        -5 +-  1  101: Gargoyle Gargoyle -> 140 Marsh; 104: Lion Lion Ranger -> 101 Plains; 13: Guardian Titan Warlock Warlock Warlock -> 16 Woods; 10: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon -> 13 Marsh; 121: Ogre Ogre Ogre Troll Troll Troll -> 118 Desert
+  lookahead      0       101: Gargoyle Gargoyle -> 140 Marsh; 104: Lion Lion Ranger -> 101 Plains; 13: Guardian Titan Warlock Warlock Warlock -> 16 Woods; 10: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon -> 13 Marsh
+  planner     -160 +- 37  122: Angel Ranger Ranger Troll Troll Troll -> 119 Plains; 121: Ogre Ogre Ogre Troll Troll Troll -> 118 Desert
+
+move 1655, turn 65, Green rolls 1
+  played       -38 +- 36  22: Angel Minotaur Titan Warlock -> 23 Hills; 1: Guardian Guardian Lion Ranger Troll -> 2 Woods; 135: Behemoth Behemoth Serpent -> 134 Brush; 1000: Lion Lion Ranger Ranger Ranger -> 1 Plains; 2: Angel Gorgon Serpent Serpent -> 3 Brush
+  lookahead      0       22: Angel Minotaur Titan Warlock -> 23 Hills; 2: Angel Gorgon Serpent Serpent -> 3 Brush
+  planner      -26 +- 37  22: Angel Minotaur Titan Warlock -> 23 Hills; 135: Behemoth Behemoth Serpent -> 134 Brush; 2: Angel Gorgon Serpent Serpent -> 3 Brush
+
+move 1667, turn 66, Blue rolls 1  ** PLAYED BEHIND **
+  played       -32 +-  5  101: Lion Lion Lion Ranger -> 100 Tower; 16: Guardian Titan Warlock Warlock Warlock -> 17 Brush; 112: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 111 Swamp; 122: Angel Ranger Ranger Troll Troll Troll -> 400 Tower; 13: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon -> 300 Tower; 118: Ogre Ogre Ogre Troll Troll Troll -> 117 Marsh
+  lookahead      0       101: Lion Lion Lion Ranger -> 142 Swamp; 16: Guardian Titan Warlock Warlock Warlock -> 17 Brush; 112: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 111 Swamp; 122: Angel Ranger Ranger Troll Troll Troll -> 400 Tower; 13: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon -> 300 Tower; 118: Ogre Ogre Ogre Troll Troll Troll -> 117 Marsh
+  planner      -34 +-  5  101: Lion Lion Lion Ranger -> 100 Tower; 16: Guardian Titan Warlock Warlock Warlock -> 17 Brush; 122: Angel Ranger Ranger Troll Troll Troll -> 400 Tower; 13: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon -> 300 Tower; 118: Ogre Ogre Ogre Troll Troll Troll -> 117 Marsh
+
+move 1681, turn 67, Green rolls 5  ** PLAYED BEHIND **
+  played       -43 +-  4  131: Ranger Ranger Ranger Ranger -> 36 Marsh; 23: Angel Minotaur Minotaur Titan Warlock -> 32 Hills; 2: Guardian Guardian Lion Ranger Troll -> 7 Desert; 134: Behemoth Behemoth Serpent -> 129 Plains; 1: Lion Lion Lion Ranger Ranger Ranger -> 3000 Mountains
+  lookahead      0       131: Ranger Ranger Ranger Ranger -> 126 Marsh; 23: Angel Minotaur Minotaur Titan Warlock -> 32 Hills; 2: Guardian Guardian Lion Ranger Troll -> 11 Woods; 134: Behemoth Behemoth Serpent -> 129 Plains; 1: Lion Lion Lion Ranger Ranger Ranger -> 3000 Mountains; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+  planner      -41 +- 13  131: Ranger Ranger Ranger Ranger -> 36 Marsh; 23: Angel Minotaur Minotaur Titan Warlock -> 32 Hills; 2: Guardian Guardian Lion Ranger Troll -> 7 Desert; 134: Behemoth Behemoth Serpent -> 129 Plains; 1: Lion Lion Lion Ranger Ranger Ranger -> 6 Plains; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+
+move 1696, turn 68, Blue rolls 3  ** PLAYED BEHIND **
+  played       -45 +-  4  400: Angel Guardian Ranger Ranger Troll -> 22 Marsh; 300: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian -> 15 Plains; 117: Ogre Ogre Ogre Troll Troll -> 114 Jungle
+  lookahead      0       140: Gargoyle Gargoyle -> 137 Brush; 100: Guardian Lion Lion Lion Ranger -> 141 Brush; 117: Troll Troll -> 20 Plains; 400: Troll Troll -> 22 Marsh; 300: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian -> 15 Plains
+  planner      -76 +- 18  140: Gargoyle Gargoyle -> 137 Brush; 100: Guardian Lion Lion Lion Ranger -> 1 Plains; 17: Guardian Titan Warlock Warlock Warlock -> 20 Plains; 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 108 Marsh; 117: Troll Troll -> 114 Jungle; 400: Troll Troll -> 22 Marsh
+
+move 1704, turn 69, Green rolls 3  ** PLAYED BEHIND **
+  played       -87 +- 18  36: Ranger Ranger Ranger Ranger Troll -> 4000 Tundra; 32: Angel Minotaur Minotaur Titan Unicorn Warlock -> 129 Plains; 7: Guardian Guardian Lion Lion Ranger Troll -> 10 Brush; 129: Behemoth Behemoth Serpent -> 28 Swamp
+  lookahead      0       36: Ranger Ranger Ranger Ranger Troll -> 39 Woods; 32: Angel Minotaur Minotaur Titan Unicorn Warlock -> 129 Plains; 7: Guardian Guardian Lion Lion Ranger Troll -> 10 Brush; 129: Behemoth Behemoth Serpent -> 126 Marsh; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+  planner      -32 +-  2  7: Guardian Guardian Lion Lion Ranger Troll -> 10 Brush; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+
+move 1713, turn 70, Blue rolls 1  ** PLAYED BEHIND **
+  played      -151 +- 30  17: Guardian Titan Warlock Warlock Warlock -> 300 Tower; 22: Angel Guardian Ranger Ranger Troll Troll -> 23 Hills; 400: Troll Troll -> 122 Marsh; 114: Ogre Ogre Ogre Troll Troll -> 113 Brush
+  lookahead      0       100: Guardian Lion Lion Lion Ranger -> 101 Plains; 17: Guardian Titan Warlock Warlock Warlock -> 300 Tower; 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 110 Plains; 22: Angel Guardian Ranger Ranger Troll Troll -> 4000 Tundra (attacks 4000: Ranger Ranger Ranger Ranger Troll Troll); 117: Troll Troll -> 18 Hills; 400: Troll Troll -> 122 Marsh; 15: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian -> 16 Woods
+  planner       -5 +-  1  100: Guardian Lion Lion Lion Ranger -> 101 Plains; 17: Guardian Titan Warlock Warlock Warlock -> 300 Tower; 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 110 Plains; 22: Angel Guardian Ranger Ranger Troll Troll -> 4000 Tundra (attacks 4000: Ranger Ranger Ranger Ranger Troll Troll); 400: Troll Troll -> 122 Marsh; 15: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian -> 16 Woods; 114: Ogre Ogre Ogre Troll Troll -> 113 Brush
+
+move 1723, turn 71, Green rolls 5  ** PLAYED BEHIND **
+  played      -128 +- 50  129: Angel Minotaur Minotaur Titan Unicorn Warlock -> 30 Woods; 10: Guardian Guardian Lion Lion Ranger Troll -> 15 Plains (attacks 15: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian); 28: Behemoth Behemoth Serpent -> 33 Jungle; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+  lookahead      0       4000: Ranger Ranger Ranger Ranger Troll Troll -> 23 Hills (attacks 23: Angel Guardian Ranger Ranger Troll Troll); 129: Angel Minotaur Minotaur Titan Unicorn Warlock -> 30 Woods; 10: Guardian Guardian Lion Lion Ranger Troll -> 15 Plains (attacks 15: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian); 28: Behemoth Behemoth Serpent -> 33 Jungle; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+  planner       +0 +-  0  4000: Ranger Ranger Ranger Ranger Troll Troll -> 23 Hills (attacks 23: Angel Guardian Ranger Ranger Troll Troll); 129: Angel Minotaur Minotaur Titan Unicorn Warlock -> 30 Woods; 10: Guardian Guardian Lion Lion Ranger Troll -> 15 Plains (attacks 15: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian); 28: Behemoth Behemoth Serpent -> 33 Jungle; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+
+move 1944, turn 72, Blue rolls 1
+  played       -46 +- 23  300: Guardian Titan Warlock Warlock Warlock Warlock -> 17 Brush; 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 110 Plains; 23: Angel Guardian Ranger Ranger Troll Troll -> 28 Swamp; 117: Troll Troll -> 18 Hills; 122: Troll Troll Troll -> 400 Tower; 113: Ogre Ogre Ogre Troll Troll -> 112 Marsh
+  lookahead      0       140: Gargoyle Gargoyle -> 139 Desert; 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 110 Plains; 23: Angel Guardian Ranger Ranger Troll Troll -> 28 Swamp; 117: Troll Troll -> 18 Hills; 122: Troll Troll Troll -> 121 Swamp; 113: Ogre Ogre Ogre Troll Troll -> 112 Marsh
+  planner      -62 +- 24  140: Gargoyle Gargoyle -> 139 Desert; 300: Guardian Titan Warlock Warlock Warlock Warlock -> 13 Marsh; 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger -> 110 Plains; 23: Angel Guardian Ranger Ranger Troll Troll -> 28 Swamp; 122: Troll Troll Troll -> 400 Tower; 113: Ogre Ogre Ogre Troll Troll -> 112 Marsh
+
+move 1958, turn 73, Green rolls 2  ** PLAYED BEHIND **
+  played      -103 +- 17  4000: Ranger Ranger Ranger Ranger Troll Troll -> 23 Hills; 30: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 36 Marsh; 15: Angel Angel Archangel Lion Ranger -> 17 Brush (attacks 17: Guardian Titan Warlock Warlock Warlock Warlock); 33: Behemoth Behemoth Serpent Serpent -> 133 Plains; 3000: Minotaur Ranger Ranger Ranger -> 16 Woods; 100: Angel Gargoyle Serpent -> 42 Swamp
+  lookahead      0       3000: Lion Lion Lion -> 16 Woods; 30: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 32 Hills; 15: Angel Angel Archangel Lion Ranger -> 17 Brush (attacks 17: Guardian Titan Warlock Warlock Warlock Warlock); 33: Behemoth Behemoth Serpent Serpent -> 133 Plains
+  planner      -65 +- 18  3000: Lion Lion Lion -> 16 Woods; 30: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 36 Marsh; 15: Angel Angel Archangel Lion Ranger -> 2000 Tundra; 33: Behemoth Behemoth Serpent Serpent -> 133 Plains; 100: Angel Gargoyle Serpent -> 42 Swamp
+
+player: movement phases, the lookahead plays the same, played ahead by 2 errors, behind by 2 errors, mean gain where different
+  Red     16   9   0   1  -1.9
+  Blue    27  14   0   6  -26.9
+  Green   27   9   1  14  -37.8
+22 positions written to tests/positions/play-1223/g5

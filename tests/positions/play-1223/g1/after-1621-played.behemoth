@@ -1,0 +1,25 @@
+behemoth 1
+# Green played: 115: Unicorn Unicorn Unicorn Unicorn -> 17 Brush; 37: Gargoyle Gargoyle -> 5 Jungle; 35: Griffon Griffon Lion Lion Lion -> 41 Marsh; 135: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon -> 129 Plains; 15: Angel Giant Giant Unicorn -> 2000 Tundra; 101: Lion Lion -> 7 Desert; 2: Unicorn Unicorn Warbear Warbear -> 8 Marsh; 125: Cyclops Cyclops Lion Lion Ranger Troll Troll -> 121 Swamp (attacks 121: Angel Cyclops)
+game turn=60 stage=PickEngagement mover=Green roll=6
+player Red tower=500 score=684 turns=26 markers=19 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=296 turns=25
+legion Red 400: Gargoyle Gargoyle Guardian Guardian Ranger Titan Warlock
+legion Green 17: Unicorn Unicorn Unicorn Unicorn moved from=115
+legion Green 5: Gargoyle Gargoyle moved from=37
+legion Green 41: Griffon Griffon Lion Lion Lion moved from=35
+legion Green 101: Behemoth Behemoth Serpent Titan Warlock
+legion Green 129: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon moved from=135
+legion Green 104: Lion Lion
+legion Green 6: Angel Dragon Dragon
+legion Green 2000: Angel Giant Giant Unicorn moved from=15
+legion Green 7: Lion Lion moved from=101
+legion Green 8: Unicorn Unicorn Warbear Warbear moved from=2 slot=11
+legion Red 128: Griffon Lion Lion Lion Lion Ranger slot=13
+legion Green 121: Cyclops Cyclops Lion Lion Ranger Troll Troll moved from=125 entered=Right
+legion Red 118: Lion Lion Ranger Ranger Troll
+legion Red 121: Angel Cyclops
+legion Green 140: Ogre Ogre Ogre Troll
+legion Red 34: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon
+stock Angel=14 Archangel=6 Behemoth=14 Centaur=17 Colossus=10 Cyclops=7 Dragon=16 Gargoyle=7 Giant=16 Gorgon=11 Griffon=15 Guardian=4 Hydra=10 Lion=5 Minotaur=19 Ogre=18 Ranger=0 Serpent=9 Titan=3 Troll=10 Unicorn=2 Warbear=15 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green donor=18 acquire_next=7 acquire_last=6 battle_units=7

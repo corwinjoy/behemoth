@@ -1,0 +1,22 @@
+behemoth 1
+# Red played: 20: Griffon Lion Lion Ranger Titan -> 22 Marsh; 400: Centaur Ogre Ogre -> 25 Woods; 20: Lion Ranger -> 122 Marsh
+game turn=22 stage=Muster mover=Red roll=2
+player Red tower=300 score=0 turns=7
+player Blue tower=200 score=12 turns=7
+player Green tower=100 score=102 turns=7 mulligan_used
+legion Red 22: Griffon Lion Lion Ranger Titan moved from=20
+legion Green 2: Troll Troll Troll
+legion Blue 111: Cyclops Gargoyle Gargoyle Lion Titan Warlock entered=Right
+legion Blue 137: Angel Cyclops Cyclops Ogre Ogre Troll Troll
+legion Green 106: Angel Angel Cyclops Titan Warlock entered=Bottom
+legion Green 38: Cyclops Gargoyle Gargoyle Ranger Wyvern
+legion Green 6: Gargoyle Lion Lion
+legion Red 29: Centaur Centaur Centaur Lion Lion
+legion Green 41: Ogre Ogre Ogre Troll
+legion Green 105: Centaur Centaur Lion Lion Ranger
+legion Red 25: Centaur Ogre Ogre moved from=400
+legion Blue 40: Cyclops Gargoyle Gargoyle
+legion Blue 113: Centaur Centaur
+legion Red 122: Lion Ranger moved from=20
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=17 Colossus=10 Cyclops=20 Dragon=18 Gargoyle=11 Giant=18 Gorgon=24 Griffon=17 Guardian=6 Hydra=10 Lion=18 Minotaur=21 Ogre=16 Ranger=24 Serpent=10 Titan=3 Troll=22 Unicorn=12 Warbear=21 Warlock=4 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=5 acquire_next=1 battle_units=13

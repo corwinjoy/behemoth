@@ -1,0 +1,25 @@
+behemoth 1
+# Red played: 34: Minotaur Ranger Ranger Ranger Ranger Titan -> 39 Woods; 133: Angel Angel Behemoth Cyclops Ranger Ranger -> 128 Desert; 113: Griffon Griffon Lion Lion Lion Ranger -> 108 Marsh; 123: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon -> 118 Desert; 111: Troll Troll Troll -> 106 Brush; 3000: Ogre Ogre Ogre -> 19 Jungle; 35: Lion Lion Lion -> 40 Jungle
+game turn=46 stage=Muster mover=Red roll=5
+player Red tower=500 score=114 turns=15
+player Blue tower=400 score=110 turns=15
+player Green tower=100 score=0 turns=15 mulligan_used
+legion Red 39: Minotaur Ranger Ranger Ranger Ranger Titan moved from=34
+legion Red 128: Angel Angel Behemoth Cyclops Ranger Ranger moved from=133
+legion Blue 3: Cyclops Cyclops Gorgon Titan Troll Troll Warlock
+legion Blue 134: Cyclops Cyclops Gorgon Minotaur Minotaur Ranger
+legion Green 600: Gargoyle Guardian Lion Titan Warlock Warlock Warlock
+legion Green 1: Angel Gargoyle Minotaur Ogre Troll Troll Troll
+legion Red 108: Griffon Griffon Lion Lion Lion Ranger moved from=113
+legion Red 118: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon moved from=123
+legion Blue 125: Cyclops Cyclops Gargoyle Gargoyle
+legion Red 106: Troll Troll Troll moved from=111
+legion Red 3000: Dragon Minotaur Minotaur Troll
+legion Green 8: Centaur Centaur Lion
+legion Blue 33: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon entered=Left
+legion Red 19: Ogre Ogre Ogre moved from=3000
+legion Blue 141: Lion Lion
+legion Red 40: Lion Lion Lion moved from=35
+legion Red 26: Gargoyle Gargoyle slot=17
+stock Angel=15 Archangel=6 Behemoth=15 Centaur=18 Colossus=10 Cyclops=11 Dragon=17 Gargoyle=10 Giant=18 Gorgon=18 Griffon=16 Guardian=5 Hydra=10 Lion=16 Minotaur=15 Ogre=17 Ranger=19 Serpent=10 Titan=3 Troll=15 Unicorn=12 Warbear=21 Warlock=2 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=2 acquire_last=1 battle_units=6

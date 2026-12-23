@@ -1,0 +1,15 @@
+behemoth 1
+# Green played: 100: Centaur Centaur Gargoyle Lion Titan Warlock -> 1 Plains; 38: Angel Gargoyle Gargoyle Troll Troll -> 135 Jungle; 38: Ogre Ogre -> 41 Marsh
+game turn=12 stage=Muster mover=Green roll=3
+player Red tower=500 score=0 turns=4
+player Blue tower=300 score=0 turns=4
+player Green tower=100 score=0 turns=3
+legion Red 24: Centaur Centaur Cyclops Gargoyle Gargoyle Lion Titan
+legion Red 36: Angel Gargoyle Gargoyle Troll Troll
+legion Blue 300: Centaur Centaur Gargoyle Lion Titan Warlock
+legion Blue 110: Angel Gargoyle Gargoyle Troll Troll
+legion Green 1: Centaur Centaur Gargoyle Lion Titan Warlock moved from=100
+legion Green 135: Angel Gargoyle Gargoyle Troll Troll moved from=38
+legion Red 1000: Ogre Ogre
+legion Blue 111: Ogre Ogre
+legion Green 41: Ogre Ogre moved from=38

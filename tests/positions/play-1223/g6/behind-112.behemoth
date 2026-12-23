@@ -1,0 +1,18 @@
+behemoth 1
+# saves/turn 48 2026-12-22T17-31-55.behemoth, move 112: Blue rolls 3.
+# played (-9 +- 1 thousandths of standing over the lookahead's turn, 16 rollouts): 102: Cyclops Gargoyle Gargoyle Titan Troll Warlock -> 141 Brush; 15: Angel Gargoyle Gargoyle Lion Lion -> 1000 Mountains; 8: Ogre Ogre Troll -> 4000 Tundra
+# lookahead: 102: Cyclops Gargoyle Gargoyle Titan Troll Warlock -> 141 Brush; 15: Angel Gargoyle Gargoyle Lion Lion -> 5000 Mountains; 8: Ogre Ogre Troll -> 4000 Tundra
+game turn=14 stage=Move mover=Blue roll=3
+player Red tower=500 score=0 turns=5
+player Blue tower=400 score=0 turns=4
+player Green tower=100 score=0 turns=4 mulligan_used
+legion Red 36: Gargoyle Gargoyle Lion Lion Ranger Ranger Titan
+legion Red 120: Angel Cyclops Cyclops Cyclops Ogre Ogre Troll
+legion Blue 102: Cyclops Gargoyle Gargoyle Titan Troll Warlock
+legion Blue 15: Angel Gargoyle Gargoyle Lion Lion
+legion Green 400: Centaur Centaur Gargoyle Lion Titan Warlock Warlock
+legion Green 4: Angel Gargoyle Minotaur Ogre Ogre Ogre Troll
+legion Red 129: Centaur Centaur Lion
+legion Red 123: Cyclops Gargoyle Gargoyle
+legion Blue 8: Ogre Ogre Troll
+legion Blue 15: Centaur Centaur

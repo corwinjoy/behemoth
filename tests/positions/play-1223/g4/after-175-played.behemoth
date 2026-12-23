@@ -1,0 +1,21 @@
+behemoth 1
+# Green played: 500: Gargoyle Gargoyle Titan Troll Troll Warlock -> 31 Brush; 129: Angel Cyclops Lion Lion Ranger -> 128 Desert; 133: Centaur Centaur -> 132 Swamp; 28: Ogre Ogre -> 23 Hills; 129: Gargoyle Gargoyle -> 500 Tower
+game turn=21 stage=Muster mover=Green roll=1
+player Red tower=600 score=0 turns=7
+player Blue tower=300 score=0 turns=7 mulligan_used
+player Green tower=200 score=0 turns=6
+legion Red 140: Gargoyle Ranger Ranger Ranger Titan Troll Troll
+legion Red 7: Angel Cyclops Cyclops Lion Lion Lion
+legion Blue 16: Centaur Centaur Centaur Cyclops Lion Lion Titan
+legion Blue 102: Angel Cyclops Cyclops Gorgon Ogre Ogre Troll
+legion Green 31: Gargoyle Gargoyle Titan Troll Troll Warlock moved from=500
+legion Green 128: Angel Cyclops Lion Lion Ranger moved from=129
+legion Red 121: Ogre Ogre Troll Troll
+legion Red 10: Cyclops Gargoyle Gargoyle
+legion Blue 109: Gargoyle Gargoyle
+legion Green 132: Centaur Centaur moved from=133
+legion Red 4: Ranger Ranger Ranger
+legion Blue 22: Gargoyle Gargoyle
+legion Green 23: Ogre Ogre moved from=28
+legion Red 13: Centaur Centaur
+legion Green 500: Gargoyle Gargoyle moved from=129

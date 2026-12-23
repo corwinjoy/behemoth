@@ -1,0 +1,12 @@
+behemoth 1
+# Red played: 3000: Centaur Centaur Lion Lion Ogre Titan -> 16 Woods; 12: Angel Cyclops Cyclops Gargoyle Gargoyle Ogre -> 112 Marsh
+game turn=7 stage=Muster mover=Red roll=2
+player Red tower=300 score=0 turns=2
+player Blue tower=200 score=0 turns=2
+player Green tower=100 score=0 turns=2 mulligan_used
+legion Red 16: Centaur Centaur Lion Lion Ogre Titan moved from=3000
+legion Red 112: Angel Cyclops Cyclops Gargoyle Gargoyle Ogre moved from=12
+legion Blue 400: Centaur Centaur Gargoyle Titan Warlock
+legion Blue 5: Angel Gargoyle Gargoyle Ogre Ogre Troll
+legion Green 100: Centaur Centaur Gargoyle Lion Titan Warlock
+legion Green 42: Angel Gargoyle Ogre Ogre Troll Troll

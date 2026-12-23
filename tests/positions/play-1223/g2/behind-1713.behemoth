@@ -1,0 +1,19 @@
+behemoth 1
+# saves/turn 84 2026-12-23T00-27-41.behemoth, move 1713: Blue rolls 3.
+# played (-0 +- 0 thousandths of standing over the lookahead's turn, 16 rollouts): 121: Gorgon Gorgon -> 118 Desert; 118: Behemoth Behemoth -> 115 Plains; 123: Cyclops Gargoyle -> 120 Brush; 110: Gorgon Gorgon Gorgon Gorgon Guardian Serpent -> 13 Marsh; 24: Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon -> 27 Marsh; 117: Behemoth Behemoth Cyclops Cyclops Gorgon -> 114 Jungle; 21: Lion Lion Lion Ranger Warlock -> 24 Brush
+# lookahead: 118: Behemoth Behemoth -> 115 Plains; 123: Cyclops Gargoyle -> 120 Brush; 110: Gorgon Gorgon Gorgon Gorgon Guardian Serpent -> 13 Marsh; 24: Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon -> 27 Marsh; 117: Behemoth Behemoth Cyclops Cyclops Gorgon -> 114 Jungle; 21: Lion Lion Lion Ranger Warlock -> 24 Brush
+game turn=76 stage=Move mover=Blue roll=3
+player Red tower=500 score=136 turns=28
+player Blue tower=200 score=818 turns=27 markers=16 mulligan_used
+player Green tower=100 score=371 turns=20 markers=0 dead
+legion Red 600: Gorgon Gorgon Gorgon Gorgon Titan Warlock Warlock
+legion Blue 121: Gorgon Gorgon
+legion Blue 100: Angel Behemoth Behemoth Gorgon Gorgon Titan Warlock entered=Bottom
+legion Blue 118: Behemoth Behemoth
+legion Blue 123: Cyclops Gargoyle
+legion Blue 110: Gorgon Gorgon Gorgon Gorgon Guardian Serpent slot=7
+legion Blue 24: Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon
+legion Blue 117: Behemoth Behemoth Cyclops Cyclops Gorgon slot=11
+legion Blue 21: Lion Lion Lion Ranger Warlock slot=16
+stock Angel=17 Archangel=6 Behemoth=11 Centaur=18 Colossus=10 Cyclops=0 Dragon=18 Gargoyle=6 Giant=18 Gorgon=1 Griffon=18 Guardian=5 Hydra=10 Lion=13 Minotaur=17 Ogre=18 Ranger=0 Serpent=8 Titan=3 Troll=8 Unicorn=11 Warbear=20 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red donor=16 acquire_next=9 acquire_last=8 battle_units=11

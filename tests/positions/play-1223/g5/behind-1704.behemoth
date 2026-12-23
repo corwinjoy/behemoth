@@ -1,0 +1,25 @@
+behemoth 1
+# saves/turn 73 2026-12-22T18-43-03.behemoth, move 1704: Green rolls 3.
+# played (-87 +- 18 thousandths of standing over the lookahead's turn, 16 rollouts): 36: Ranger Ranger Ranger Ranger Troll -> 4000 Tundra; 32: Angel Minotaur Minotaur Titan Unicorn Warlock -> 129 Plains; 7: Guardian Guardian Lion Lion Ranger Troll -> 10 Brush; 129: Behemoth Behemoth Serpent -> 28 Swamp
+# lookahead: 36: Ranger Ranger Ranger Ranger Troll -> 39 Woods; 32: Angel Minotaur Minotaur Titan Unicorn Warlock -> 129 Plains; 7: Guardian Guardian Lion Lion Ranger Troll -> 10 Brush; 129: Behemoth Behemoth Serpent -> 126 Marsh; 3: Angel Gorgon Gorgon Serpent Serpent -> 100 Tower (attacks 100: Guardian Lion Lion Lion Ranger)
+game turn=69 stage=Move mover=Green roll=3
+player Red tower=500 score=55 turns=17 markers=0 dead
+player Blue tower=300 score=589 turns=26 markers=15
+player Green tower=100 score=390 turns=25
+legion Blue 140: Gargoyle Gargoyle
+legion Blue 100: Guardian Lion Lion Lion Ranger
+legion Blue 17: Guardian Titan Warlock Warlock Warlock
+legion Green 36: Ranger Ranger Ranger Ranger Troll
+legion Green 32: Angel Minotaur Minotaur Titan Unicorn Warlock
+legion Green 7: Guardian Guardian Lion Lion Ranger Troll
+legion Blue 111: Centaur Centaur Centaur Ranger Ranger Ranger Ranger
+legion Blue 22: Angel Guardian Ranger Ranger Troll Troll
+legion Green 129: Behemoth Behemoth Serpent
+legion Green 3000: Lion Lion Lion Minotaur Ranger Ranger Ranger
+legion Blue 117: Troll Troll
+legion Blue 400: Troll Troll
+legion Green 3: Angel Gorgon Gorgon Serpent Serpent
+legion Blue 15: Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon Guardian slot=14
+legion Blue 114: Ogre Ogre Ogre Troll Troll slot=16
+stock Angel=15 Archangel=6 Behemoth=15 Centaur=17 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=4 Giant=18 Gorgon=10 Griffon=18 Guardian=0 Hydra=10 Lion=11 Minotaur=13 Ogre=18 Ranger=0 Serpent=7 Titan=3 Troll=7 Unicorn=8 Warbear=21 Warlock=2 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=4 acquire_last=3 battle_units=11

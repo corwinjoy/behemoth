@@ -1,0 +1,25 @@
+behemoth 1
+# Green played: 17: Unicorn Unicorn Unicorn Unicorn -> 23 Hills; 127: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon -> 123 Brush (attacks 123: Griffon Lion Lion Lion Lion Ranger); 102: Lion Lion -> 138 Plains; 8: Angel Dragon Dragon -> 3000 Mountains; 10: Unicorn Unicorn Warbear Warbear -> 16 Woods; 119: Angel Cyclops Cyclops Lion Lion Troll Troll -> 113 Brush (attacks 113: Lion Lion Lion Ranger Ranger Troll); 138: Ogre Ogre Troll -> 2 Woods
+game turn=64 stage=PickEngagement mover=Green roll=6
+player Red tower=500 score=684 turns=28 markers=19 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=374 turns=27
+legion Red 400: Guardian Guardian Ranger Titan Warlock
+legion Green 23: Unicorn Unicorn Unicorn Unicorn moved from=17
+legion Green 105: Cyclops Gargoyle Gargoyle
+legion Green 1: Griffon Griffon Lion Lion Lion Lion
+legion Green 141: Behemoth Behemoth Serpent Titan Warlock
+legion Green 123: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon moved from=127 entered=Right
+legion Green 138: Lion Lion moved from=102
+legion Green 3000: Angel Dragon Dragon moved from=8
+legion Green 9: Angel Colossus Giant Giant Unicorn Unicorn
+legion Green 7: Lion Lion Lion moved
+legion Green 16: Unicorn Unicorn Warbear Warbear moved from=10 slot=11
+legion Red 26: Cyclops Gargoyle Gargoyle
+legion Red 123: Griffon Lion Lion Lion Lion Ranger
+legion Green 113: Angel Cyclops Cyclops Lion Lion Troll Troll moved from=119 entered=Left
+legion Red 113: Lion Lion Lion Ranger Ranger Troll
+legion Green 2: Ogre Ogre Troll moved from=138 slot=17
+legion Red 135: Angel Cyclops Cyclops Gorgon Gorgon Gorgon
+stock Angel=14 Archangel=6 Behemoth=14 Centaur=17 Colossus=9 Cyclops=4 Dragon=16 Gargoyle=7 Giant=16 Gorgon=10 Griffon=15 Guardian=4 Hydra=10 Lion=2 Minotaur=19 Ogre=18 Ranger=0 Serpent=9 Titan=3 Troll=10 Unicorn=1 Warbear=15 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=4 acquire_last=3 battle_units=6

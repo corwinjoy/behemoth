@@ -1,0 +1,19 @@
+behemoth 1
+# Green lookahead: 21: Angel Lion Lion -> 24 Brush; 108: Cyclops Cyclops Cyclops Gorgon Ranger Ranger Ranger -> 200 Tower (attacks 200: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Gorgon Gorgon); 1: Minotaur Ogre Ogre Ogre Troll Troll -> 4 Hills; 33: Cyclops Gargoyle Gargoyle -> 132 Swamp
+game turn=37 stage=PickEngagement mover=Green roll=3
+player Red tower=600 score=166 turns=14
+player Blue tower=300 score=103 turns=9 markers=0 dead mulligan_used
+player Green tower=200 score=271 turns=13 markers=19
+legion Red 600: Angel Ranger Ranger Titan Troll Warlock
+legion Red 137: Cyclops Gargoyle Gargoyle
+legion Green 24: Angel Lion Lion moved from=21
+legion Green 29: Titan Troll Troll Warlock Warlock slot=4
+legion Green 200: Cyclops Cyclops Cyclops Gorgon Ranger Ranger Ranger moved from=108 entered=Bottom
+legion Red 200: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Gorgon Gorgon slot=7
+legion Red 17: Ranger Ranger Ranger Ranger Ranger slot=10
+legion Green 4: Minotaur Ogre Ogre Ogre Troll Troll moved from=1 slot=12
+legion Green 132: Cyclops Gargoyle Gargoyle moved from=33 slot=15
+legion Red 12: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon
+legion Red 34: Guardian Ranger Ranger Ranger Ranger Ranger
+stock Angel=16 Archangel=6 Behemoth=17 Centaur=17 Colossus=10 Cyclops=10 Dragon=18 Gargoyle=7 Giant=18 Gorgon=18 Griffon=18 Guardian=5 Hydra=10 Lion=15 Minotaur=19 Ogre=18 Ranger=10 Serpent=10 Titan=3 Troll=17 Unicorn=12 Warbear=21 Warlock=3 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=2 acquire_last=1 battle_units=12

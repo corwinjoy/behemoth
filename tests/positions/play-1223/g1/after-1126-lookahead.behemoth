@@ -1,0 +1,23 @@
+behemoth 1
+# Green lookahead: 106: Cyclops Cyclops Cyclops Gorgon -> 104 Jungle; 1: Giant Unicorn Unicorn Unicorn Unicorn -> 3 Brush; 112: Ranger Ranger Unicorn Unicorn -> 110 Plains; 133: Gargoyle Gargoyle Lion Ranger Troll Troll -> 131 Marsh
+game turn=48 stage=Muster mover=Green roll=2
+player Red tower=500 score=511 turns=20 markers=17 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=176 turns=19
+legion Red 400: Gargoyle Guardian Ranger Titan Warlock
+legion Red 41: Angel Archangel Cyclops entered=Left
+legion Green 136: Behemoth Lion Lion Lion Titan Warlock slot=4
+legion Green 104: Cyclops Cyclops Cyclops Gorgon moved from=106
+legion Red 115: Guardian Lion Ranger Ranger Ranger Ranger
+legion Green 31: Angel Dragon
+legion Green 3: Giant Unicorn Unicorn Unicorn Unicorn moved from=1
+legion Green 110: Ranger Ranger Unicorn Unicorn moved from=112 slot=10
+legion Green 39: Unicorn Warbear Warbear
+legion Red 139: Lion Lion Lion Ranger slot=13
+legion Green 131: Gargoyle Gargoyle Lion Ranger Troll Troll moved from=133
+legion Red 122: Ranger Ranger Troll
+legion Red 120: Cyclops Gargoyle Gargoyle
+legion Green 5: Ogre Ogre Ogre
+legion Red 123: Angel Angel Cyclops Cyclops Cyclops Gorgon
+stock Angel=14 Archangel=5 Behemoth=17 Centaur=17 Colossus=10 Cyclops=11 Dragon=17 Gargoyle=8 Giant=17 Gorgon=15 Griffon=18 Guardian=4 Hydra=10 Lion=16 Minotaur=19 Ogre=18 Ranger=0 Serpent=10 Titan=3 Troll=14 Unicorn=5 Warbear=15 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=2 acquire_last=1 battle_units=11

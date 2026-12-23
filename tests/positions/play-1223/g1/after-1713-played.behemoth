@@ -1,0 +1,26 @@
+behemoth 1
+# Green played: 5: Cyclops Gargoyle Gargoyle -> 105 Plains; 41: Griffon Griffon Lion Lion Lion -> 1 Plains; 101: Behemoth Behemoth Serpent Titan Warlock -> 141 Brush; 129: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon -> 127 Brush; 104: Lion Lion -> 102 Brush; 6: Angel Dragon Dragon -> 8 Marsh; 2000: Angel Colossus Giant Giant Unicorn -> 9 Hills; 8: Unicorn Unicorn Warbear Warbear -> 10 Brush; 121: Angel Cyclops Cyclops Lion Lion Troll Troll -> 119 Plains; 140: Ogre Ogre Ogre Troll -> 138 Plains
+game turn=62 stage=Muster mover=Green roll=2
+player Red tower=500 score=684 turns=27 markers=18 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=338 turns=26
+legion Red 400: Guardian Guardian Ranger Titan Warlock
+legion Green 17: Unicorn Unicorn Unicorn Unicorn
+legion Green 105: Cyclops Gargoyle Gargoyle moved from=5
+legion Green 1: Griffon Griffon Lion Lion Lion moved from=41
+legion Green 141: Behemoth Behemoth Serpent Titan Warlock moved from=101
+legion Green 127: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon moved from=129
+legion Green 102: Lion Lion moved from=104
+legion Green 8: Angel Dragon Dragon moved from=6
+legion Green 9: Angel Colossus Giant Giant Unicorn moved from=2000
+legion Green 7: Lion Lion Lion
+legion Red 39: Cyclops Cyclops
+legion Green 10: Unicorn Unicorn Warbear Warbear moved from=8
+legion Red 26: Cyclops Gargoyle Gargoyle
+legion Red 125: Griffon Lion Lion Lion Lion Ranger
+legion Green 119: Angel Cyclops Cyclops Lion Lion Troll Troll moved from=121
+legion Red 115: Lion Lion Lion Ranger Ranger Troll
+legion Green 138: Ogre Ogre Ogre Troll moved from=140 slot=17
+legion Red 135: Angel Cyclops Cyclops Gorgon Gorgon Gorgon
+stock Angel=14 Archangel=6 Behemoth=14 Centaur=17 Colossus=9 Cyclops=4 Dragon=16 Gargoyle=7 Giant=16 Gorgon=11 Griffon=15 Guardian=4 Hydra=10 Lion=3 Minotaur=19 Ogre=18 Ranger=0 Serpent=9 Titan=3 Troll=10 Unicorn=2 Warbear=15 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=4 acquire_last=3 battle_units=9

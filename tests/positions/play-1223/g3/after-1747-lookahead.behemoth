@@ -1,0 +1,23 @@
+behemoth 1
+# Red lookahead: 21: Angel Angel Dragon Griffon Griffon Hydra Titan -> 132 Swamp (attacks 132: Griffon Griffon Hydra Wyvern); 6000: Ranger Ranger Troll Troll -> 41 Marsh; 113: Lion Lion Lion Minotaur Minotaur -> 17 Brush; 129: Centaur Lion Lion Lion -> 35 Desert; 1000: Lion Lion Lion Minotaur Minotaur Ranger -> 4 Hills (attacks 4: Angel Centaur Centaur Ranger Troll Troll); 103: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon -> 139 Desert
+game turn=67 stage=PickEngagement mover=Red roll=6 teleport_used
+player Red tower=300 score=781 turns=26 markers=15
+player Blue tower=200 score=146 turns=14 markers=0 dead
+player Green tower=100 score=334 turns=26 mulligan_used
+legion Red 132: Angel Angel Dragon Griffon Griffon Hydra Titan moved teleported from=21 entered=Right
+legion Red 41: Ranger Ranger Troll Troll moved from=6000
+legion Green 4: Angel Centaur Centaur Ranger Troll Troll
+legion Red 17: Lion Lion Lion Minotaur Minotaur moved from=113
+legion Green 200: Angel Gorgon Gorgon Gorgon Gorgon Titan Warlock
+legion Green 137: Cyclops Cyclops Hydra Hydra Hydra Wyvern Wyvern
+legion Green 42: Angel Hydra Hydra Hydra Hydra Hydra
+legion Red 34: Minotaur Minotaur Ranger Ranger Troll Unicorn
+legion Red 35: Centaur Lion Lion Lion moved from=129
+legion Red 4: Lion Lion Lion Minotaur Minotaur Ranger moved from=1000 entered=Left
+legion Green 136: Lion Lion
+legion Green 132: Griffon Griffon Hydra Wyvern
+legion Red 28: Minotaur Minotaur
+legion Red 139: Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon moved from=103 slot=16
+legion Red 115: Angel Centaur Centaur Centaur Centaur Lion Lion slot=18
+stock Angel=11 Archangel=6 Behemoth=17 Centaur=9 Colossus=10 Cyclops=2 Dragon=17 Gargoyle=8 Giant=18 Gorgon=14 Griffon=12 Guardian=6 Hydra=0 Lion=0 Minotaur=13 Ogre=15 Ranger=0 Serpent=10 Titan=3 Troll=5 Unicorn=11 Warbear=21 Warlock=5 Wyvern=13
+engagement attacker=-1 defender=-1 defender_owner=Green acquire_next=8 acquire_last=7 battle_units=11

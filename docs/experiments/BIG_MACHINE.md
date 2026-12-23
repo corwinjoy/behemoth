@@ -1750,6 +1750,24 @@ way of scoring it allows. Also give: how many setups, how many with a defending 
 each step took. Write-up: `docs/experiments/E121-battle-refit.md`. No verdict; the laptop builds
 the refit in and queues its game trial after.
 
+### E122 — is the lookahead right about the person's turns? (whichever machine is free; pull and **rebuild**)
+
+Why: over the person's six latest games the lookahead rates their turn behind its own in most of
+the turns where the two differ, yet the person usually wins. One case played on at the laptop went
+the lookahead's way (turn-48 game, move 564: the person's seat wins 30.3% after their turn, 45.0%
+after the lookahead's, 300 games each). `tests/positions/play-1223/g1`..`g6` hold, for every turn
+of the person's that differs, the position after their turn and after the lookahead's
+(`after-N-played`, `after-N-lookahead`), the review (`review.txt`) and the person's seat.
+
+    tools/review_playon.sh E122-playon 300 tests/positions/play-1223/g1 tests/positions/play-1223/g2 tests/positions/play-1223/g3 tests/positions/play-1223/g4 tests/positions/play-1223/g5 tests/positions/play-1223/g6
+
+Each line of `docs/experiments/results/E122-playon.log` is one turn: the person's win share after
+their turn and after the lookahead's (each +- about 2.8). Write-up
+`docs/experiments/E122-playon.md`: the log as a table, and the counts - turns where the person's
+is ahead by 8 or more, the lookahead's ahead by 8 or more, neither; the same split by whether the
+review marked the turn PLAYED BEHIND; the mean difference. Push the log as it grows if the run
+is long (two machines may halve the list of directories between them). No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

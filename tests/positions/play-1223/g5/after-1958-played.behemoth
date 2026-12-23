@@ -1,0 +1,22 @@
+behemoth 1
+# Green played: 4000: Ranger Ranger Ranger Ranger Troll Troll -> 23 Hills; 30: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock -> 36 Marsh; 15: Angel Angel Archangel Lion Ranger -> 17 Brush (attacks 17: Guardian Titan Warlock Warlock Warlock Warlock); 33: Behemoth Behemoth Serpent Serpent -> 133 Plains; 3000: Minotaur Ranger Ranger Ranger -> 16 Woods; 100: Angel Gargoyle Serpent -> 42 Swamp
+game turn=73 stage=PickEngagement mover=Green roll=2
+player Red tower=500 score=55 turns=17 markers=0 dead
+player Blue tower=300 score=589 turns=28 markers=17
+player Green tower=100 score=601 turns=27
+legion Blue 140: Gargoyle Gargoyle
+legion Green 3000: Lion Lion Lion
+legion Blue 17: Guardian Titan Warlock Warlock Warlock Warlock
+legion Green 23: Ranger Ranger Ranger Ranger Troll Troll moved from=4000
+legion Green 36: Angel Minotaur Minotaur Titan Unicorn Unicorn Warlock moved from=30
+legion Green 17: Angel Angel Archangel Lion Ranger moved from=15 entered=Bottom
+legion Blue 110: Centaur Centaur Centaur Ranger Ranger Ranger Ranger
+legion Blue 28: Angel Guardian Ranger Ranger Troll Troll Troll
+legion Green 133: Behemoth Behemoth Serpent Serpent moved from=33
+legion Green 16: Minotaur Ranger Ranger Ranger moved from=3000
+legion Blue 18: Troll Troll
+legion Blue 400: Guardian Troll Troll Troll
+legion Green 42: Angel Gargoyle Serpent moved from=100
+legion Blue 112: Ogre Ogre Ogre Troll Troll Troll slot=16
+stock Angel=13 Archangel=5 Behemoth=15 Centaur=17 Colossus=10 Cyclops=9 Dragon=18 Gargoyle=3 Giant=18 Gorgon=10 Griffon=18 Guardian=3 Hydra=10 Lion=10 Minotaur=13 Ogre=18 Ranger=0 Serpent=6 Titan=3 Troll=3 Unicorn=7 Warbear=21 Warlock=1 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=12 acquire_next=7 acquire_last=6 battle_units=13

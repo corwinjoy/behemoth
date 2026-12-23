@@ -1,0 +1,25 @@
+behemoth 1
+# Red lookahead: 15: Angel Angel Griffon Minotaur Minotaur Titan -> 10 Brush (attacks 10: Angel Gorgon Gorgon Gorgon Titan Warlock); 34: Lion Lion Lion -> 133 Plains (attacks 133: Cyclops Cyclops Cyclops Gorgon); 4: Lion Lion Lion Minotaur Minotaur Ranger Ranger -> 140 Marsh; 120: Gargoyle Gargoyle -> 114 Jungle; 129: Archangel Ranger Ranger -> 31 Brush; 120: Cyclops Cyclops Lion Lion Ranger -> 19 Jungle (attacks 19: Cyclops Cyclops Cyclops Gorgon); 29: Centaur Centaur Lion -> 35 Desert
+game turn=49 stage=PickEngagement mover=Red roll=6 teleport_used
+player Red tower=300 score=561 turns=17 markers=16
+player Blue tower=200 score=146 turns=14 markers=0 dead
+player Green tower=100 score=224 turns=17 mulligan_used
+legion Red 10: Angel Angel Griffon Minotaur Minotaur Titan moved teleported from=15 entered=Right
+legion Red 2000: Ranger Ranger
+legion Green 105: Lion Ranger Ranger Ranger
+legion Red 133: Lion Lion Lion moved from=34 entered=Right
+legion Green 10: Angel Gorgon Gorgon Gorgon Titan Warlock
+legion Green 111: Cyclops Hydra Wyvern Wyvern
+legion Green 3: Angel Griffon Griffon Hydra Lion Lion entered=Bottom
+legion Red 140: Lion Lion Lion Minotaur Minotaur Ranger Ranger moved from=4
+legion Green 130: Ogre Ogre Ogre Ranger Troll Troll
+legion Red 114: Gargoyle Gargoyle moved from=120
+legion Green 131: Cyclops Gargoyle Gargoyle slot=11
+legion Red 31: Archangel Ranger Ranger moved from=129 slot=13
+legion Green 133: Cyclops Cyclops Cyclops Gorgon slot=15
+legion Red 19: Cyclops Cyclops Lion Lion Ranger moved from=120 entered=Bottom
+legion Green 2: Centaur Centaur Centaur
+legion Red 35: Centaur Centaur Lion moved from=29
+legion Green 19: Cyclops Cyclops Cyclops Gorgon slot=21
+stock Angel=14 Archangel=5 Behemoth=17 Centaur=15 Colossus=10 Cyclops=7 Dragon=18 Gargoyle=8 Giant=18 Gorgon=18 Griffon=13 Guardian=6 Hydra=8 Lion=5 Minotaur=17 Ogre=15 Ranger=0 Serpent=10 Titan=3 Troll=14 Unicorn=12 Warbear=21 Warlock=5 Wyvern=14
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=3 acquire_last=2 battle_units=11

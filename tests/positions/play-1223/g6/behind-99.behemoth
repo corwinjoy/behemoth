@@ -1,0 +1,17 @@
+behemoth 1
+# saves/turn 48 2026-12-22T17-31-55.behemoth, move 99: Red rolls 2.
+# played (-34 +- 5 thousandths of standing over the lookahead's turn, 16 rollouts): 34: Gargoyle Gargoyle Lion Lion Ranger Titan -> 36 Marsh; 122: Angel Cyclops Cyclops Ogre Ogre Troll -> 120 Brush; 31: Centaur Centaur -> 129 Plains; 125: Gargoyle Gargoyle -> 123 Brush
+# lookahead: 34: Gargoyle Gargoyle Lion Lion Ranger Titan -> 38 Brush; 122: Angel Cyclops Cyclops Ogre Ogre Troll -> 120 Brush; 31: Centaur Centaur -> 129 Plains; 125: Gargoyle Gargoyle -> 123 Brush
+game turn=13 stage=Move mover=Red roll=2
+player Red tower=500 score=0 turns=4
+player Blue tower=400 score=0 turns=4
+player Green tower=100 score=0 turns=4 mulligan_used
+legion Red 34: Gargoyle Gargoyle Lion Lion Ranger Titan
+legion Red 122: Angel Cyclops Cyclops Ogre Ogre Troll
+legion Blue 102: Cyclops Gargoyle Gargoyle Titan Troll Warlock
+legion Blue 15: Angel Centaur Centaur Gargoyle Gargoyle Lion Lion
+legion Green 400: Centaur Centaur Gargoyle Lion Titan Warlock Warlock
+legion Green 4: Angel Gargoyle Minotaur Ogre Ogre Ogre Troll
+legion Red 31: Centaur Centaur
+legion Red 125: Gargoyle Gargoyle
+legion Blue 8: Ogre Ogre Troll

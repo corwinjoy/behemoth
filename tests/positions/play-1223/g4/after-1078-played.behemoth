@@ -1,0 +1,19 @@
+behemoth 1
+# Green played: 10: Angel Angel Cyclops Cyclops Cyclops Gargoyle -> 200 Tower; 133: Minotaur Minotaur Troll Troll Troll -> 132 Swamp
+game turn=45 stage=Muster mover=Green roll=1
+player Red tower=600 score=187 turns=18
+player Blue tower=300 score=103 turns=9 markers=0 dead mulligan_used
+player Green tower=200 score=403 turns=17 markers=19
+legion Red 300: Angel Titan Troll Warlock Warlock
+legion Red 127: Cyclops Cyclops Gargoyle Gargoyle Gorgon
+legion Green 19: Lion Lion
+legion Green 142: Ogre Ogre Ogre
+legion Green 106: Titan Troll Troll Warbear Warbear Warlock Warlock
+legion Green 200: Angel Angel Cyclops Cyclops Cyclops Gargoyle moved from=10
+legion Red 115: Ranger Ranger Ranger
+legion Red 400: Guardian Ranger Ranger Ranger Ranger Ranger Ranger slot=10
+legion Green 132: Minotaur Minotaur Troll Troll Troll moved from=133 slot=12
+legion Red 110: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon slot=16
+legion Red 141: Guardian Ranger Ranger Ranger Ranger Ranger
+stock Angel=15 Archangel=6 Behemoth=17 Centaur=17 Colossus=10 Cyclops=8 Dragon=18 Gargoyle=6 Giant=18 Gorgon=17 Griffon=18 Guardian=4 Hydra=10 Lion=15 Minotaur=18 Ogre=18 Ranger=8 Serpent=10 Titan=3 Troll=16 Unicorn=12 Warbear=19 Warlock=2 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green donor=2 acquire_next=2 acquire_last=1 battle_units=14

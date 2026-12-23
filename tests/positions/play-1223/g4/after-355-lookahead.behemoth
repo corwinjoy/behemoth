@@ -1,0 +1,25 @@
+behemoth 1
+# Green lookahead: 28: Cyclops Titan Troll Troll Troll Warlock -> 34 Plains; 125: Angel Cyclops Cyclops Lion Lion Lion Ranger -> 121 Swamp (attacks 121: Ogre Ogre Troll Troll); 129: Centaur Centaur Lion -> 35 Desert; 30: Ogre Ogre Ogre -> 36 Marsh; 127: Cyclops Gargoyle Gargoyle Gargoyle -> 31 Brush; 34: Gargoyle Gargoyle -> 40 Jungle (attacks 40: Gargoyle Gargoyle Ranger Titan Troll Troll)
+game turn=27 stage=PickEngagement mover=Green roll=6
+player Red tower=600 score=0 turns=9
+player Blue tower=300 score=103 turns=9 mulligan_used
+player Green tower=200 score=0 turns=8
+legion Red 40: Gargoyle Gargoyle Ranger Titan Troll Troll
+legion Blue 24: Centaur Centaur Centaur Cyclops Lion Lion Titan slot=2
+legion Blue 101: Angel Angel Cyclops Troll entered=Left
+legion Green 34: Cyclops Titan Troll Troll Troll Warlock moved from=28
+legion Green 121: Angel Cyclops Cyclops Lion Lion Lion Ranger moved from=125 entered=Right
+legion Red 121: Ogre Ogre Troll Troll
+legion Red 12: Cyclops Cyclops Gargoyle Gargoyle
+legion Blue 105: Gargoyle Gargoyle
+legion Green 35: Centaur Centaur Lion moved from=129
+legion Red 4: Ranger Ranger Ranger
+legion Blue 22: Gargoyle Gargoyle
+legion Green 36: Ogre Ogre Ogre moved from=30
+legion Red 17: Centaur Centaur Lion
+legion Green 31: Cyclops Gargoyle Gargoyle Gargoyle moved from=127
+legion Green 40: Gargoyle Gargoyle moved from=34 entered=Left
+legion Red 5: Cyclops Cyclops Cyclops
+legion Red 136: Ranger Ranger Ranger
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=18 Colossus=10 Cyclops=16 Dragon=18 Gargoyle=8 Giant=18 Gorgon=23 Griffon=18 Guardian=6 Hydra=10 Lion=18 Minotaur=21 Ogre=18 Ranger=19 Serpent=10 Titan=3 Troll=20 Unicorn=12 Warbear=21 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=2 acquire_last=1 battle_units=13

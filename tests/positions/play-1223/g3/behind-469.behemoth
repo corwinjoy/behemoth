@@ -1,0 +1,28 @@
+behemoth 1
+# saves/turn 67 2026-12-22T21-53-41.behemoth, move 469: Green rolls 6.
+# played (-2 +- 0 thousandths of standing over the lookahead's turn, 16 rollouts): 6: Troll Troll Troll -> 14 Swamp; 102: Angel Angel Gorgon Titan Warlock -> 138 Plains; 3: Cyclops Cyclops Ranger Wyvern Wyvern -> 9 Hills; 142: Ogre Ogre Ogre Troll Troll -> 136 Marsh; 141: Cyclops Cyclops Gorgon -> 135 Jungle; 140: Centaur Centaur -> 134 Brush
+# lookahead: 6: Troll Troll Troll -> 14 Swamp; 102: Angel Angel Gorgon Titan Warlock -> 138 Plains; 3: Cyclops Cyclops Ranger Wyvern Wyvern -> 9 Hills; 142: Ogre Ogre Ogre Troll Troll -> 136 Marsh; 3: Gargoyle Gargoyle -> 139 Desert; 141: Cyclops Cyclops Gorgon -> 3 Brush; 140: Centaur Centaur -> 134 Brush
+game turn=30 stage=Move mover=Green roll=6
+player Red tower=300 score=39 turns=10
+player Blue tower=200 score=12 turns=10
+player Green tower=100 score=126 turns=9 mulligan_used
+legion Red 15: Griffon Minotaur Ranger Ranger Titan entered=Bottom
+legion Green 6: Troll Troll Troll
+legion Blue 105: Cyclops Lion Lion Ranger Titan Warlock
+legion Blue 132: Angel Cyclops Cyclops Troll Troll Troll
+legion Green 102: Angel Angel Gorgon Titan Warlock
+legion Green 3: Cyclops Cyclops Ranger Wyvern Wyvern
+legion Green 7: Gargoyle Gargoyle Lion Lion Lion
+legion Red 5000: Centaur Centaur Centaur Lion Lion Minotaur
+legion Green 142: Ogre Ogre Ogre Troll Troll
+legion Green 140: Lion Lion Ranger Ranger Ranger
+legion Red 122: Centaur Centaur Ogre Ogre Troll
+legion Blue 131: Cyclops Gargoyle Gargoyle
+legion Green 3: Gargoyle Gargoyle
+legion Red 21: Lion Lion Ranger Ranger Ranger
+legion Blue 126: Ogre Ogre Troll
+legion Green 141: Cyclops Cyclops Gorgon
+legion Red 3000: Lion Lion
+legion Green 140: Centaur Centaur
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=16 Colossus=10 Cyclops=18 Dragon=18 Gargoyle=10 Giant=18 Gorgon=22 Griffon=17 Guardian=6 Hydra=10 Lion=14 Minotaur=19 Ogre=16 Ranger=17 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=21 Warlock=4 Wyvern=16
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=8

@@ -1,0 +1,21 @@
+behemoth 1
+# Red lookahead: 36: Gargoyle Gargoyle Lion Lion Ranger Ranger Titan -> 41 Marsh; 22: Angel Cyclops Cyclops Cyclops Troll Troll -> 4000 Tundra (attacks 4000: Ogre Ogre Troll Troll); 125: Centaur Centaur Lion -> 120 Brush; 119: Cyclops Gargoyle Gargoyle -> 114 Jungle; 120: Ogre Ogre -> 23 Hills
+game turn=19 stage=PickEngagement mover=Red roll=5
+player Red tower=500 score=0 turns=6
+player Blue tower=400 score=24 turns=6
+player Green tower=100 score=0 turns=6 mulligan_used
+legion Red 41: Gargoyle Gargoyle Lion Lion Ranger Ranger Titan moved from=36
+legion Red 4000: Angel Cyclops Cyclops Cyclops Troll Troll moved from=22 entered=Bottom
+legion Blue 141: Cyclops Cyclops Titan Troll Warlock
+legion Blue 1000: Angel Gargoyle Gargoyle Lion Lion Minotaur
+legion Green 500: Gargoyle Lion Titan Warlock Warlock Warlock
+legion Green 101: Angel Gargoyle Minotaur Ogre Troll
+legion Red 120: Centaur Centaur Lion moved from=125
+legion Red 114: Cyclops Gargoyle Gargoyle moved from=119
+legion Blue 4000: Ogre Ogre Troll Troll
+legion Blue 15: Centaur Centaur
+legion Red 23: Ogre Ogre moved from=120
+legion Green 32: Centaur Centaur Lion
+legion Blue 137: Cyclops Gargoyle Gargoyle
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=19 Colossus=10 Cyclops=21 Dragon=18 Gargoyle=11 Giant=18 Gorgon=25 Griffon=18 Guardian=6 Hydra=10 Lion=21 Minotaur=19 Ogre=18 Ranger=26 Serpent=10 Titan=3 Troll=22 Unicorn=12 Warbear=21 Warlock=2 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=9

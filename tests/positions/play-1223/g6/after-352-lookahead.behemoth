@@ -1,0 +1,22 @@
+behemoth 1
+# Red lookahead: 3000: Lion Lion Minotaur Ranger Ranger Titan -> 16 Woods (attacks 16: Centaur Centaur Centaur); 4000: Angel Cyclops Cyclops Troll Troll -> 25 Woods; 22: Centaur Centaur Lion -> 1000 Mountains; 110: Cyclops Cyclops Gargoyle Gargoyle -> 106 Brush; 40: Cyclops Gargoyle Gargoyle -> 138 Plains
+game turn=25 stage=PickEngagement mover=Red roll=4
+player Red tower=500 score=72 turns=8
+player Blue tower=400 score=24 turns=8
+player Green tower=100 score=0 turns=8 mulligan_used
+legion Red 16: Lion Lion Minotaur Ranger Ranger Titan moved from=3000 entered=Left
+legion Red 25: Angel Cyclops Cyclops Troll Troll moved from=4000
+legion Blue 42: Cyclops Cyclops Titan Troll Troll Warlock
+legion Blue 4: Angel Cyclops Lion Lion Minotaur Minotaur
+legion Green 500: Gargoyle Lion Titan Warlock Warlock Warlock
+legion Green 41: Angel Gargoyle Minotaur Ogre Troll Troll
+legion Red 1000: Centaur Centaur Lion moved from=22
+legion Red 106: Cyclops Cyclops Gargoyle Gargoyle moved from=110
+legion Red 138: Cyclops Gargoyle Gargoyle moved from=40
+legion Blue 16: Centaur Centaur Centaur
+legion Red 23: Ogre Ogre Ogre
+legion Green 125: Centaur Centaur Lion
+legion Blue 33: Cyclops Cyclops Cyclops Gargoyle Gargoyle
+legion Blue 100: Gargoyle Gargoyle Gargoyle
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=18 Colossus=10 Cyclops=16 Dragon=18 Gargoyle=10 Giant=18 Gorgon=25 Griffon=18 Guardian=6 Hydra=10 Lion=21 Minotaur=17 Ogre=17 Ranger=26 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=21 Warlock=2 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=10

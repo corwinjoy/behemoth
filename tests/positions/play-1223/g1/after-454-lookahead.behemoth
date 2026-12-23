@@ -1,0 +1,18 @@
+behemoth 1
+# Green lookahead: 115: Ogre Ogre Ogre -> 18 Hills; 4000: Angel Cyclops Troll Troll Warbear -> 24 Brush; 115: Guardian Minotaur Troll Troll -> 112 Marsh; 13: Centaur Centaur Centaur Warbear Warbear -> 16 Woods
+game turn=26 stage=Muster mover=Green roll=3
+player Red tower=500 score=204 turns=9 markers=20 mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=46 turns=8
+legion Red 126: Gargoyle Ranger Ranger Ranger Titan Warlock
+legion Red 108: Angel Cyclops entered=Left
+legion Green 4000: Gargoyle Gargoyle
+legion Green 18: Ogre Ogre Ogre moved from=115
+legion Green 9: Cyclops Gargoyle Gargoyle Lion Titan Warlock
+legion Green 24: Angel Cyclops Troll Troll Warbear moved from=4000
+legion Red 138: Centaur Centaur Centaur Lion Lion Ranger
+legion Green 112: Guardian Minotaur Troll Troll moved from=115
+legion Green 16: Centaur Centaur Centaur Warbear Warbear moved from=13
+legion Red 19: Cyclops Cyclops Gargoyle Gargoyle
+stock Angel=16 Archangel=6 Behemoth=18 Centaur=17 Colossus=10 Cyclops=18 Dragon=18 Gargoyle=11 Giant=18 Gorgon=24 Griffon=18 Guardian=5 Hydra=10 Lion=21 Minotaur=20 Ogre=18 Ranger=18 Serpent=10 Titan=3 Troll=20 Unicorn=12 Warbear=18 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue donor=9 acquire_next=2 acquire_last=1 battle_units=10

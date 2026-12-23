@@ -1,0 +1,21 @@
+behemoth 1
+# Green played: 137: Angel Minotaur Minotaur Titan Warlock -> 136 Marsh; 27: Ranger Ranger Ranger Ranger Troll Troll -> 500 Tower; 119: Behemoth Cyclops Cyclops Cyclops Gorgon -> 118 Desert; 118: Gargoyle Gargoyle -> 117 Marsh
+game turn=39 stage=Muster mover=Green roll=1
+player Red tower=500 score=55 turns=13
+player Blue tower=300 score=227 turns=13
+player Green tower=100 score=52 turns=12
+legion Red 1000: Gorgon Lion Lion Minotaur Minotaur Titan entered=Left
+legion Red 13: Gargoyle Gargoyle Gargoyle Ranger Ranger Ranger
+legion Blue 100: Angel Titan Warlock Warlock Warlock
+legion Blue 26: Angel Cyclops Cyclops Ranger Ranger Troll entered=Bottom
+legion Green 136: Angel Minotaur Minotaur Titan Warlock moved from=137
+legion Green 500: Ranger Ranger Ranger Ranger Troll Troll moved from=27
+legion Blue 105: Centaur Centaur Centaur Lion Lion Ranger
+legion Blue 142: Minotaur Ogre Ogre Ogre Troll Troll entered=Right
+legion Blue 114: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon
+legion Blue 10: Lion Lion slot=10
+legion Red 132: Centaur Centaur Centaur Lion
+legion Green 118: Behemoth Cyclops Cyclops Cyclops Gorgon moved from=119
+legion Green 117: Gargoyle Gargoyle moved from=118 slot=16
+stock Angel=15 Archangel=6 Behemoth=17 Centaur=17 Colossus=10 Cyclops=14 Dragon=18 Gargoyle=7 Giant=18 Gorgon=19 Griffon=18 Guardian=6 Hydra=10 Lion=17 Minotaur=16 Ogre=18 Ranger=17 Serpent=10 Titan=3 Troll=18 Unicorn=12 Warbear=21 Warlock=2 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red donor=10 acquire_next=3 acquire_last=2 battle_units=11
