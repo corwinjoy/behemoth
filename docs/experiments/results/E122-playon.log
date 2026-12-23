@@ -59,3 +59,8 @@ move 1705: played 58.3 lookahead 50.7  | move 1705, turn 63, Red rolls 1  ** PLA
 move 1725: played 53.0 lookahead 57.0  | move 1725, turn 65, Red rolls 3  ** PLAYED BEHIND **   played       -26 +-  6  122: Angel Angel Dragon Griffon
 move 1747: played 45.0 lookahead 57.3  | move 1747, turn 67, Red rolls 6  ** PLAYED BEHIND **   played      -758 +- 82  21: Angel Angel Dragon Griffon 
 move 262: played 19.0 lookahead 16.7  | move 262, turn 19, Red rolls 5  ** PLAYED BEHIND **   played        -6 +-  0  21: Griffon Lion Lion Lion Range
+move 295: played 17.0 lookahead 16.0  | move 295, turn 22, Red rolls 2  ** PLAYED BEHIND **   played       -13 +-  1  20: Griffon Lion Lion Ranger Tit
+move 330: played 14.7 lookahead 15.3  | move 330, turn 25, Red rolls 2  ** PLAYED BEHIND **   played       -18 +-  5  22: Griffon Lion Lion Ranger Ran
+move 399: played 13.7 lookahead 13.3  | move 399, turn 28, Red rolls 1  ** PLAYED BEHIND **   played       -22 +-  2  3000: Griffon Minotaur Ranger Ra
+move 50: played 18.3 lookahead 24.0  | move 50, turn 7, Red rolls 2  ** PLAYED BEHIND **   played       -30 +-  3  3000: Centaur Centaur Lion Lion Og
+move 523: played 13.0 lookahead 14.3  | move 523, turn 34, Red rolls 4  ** PLAYED BEHIND **   played        -8 +-  1  28: Centaur Centaur Ogre Ogre Tr
