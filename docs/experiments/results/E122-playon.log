@@ -64,3 +64,12 @@ move 330: played 14.7 lookahead 15.3  | move 330, turn 25, Red rolls 2  ** PLAYE
 move 399: played 13.7 lookahead 13.3  | move 399, turn 28, Red rolls 1  ** PLAYED BEHIND **   played       -22 +-  2  3000: Griffon Minotaur Ranger Ra
 move 50: played 18.3 lookahead 24.0  | move 50, turn 7, Red rolls 2  ** PLAYED BEHIND **   played       -30 +-  3  3000: Centaur Centaur Lion Lion Og
 move 523: played 13.0 lookahead 14.3  | move 523, turn 34, Red rolls 4  ** PLAYED BEHIND **   played        -8 +-  1  28: Centaur Centaur Ogre Ogre Tr
+move 556: played 13.3 lookahead 17.0  | move 556, turn 37, Red rolls 1  ** PLAYED BEHIND **   played       -13 +-  0  21: Griffon Griffon Minotaur Ran
+move 594: played 14.3 lookahead 25.0  | move 594, turn 40, Red rolls 5  ** PLAYED BEHIND **   played       -56 +-  4  35: Lion Lion Lion Minotaur Rang
+move 867: played 24.7 lookahead 37.0  | move 867, turn 43, Red rolls 5   played       -55 +- 35  22: Ranger Ranger -> 2000 Tundra; 36: Ogre Ogre Ogre 
+move 983: played 32.0 lookahead 28.0  | move 983, turn 45, Red rolls 6  ** PLAYED BEHIND **   played       -11 +-  4  22: Griffon Griffon Minotaur Tit
+#### tests/positions/play-1223/g4 (the person's seat: 3)
+move 1024: played 47.0 lookahead 43.7  | move 1024, turn 39, Green rolls 4   played       -25 +- 14  21: Lion Lion -> 19 Jungle; 29: Titan Troll Troll 
+move 1044: played 39.7 lookahead 38.7  | move 1044, turn 41, Green rolls 4  ** PLAYED BEHIND **   played       -15 +-  7  4: Ogre Ogre Ogre -> 142 Swam
+move 1057: played 41.7 lookahead 42.3  | move 1057, turn 43, Green rolls 5   played        -8 +- 55  11: Titan Troll Troll Warbear Warbear Warlock Warl
+move 1078: played 41.0 lookahead 45.3  | move 1078, turn 45, Green rolls 1  ** PLAYED BEHIND **   played      -197 +- 56  10: Angel Angel Cyclops Cyclo
