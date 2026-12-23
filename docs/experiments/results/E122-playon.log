@@ -96,3 +96,10 @@ move 1723: played 48.7 lookahead 46.0  | move 1723, turn 71, Green rolls 5  ** P
 move 1958: played 83.7 lookahead 83.7  | move 1958, turn 73, Green rolls 2  ** PLAYED BEHIND **   played      -103 +- 17  4000: Ranger Ranger Ranger Ra
 move 362: played 38.7 lookahead 42.0  | move 362, turn 24, Green rolls 1  ** PLAYED BEHIND **   played       -57 +-  1  3: Angel Gargoyle Gargoyle Min
 move 458: played 24.3 lookahead 26.0  | move 458, turn 33, Green rolls 5  ** PLAYED BEHIND **   played        -3 +-  1  142: Angel Minotaur Minotaur T
+move 784: played 22.3 lookahead 19.3  | move 784, turn 39, Green rolls 1  ** PLAYED AHEAD **   played        +4 +-  0  137: Angel Minotaur Minotaur Ti
+move 806: played 27.3 lookahead 27.7  | move 806, turn 42, Green rolls 5  ** PLAYED BEHIND **   played        -2 +-  0  136: Angel Minotaur Minotaur T
+move 834: played 32.0 lookahead 30.0  | move 834, turn 45, Green rolls 5  ** PLAYED BEHIND **   played       -13 +-  2  37: Angel Minotaur Minotaur Ti
+move 84: played 34.7 lookahead 35.7  | move 84, turn 12, Green rolls 3  ** PLAYED BEHIND **   played       -55 +-  8  100: Centaur Centaur Gargoyle L
+#### tests/positions/play-1223/g6 (the person's seat: 1)
+move 183: played 22.3 lookahead 33.3  | move 183, turn 16, Red rolls 4   played       -11 +-  6  120: Angel Cyclops Cyclops Cyclops Troll -> 22 Marsh;
+move 204: played 24.3 lookahead 32.3  | move 204, turn 19, Red rolls 5  ** PLAYED BEHIND **   played       -22 +-  4  22: Angel Cyclops Cyclops Cyclop
