@@ -1673,6 +1673,27 @@ Table in `docs/experiments/E117-caution.md`: the two shares and the margin of ea
 mean game length of each line-up if the log gives it. No verdict. (Stage 3, a discount that fades as
 the game goes on, is written only if these show something.)
 
+### E118 — an attacking Titan sent to the front, and wounds to one's own Titan (whichever machine is free; pull and **rebuild**)
+
+22 December snapshot (battle simulator, Woods): the AI attacker put a 6-4 Titan beside the enemy line in
+its first maneuver. Two trial options. `battle_titan_attacker=1` (`--x-titan-attacker`): an attacking
+Titan's entry is chosen as a defending one's is since aea8770 (the search's own, or the Titan on its own
+edge, by 16 playouts). `battle_titan_hurt=V` (`--xw reach_threat=1,titan_hurt=V`): the tree counts a
+wound to its own Titan as V points for a whole life, in proportion. Laptop, that battle, 48 fights
+(+- 7), attacker wins / attacker's Titan dead / defender's Titan dead: now 21% / 31% / 38%; playout
+entry 42% / 31% / 56%; hurt 100: 38% / 19% / 48%; hurt 300: 23% / 23% / 29%.
+
+    tools/trial.sh E118-attacker "battle_titan_attacker=1" 6000 ai+r+h
+    tools/trial.sh E118-hurt100  "battle_titan_hurt=100" 6000 ai+r+h
+    tools/trial.sh E118-hurt300  "battle_titan_hurt=300" 6000 ai+r+h
+    tools/trial.sh E118-both     "battle_titan_attacker=1,battle_titan_hurt=100" 6000 ai+r+h
+    for v in 100 300; do for s in rush defence; do for a in rush deep; do
+      ATT=$a SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E118-$s-$a-hurt$v 200 --game-stakes 50 --x-titan-back 16 --xw reach_threat=1,titan_hurt=$v
+    done; done; done
+
+Table in `docs/experiments/E118-titan-wounds.md`: the trials' shares and margins; the battle runs beside
+E115's `-back16` logs (the same options without the weight). No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

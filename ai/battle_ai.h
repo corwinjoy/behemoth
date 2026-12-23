@@ -48,6 +48,7 @@ struct BattleWeights {
     double titan_danger = 600;
     double titan_exposure = 3000;
     double depth = 0.25;
+    double titan_hurt = 0;  // on trial (E118): the tree counts a wound to its own Titan as this many points for a whole life lost, in proportion (the user: any damage to the Titan is a step towards losing the game)
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
     double reach_threat = 0;  // E080 (on in MasterAiConfig's battle players and battle_lab's deep): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
 };
@@ -76,6 +77,7 @@ struct BattleAiConfig {
     // portfolio of whole placements and every strike resolved by its expected hits.
     int tree = 0;
     int titan_back = 0;      // on trial (E115, E116): a defending Titan's opening is chosen by this many quick playouts on real dice, between the search's own and the Titan
+    bool titan_back_attacker = false;  // on trial (E118): the same choice for an attacking Titan as it enters (22 December snapshot: a 6-4 Titan sent to the front in round 1)
     int titan_hexes = 1;     // entered first on each of this many hexes farthest from where the attacker comes in (E111: the Titan's hex explains three quarters of how often it dies)
     int tree_random = 0;     // on trial (E112): this many random opening placements join the defender's round-1 candidates (E111: some random openings keep a Titan far better than the AI's own)
     bool tree_leaf = false;  // on trial (E098): the tree's leaves are scored by the one-ply evaluation (what the enemy can reach next, a Titan's danger and exposure, ground), not by material alone

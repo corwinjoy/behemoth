@@ -67,6 +67,7 @@ double material(const BattleState& s, Side me, const Stakes& k) {
         const Unit& u = s.units[i];
         const double sign = u.side == me ? 1 : -1;
         if (fighting(u)) total += sign * worth(s, u, k) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
+        if (fighting(u) && u.type == Creature::Titan && u.side == me) total -= W().titan_hurt * u.hits / u.power;
         else total -= sign * W().kill_points * u.value();
     }
     return total;
@@ -712,7 +713,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
     // A defending Titan's opening (E111-E116): the search's own, or the Titan entered first on one of the hexes farthest from
     // where the attacker comes in and the rest placed by the search - whichever does best over quick playouts on the same real dice.
-    if (config_.titan_back > 0 && me == Side::Defender && start.round == 1)
+    if (config_.titan_back > 0 && start.round == 1 && (me == Side::Defender || config_.titan_back_attacker))
         for (int i = 0; i < start.unit_count; ++i) {
             if (start.units[i].side != me || start.units[i].type != Creature::Titan || start.units[i].hex >= 0) continue;
             std::vector<Action> legal;
@@ -721,7 +722,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
             for (const Action& a : legal) {
                 if (a.kind != Action::Move || a.unit != i) continue;
                 int d = 99;
-                for (int h : kEntryHexes[static_cast<std::size_t>(start.entry_side(Side::Attacker))])
+                for (int h : kEntryHexes[static_cast<std::size_t>(start.entry_side(me == Side::Defender ? Side::Attacker : Side::Defender))])
                     if (h >= 0) d = std::min(d, hex_range(a.target, h));
                 entries.emplace_back(d, a);
             }
