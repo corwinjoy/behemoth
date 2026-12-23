@@ -103,3 +103,10 @@ move 84: played 34.7 lookahead 35.7  | move 84, turn 12, Green rolls 3  ** PLAYE
 #### tests/positions/play-1223/g6 (the person's seat: 1)
 move 183: played 22.3 lookahead 33.3  | move 183, turn 16, Red rolls 4   played       -11 +-  6  120: Angel Cyclops Cyclops Cyclops Troll -> 22 Marsh;
 move 204: played 24.3 lookahead 32.3  | move 204, turn 19, Red rolls 5  ** PLAYED BEHIND **   played       -22 +-  4  22: Angel Cyclops Cyclops Cyclop
+move 324: played 38.3 lookahead 38.0  | move 324, turn 22, Red rolls 4  ** PLAYED BEHIND **   played        -6 +-  2  36: Lion Lion Ranger Ranger Tita
+move 352: played 45.0 lookahead 39.7  | move 352, turn 25, Red rolls 4  ** PLAYED BEHIND **   played        -3 +-  0  3000: Lion Lion Minotaur Ranger 
+move 376: played 44.0 lookahead 41.0  | move 376, turn 28, Red rolls 5   played       -13 +- 11  16: Lion Lion Minotaur Ranger Ranger Titan -> 21 Dese
+move 507: played 21.0 lookahead 39.7  | move 507, turn 31, Red rolls 6  ** PLAYED BEHIND **   played       -73 +-  3  21: Lion Minotaur Ranger Ranger 
+move 537: played 38.3 lookahead 42.0  | move 537, turn 34, Red rolls 6  ** PLAYED BEHIND **   played       -65 +-  0  27: Lion Minotaur Ranger Ranger 
+move 564: played 34.0 lookahead 49.0  | move 564, turn 37, Red rolls 5  ** PLAYED BEHIND **   played      -243 +-  4  35: Minotaur Ranger Ranger Range
+move 596: played 32.3 lookahead 16.0  | move 596, turn 40, Red rolls 6  ** PLAYED BEHIND **   played       -56 +-  6  27: Angel Cyclops Cyclops Cyclop
