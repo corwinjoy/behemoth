@@ -9,3 +9,11 @@ move 1594: played 76.3 lookahead 71.7  | move 1594, turn 58, Green rolls 3  ** P
 move 1621: played 79.3 lookahead 61.3  | move 1621, turn 60, Green rolls 6   played        +0 +- 21  115: Unicorn Unicorn Unicorn Unicorn -> 17 Brush; 
 move 1713: played 75.7 lookahead 72.3  | move 1713, turn 62, Green rolls 2  ** PLAYED BEHIND **   played       -92 +-  8  5: Cyclops Gargoyle Gargoyle 
 move 1809: played 82.7 lookahead 80.7  | move 1809, turn 64, Green rolls 6  ** PLAYED BEHIND **   played       -16 +-  3  17: Unicorn Unicorn Unicorn U
+move 1836: played 86.7 lookahead 92.3  | move 1836, turn 66, Green rolls 1   played        -7 +- 17  105: Cyclops Gargoyle Gargoyle -> 104 Jungle; 1: G
+move 1858: played 89.3 lookahead 91.3  | move 1858, turn 68, Green rolls 6  ** PLAYED BEHIND **   played       -54 +-  9  23: Unicorn Unicorn Unicorn U
+move 276: played 46.3 lookahead 52.7  | move 276, turn 24, Green rolls 6   played       -53 +- 27  103: Cyclops Gargoyle Gargoyle Lion Titan Warlock -
+move 41: played 31.0 lookahead 38.3  | move 41, turn 6, Green rolls 2  ** PLAYED BEHIND **   played       -48 +-  1  200: Centaur Centaur Gargoyle Ti
+move 454: played 65.0 lookahead 62.3  | move 454, turn 26, Green rolls 3  ** PLAYED BEHIND **   played       -30 +-  7  115: Ogre Ogre Ogre -> 112 Mar
+move 479: played 67.7 lookahead 64.7  | move 479, turn 28, Green rolls 2   played       -24 +- 20  4000: Gargoyle Gargoyle -> 23 Hills; 112: Ogre Ogre
+move 500: played 65.3 lookahead 65.3  | move 500, turn 30, Green rolls 1  ** PLAYED BEHIND **   played       -60 +-  7  23: Gargoyle Gargoyle -> 24 Br
+move 529: played 56.7 lookahead 50.7  | move 529, turn 32, Green rolls 2  ** PLAYED BEHIND **   played       -45 +- 17  110: Ogre Ogre Ogre Troll -> 1
