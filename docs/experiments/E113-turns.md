@@ -57,3 +57,13 @@ two standard errors behind. A few single turns differ by 15 to 29 points, in bot
 All of it is with AIs playing the rest of the game, not the person.
 
 Log: `results/E113-turns.log`.
+
+## Verdict
+
+The lookahead's one-turn mark was too harsh on the person's turns (behind in 42 of 56 by its rollouts;
+level when played on, -0.55 +- 0.94), but the person's busier turns are not ahead of the lookahead's
+either (-0.29 +- 0.99), and the turns where only the person moved the Titan's legion are behind
+(-3.35 +- 1.62). No sign here that the AI loses by moving and mustering too little. The limit: the AI
+plays the rest of each game, and the person won these games largely in battles and in keeping a thin
+Titan legion alive, which the AI playing on does not do as well. E117 asks the same question from the
+other side, with a slider on the weight of exposure to attack.

@@ -108,6 +108,7 @@ struct MasterAiConfig {
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
+    double caution_titan = -1; // on trial (E117); >= 0: the same weight for the Titan's own legion (< 0: caution)
     int flee_battle = 1;       // 1 from 16 December (E033, E035, E039: the lone seat +1.2 to +1.5 in every trial, at no cost in time); > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
                                // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a

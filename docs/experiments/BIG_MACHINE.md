@@ -1652,6 +1652,27 @@ Table in `docs/experiments/E116-titan-hexes.md`: battle runs beside E112's base 
 the wall time of each battle run if run one at a time; the three trials' shares and margins, and the
 time of a part of each (the cost of the extra playouts). No verdict.
 
+### E117 — less weight on the risk of being attacked (second machine; pull and **rebuild**)
+
+The user's idea: the AI passes up musters for fear of attack. `caution` (0.7) is the planner's weight of
+a legion's exposure to enemy attack; E048 had 0.5 at +1.1 and 1.0 at -1.8 (+- 0.86), E026 under an
+older judge had 0.5 behind. Stage 1, the discount on every legion, 5 to 20 per cent:
+
+    tools/trial.sh E117-all05 "caution=0.665" 6000 ai+r+h
+    tools/trial.sh E117-all10 "caution=0.63"  6000 ai+r+h
+    tools/trial.sh E117-all15 "caution=0.595" 6000 ai+r+h
+    tools/trial.sh E117-all20 "caution=0.56"  6000 ai+r+h
+
+Stage 2, the Titan's own legion more careful than the rest (`caution_titan`):
+
+    tools/trial.sh E117-20-titan0  "caution=0.56,caution_titan=0.7"    6000 ai+r+h
+    tools/trial.sh E117-20-titan10 "caution=0.56,caution_titan=0.63"   6000 ai+r+h
+    tools/trial.sh E117-10-titan0  "caution=0.63,caution_titan=0.7"    6000 ai+r+h
+
+Table in `docs/experiments/E117-caution.md`: the two shares and the margin of each (+- 0.86), and the
+mean game length of each line-up if the log gives it. No verdict. (Stage 3, a discount that fades as
+the game goes on, is written only if these show something.)
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
