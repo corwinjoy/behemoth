@@ -28,3 +28,10 @@ What it shows:
   so adding `titan_doubt=2` changes almost nothing; it is not a second measurement.
 
 Logs: `results/E119-doubt{1,2,3}.log`, `results/E119-both2.log`.
+
+## Verdict (23 December)
+
+A flat margin before any attack does not help: +0.8, -0.5, -1.4 as it rises from 1 to 3, all inside
+two standard errors and falling. `attack_doubt` is deleted. The attacks a person sees as reckless
+are particular ones the battle estimate gets wrong (62% estimated, 19% fought out, in the game of
+22 December), which a uniform margin does not single out; E121's refit is aimed at those.

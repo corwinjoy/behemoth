@@ -355,8 +355,7 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
         for (int e = 0; e < kMaxLegions; ++e)
             if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner && reach(e, l.land) > 0 && worth(s, s.legions[e]) >= 0.8 * mine) return 2;
     }
-    // attack_doubt (E119): the same for any legion's attack - the player not attacked gains by a costly win.
-    const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : config_.attack_doubt > 0 ? 3 : 0;
+    const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : 0;
     if (!kind) return 0;
     int alive = 0;
     for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
@@ -451,7 +450,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : config_.attack_doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : config_.titan_tower;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
