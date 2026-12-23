@@ -1728,6 +1728,28 @@ Table in `docs/experiments/E120-muster-future.md`: the two shares and margin of 
 mean game length, and the seconds a part (the term is memoised; say if it slows the games).
 No verdict.
 
+### E121 — the battle estimate refitted on battles as the game now fights them (the machine with the GPU, when free; pull and **rebuild**)
+
+Why: since the estimate was last fitted (E064) the battle player has changed a good deal (tree
+search, the Titan's opening by playouts on four hexes, an attacking Titan's entry, a Titan in its
+Tower on the centre). In the games of 22 December the estimate gave Rangers x3 Trolls x3 62% against
+Angel Minotaur x2 Titan Unicorn x2 Warlock in the Woods; fought out the attacker wins 19%.
+`battle_gen --player game` (new) fights with the battle player the game's seats use.
+
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --games 6000 --record-battles train/data/battles/setups-e121.tsv
+    build/release/battle_gen --setups train/data/battles/setups-e121.tsv --plays 8 --player game --out train/data/battles/game8-e121.tsv
+    train/.venv/bin/python train/battle_net.py train/data/battles/game8-e121.tsv --epochs 20 --layers 2 --width 64 --products 0
+
+(If `--record-battles` wants `model` seats, use `model,model,model` and 30,000 games as E064 did, and
+say so. If battle_gen looks like taking over three hours, cut it with `--matchups N` and say what N was.)
+**Without** `--export`. As in E064: report the held-out log-loss and four-way accuracy of the
+built-in model and of the refit on these battles, and save the refit under
+`docs/experiments/results/E121/`. The script now also prints both for the battles where a Titan
+defends ("net, a Titan defending"): give those, and the built-in model's on the same rows if E064's
+way of scoring it allows. Also give: how many setups, how many with a defending Titan, the time
+each step took. Write-up: `docs/experiments/E121-battle-refit.md`. No verdict; the laptop builds
+the refit in and queues its game trial after.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

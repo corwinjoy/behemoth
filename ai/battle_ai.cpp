@@ -67,7 +67,6 @@ double material(const BattleState& s, Side me, const Stakes& k) {
         const Unit& u = s.units[i];
         const double sign = u.side == me ? 1 : -1;
         if (fighting(u)) total += sign * worth(s, u, k) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
-        if (fighting(u) && u.type == Creature::Titan && u.side == me) total -= W().titan_hurt * u.hits / u.power;
         else total -= sign * W().kill_points * u.value();
     }
     return total;

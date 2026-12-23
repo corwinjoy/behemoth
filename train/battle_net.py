@@ -166,6 +166,9 @@ def main():
                 p = torch.softmax(net(Z[te]), 1).cpu().numpy()
             print(f" epoch {epoch + 1}:", end="")
             report("net", p, y[test], d["result"][test])
+    m = d["d"][test][:, TITAN] > 0  # E121: the battles the estimate was caught out on
+    report1("net, a Titan defending", p[m], y[test][m], d["result"][test][m])
+    report1("prior, a Titan defending", np.tile(prior, (m.sum(), 1)), y[test][m], d["result"][test][m])
     if opts["--export"]:
         assert not opts["--products"] and opts["--counts"], "the engine builds the plain inputs and the counts"
         export(net, mean[:plain], std[:plain], plain, z, share, y)

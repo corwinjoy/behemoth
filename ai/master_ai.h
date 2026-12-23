@@ -185,10 +185,8 @@ struct MasterAiConfig {
         c.policy_playouts = true;
         // The Titan's legion attacks only when the lookahead is sure of it (not yet measured in self-play).
         c.titan_doubt = 2;
-        // On here from 23 December at the user's word, ahead of their game trials (the defaults, which the trials' plain
-        // seats play, are unchanged): musters valued five turns ahead (E120); an attacking Titan's entry chosen by playouts and wounds to one's own Titan charged (E118).
+        // On here from 23 December at the user's word, ahead of its game trial: musters valued five turns ahead (E120).
         c.muster_future = 5;
-        c.battle.titan_back_attacker = true, c.battle.weights.titan_hurt = 100;
         return c;
     }
 };

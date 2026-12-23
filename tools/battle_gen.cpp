@@ -34,6 +34,7 @@
 #include <vector>
 
 #include "ai/battle_ai.h"
+#include "ai/master_ai.h"
 #include "engine/masterboard.h"
 #include "engine/names.h"
 #include "tools/setups.h"
@@ -221,6 +222,7 @@ int main(int argc, char** argv) {
     }
     if (player == "fast") config = BattleAiConfig::fast();
     else if (player == "light") config = BattleAiConfig::light();
+    else if (player == "game") config = MasterAiConfig{}.battle;  // what the game's seats fight with
     const std::vector<Stack> stacks = legions_path.empty() ? std::vector<Stack>{} : load(legions_path);
     const std::vector<BattleSetup> given = setups_path.empty() ? std::vector<BattleSetup>{} : load_setups(setups_path);
     if (!given.empty()) matchups = static_cast<long>(given.size());
