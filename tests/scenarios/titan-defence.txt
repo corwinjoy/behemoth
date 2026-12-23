@@ -21,3 +21,5 @@ tower right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur
 tower right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
 tower right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel
 woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle | reinforce=centaur
+# From the user's game of 22 December (turn 27): the defending Titan stood on F4 while a Warlock rangestruck it from F1, three turns running, and was never moved to tie the Warlock up.
+brush bottom A: cyclops titan troll troll troll warlock | D: centaur centaur centaur cyclops lion lion titan | summon=angel reinforce=cyclops,gargoyle

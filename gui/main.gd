@@ -20,6 +20,7 @@ var humans: Array = []
 var state: Dictionary = {}
 var actions: Array = []
 var selected_legion := -1
+var mustered: Array = []     # this muster phase's musters by a person, in order: {"legion", "creature"}; one for each step of undo
 var selected_unit := -1
 var narrowed: Array = []       # action indices to choose between after an ambiguous click
 var inspected_land := -1
@@ -663,6 +664,9 @@ func _apply(index: int) -> void:
 	else:
 		game.clear_undo()
 	_show_strike(a)
+	if a["kind"] == "Muster" and game.undo_depth() > 0:
+		mustered = mustered.slice(0, game.undo_depth() - 1)
+		mustered.append({"legion": int(a["legion"]), "creature": a["creature"]})
 	if a["kind"] == "Muster":
 		if not seen.has(int(a["legion"])):
 			seen[int(a["legion"])] = []
@@ -789,6 +793,28 @@ func _muster_all() -> void:
 			return
 		_deselect()
 		_apply(best)
+
+
+# Takes back one legion's muster and leaves the others: all from it on are undone, and the later ones made again.
+func _unmuster(legion: int) -> void:
+	var made: Array = mustered.slice(0, game.undo_depth())
+	var at := made.find_custom(func(m: Dictionary) -> bool: return m["legion"] == legion)
+	if at < 0 or state["stage"] != "Muster":
+		return
+	for m in made.slice(at):
+		game.undo()
+		if seen.has(m["legion"]):
+			seen[m["legion"]].pop_back()
+	mustered = made.slice(0, at)
+	_log("(muster taken back)")
+	_refresh()
+	for m in made.slice(at + 1):
+		for i in actions.size():
+			if actions[i]["kind"] == "Muster" and int(actions[i]["legion"]) == m["legion"] and actions[i]["creature"] == m["creature"]:
+				_apply(i)
+				break
+	selected_legion = legion
+	_refresh()
 
 
 func _undo(all := false) -> void:
@@ -1772,6 +1798,12 @@ func _add_choices(mine: bool, shown: Array, focus: int, focused: bool) -> void:
 		all_button.tooltip_text = "With AI hints on: the musters the AI would make. Without: the strongest creature on offer for each legion. Each can be undone until you end mustering."
 		all_button.pressed.connect(_muster_all)
 		buttons.add_child(all_button)
+	if mine and state["stage"] == "Muster" and mustered.slice(0, game.undo_depth()).any(func(m: Dictionary) -> bool: return m["legion"] == selected_legion):
+		var back_one := Button.new()
+		back_one.text = "Take back this legion's muster"
+		back_one.tooltip_text = "Undoes the muster of the legion selected and leaves the others; then choose again for it, or leave it."
+		back_one.pressed.connect(_unmuster.bind(selected_legion))
+		buttons.add_child(back_one)
 	# Musters: the strongest first - mustering up is the usual choice.
 	shown.sort_custom(func(x: int, y: int) -> bool:
 		var wx := int(actions[x].get("worth", -1))

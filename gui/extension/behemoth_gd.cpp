@@ -436,7 +436,14 @@ public:
     int legion_hint(int legion) {
         if (!started_ || state_.stage != bh::Stage::Move) return -1;
         bh::GameAction best;
-        if (!ais_[static_cast<std::size_t>(state_.mover)]->best_move_for(state_, legion, best)) return -1;
+        // The move the whole turn the AI decided on has for this legion (the hint's own job, once it is done): what the AI
+        // would play, not a second opinion on the legion alone, which could differ from it (22 December, the legion in 37).
+        if (hint_job_ && hint_job_->index.load() >= 0) {
+            const auto& plan = hint_job_->plan;
+            const auto it = std::find_if(plan.begin(), plan.end(), [&](const bh::GameAction& a) { return a.kind == bh::GameAction::Move && a.legion == legion; });
+            if (it == plan.end()) return -1;
+            best = *it;
+        } else if (!ais_[static_cast<std::size_t>(state_.mover)]->best_move_for(state_, legion, best)) return -1;
         bh::legal_actions(state_, actions_);
         for (std::size_t i = 0; i < actions_.size(); ++i)
             if (actions_[i] == best) return static_cast<int>(i);
@@ -604,7 +611,7 @@ public:
     void hint_start() {
         const int actor = bh::to_act(state_);
         ERR_FAIL_COND(actor < 0);
-        auto job = std::make_shared<std::atomic<int>>(-2);
+        auto job = std::make_shared<HintJob>();
         hint_job_ = job;
         bh::MasterAiConfig config = bh::MasterAiConfig::strong();
         config.seed = config.battle.seed = seed_ * 100 + static_cast<std::uint64_t>(actor);
@@ -616,13 +623,15 @@ public:
             std::vector<bh::GameAction> actions;
             bh::legal_actions(s, actions);
             const bh::GameAction pick = ai.choose(s);
+            job->plan = ai.turn_plan();  // the rest of the turn it decided on: legion_hint reads it once index is set
+            job->plan.push_back(pick);
             int index = 0;
             for (std::size_t i = 0; i < actions.size(); ++i)
                 if (actions[i] == pick) index = static_cast<int>(i);
-            job->store(index);
+            job->index.store(index);
         }).detach();
     }
-    int hint_poll() const { return hint_job_ ? hint_job_->load() : -1; }
+    int hint_poll() const { return hint_job_ ? hint_job_->index.load() : -1; }
 
     int chance_choice() {
         bh::legal_actions(state_, actions_);
@@ -788,7 +797,11 @@ private:
     std::vector<std::string> moves_;
     std::vector<std::size_t> undo_moves_;
     bool start_seen_ = false;  // it began with every legion seen (a position taken up without a record)
-    std::shared_ptr<std::atomic<int>> hint_job_;  // hint_start's answer
+    struct HintJob {
+        std::atomic<int> index{-2};          // -2 while it thinks, then the action's index
+        std::vector<bh::GameAction> plan;    // the whole turn chosen; read only once index is set
+    };
+    std::shared_ptr<HintJob> hint_job_;  // hint_start's answer
     std::uint64_t seed_ = 1;
     std::optional<Mark> mark_;  // the start of the last battle marked
     std::vector<bh::GameAction> actions_;

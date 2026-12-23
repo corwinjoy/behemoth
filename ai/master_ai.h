@@ -259,6 +259,9 @@ private:
     bool complete_turn(const GameState& s, const std::vector<GameAction>& forced, std::uint32_t held, Turn& out);
     GameAction choose_turn(const GameState& s, const std::vector<GameAction>& actions);
     std::vector<GameAction> turn_plan_;  // the rest of the turn decided on, and the turn it is for
+public:
+    const std::vector<GameAction>& turn_plan() const { return turn_plan_; }  // for the GUI's hint for one legion
+private:
     int plan_turn_ = -1;
 
     GameAction choose_move(const GameState& s, const std::vector<GameAction>& actions);
