@@ -108,7 +108,7 @@ struct MasterAiConfig {
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
-    double caution = 0.7;      // weight of exposure to enemy attack (tuned by self-play)
+    double caution = 0.595;    // weight of exposure to enemy attack. 0.7 was tuned by self-play; cut 15% at the user's word, 23 December (E117: level in games, +0.8 +- 0.86)
     double caution_titan = -1; // on trial (E117); >= 0: the same weight for the Titan's own legion (< 0: caution)
     int flee_battle = 1;       // 1 from 16 December (E033, E035, E039: the lone seat +1.2 to +1.5 in every trial, at no cost in time); > 0: whether to flee is the lookahead's to say, each of its rollouts playing the battle at hand
                                // (1: by the estimate's quick players, 2: by flee_player) and going on from what is left; 0: the formula
@@ -186,10 +186,9 @@ struct MasterAiConfig {
         // The Titan's legion attacks only when the lookahead is sure of it (not yet measured in self-play).
         c.titan_doubt = 2;
         // On here from 23 December at the user's word, ahead of their game trials (the defaults, which the trials' plain
-        // seats play, are unchanged): musters valued five turns ahead (E120); a defending Titan's opening tried on four
-        // hexes (E116); an attacking Titan's entry chosen the same way and wounds to one's own Titan charged (E118).
+        // seats play, are unchanged): musters valued five turns ahead (E120); an attacking Titan's entry chosen by playouts and wounds to one's own Titan charged (E118).
         c.muster_future = 5;
-        c.battle.titan_hexes = 4, c.battle.titan_back_attacker = true, c.battle.weights.titan_hurt = 100;
+        c.battle.titan_back_attacker = true, c.battle.weights.titan_hurt = 100;
         return c;
     }
 };

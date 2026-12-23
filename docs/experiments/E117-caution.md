@@ -43,3 +43,10 @@ settings do change some games.
 
 Logs: `results/E117-all05.log`, `-all10`, `-all15`, `-all20`, `-20-titan0`, `-20-titan10`,
 `-10-titan0`.
+
+## Verdict (23 December)
+
+Level in games at every setting. `caution` is cut 15% (0.7 to 0.595) in the default at the user's
+word, from their play against the AI (too passive about moving to muster); the trial says it costs
+nothing (+0.8 +- 0.86). `caution_titan` stays off; stage 3 (a discount fading over the game) is
+not run.

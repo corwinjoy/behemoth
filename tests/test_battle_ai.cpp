@@ -43,6 +43,21 @@ BattleState play(const BattleSetup& setup, bool ai_attacker, bool ai_defender, s
 
 }  // namespace
 
+TEST_CASE("a Titan defending its Tower takes the centre") {
+    REQUIRE(hex("D4") == kTowerStartHexes[0]);
+    BattleSetup setup;
+    setup.terrain = Terrain::Tower;
+    setup.attacker = {C::Hydra, C::Angel, C::Griffon, C::Griffon};
+    setup.defender = {C::Gorgon, C::Angel, C::Gorgon, C::Titan, C::Gorgon, C::Warlock};
+    BattleState s = start_battle(setup);
+    BattleAi ai;
+    while (to_act(s) == Actor::Defender && s.phase == Phase::Maneuver) apply(s, ai.choose(s));
+    int at = -1;
+    for (int i = 0; i < s.unit_count; ++i)
+        if (s.units[i].type == C::Titan && s.units[i].side == D) at = s.units[i].hex;
+    CHECK(at == hex("D4"));
+}
+
 TEST_CASE("puzzle: take the chance to kill the titan") {
     // A sure kill on a nearly dead ogre, or a coin-flip on a wounded titan.
     BattleState s = striking(Terrain::Plains, A);

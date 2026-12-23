@@ -78,7 +78,7 @@ struct BattleAiConfig {
     int tree = 0;
     int titan_back = 0;      // on trial (E115, E116): a defending Titan's opening is chosen by this many quick playouts on real dice, between the search's own and the Titan
     bool titan_back_attacker = false;  // on trial (E118): the same choice for an attacking Titan as it enters (22 December snapshot: a 6-4 Titan sent to the front in round 1)
-    int titan_hexes = 1;     // entered first on each of this many hexes farthest from where the attacker comes in (E111: the Titan's hex explains three quarters of how often it dies)
+    int titan_hexes = 4;     // (E116: 4 hexes +1.7 in games, the Titan dying less than with 1 in all four battle sets) entered first on each of this many hexes farthest from where the attacker comes in (E111: the Titan's hex explains three quarters of how often it dies)
     int tree_random = 0;     // on trial (E112): this many random opening placements join the defender's round-1 candidates (E111: some random openings keep a Titan far better than the AI's own)
     bool tree_leaf = false;  // on trial (E098): the tree's leaves are scored by the one-ply evaluation (what the enemy can reach next, a Titan's danger and exposure, ground), not by material alone
     const FieldNet* field = nullptr;  // on trial (E100): the tree's leaves are valued by this network - each creature's stake times its chance of being kept, and the points to come

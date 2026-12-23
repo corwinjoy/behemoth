@@ -711,6 +711,22 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
 
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
+    // A Titan defending its Tower takes the centre, the walled top that the fewest attackers can reach (the user's rule, 22 December).
+    if (start.terrain == Terrain::Tower && me == Side::Defender && start.round == 1)
+        for (int i = 0; i < start.unit_count; ++i) {
+            const int centre = kTowerStartHexes[0];
+            if (start.units[i].side != me || start.units[i].type != Creature::Titan || start.units[i].hex >= 0 || start.occupant[centre] >= 0) continue;
+            std::vector<Action> legal;
+            legal_actions(start, legal);
+            for (const Action& a : legal) {
+                if (a.kind != Action::Move || a.unit != i || a.target != centre) continue;
+                BattleState s = start;
+                apply(s, a);
+                std::vector<Action> rest = plan_maneuver(s);
+                rest.insert(rest.begin(), a);
+                return rest;
+            }
+        }
     // A defending Titan's opening (E111-E116): the search's own, or the Titan entered first on one of the hexes farthest from
     // where the attacker comes in and the rest placed by the search - whichever does best over quick playouts on the same real dice.
     if (config_.titan_back > 0 && start.round == 1 && (me == Side::Defender || config_.titan_back_attacker))

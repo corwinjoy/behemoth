@@ -64,3 +64,11 @@ What it shows:
 
 Logs: `results/E116-{rush,defence}-{rush,deep}-h{4,99}.log`, `results/E116-h{1,4,99}.log`,
 `results/E116-times.log`.
+
+## Verdict (23 December)
+
+Four hexes is the default for every player (`titan_hexes = 4` in `BattleAiConfig`): ahead in games
+(+1.7), the Titan dying no more often than with one hex in any battle set, for about a fifth more
+time. Every hex is not taken: twice the battle time and the Titan dies more often against `rush`.
+Added the same day at the user's word, unmeasured: a Titan defending its Tower always takes the
+centre hex (D4), before any of the above is tried.
