@@ -73,3 +73,10 @@ move 1024: played 47.0 lookahead 43.7  | move 1024, turn 39, Green rolls 4   pla
 move 1044: played 39.7 lookahead 38.7  | move 1044, turn 41, Green rolls 4  ** PLAYED BEHIND **   played       -15 +-  7  4: Ogre Ogre Ogre -> 142 Swam
 move 1057: played 41.7 lookahead 42.3  | move 1057, turn 43, Green rolls 5   played        -8 +- 55  11: Titan Troll Troll Warbear Warbear Warlock Warl
 move 1078: played 41.0 lookahead 45.3  | move 1078, turn 45, Green rolls 1  ** PLAYED BEHIND **   played      -197 +- 56  10: Angel Angel Cyclops Cyclo
+move 175: played 46.0 lookahead 45.3  | move 175, turn 21, Green rolls 1  ** PLAYED BEHIND **   played       -26 +-  0  500: Gargoyle Gargoyle Titan T
+move 206: played 40.7 lookahead 42.0  | move 206, turn 24, Green rolls 3  ** PLAYED BEHIND **   played       -14 +-  3  31: Cyclops Titan Troll Troll 
+move 355: played 44.7 lookahead 51.0  | move 355, turn 27, Green rolls 6  ** PLAYED BEHIND **   played      -156 +- 76  28: Cyclops Titan Troll Troll 
+move 521: played 68.3 lookahead 65.7  | move 521, turn 29, Green rolls 1  ** PLAYED AHEAD **   played       +26 +-  6  24: Angel Titan Troll Warlock -
+move 549: played 60.3 lookahead 61.0  | move 549, turn 31, Green rolls 4   played       +10 +-  6  120: Lion Lion Lion -> 21 Desert (attacks 21: Centa
+move 800: played 49.7 lookahead 52.7  | move 800, turn 33, Green rolls 4  ** PLAYED BEHIND **   played       -37 +-  5  27: Titan Troll Troll Warlock 
+move 822: played 27.0 lookahead 37.0  | move 822, turn 35, Green rolls 4  ** PLAYED BEHIND **   played       -74 +- 19  31: Titan Troll Troll Warlock 
