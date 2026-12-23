@@ -17,3 +17,12 @@ move 454: played 65.0 lookahead 62.3  | move 454, turn 26, Green rolls 3  ** PLA
 move 479: played 67.7 lookahead 64.7  | move 479, turn 28, Green rolls 2   played       -24 +- 20  4000: Gargoyle Gargoyle -> 23 Hills; 112: Ogre Ogre
 move 500: played 65.3 lookahead 65.3  | move 500, turn 30, Green rolls 1  ** PLAYED BEHIND **   played       -60 +-  7  23: Gargoyle Gargoyle -> 24 Br
 move 529: played 56.7 lookahead 50.7  | move 529, turn 32, Green rolls 2  ** PLAYED BEHIND **   played       -45 +- 17  110: Ogre Ogre Ogre Troll -> 1
+move 548: played 54.7 lookahead 58.0  | move 548, turn 34, Green rolls 3  ** PLAYED BEHIND **   played      -166 +- 33  13: Cyclops Cyclops Cyclops Li
+move 573: played 53.3 lookahead 48.7  | move 573, turn 36, Green rolls 5  ** PLAYED AHEAD **   played       +54 +- 11  23: Centaur Centaur Centaur -> 
+move 703: played 30.7 lookahead 44.3  | move 703, turn 38, Green rolls 4  ** PLAYED BEHIND **   played       -34 +-  7  32: Centaur Centaur Centaur ->
+move 729: played 23.3 lookahead 24.3  | move 729, turn 40, Green rolls 3   played        +2 +-  3  128: Centaur Centaur Centaur -> 125 Jungle; 141: Og
+move 762: played 31.3 lookahead 32.7  | move 762, turn 42, Green rolls 5   played        +8 +- 48  102: Behemoth Lion Lion Titan Warlock -> 139 Desert
+move 789: played 27.0 lookahead 29.3  | move 789, turn 44, Green rolls 2   played       +14 +- 10  42: Ranger Troll Troll Troll -> 38 Brush; 37: Giant
+move 872: played 19.0 lookahead 23.7  | move 872, turn 46, Green rolls 3   played       +15 +- 54  38: Ranger Troll Troll Troll -> 41 Marsh; 139: Behe
+#### tests/positions/play-1223/g2 (the person's seat: 2)
+move 1041: played 26.3 lookahead 32.7  | move 1041, turn 47, Blue rolls 3  ** PLAYED BEHIND **   played        -4 +-  2  122: Behemoth Cyclops Cyclops 
