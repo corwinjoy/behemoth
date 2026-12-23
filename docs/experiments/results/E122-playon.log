@@ -44,3 +44,11 @@ move 350: played 31.0 lookahead 18.0  | move 350, turn 26, Blue rolls 3   played
 move 426: played 12.0 lookahead 21.0  | move 426, turn 32, Blue rolls 1   played        -2 +-  7  102: Behemoth Cyclops Cyclops Cyclops Gorgon Ranger 
 move 564: played 21.7 lookahead 20.7  | move 564, turn 35, Blue rolls 1   played        -6 +-  4  101: Behemoth Cyclops Gorgon Ranger Titan -> 100 Tow
 move 592: played 25.0 lookahead 23.3  | move 592, turn 38, Blue rolls 5   played        +9 +-  4  100: Behemoth Cyclops Gorgon Ranger Titan Warlock ->
+move 718: played 24.0 lookahead 21.7  | move 718, turn 41, Blue rolls 2   played        -5 +-  6  3: Behemoth Cyclops Gorgon Gorgon Ranger Titan Warlo
+move 962: played 20.3 lookahead 22.7  | move 962, turn 44, Blue rolls 1   played        +1 +-  1  5: Angel Behemoth Behemoth Gorgon Ranger Titan Warlo
+#### tests/positions/play-1223/g3 (the person's seat: 1)
+move 1011: played 32.0 lookahead 26.0  | move 1011, turn 47, Red rolls 4   played       -97 +- 78  3000: Griffon Griffon Minotaur Minotaur Titan -> 15 
+move 1357: played 53.7 lookahead 96.3  | move 1357, turn 49, Red rolls 6  ** PLAYED BEHIND **   played      -420 +- 20  15: Angel Angel Griffon Minotau
+move 1458: played 67.3 lookahead 70.3  | move 1458, turn 51, Red rolls 5  ** PLAYED BEHIND **   played       -44 +-  2  131: Angel Angel Griffon Minota
+move 1480: played 67.3 lookahead 69.3  | move 1480, turn 53, Red rolls 2  ** PLAYED BEHIND **   played      -102 +- 16  36: Angel Angel Griffon Minotau
+move 1513: played 72.3 lookahead 72.0  | move 1513, turn 55, Red rolls 4  ** PLAYED BEHIND **   played       -12 +-  3  36: Lion Lion Lion -> 3000 Moun
