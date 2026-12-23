@@ -26,3 +26,16 @@ move 789: played 27.0 lookahead 29.3  | move 789, turn 44, Green rolls 2   playe
 move 872: played 19.0 lookahead 23.7  | move 872, turn 46, Green rolls 3   played       +15 +- 54  38: Ranger Troll Troll Troll -> 41 Marsh; 139: Behe
 #### tests/positions/play-1223/g2 (the person's seat: 2)
 move 1041: played 26.3 lookahead 32.7  | move 1041, turn 47, Blue rolls 3  ** PLAYED BEHIND **   played        -4 +-  2  122: Behemoth Cyclops Cyclops 
+move 111: played 19.7 lookahead 19.3  | move 111, turn 14, Blue rolls 2  ** PLAYED BEHIND **   played       -11 +-  3  139: Gargoyle Gargoyle -> 137 B
+move 1270: played 13.7 lookahead 21.0  | move 1270, turn 53, Blue rolls 5  ** PLAYED BEHIND **   played       -59 +- 12  6: Ranger Ranger Ranger Warloc
+move 1292: played 31.3 lookahead 20.7  | move 1292, turn 56, Blue rolls 4  ** PLAYED BEHIND **   played       -16 +-  2  106: Angel Behemoth Behemoth G
+move 1324: played 15.0 lookahead 12.3  | move 1324, turn 59, Blue rolls 1  ** PLAYED BEHIND **   played        -3 +-  1  102: Angel Behemoth Behemoth G
+move 1353: played 52.3 lookahead 38.7  | move 1353, turn 62, Blue rolls 3   played       -13 +-115  101: Angel Behemoth Behemoth Gorgon Gorgon Titan ->
+move 1541: played 86.0 lookahead 61.0  | move 1541, turn 68, Blue rolls 4  ** PLAYED BEHIND **   played        -3 +-  1  134: Behemoth Behemoth Gorgon 
+move 1577: played 87.7 lookahead 88.0  | move 1577, turn 72, Blue rolls 2  ** PLAYED BEHIND **   played        -8 +-  2  127: Behemoth Behemoth Gorgon 
+move 1599: played 90.3 lookahead 93.0  | move 1599, turn 74, Blue rolls 6  ** PLAYED BEHIND **   played        -0 +-  0  127: Gorgon Gorgon -> 121 Swam
+move 1713: played 95.0 lookahead 96.7  | move 1713, turn 76, Blue rolls 3  ** PLAYED BEHIND **   played        -0 +-  0  121: Gorgon Gorgon -> 118 Dese
+move 1734: played 98.0 lookahead 98.3  | move 1734, turn 78, Blue rolls 6   played        -0 +-  1  100: Angel Behemoth Behemoth Titan Warlock -> 40 Ju
+move 1754: played 97.0 lookahead 97.7  | move 1754, turn 80, Blue rolls 1  ** PLAYED BEHIND **   played        -1 +-  0  118: Gorgon Gorgon -> 117 Mars
+move 1778: played 99.3 lookahead 99.3  | move 1778, turn 82, Blue rolls 6   played        -0 +-  0  117: Gorgon Gorgon -> 23 Hills; 141: Angel Behemoth
+move 1805: played 99.7 lookahead 98.7  | move 1805, turn 84, Blue rolls 6  ** PLAYED BEHIND **   played      -436 +-124  135: Angel Behemoth Behemoth S
