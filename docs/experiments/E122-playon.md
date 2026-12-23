@@ -155,3 +155,15 @@ against 16.0, +16.3); g6 move 564 (34.0 against 49.0, -15.0; the laptop's own ru
 | g6 | 596 | 40 | yes | 32.3 | 16.0 | +16.3 |
 | g6 | 623 | 43 |  | 34.3 | 36.0 | -1.7 |
 | g6 | 692 | 46 | yes | 13.7 | 9.0 | +4.7 |
+
+## Verdict (23 December)
+
+Played on by the AI, the person's turns and the lookahead's come out level: -0.7 +- 0.8 over all
+109, and -1.3 +- 1.0 over the 76 the lookahead had marked as behind by two of its own standard
+errors. In 87 of 109 neither is ahead by 8. So the lookahead's low ratings of the person's turns
+are mostly not real differences: its 16 rollouts share their dice and one turn of play, and its
+error bars are far narrower than what the turn is worth in the game's outcome. It is not that the
+person's turns are worse, nor that the lookahead's are; most turns where they differ do not matter
+much. The few that do go both ways (g3 move 1357, the attack on a Tower, -42.6; g2 move 1541,
++25.0), and those are worth reading one by one. With the AI playing the person's seat afterwards
+this cannot show a plan the person would have carried through better.
