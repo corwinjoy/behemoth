@@ -106,7 +106,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
-        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt},
+        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
         {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
@@ -454,7 +454,7 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
 // a Tundra or the Mountains: the best creature of that land's line it could muster there, and whether it went.
 // One line a legion ("C ..."), and one ("P ...") for each legion holding a pair of Warbears, Minotaurs, Giants or
 // Dragons whether it can get there or not. For tools outside to count (E137).
-int review_centre(const std::string& path) {
+int review_centre(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, const MasterAiConfig& now) {
     std::string bytes = read_file(path), start;
     std::vector<std::string> moves;
     bool seen = false;
@@ -468,11 +468,14 @@ int review_centre(const std::string& path) {
     for (std::size_t i = 0; i < moves.size();) {
         const bool phase = r.stage == Stage::Move && to_act(r) == r.mover;
         const GameState before = r;
+        const int at = static_cast<int>(i);  // for --explain --at
         if (phase) {
             for (GameAction a; i < moves.size() && r.stage == Stage::Move && to_act(r) == before.mover && find_action(r, moves[i], a); ++i) apply(r, a);
             if (r.stage == Stage::Move) continue;  // the record ends in the phase, or the roll was made again
             const char* who = humans.find(kPlayerName[before.mover]) != std::string::npos ? "human" : "AI";
             legal_actions(before, acts);
+            GameState today = before;  // "N" rows: the same phase as the player given (--x, 16 rollouts) plays it, seeing every legion
+            for (MasterAi ai(now, estimator); today.stage == Stage::Move && to_act(today) == before.mover;) apply(today, ai.choose(today));
             for (int l = 0; l < kMaxLegions; ++l) {
                 const Legion& g = before.legions[l];
                 if (g.owner != before.mover) continue;
@@ -510,10 +513,13 @@ int review_centre(const std::string& path) {
                 for (const GameAction& a : acts)
                     if (a.kind == GameAction::Move && a.legion == l && enemy_at(before, a.land, before.mover) < 0)
                         if (const int c = recruit(kLands[a.land].terrain); c >= 0 && (offer < 0 || pts(c) > pts(offer))) offer = c;
-                if (offer >= 0) {
+                for (const char* row : {"U", "N"}) {
+                    if (offer < 0) continue;
+                    const GameState& end = *row == 'U' ? r : today;
+                    const int to = end.legions[l].owner == g.owner ? end.legions[l].land : g.land;
                     const int took = to == g.land ? -1 : recruit(kLands[to].terrain);
-                    std::printf("U %s turn %d height %d %s offer %s took %s\n", who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other", info(static_cast<C>(offer)).name,
-                                took < 0 ? "nothing" : info(static_cast<C>(took)).name);
+                    std::printf("%s %s turn %d height %d %s offer %s took %s %s at %d\n", row, who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other", info(static_cast<C>(offer)).name,
+                                took < 0 ? "nothing" : info(static_cast<C>(took)).name, to == g.land ? "stayed" : enemy_at(before, to, before.mover) >= 0 ? "attacked" : "moved", at);
                 }
                 if (pair >= 0)
                     std::printf("P %s turn %d %s pair %s reach %s\n", who, before.players[before.mover].turns, titan ? "titan" : "other", info(line[pair]).name,
@@ -1086,7 +1092,11 @@ int main(int argc, char** argv) {
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!battles.empty()) return review_battles(battles, playouts < 0 ? -1 : std::max(playouts, 64), trial);
-    if (!centre.empty()) return review_centre(centre);
+    if (!centre.empty()) {
+        MasterAiConfig now = trial;
+        now.rollouts = rollouts, now.horizon = horizon, now.attack_battle = 1;
+        return review_centre(centre, estimator, now);
+    }
     if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);

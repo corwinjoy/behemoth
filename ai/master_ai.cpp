@@ -479,7 +479,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : config_.prey_doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : config_.prey_doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
@@ -778,7 +778,8 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
         if (finalists.empty()) break;
         std::vector<GameState> last{afters[0]};
         std::vector<char> wary{turns[0].wary};
-        for (std::size_t c : finalists) last.push_back(afters[c]), wary.push_back(turns[c].wary);
+        // hold_doubt (E140): a turn that differs by a legion staying put (kind 2) must beat the turn in hand by more.
+        for (std::size_t c : finalists) last.push_back(afters[c]), wary.push_back(turns[c].wary ? turns[c].wary : config_.hold_doubt > 0 && turns[c].kind == 2 ? 4 : 0);
         const std::size_t won = best_position(last, me, nullptr, &wary);
         if (won == 0) break;
         chosen = turns[finalists[won - 1]];

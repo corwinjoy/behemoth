@@ -2013,6 +2013,16 @@ Then, the same for E136's `prey_doubt=1` (+1.5 +- 0.86 on the usual seeds, seat 
 
 Add its row to `docs/experiments/E136-e128-ends.md` under "Other seeds". No verdict.
 
+### E140 — the lookahead holds legions back less (**second machine**, after E139; current build)
+
+Why: on a person's positions the lookahead leaves a legion sitting with a muster on offer twice as
+often as the person or the planner does (`docs/experiments/E140-hold-doubt.md`).
+
+    tools/trial.sh E140-hold3 "hold_doubt=3" 6000 ai+r+h
+    tools/trial.sh E140-hold100 "hold_doubt=100" 6000 ai+r+h
+
+Add a "Big run" section with the usual table to `docs/experiments/E140-hold-doubt.md`. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
