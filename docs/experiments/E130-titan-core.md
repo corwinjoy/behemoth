@@ -13,7 +13,7 @@ share less the lone plain seat's, +- 0.86.
 | `+x` setting | Games a line-up | Lone `+x` seat | The two plain seats | Lone plain seat (two `+x`) | Margin | Mean length, player-turns | Seconds a part of 1,500 |
 |---|---|---|---|---|---|---|---|
 | `titan_core=1` | 6,000 / 6,000 | 30.9 | 32.6 / 32.9 | 33.3 | -2.4 +- 0.86 | 66 to 68 | 524 to 558 |
-| `titan_core=1,titan_dent=0` | 6,000 / 0 | 30.4 | 36.2 / 33.4 | not played | none | 66 to 67 | 532 to 577 |
+| `titan_core=1,titan_dent=0` | 6,000 / 0 | 30.4 | 32.2 / 33.9 | not played | none | 66 to 67 | 532 to 577 |
 | `titan_core=1,prey_doubt=1` | running | | | | | | |
 
 `E130-core-dent0` was stopped by `tools/trial.sh` as behind after its first line-up (30.4, 3.4 standard
