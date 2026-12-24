@@ -15,3 +15,11 @@ Even is 32.5; the share is ± 1.21 at 1,500 games.
 | `muster_potential=1,muster_safe=1` | 26.5 | 36.1 / 33.5 | 64 | 471 |
 
 Each is five to seven standard errors under even as the lone `+x` seat.
+
+## Verdict (24 December)
+
+Far behind: the lone seat with it wins 25.9, 23.5 and 26.5 against an even 32.5, with or without
+the threat condition. Weighing every muster by what it leads to takes the lower creature across
+the board (a third Ogre before a Troll, a third Centaur before a Lion), and climbing the tree now
+is worth more than completing a set. The setting is narrowed to the case it was meant for - the
+creature worth most on offer leads nowhere (a Gorgon, a Ranger) - and tried again as E126.

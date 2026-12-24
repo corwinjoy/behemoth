@@ -1795,6 +1795,19 @@ against 57%). It is now `ai/battle_net_refit.inc`, chosen by `battle_model=1`.
 Write-up `docs/experiments/E125-refit-games.md`: the margin with both line-ups' shares, mean game
 length, seconds a part. No verdict.
 
+### E126 — the same, only where the best creature on offer leads nowhere (**first machine**; pull and **rebuild**)
+
+Why: E124's `muster_potential` weighed every muster by what it leads to and lost 6 to 9 points as
+the lone seat (it took a third Ogre before a Troll, a third Centaur before a Lion). It now applies
+only where the creature worth most on offer is a dead end of the muster trees - a Gorgon, a
+Ranger - which is the case it was meant for.
+
+    tools/trial.sh E126-potential05 "muster_potential=0.5" 6000 ai+r+h
+    tools/trial.sh E126-potential1 "muster_potential=1" 6000 ai+r+h
+    tools/trial.sh E126-potential1-safe "muster_potential=1,muster_safe=1" 6000 ai+r+h
+
+Write-up `docs/experiments/E126-muster-dead-end.md`: as E124's. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
