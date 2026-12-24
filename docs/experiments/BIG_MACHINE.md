@@ -1808,6 +1808,22 @@ Ranger - which is the case it was meant for.
 
 Write-up `docs/experiments/E126-muster-dead-end.md`: as E124's. No verdict.
 
+### E127 — a third Lion, Troll or Cyclops when nothing threatens, and steering to where it pays (**first machine**; pull and **rebuild**)
+
+Why: a person's rule. E126 weighed the third creature by a share of what it leads to, with a
+one-move threat test, and the AI then did not take the set on to its Behemoth. `muster_third=1` is
+the rule itself: with no enemy legion of 0.8 of the legion's worth within two of that enemy's moves,
+a third Lion (Plains), Troll (Marsh) or Cyclops (Brush) before the Ranger or Gorgon. The steering is
+`muster_future` (E120), the planner's value of a land over the legion's next turns, which counts
+staying put for the roll that reaches the Desert, Swamp or Jungle.
+
+    tools/trial.sh E127-third "muster_third=1" 6000 ai+r+h
+    tools/trial.sh E127-third-future3 "muster_third=1,muster_future=3" 6000 ai+r+h
+    tools/trial.sh E127-third-future5 "muster_third=1,muster_future=5" 6000 ai+r+h
+    tools/trial.sh E127-third-future5-ground "muster_third=1,muster_future=5,ground=0.6" 6000 ai+r+h
+
+Write-up `docs/experiments/E127-muster-third.md`: as E126's. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

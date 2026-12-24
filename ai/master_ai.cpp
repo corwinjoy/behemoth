@@ -147,6 +147,18 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
     return (1 - survives) * value;
 }
 
+// Whether legion `e` could stand in `land` after two of its own moves (or one, or none).
+bool within_two(const GameState& s, const Legion& e, int land) {
+    const LandMask foes = occupied(s, e.owner);
+    LandMask first;
+    first.set(idx(e.land));
+    for (int roll = 1; roll <= 6; ++roll) first |= lands_entered(e.land, roll, foes);
+    for (int mid = 0; mid < kLandCount; ++mid)
+        for (int roll = 1; first[idx(mid)] && roll <= 6; ++roll)
+            if (mid == land || lands_entered(mid, roll, foes)[idx(land)]) return true;
+    return false;
+}
+
 // Settles the battle that has just begun by a draw from the outcome model:
 // the loser is destroyed and the winner loses creatures at random until it
 // keeps about the share of its value that the drawn class stands for.
@@ -1188,6 +1200,9 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         // Between equals, the one the legion already holds: pairs recruit.
         const Legion& l = s.legions[a.legion];
         double score = worth(a.value, 0) + 0.5 * l.creatures[a.value];
+        if (config_.muster_third && l.creatures[a.value] == 2 && (a.value == static_cast<int>(C::Lion) || a.value == static_cast<int>(C::Troll) || a.value == static_cast<int>(C::Cyclops)) &&
+            std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && worth(s, e) >= 0.8 * worth(s, l) && within_two(s, e, l.land); }))
+            score += 100;  // E127
         // In a Tower, where the three on offer are all of the first rank, one that makes up the
         // number for a step of a muster tree is worth more than its own points: a third Ogre is a
         // Minotaur at the next hills, a first Gargoyle only a Gargoyle. (Elsewhere the higher

@@ -232,3 +232,18 @@ TEST_CASE("opening policy: gargoyles split, a 2 rolled again, a 1 kept, a 6 take
     MasterAi keeps(config, model);
     CHECK(!first_turn(keeps, {1}).players[0].mulligan_used);
 }
+
+TEST_CASE("muster_third: a third Cyclops before a Gorgon, unless a strong enemy is within two moves") {
+    const auto muster = [](const char* red, bool third) {
+        GameState s;
+        REQUIRE(from_text(std::string("behemoth 1\ngame turn=32 stage=Muster mover=Blue roll=1\nplayer Red tower=400\nplayer Blue tower=300\n") + red +
+                          "legion Blue 130: Titan Lion Lion\nlegion Blue 31: Cyclops Cyclops Ogre moved from=30\n", s) == "");
+        MasterAiConfig config;
+        config.muster_third = third;
+        return MasterAi(config, std::make_shared<BattleEstimator>(0)).choose(s).value;
+    };
+    CHECK(muster("legion Red 120: Titan\n", false) == static_cast<int>(Creature::Gorgon));
+    CHECK(muster("legion Red 120: Titan\n", true) == static_cast<int>(Creature::Cyclops));
+    CHECK(muster("legion Red 30: Titan Troll Troll\n", true) == static_cast<int>(Creature::Gorgon));
+    CHECK(muster("legion Red 30: Centaur\n", true) == static_cast<int>(Creature::Cyclops));
+}
