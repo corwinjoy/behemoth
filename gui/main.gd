@@ -37,6 +37,7 @@ var log_box: RichTextLabel
 var count_box: SpinBox
 var mode_box: OptionButton
 var chart: PanelContainer
+var stock_button: Button
 var stock_panel: PanelContainer   # the caretaker's stacks: what is left of every creature
 var stock_wanted := false
 var stock_note: Label             # under the scores: which stacks are running low or out
@@ -229,7 +230,7 @@ func _ready() -> void:
 	stock_note.add_theme_color_override("font_color", Color("ffa64d"))
 	stock_note.visible = false
 	panel.add_child(stock_note)
-	var stock_button := Button.new()
+	stock_button = Button.new()
 	stock_button.text = "Caretaker"
 	stock_button.toggle_mode = true
 	stock_button.tooltip_text = "Show or hide the caretaker's stacks: how many of each creature are left to muster"
@@ -541,7 +542,12 @@ func _show_stock() -> void:
 	if not stock_wanted or stock.is_empty():
 		return
 	stock_panel = PanelContainer.new()
-	stock_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stock_panel.tooltip_text = "Click to close"
+	stock_panel.gui_input.connect(func(event: InputEvent) -> void:  # a click on it closes it
+		if event is InputEventMouseButton and event.pressed:
+			stock_wanted = false
+			stock_button.set_pressed_no_signal(false)
+			_refresh())
 	var plate := StyleBoxFlat.new()  # opaque: it lies over the board
 	plate.bg_color = Color(0.09, 0.08, 0.1, 0.96)
 	plate.border_color = Color(1, 1, 1, 0.4)

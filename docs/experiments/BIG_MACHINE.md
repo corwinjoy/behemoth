@@ -1824,6 +1824,30 @@ staying put for the roll that reaches the Desert, Swamp or Jungle.
 
 Write-up `docs/experiments/E127-muster-third.md`: as E126's. No verdict.
 
+### E128 — fights against a Titan's legion valued lower (**second machine**; pull and **rebuild**)
+
+Why: from a person's games. Two Gargoyles stood against a Titan six-stack (full points and an Angel
+for the attacker, one hit taken), and the AI attacks Titan legions it cannot beat to pick a creature
+or two off. `titan_dent` (2 now) is how much more should_flee counts value destroyed in an attacker
+that holds a Titan; `prey_doubt` is new: an attack on a legion holding a Titan must beat the best
+move that is not an attack by this many standard errors.
+
+    tools/trial.sh E128-dent0 "titan_dent=0" 6000 ai+r+h
+    tools/trial.sh E128-dent1 "titan_dent=1" 6000 ai+r+h
+    tools/trial.sh E128-prey1 "prey_doubt=1" 6000 ai+r+h
+    tools/trial.sh E128-prey2 "prey_doubt=2" 6000 ai+r+h
+    tools/trial.sh E128-both "titan_dent=0,prey_doubt=2" 6000 ai+r+h
+
+Write-up `docs/experiments/E128-titan-prey.md`: as E126's. No verdict.
+
+Then, same machine, the Tundra check: the lookahead marks the Titan legion's move to a Tundra (a
+Warbear) 8 to 9 points of win chance below the Brush (a Gargoyle); 200 games each on the laptop gave
+Red 19.5 after the Brush, 18.5 and 27.5 after the two Tundras. 3,000 games each, Red is the first seat:
+
+    for d in 3 2000 6000; do build/release/game_sim --from tests/positions/snap-1223/tundra.behemoth --first "Red 1 (Gargoyle Ogre Ogre Titan Troll Troll): Move to $d" --players ai+r,ai+r,ai+r --games 3000 --seed 11 2>&1 | grep " wins " | sed "s/^/to $d: /"; done > docs/experiments/results/E128-tundra.log
+
+Add its three lines of Red's share to the write-up.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
