@@ -48,4 +48,11 @@ is +- about 0.8, a difference of two +- about 1.1. Log: `results/E128-tundra.log
 
 Against the Brush: -7.1 +- 1.1 to 2000, -2.5 +- 1.1 to 6000. (The laptop's 200 games each: 19.5, 18.5, 27.5.)
 
-The turn-28 position (`tundra2-played`, `tundra2-lookahead`) was still running when this was pushed.
+Turn 28 of the same game (`tundra2-played`, `tundra2-lookahead`), finished 09:51 UTC:
+
+| After | Red wins | Red first out | Seat 2 wins | Seat 3 wins | Seconds |
+|---|---|---|---|---|---|
+| the person's turn (the Titan legion to the Tundra, a second Warbear) | 23.9 | 43.6 | 56.9 | 15.6 | 890 |
+| the lookahead's turn (to the Brush) | 26.4 | 40.0 | 55.3 | 15.0 | 930 |
+
+The person's turn less the lookahead's: -2.5 +- 1.1 (the lookahead's own mark was -6.7).
