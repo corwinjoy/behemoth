@@ -496,6 +496,25 @@ int review_centre(const std::string& path) {
                     std::printf("C %s turn %d height %d %s can %s in %d %s went %s to %d | %s\n", who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other",
                                 best < 0 ? "nothing" : info(line[best]).name, kLands[land].label, foe >= 0 ? "enemy" : "free",
                                 kLands[to].terrain == Terrain::Tundra || kLands[to].terrain == Terrain::Mountains ? "in" : to == g.land ? "stayed" : "elsewhere", kLands[to].label, describe(before, l).c_str());
+                // "U": the same for every land - the best creature the roll offers the legion anywhere free of enemies, and
+                // what the land it ended in offered (its own land if it stayed: nothing).
+                const auto pts = [](int c) { return info(static_cast<C>(c)).power * info(static_cast<C>(c)).skill; };
+                const auto recruit = [&](Terrain t) {
+                    int top = -1;
+                    const std::uint32_t can = g.height() < 7 ? muster_options(g.creatures, t, before.stock) : 0;
+                    for (int c = 0; c < kCreatureCount; ++c)
+                        if ((can >> c & 1) && (top < 0 || pts(c) > pts(top))) top = c;
+                    return top;
+                };
+                int offer = -1;
+                for (const GameAction& a : acts)
+                    if (a.kind == GameAction::Move && a.legion == l && enemy_at(before, a.land, before.mover) < 0)
+                        if (const int c = recruit(kLands[a.land].terrain); c >= 0 && (offer < 0 || pts(c) > pts(offer))) offer = c;
+                if (offer >= 0) {
+                    const int took = to == g.land ? -1 : recruit(kLands[to].terrain);
+                    std::printf("U %s turn %d height %d %s offer %s took %s\n", who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other", info(static_cast<C>(offer)).name,
+                                took < 0 ? "nothing" : info(static_cast<C>(took)).name);
+                }
                 if (pair >= 0)
                     std::printf("P %s turn %d %s pair %s reach %s\n", who, before.players[before.mover].turns, titan ? "titan" : "other", info(line[pair]).name,
                                 best >= std::min(pair + 2, 6) ? "next-rung" : best > -2 ? "centre" : "no");
