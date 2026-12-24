@@ -47,3 +47,8 @@ Level in self-play: +1.1, +0.1 and -0.7, all within two standard errors, at up t
 time. `muster_future` stays off in the self-play default and stays at 5 in `strong()` (the GUI's
 player and hints), where the user's snapshots of 22 December showed it choosing the muster a person
 would; the `ground=0.6` pairing is not taken up.
+
+Added 24 December: E125's parts on build `4ae9da6`, with no `muster_future` in any seat, took 506 to
+536 s. So most of the difference from E118's 385 to 400 s is the build, not this setting; against
+E125, `muster_future=3` costs nothing measurable and `muster_future=5` about 5% with one seat and 15%
+with two.
