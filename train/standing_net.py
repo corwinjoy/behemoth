@@ -183,7 +183,9 @@ def main():
     layers, check, epochs = int(option("--layers", 2)), option("--check", None), int(option("--epochs", 10))
     save, lam, load = option("--save", None), float(option("--lam", 1)), option("--load", None)
     no_inc, extras = "--no-inc" in args, "--extras" in args
-    for flag in ("--no-inc", "--extras"):
+    # --markov (E131): the rows were recorded with game_sim --record-markov; the weights are marked NET3 so the game reads positions the same way
+    magic = 0x4E455433 if "--markov" in args else 0x4E455432 if extras else 0x4E455431
+    for flag in ("--no-inc", "--extras", "--markov"):
         if flag in args:
             args.remove(flag)
     if extras:
@@ -213,7 +215,7 @@ def main():
     l1, l2, p1, p2 = net.legion[0], net.legion[2], net.player[0], net.player[2]
     if load:  # --save's order
         raw, at = np.fromfile(load, dtype="<f4", offset=32), 0
-        assert np.fromfile(load, dtype="<i4", count=3).tolist() == [0x4E455432 if extras else 0x4E455431, layers, F], "--load: not such a network"
+        assert np.fromfile(load, dtype="<i4", count=3).tolist() == [magic, layers, F], "--load: not such a network"
 
         def take(param, transposed=False):
             nonlocal at
@@ -256,7 +258,7 @@ def main():
         tables = [l1.weight.T, l1.bias, l2.weight, l2.bias] + [stack(lambda l, n=n: getattr(l, n).weight) for n in "qkvo"] + [
             stack(lambda l: l.o.bias), stack(lambda l: l.edge), stack(lambda l: l.a.weight), stack(lambda l: l.a.bias),
             stack(lambda l: l.b.weight), stack(lambda l: l.b.bias), p1.weight, p1.bias, p2.weight, p2.bias]
-        head = np.array([0x4E455432 if extras else 0x4E455431, layers, F, HIDDEN, D, HEADS, FEED, G], dtype="<i4").tobytes()
+        head = np.array([magic, layers, F, HIDDEN, D, HEADS, FEED, G], dtype="<i4").tobytes()
         Path(save).write_bytes(head + b"".join(t.detach().cpu().float().numpy().astype("<f4").tobytes() for t in tables))
         print(f"weights written to {save}")
         with torch.no_grad():  # for `game_sim --net FILE --net-check PREFIX` to print the same

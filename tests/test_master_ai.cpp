@@ -10,6 +10,7 @@
 #include "ai/battle_model.h"
 #include "ai/master_ai.h"
 #include "ai/standing_net.h"
+#include "engine/masterboard.h"
 #include "engine/names.h"
 #include "engine/state_text.h"
 #include "tests/play.h"
@@ -246,4 +247,17 @@ TEST_CASE("muster_third: a third Cyclops before a Gorgon, unless a strong enemy 
     CHECK(muster("legion Red 120: Titan\n", true) == static_cast<int>(Creature::Cyclops));
     CHECK(muster("legion Red 30: Titan Troll Troll\n", true) == static_cast<int>(Creature::Gorgon));
     CHECK(muster("legion Red 30: Centaur\n", true) == static_cast<int>(Creature::Cyclops));
+}
+
+TEST_CASE("muster_value: the discounted musters ahead of a legion, by land") {
+    const auto value = [](std::initializer_list<Creature> cs, int land) {
+        Counts c{};
+        for (Creature k : cs) ++c[static_cast<std::size_t>(k)];
+        return muster_value(c, find_land(land));
+    };
+    using enum Creature;
+    // 24 December: 88.1 from the Tundra, 94.3 from the Brush - by points mustered alone the centre is not ahead.
+    CHECK(value({Gargoyle, Ogre, Ogre, Titan, Troll, Troll}, 6000) > 80);
+    CHECK(value({Gargoyle, Ogre, Ogre, Titan, Troll, Troll}, 3) > value({Gargoyle, Ogre, Ogre, Titan, Troll, Troll}, 6000));
+    CHECK(value({Titan}, 3) < value({Gargoyle, Gargoyle, Titan}, 3));
 }

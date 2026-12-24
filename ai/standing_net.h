@@ -49,7 +49,12 @@ struct NetPosition {
     std::uint8_t land[kMaxLegions * kNetExtras];
     std::uint8_t fight[kMaxLegions * kMaxLegions];
 };
-void read_position(const GameState&, NetPosition& out, bool extras = false);
+// markov (E131, "NET3" weights): every terrain reads as the first, and the third extra is not the rolls that end in
+// the Mountains or Tundra but muster_value() of the legion where it stands, in 0.6s of a point of worth.
+void read_position(const GameState&, NetPosition& out, bool extras = false, bool markov = false);
+// What the legion can expect to muster in its next eight turns from `land`, alone on the board, each turn kept with
+// chance 0.9 (muster_future() in master_ai.cpp). ponytail: 8 and 0.9 by eye; fit the chance to legions' lives if kept.
+double muster_value(const Counts&, int land);
 
 // A set of the network's weights. nullptr everywhere below: the built-in
 // ones (ai/standing_net_generated.inc).

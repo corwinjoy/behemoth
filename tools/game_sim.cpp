@@ -872,6 +872,7 @@ int main(int argc, char** argv) {
                                // its position (.pos/.leg/.reach)
     std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
     int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
+    bool record_markov = false;
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
@@ -911,6 +912,7 @@ int main(int argc, char** argv) {
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
+        else if (arg == "--record-markov") record_markov = true;  // E131: the recorded rows as a NET3 network reads them
         else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--record-flee") record_flee = next();
         else if (arg == "--record-moves") record_moves = next();
@@ -1180,7 +1182,7 @@ int main(int argc, char** argv) {
                 if (pos_file && s.turn != net_recorded && s.stage != Stage::Setup) {
                     net_recorded = s.turn;
                     if (dice() % 3 == 0) {
-                        read_position(s, np, true);
+                        read_position(s, np, true, record_markov);
                         np.row.game = static_cast<std::uint32_t>(g);
                         lands.insert(lands.end(), np.land, np.land + np.row.legions * kNetExtras);
                         fights.insert(fights.end(), np.fight, np.fight + np.row.legions * np.row.legions);

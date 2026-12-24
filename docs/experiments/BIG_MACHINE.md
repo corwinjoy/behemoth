@@ -1882,6 +1882,24 @@ and flees on 3 of 3 with it.
 
 Write-up `docs/experiments/E130-titan-core.md`: as E126's. No verdict.
 
+### E131 — the judge refitted with a legion's discounted musters ahead in place of its terrain (**first machine**, after E129; pull and **rebuild**)
+
+Why: the judging network marks a Titan's legion in the Tundra or Mountains down by 3 to 5 points of
+win chance whatever it musters there. It reads the terrain as a category, so it can only have
+learned that from where legions stood in AI games. A "NET3" network reads every terrain alike and
+instead gets `muster_value`: what the legion can expect to muster in its next eight turns from that
+land, each turn kept with chance 0.9 (a Markov chain over rolls and lands). The same 20,000 games
+are recorded both ways and fitted by the loop's extras-lam recipe, so the plain refit says what new
+games alone do.
+
+    tools/markov_refit.sh
+
+It writes `docs/experiments/results/E131-markov.log` (recording, the two fits' held-out log-loss,
+and each network as the `+n` seats against the built-in judge, 4,000 games a line-up: lone `+n`
+first, then two `+n`) and the two networks in `docs/experiments/results/E131-nets/`; commit both.
+Write-up `docs/experiments/E131-markov.md`: the log as a table, margin = the lone `+n` seat's share
+less the lone plain seat's (the third number of the second line-up), +- about 1.5. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

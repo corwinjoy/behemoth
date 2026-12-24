@@ -54,6 +54,7 @@ void affine_t(const float* wt, const float* bias, int rows, int cols, const floa
 struct NetWeights {
     int layers = kNetLayers;
     int inputs = kNetLegionInputs, edges = kNetEdges;
+    bool markov = false;  // "NET3": see read_position
     const float *w1 = kNetW1, *b1 = kNetB1, *w2 = kNetW2, *b2 = kNetB2, *wq = kNetWq, *wk = kNetWk, *wv = kNetWv,
                 *wo = kNetWo, *bo = kNetBo, *edge = kNetEdge, *wa = kNetWa, *ba = kNetBa, *wb = kNetWb, *bb = kNetBb,
                 *w3 = kNetW3, *b3 = kNetB3, *w4 = kNetW4;
@@ -88,12 +89,13 @@ const NetWeights* load_net_weights(const std::string& path) {
     std::FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) throw std::runtime_error("cannot open " + path);
     std::int32_t head[8];
-    const bool extras = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455432;  // "NET2": with --extras
+    const bool markov = std::fread(head, sizeof head, 1, f) == 1 && head[0] == 0x4e455433;  // "NET3": --extras --markov
+    const bool extras = markov || head[0] == 0x4e455432;                                      // "NET2": with --extras
     const bool ok = (extras || head[0] == 0x4e455431) && head[2] == kBaseInputs + (extras ? kNetExtras : 0) &&
                     head[3] == kNetHidden && head[4] == D && head[5] == kNetHeads && head[6] == kNetFeed && head[7] == kNetPlayerInputs;
     static std::deque<NetWeights> kept;  // for the life of the program; a deque never moves its elements
     NetWeights* w = &kept.emplace_back();
-    w->layers = head[1];
+    w->layers = head[1], w->markov = markov;
     w->inputs = head[2], w->edges = extras ? 6 : 4;
     const std::size_t L = static_cast<std::size_t>(w->layers), sizes[] = {
         static_cast<std::size_t>(w->inputs) * kNetHidden, kNetHidden, std::size_t{D} * kNetHidden, D,
@@ -114,7 +116,7 @@ const NetWeights* load_net_weights(const std::string& path) {
     return w;
 }
 
-void read_position(const GameState& s, NetPosition& out, bool extras) {
+void read_position(const GameState& s, NetPosition& out, bool extras, bool markov) {
     PositionRow& p = out.row;
     p = {};
     p.turn = s.turn;
@@ -134,7 +136,7 @@ void read_position(const GameState& s, NetPosition& out, bool extras) {
         land[p.legions++] = l.land;
         held[l.owner].set(l.land);
         r.owner = static_cast<std::uint8_t>(l.owner);
-        r.terrain = static_cast<std::uint8_t>(kLands[l.land].terrain);
+        r.terrain = markov ? 0 : static_cast<std::uint8_t>(kLands[l.land].terrain);
         if (l.count(Creature::Titan)) r.titan_power = static_cast<std::uint8_t>(titan_power_of(s, l.owner));
         const std::uint32_t options = l.height() < kMaxLegion ? muster_options(l.creatures, kLands[l.land].terrain, s.stock) : 0;
         for (int c = 0; c < kCreatureCount; ++c) {
@@ -146,6 +148,7 @@ void read_position(const GameState& s, NetPosition& out, bool extras) {
     std::fill(out.reach, out.reach + n * n, std::uint8_t{0});
     if (extras) std::fill(out.fight, out.fight + n * n, std::uint8_t{0}), std::fill(out.land, out.land + n * kNetExtras, std::uint8_t{0});
     for (int i = 0; i < n; ++i) {
+        if (markov) out.land[i * kNetExtras + 2] = static_cast<std::uint8_t>(std::clamp(std::lround(0.6 * muster_value(s.legions[static_cast<std::size_t>(index[i])].creatures, land[i])), 0L, 255L));
         std::uint32_t musters_in = 0;  // bit per terrain where legion i could muster
         if (const Legion& l = s.legions[static_cast<std::size_t>(index[i])]; extras && l.height() < kMaxLegion)
             for (int t = 0; t < kTerrainCount; ++t)
@@ -166,7 +169,7 @@ void read_position(const GameState& s, NetPosition& out, bool extras) {
                     muster |= (musters_in >> static_cast<int>(t)) & 1;
                     inner |= t == Terrain::Mountains || t == Terrain::Tundra;
                 }
-                x[1] = static_cast<std::uint8_t>(x[1] + muster), x[2] = static_cast<std::uint8_t>(x[2] + inner);
+                x[1] = static_cast<std::uint8_t>(x[1] + muster), x[2] = static_cast<std::uint8_t>(x[2] + (inner && !markov));
             }
             if (hits.none()) continue;
             for (int j = 0; j < n; ++j) {
@@ -291,7 +294,7 @@ double net_standing(const GameState& s, int me, const NetWeights* weights) {
     if (!s.players[me].alive) return 0;
     static thread_local NetPosition pos;
     const bool extras = (weights ? *weights : kBuiltIn).inputs > kBaseInputs;
-    read_position(s, pos, extras);
+    read_position(s, pos, extras, (weights ? *weights : kBuiltIn).markov);
     double out[kMaxPlayers];
     net_standing(pos.row, pos.legions, pos.reach, out, weights, extras ? pos.land : nullptr, extras ? pos.fight : nullptr);
     return out[me];

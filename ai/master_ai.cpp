@@ -49,11 +49,13 @@ void shed_at_seven(Counts& c) {
     }
 }
 
-double muster_future(const Counts& c, int land, int depth) {
+// `keep` (E131): the chance the legion lives to each next turn of its own - a Markov chain's discount, so a long
+// line (Warbear, Giant, Colossus) counts for what it is likely to deliver.
+double muster_future(const Counts& c, int land, int depth, double keep = 1) {
     if (depth <= 0) return 0;
     thread_local std::unordered_map<std::string, double> memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
-    key += static_cast<char>(land), key += static_cast<char>(depth);
+    key += static_cast<char>(land), key += static_cast<char>(depth), key += static_cast<char>(std::lround(keep * 100));
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
     static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
     int height = 0;
@@ -62,22 +64,22 @@ double muster_future(const Counts& c, int land, int depth) {
     for (int roll = 1; roll <= 6; ++roll) {
         LandMask ends, fights;
         normal_moves(land, roll, {}, ends, fights);
-        double best = muster_future(c, land, depth - 1);  // stays
+        double best = muster_future(c, land, depth - 1, keep);  // stays
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
-            best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1));
+            best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1, keep));
             const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
             for (int m = 0; m < kCreatureCount; ++m) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
                 ++grown[idx(m)];
                 shed_at_seven(grown);
-                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1));
+                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1, keep));
             }
         }
         total += best;
     }
-    return memo[key] = total / 6;
+    return memo[key] = keep * total / 6;
 }
 
 // The best creature the legion could muster on `terrain`, or -1.
@@ -267,6 +269,12 @@ void play_battle(GameState& s, std::mt19937_64& rng, BattleAiConfig config, bool
 }
 
 }  // namespace
+
+double muster_value(const Counts& c, int land) {
+    Counts shed = c;
+    shed_at_seven(shed);
+    return muster_future(shed, land, 8, 0.9);
+}
 
 // How far up the muster trees a legion is: for every step of every tree,
 // the worth of the creature it leads to, times the share of the creatures
