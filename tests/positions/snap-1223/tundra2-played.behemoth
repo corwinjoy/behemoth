@@ -1,0 +1,19 @@
+behemoth 1
+# Red played: 1: Cyclops Ranger Ranger Ranger Titan Warbear -> 6000 Tundra; 133: Troll Troll -> 131 Marsh
+game turn=28 stage=Muster mover=Red roll=2
+player Red tower=600 score=0 turns=9 mulligan_used
+player Blue tower=300 score=110 turns=9
+player Green tower=100 score=114 turns=9
+legion Red 6000: Cyclops Ranger Ranger Ranger Titan Warbear moved from=1
+legion Red 4: Minotaur Ogre Ogre Ogre Troll Troll
+legion Blue 115: Angel Lion Lion Titan Warlock
+legion Blue 104: Cyclops Cyclops Cyclops Gargoyle Gorgon Troll Troll
+legion Green 600: Angel Angel Titan Warlock
+legion Red 131: Troll Troll moved from=133
+legion Blue 10: Cyclops Gargoyle Gargoyle
+legion Blue 139: Cyclops Cyclops Gargoyle Gargoyle
+legion Green 200: Cyclops Gargoyle Gargoyle Gargoyle
+legion Red 40: Cyclops Gargoyle Gargoyle
+legion Blue 17: Ogre Ogre Troll slot=11
+stock Angel=15 Archangel=6 Behemoth=18 Centaur=18 Colossus=10 Cyclops=13 Dragon=18 Gargoyle=8 Giant=18 Gorgon=24 Griffon=18 Guardian=6 Hydra=10 Lion=25 Minotaur=20 Ogre=18 Ranger=25 Serpent=10 Titan=3 Troll=19 Unicorn=12 Warbear=20 Warlock=4 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Green donor=3 acquire_next=2 acquire_last=1 battle_units=12

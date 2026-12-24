@@ -1846,7 +1846,12 @@ Red 19.5 after the Brush, 18.5 and 27.5 after the two Tundras. 3,000 games each,
 
     for d in 3 2000 6000; do build/release/game_sim --from tests/positions/snap-1223/tundra.behemoth --first "Red 1 (Gargoyle Ogre Ogre Titan Troll Troll): Move to $d" --players ai+r,ai+r,ai+r --games 3000 --seed 11 2>&1 | grep " wins " | sed "s/^/to $d: /"; done > docs/experiments/results/E128-tundra.log
 
-Add its three lines of Red's share to the write-up.
+And the same game's turn 28, where the lookahead marked the person's Titan legion to the Tundra (a
+second Warbear) 6.7 points below its own turn to the Brush (Red is the first seat in both):
+
+    for k in played lookahead; do build/release/game_sim --from tests/positions/snap-1223/tundra2-$k.behemoth --players ai+r,ai+r,ai+r --games 3000 --seed 11 2>&1 | grep " wins " | sed "s/^/turn 28 $k: /"; done >> docs/experiments/results/E128-tundra.log
+
+Add Red's share from all five lines to the write-up.
 
 ## When something is unclear
 
