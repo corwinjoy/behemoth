@@ -85,6 +85,8 @@ struct MasterAiConfig {
     // Minotaur at the next hills) counts for this share of what the step leads to, on top of its own
     // worth. A quarter, by eye: enough to pass a first Gargoyle, more than its points. 0: off.
     double muster_set = 0.25;
+    double muster_potential = 0;  // on trial (E124); > 0: outside a Tower too, a muster that completes the number for a step of a muster tree counts this share of what it leads to
+    bool muster_safe = false;     // on trial (E124): muster_potential only where no enemy legion of 0.8 of the legion's worth can reach it
     // On from 16 December (E029: the lone seat 37.1, the lone seat without it 28.0): the split the rule
     // chooses is made only if holding the seven together is not surely better by the lookahead's
     // rollouts (the rule's split is the planner's choice there; the player itself only). 0: off.

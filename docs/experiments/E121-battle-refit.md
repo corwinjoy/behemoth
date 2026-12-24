@@ -47,3 +47,10 @@ where the built-in model is little better than the material prior.
 at 00:35 on the 24th. The recorded battles were whole (480,832 lines, the count `battle_gen`
 reported). The 360 files a `git pull` had just written were left empty; they were restored from
 the repository (`git fsck` clean) and nothing else was lost.
+
+## Verdict (24 December)
+
+The refit predicts the game's battles much better than the built-in model, above all where a Titan
+defends (accuracy 77.3% against 56.6%; the built-in model is barely above the material prior
+there). It is built in as `ai/battle_net_refit.inc` (`battle_model=1`) and its game trial is
+queued as E125; earlier refits were level in games (E037, E065), so the default waits for that.

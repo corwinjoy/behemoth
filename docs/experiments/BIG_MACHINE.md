@@ -1768,6 +1768,33 @@ is ahead by 8 or more, the lookahead's ahead by 8 or more, neither; the same spl
 review marked the turn PLAYED BEHIND; the mean difference. Push the log as it grows if the run
 is long (two machines may halve the list of directories between them). No verdict.
 
+### E124 — a muster weighed by what it leads to (**first machine**; pull and **rebuild**)
+
+Why: the AI takes the creature worth most on the spot - a Gorgon before a third Cyclops, a Ranger
+before a third Troll - though the Gorgon and the Ranger lead nowhere and the third Cyclops is a
+Behemoth at the next jungle. `muster_potential` > 0: outside a Tower too, a muster that completes
+the number for a step of a muster tree counts that share of the worth of what it leads to (in a
+Tower `muster_set` already does this). `muster_safe=1`: only where no enemy legion of 0.8 of the
+legion's worth can reach it - under threat the stronger creature now still wins.
+
+    tools/trial.sh E124-potential05 "muster_potential=0.5" 6000 ai+r+h
+    tools/trial.sh E124-potential1 "muster_potential=1" 6000 ai+r+h
+    tools/trial.sh E124-potential1-safe "muster_potential=1,muster_safe=1" 6000 ai+r+h
+
+Write-up `docs/experiments/E124-muster-potential.md`: the three margins with both line-ups'
+shares, mean game length, and the seconds a part. No verdict.
+
+### E125 — the E121 refit of the battle estimate, in games (**second machine**, or whichever is free; pull and **rebuild**)
+
+Why: E121's refit predicts battles fought by the game's own players far better than the built-in
+model (log-loss 1.087 against 1.291; where a Titan defends 1.286 against 1.840, accuracy 77%
+against 57%). It is now `ai/battle_net_refit.inc`, chosen by `battle_model=1`.
+
+    tools/trial.sh E125-refit "battle_model=1" 6000 ai+r+h
+
+Write-up `docs/experiments/E125-refit-games.md`: the margin with both line-ups' shares, mean game
+length, seconds a part. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
