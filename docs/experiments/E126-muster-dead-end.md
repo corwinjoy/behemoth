@@ -16,3 +16,13 @@ games and ± 0.86 at 3,000.
 
 Each is behind as the lone `+x` seat, by 3.7, 5.9 and 3.1 standard errors; E124 had the same
 settings at 25.9, 23.5 and 26.5 after 1,500 games.
+
+## Verdict (24 December)
+
+Still behind: 28.0, 27.4 and 29.8 against an even 32.5, the last with the threat condition. Even
+where the best creature on offer leads nowhere, the AI does better taking it - the Gorgon, the
+Ranger - than the third Cyclops or Troll. Two readings, not told apart here: the rangestrikers are
+simply worth more now than a set is later, or the AI that plays on does not carry the set through
+to its Behemoth. `muster_potential` and `muster_safe` are deleted. A person's preference for the
+Cyclops when nothing threatens is not borne out by AI play; testing it would need the planner to
+then steer that legion to the jungle, which is a different change.

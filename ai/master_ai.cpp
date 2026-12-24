@@ -1183,14 +1183,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
-    // muster_potential (E124) is for the case where the creature worth most on offer leads nowhere (a Gorgon, a
-    // Ranger): weighing every muster by what it leads to took a third Ogre before a Troll and lost 6 to 9 points.
-    int top = -1;
-    for (const GameAction& a : actions)
-        if (a.kind == GameAction::Muster && (top < 0 || worth(a.value, 0) > worth(top, 0))) top = a.value;
-    bool dead_end = top >= 0;
-    for (const MusterTree& tree : kMusterTrees)
-        for (int i = 1; i < tree.size; ++i) dead_end = dead_end && static_cast<int>(tree.step[i - 1].creature) != top;
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Muster) continue;
         // Between equals, the one the legion already holds: pairs recruit.
@@ -1200,22 +1192,13 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         // number for a step of a muster tree is worth more than its own points: a third Ogre is a
         // Minotaur at the next hills, a first Gargoyle only a Gargoyle. (Elsewhere the higher
         // creature on offer is the better: a Lion before a third Centaur.)
-        // muster_potential (E124): the same anywhere - a third Cyclops, a Behemoth at the next jungle, before a
-        // Gorgon that leads nowhere; with muster_safe, only where no enemy legion of 0.8 of its worth can reach it.
-        double set = kLands[idx(l.land)].terrain == Terrain::Tower ? config_.muster_set : dead_end ? config_.muster_potential : 0;
-        if (set > 0 && set != config_.muster_set && config_.muster_safe) {
-            Reach reach(s);
-            const double mine = worth(s, l);
-            for (int e = 0; e < kMaxLegions && set > 0; ++e)
-                if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner && reach(e, l.land) > 0 && worth(s, s.legions[e]) >= 0.8 * mine) set = 0;
-        }
         bool seen[kCreatureCount] = {};
         for (const MusterTree& tree : kMusterTrees)
-            for (int i = 1; i < tree.size && set > 0; ++i) {
+            for (int i = 1; i < tree.size && kLands[idx(l.land)].terrain == Terrain::Tower; ++i) {
                 const int to = static_cast<int>(tree.step[i].creature);
                 if (static_cast<int>(tree.step[i - 1].creature) != a.value || seen[to] || l.creatures[a.value] + 1 != tree.step[i].needed) continue;
                 seen[to] = true;
-                score += set * worth(to, 0);
+                score += config_.muster_set * worth(to, 0);
             }
         if (!best || score > best_score) best_score = score, best = &a;
     }

@@ -199,20 +199,6 @@ TEST_CASE("muster: a third of a kind before a first Gargoyle") {
     CHECK(a.value == static_cast<int>(Creature::Ogre));
 }
 
-TEST_CASE("muster_potential: a third Cyclops, for the Behemoth, before a Gorgon") {
-    GameState s;
-    REQUIRE(from_text("behemoth 1\ngame turn=32 stage=Muster mover=Blue roll=1\nplayer Red tower=400\nplayer Blue tower=300\n"
-                      "legion Red 120: Titan Troll Troll\nlegion Blue 130: Titan Lion Lion\nlegion Blue 31: Cyclops Cyclops Ogre moved from=30\n", s) == "");
-    MasterAiConfig config;
-    CHECK(MasterAi(config, std::make_shared<BattleEstimator>(0)).choose(s).value == static_cast<int>(Creature::Gorgon));
-    config.muster_potential = 0.5;
-    CHECK(MasterAi(config, std::make_shared<BattleEstimator>(0)).choose(s).value == static_cast<int>(Creature::Cyclops));
-    // A Troll leads on, so it still comes before a third Ogre.
-    REQUIRE(from_text("behemoth 1\ngame turn=32 stage=Muster mover=Blue roll=1\nplayer Red tower=400\nplayer Blue tower=300\n"
-                      "legion Red 120: Titan Troll Troll\nlegion Blue 130: Titan Lion Lion\nlegion Blue 27: Ogre Ogre Centaur moved from=26\n", s) == "");
-    CHECK(MasterAi(config, std::make_shared<BattleEstimator>(0)).choose(s).value == static_cast<int>(Creature::Troll));
-}
-
 TEST_CASE("opening policy: gargoyles split, a 2 rolled again, a 1 kept, a 6 takes the Titan to an empty Tower") {
     const auto model = std::make_shared<BattleEstimator>(0);
     int with_centaurs = 0, titan_teleports = 0;
