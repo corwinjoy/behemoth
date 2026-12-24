@@ -1957,6 +1957,17 @@ before the lookahead's present settings, the battle model's refit and `titan_dou
 
 Write-up `docs/experiments/E135-attack-weights.md`: as E127's table, with mean game length. No verdict.
 
+### E136 — E128's two open ends (**whichever machine is free**, after E135; current build)
+
+Why: E128 was stopped early. `titan_dent=1` stood at +1.7 +- 0.86, but both line-ups agreed to 0.1 in
+every seat, so it may be those seeds' seat effect: play it again on other seeds. `prey_doubt=1` has
+only its first line-up (33.3).
+
+    tools/trial.sh E136-dent1 "titan_dent=1" 6000 ai+r+h --seed 9
+    tools/trial.sh E136-prey1 "prey_doubt=1" 6000 ai+r+h
+
+Write-up `docs/experiments/E136-e128-ends.md`: E128's table, with E128's own rows beside. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
