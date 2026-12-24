@@ -1999,6 +1999,14 @@ promoted, say so and stop), set the pair - that judge with the rule - against th
 Write-up `docs/experiments/E138-centre-loop.md`: the loop's generations (fit, margin against the best
 and against the built-in judge, all under the rule) and the last match's shares and margin. No verdict.
 
+### E139 — E135 again on other seeds (**second machine**, after E137; current build)
+
+Why: `points=0.35,enemy_loss=0.35` stood at +1.7 +- 0.86, two standard errors, on the usual seeds.
+
+    tools/trial.sh E139-both035 "points=0.35,enemy_loss=0.35" 6000 ai+r+h --seed 9
+
+Add the result to `docs/experiments/E135-attack-weights.md` under a heading "Other seeds". No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

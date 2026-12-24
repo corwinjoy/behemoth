@@ -31,3 +31,10 @@ played; the second seat rises by 0.7 when it takes the setting, in both trials.
 Mean length is 67 to 68 player-turns, as in E132 and E133 on this build (66 to 69).
 
 The logs are `results/E135-both035.log` and `results/E135-both025.log`.
+
+## Verdict (24 December, laptop)
+
+Ahead at both values, +1.7 +- 0.86 (2.0 standard errors each; the two share seeds and are near
+settings, so they are not two independent findings). Older builds had these level (E026, E048). The
+GUI's player (`MasterAiConfig::strong()`) plays `points = enemy_loss = 0.35` from now; the default for
+every player waits on E139, the same trial on other seeds.

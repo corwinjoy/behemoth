@@ -190,7 +190,8 @@ struct MasterAiConfig {
         c.titan_doubt = 2;
         // On here from 23 December at the user's word, ahead of its game trial: musters valued five turns ahead (E120).
         c.muster_future = 5;
-        c.titan_core = true;  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
+        c.titan_core = true;
+        c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
         return c;
     }
 };
