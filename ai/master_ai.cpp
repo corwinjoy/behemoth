@@ -1042,7 +1042,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             Counts c = l.creatures;
             if (taller) ++c[idx(recruit)];
             shed_at_seven(c);
-            return config_.ground * muster_future(c, land, config_.muster_future, 1, l.count(C::Titan) ? config_.muster_top_titan : config_.muster_top) + ways;
+            return config_.ground * muster_future(c, land, config_.muster_future) + ways;
         }
         if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
         const LandMask* in = entered(land);

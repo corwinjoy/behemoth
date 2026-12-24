@@ -42,3 +42,10 @@ The logs are `results/E132-top2.log` and `results/E132-top15.log`.
 
 The first machine's half (`NAME=E132 SCALE=2,2.5,0.95 KINDS=markov tools/markov_refit.sh`), claimed
 by it at 15:50 UTC; its log and the comparison with E131's two networks are for it to add here.
+
+## Verdict on the planner half (24 December, laptop)
+
+Level: -0.6 and -0.3, both inside +- 0.86. On the Tundra snapshot that prompted it the GUI's player
+still chose the Brush on 3 of 3 seeds with the scale on, because the judging network makes the final
+choice and the planner only ranks candidates. `muster_top` and `muster_top_titan` are deleted. The
+scale inside `muster_value` (`--markov-scale`) stays until the refit half reports.
