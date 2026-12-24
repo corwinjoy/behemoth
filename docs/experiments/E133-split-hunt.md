@@ -21,3 +21,11 @@ amount at each value (29.8, 29.8, 30.1).
 (`E133-holds2`'s first part, 666 s, ran beside a 200-game check for E132.)
 
 The logs are `results/E133-holds2.log`, `E133-holds3.log` and `E133-holds4.log`.
+
+## Verdict (24 December, laptop)
+
+Behind at every value, by about the same amount (29.8, 29.8, 30.1 against an even 32.5): the player
+with lookahead does worse holding a seven for a possible attack than splitting it. As with E129, this
+measures the AI holding and then playing on as the AI does; it does not show that a person who holds
+and then follows through on the attack or the block is wrong. The `split_holds` > 1 branch is deleted;
+`split_holds=1` (rollout players only, E062) stays.

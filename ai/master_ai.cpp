@@ -1167,9 +1167,8 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         // split_holds: a player without lookahead (the rollouts' players above all) keeps a full legion whole
         // while a weaker enemy stands within a roll of it: seven attack where five would not.
         // ponytail: by strength ratio alone (chance_to_beat), any one roll counts; the estimator if this is kept.
-        // split_holds = N > 1 (E133, from a person's play): the player with lookahead too, if N - 1 of the six rolls reach that enemy.
-        if (config_.split_holds > 0 && (config_.rollouts == 0 || config_.split_holds > 1) && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
-                return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) >= std::max(1, config_.rollouts == 0 ? 1 : config_.split_holds - 1) && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
+        if (config_.split_holds > 0 && config_.rollouts == 0 && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
+                return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) >= 1 && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
             }))
             continue;
         Legion rest = l, part{};
