@@ -22,3 +22,14 @@ Both refits are behind the built-in judge by the same margin, and `markov.net` f
 positions slightly worse than `plain.net`; its games took nearly twice as long.
 
 The log is `results/E131-markov.log`; the networks are in `results/E131-nets/`.
+
+## Verdict (24 December, laptop)
+
+No gain from the input: `markov.net` and `plain.net` are both 9.7 behind the built-in judge, and
+the markov fit is slightly worse on held-out positions (0.843 against 0.838). Two things follow.
+One refit on 20,000 games is far weaker than the built-in network (the product of many loop
+generations), so this recipe cannot say much about an input worth a point or two. And as a
+predictor of who wins AI games, the terrain category is at least as good as the muster value: the
+network's low rating of the centre is what AI games show, not a gap in what it is told. E132's
+refit (top creatures counted above their points) is the same test with a scaled input and is
+already running; NET3 stays in the code until it reports.

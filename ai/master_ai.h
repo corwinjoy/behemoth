@@ -110,7 +110,7 @@ struct MasterAiConfig {
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double prey_doubt = 0;     // on trial (E128); > 0, with three or more players in: an attack on a legion holding a Titan must beat the best move that is not an attack by this many standard errors
-    bool titan_core = false;   // on trial (E130, a person's scoring): damage to a Titan's legion counts only past the creatures beyond its best five (it sheds two at seven anyway), less the Angel a fighting attacker summons in (core_loss() in master_ai.cpp)
+    bool titan_core = false;   // on trial (E130, a person's scoring): damage to a Titan's legion counts only past the creatures beyond its best five (it sheds two at seven anyway) (core_loss() in master_ai.cpp); E130: +0.3 +- 0.86 so, level; kept off as an option at the person's design
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.595;    // weight of exposure to enemy attack. 0.7 was tuned by self-play; cut 15% at the user's word, 23 December (E117: level in games, +0.8 +- 0.86)
     double caution_titan = -1; // on trial (E117); >= 0: the same weight for the Titan's own legion (< 0: caution)
@@ -190,6 +190,7 @@ struct MasterAiConfig {
         c.titan_doubt = 2;
         // On here from 23 December at the user's word, ahead of its game trial: musters valued five turns ahead (E120).
         c.muster_future = 5;
+        c.titan_core = true;  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
         return c;
     }
 };

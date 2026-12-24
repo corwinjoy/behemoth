@@ -116,3 +116,16 @@ index 88b0cd0..7263758 100644
      for (const auto& [name, field] : doubles)
          if (key == name) return c.*field = v, true;
 ```
+
+## Verdict (24 December, laptop)
+
+- The Angel deduction is **removed**: `titan_core=1` was -2.4 +- 0.86 with it and +0.3 without, on
+  the same seeds. It took a whole Angel (36 at the Titan weights) off what standing does to the
+  attacker, more than a 100-point legion gives up by fleeing, so legions fled that should have
+  fought. `core_loss` no longer has it.
+- The best-five rule alone is level (+0.3). It stays an option, **off by default and on for the
+  GUI's player** (`MasterAiConfig::strong()`): it is the person's scoring, it costs nothing in
+  play, and with it the two Gargoyles of the 23 December snapshot flee a Titan's six on 3 of 3
+  seeds where they stood on 3 of 3.
+- `titan_dent=0` and `prey_doubt=1` beside it were behind (30.4; -2.3), but both ran with the Angel
+  deduction, so neither says anything about those settings alone.
