@@ -260,4 +260,9 @@ TEST_CASE("muster_value: the discounted musters ahead of a legion, by land") {
     CHECK(value({Gargoyle, Ogre, Ogre, Titan, Troll, Troll}, 6000) > 80);
     CHECK(value({Gargoyle, Ogre, Ogre, Titan, Troll, Troll}, 3) > value({Gargoyle, Ogre, Ogre, Titan, Troll, Troll}, 6000));
     CHECK(value({Titan}, 3) < value({Gargoyle, Gargoyle, Titan}, 3));
+    // E132: with Giants and the like counted double in a Titan's legion, the Tundra is worth more than it was.
+    const double plain = value({Titan, Warbear, Warbear}, 6000);
+    g_muster_scale.titan = 2;
+    CHECK(value({Titan, Warbear, Warbear}, 6000) > plain);
+    g_muster_scale = {};
 }

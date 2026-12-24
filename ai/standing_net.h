@@ -55,6 +55,12 @@ void read_position(const GameState&, NetPosition& out, bool extras = false, bool
 // What the legion can expect to muster in its next eight turns from `land`, alone on the board, each turn kept with
 // chance 0.9 (muster_future() in master_ai.cpp). ponytail: 8 and 0.9 by eye; fit the chance to legions' lives if kept.
 double muster_value(const Counts&, int land);
+// E132: what a Giant, Colossus, Dragon or Unicorn counts for in muster_value, as a multiple of its worth (`titan`: in
+// a Titan's legion), and a Titan's legion's chance of living to its next turn.
+// ponytail: process-wide and not stored in a network's file - play a network with the scale it was recorded with
+// (game_sim --markov-scale); fix the numbers here if one is kept.
+struct MusterScale { double top = 1, titan = 1, titan_keep = 0.9; };
+extern MusterScale g_muster_scale;
 
 // A set of the network's weights. nullptr everywhere below: the built-in
 // ones (ai/standing_net_generated.inc).

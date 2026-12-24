@@ -51,11 +51,13 @@ void shed_at_seven(Counts& c) {
 
 // `keep` (E131): the chance the legion lives to each next turn of its own - a Markov chain's discount, so a long
 // line (Warbear, Giant, Colossus) counts for what it is likely to deliver.
-double muster_future(const Counts& c, int land, int depth, double keep = 1) {
+// `top` (E132, from a person's play): what a Giant, Colossus, Dragon or Unicorn counts for, as a multiple of its
+// worth - the top of a line is worth more to a legion than its points, and more again to a Titan's, which lives longer.
+double muster_future(const Counts& c, int land, int depth, double keep = 1, double top = 1) {
     if (depth <= 0) return 0;
     thread_local std::unordered_map<std::string, double> memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
-    key += static_cast<char>(land), key += static_cast<char>(depth), key += static_cast<char>(std::lround(keep * 100));
+    key += static_cast<char>(land), key += static_cast<char>(depth), key += static_cast<char>(std::lround(keep * 100)), key += static_cast<char>(std::lround(top * 50));
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
     static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
     int height = 0;
@@ -64,17 +66,18 @@ double muster_future(const Counts& c, int land, int depth, double keep = 1) {
     for (int roll = 1; roll <= 6; ++roll) {
         LandMask ends, fights;
         normal_moves(land, roll, {}, ends, fights);
-        double best = muster_future(c, land, depth - 1, keep);  // stays
+        double best = muster_future(c, land, depth - 1, keep, top);  // stays
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
-            best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1, keep));
+            best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1, keep, top));
             const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
             for (int m = 0; m < kCreatureCount; ++m) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
                 ++grown[idx(m)];
                 shed_at_seven(grown);
-                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1, keep));
+                const bool tops = m == static_cast<int>(C::Giant) || m == static_cast<int>(C::Colossus) || m == static_cast<int>(C::Dragon) || m == static_cast<int>(C::Unicorn);
+                best = std::max(best, worth(m, 0) * (tops ? top : 1) + muster_future(grown, static_cast<int>(d), depth - 1, keep, top));
             }
         }
         total += best;
@@ -270,10 +273,13 @@ void play_battle(GameState& s, std::mt19937_64& rng, BattleAiConfig config, bool
 
 }  // namespace
 
+MusterScale g_muster_scale;
+
 double muster_value(const Counts& c, int land) {
     Counts shed = c;
     shed_at_seven(shed);
-    return muster_future(shed, land, 8, 0.9);
+    const bool titan = c[idx(static_cast<int>(C::Titan))] > 0;
+    return muster_future(shed, land, 8, titan ? g_muster_scale.titan_keep : 0.9, titan ? g_muster_scale.titan : g_muster_scale.top);
 }
 
 // How far up the muster trees a legion is: for every step of every tree,
@@ -1044,7 +1050,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             Counts c = l.creatures;
             if (taller) ++c[idx(recruit)];
             shed_at_seven(c);
-            return config_.ground * muster_future(c, land, config_.muster_future) + ways;
+            return config_.ground * muster_future(c, land, config_.muster_future, 1, l.count(C::Titan) ? config_.muster_top_titan : config_.muster_top) + ways;
         }
         if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
         const LandMask* in = entered(land);
@@ -1169,14 +1175,9 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         // split_holds: a player without lookahead (the rollouts' players above all) keeps a full legion whole
         // while a weaker enemy stands within a roll of it: seven attack where five would not.
         // ponytail: by strength ratio alone (chance_to_beat), any one roll counts; the estimator if this is kept.
-        if (config_.split_holds > 0 && config_.rollouts == 0 && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
-                return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
-            }))
-            continue;
-        // split_threat (E129, from a person's play): nor while an enemy legion of this share of its worth can reach it -
-        // the halves only feed that enemy points; whole, it blocks, and takes the points if the enemy splits.
-        if (config_.split_threat > 0 && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
-                return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0 && worth(s, e) >= config_.split_threat * worth(s, l);
+        // split_holds = N > 1 (E133, from a person's play): the player with lookahead too, if N - 1 of the six rolls reach that enemy.
+        if (config_.split_holds > 0 && (config_.rollouts == 0 || config_.split_holds > 1) && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
+                return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) >= std::max(1, config_.rollouts == 0 ? 1 : config_.split_holds - 1) && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
             }))
             continue;
         Legion rest = l, part{};

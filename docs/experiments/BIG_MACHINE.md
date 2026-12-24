@@ -1900,6 +1900,45 @@ first, then two `+n`) and the two networks in `docs/experiments/results/E131-net
 Write-up `docs/experiments/E131-markov.md`: the log as a table, margin = the lone `+n` seat's share
 less the lone plain seat's (the third number of the second line-up), +- about 1.5. No verdict.
 
+### E132 — the top of a muster line counted for more than its points (pull and **rebuild**)
+
+Why: from a person's play. By points mustered alone the Tundra and Mountains are behind the outer
+lands (`muster_value` 88 from the Tundra against 94 from the Brush for the Titan's legion of the
+23 December snapshot), yet a person builds the Titan's legion there. Their reason: a Giant,
+Colossus, Dragon or Unicorn is worth more to a legion than its points, and more again to the
+Titan's legion, which lives longer. `--markov-scale TOP,TITAN,TITAN_KEEP` counts those four at TOP
+times their worth (TITAN times in a Titan's legion) and keeps a Titan's legion each turn with
+chance TITAN_KEEP instead of 0.9. At 2,2.5,0.95 the same legion with its Warbear in the Tundra is
+127 against 123 with a Gargoyle in the Brush. `muster_top`, `muster_top_titan` are the same two
+multiples for the planner's `muster_future`.
+
+**Second machine**, after E130 (the planner; `muster_future=5` alone was -0.4 in E127):
+
+    tools/trial.sh E132-top2 "muster_future=5,muster_top=2,muster_top_titan=2.5" 6000 ai+r+h
+    tools/trial.sh E132-top15 "muster_future=5,muster_top=1.5,muster_top_titan=2" 6000 ai+r+h
+
+**First machine**, after E131 (the judge; E131's plain refit is the one to compare with, so only
+the markov half is redone):
+
+    NAME=E132 SCALE=2,2.5,0.95 KINDS=markov tools/markov_refit.sh
+
+It writes `docs/experiments/results/E132-markov.log` and `E132-nets/markov.net`; commit both.
+Write-up `docs/experiments/E132-muster-top.md`: the two trials as E127's table, and the refit's log
+beside E131's two networks. No verdict.
+
+### E133 — the player with lookahead holds a seven whole to attack (**second machine**, after E132's two trials; same build)
+
+Why: from a person's play - they hold off splitting when the whole legion has an attack in reach.
+`split_holds=1` (on since E062) does this only for the players the rollouts imagine. `split_holds=N`
+with N > 1 has the playing AI do it too, when N - 1 of the six rolls reach a weaker enemy (2: any
+roll; 4: half the rolls). E129 was the opposite case (holding because threatened) and was behind.
+
+    tools/trial.sh E133-holds2 "split_holds=2" 6000 ai+r+h
+    tools/trial.sh E133-holds3 "split_holds=3" 6000 ai+r+h
+    tools/trial.sh E133-holds4 "split_holds=4" 6000 ai+r+h
+
+Write-up `docs/experiments/E133-split-hunt.md`: as E129's. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

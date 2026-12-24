@@ -106,7 +106,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
-        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"split_threat", &M::split_threat}, {"prey_doubt", &M::prey_doubt},
+        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"muster_top", &M::muster_top}, {"muster_top_titan", &M::muster_top_titan}, {"prey_doubt", &M::prey_doubt},
         {"split_recruits", &M::split_recruits},
         {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
@@ -912,6 +912,18 @@ int main(int argc, char** argv) {
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
+        else if (arg == "--markov-scale") { if (std::sscanf(next().c_str(), "%lf,%lf,%lf", &g_muster_scale.top, &g_muster_scale.titan, &g_muster_scale.titan_keep) != 3) return std::fprintf(stderr, "--markov-scale TOP,TITAN,TITAN_KEEP\n"), 2; }
+        else if (arg == "--muster-value") {  // LAND CREATURE...: muster_value of that legion there, after any --markov-scale
+            Counts c{};
+            const int land = find_land(std::atoi(next().c_str()));
+            while (i + 1 < argc) {
+                int k = 0;
+                while (k < kCreatureCount && std::string(kCreatures[static_cast<std::size_t>(k)].name) != argv[i + 1]) ++k;
+                if (k == kCreatureCount) return std::fprintf(stderr, "no creature %s\n", argv[i + 1]), 2;
+                ++c[static_cast<std::size_t>(k)], ++i;
+            }
+            return std::printf("%.1f\n", muster_value(c, land)), 0;
+        }
         else if (arg == "--record-markov") record_markov = true;  // E131: the recorded rows as a NET3 network reads them
         else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--record-flee") record_flee = next();

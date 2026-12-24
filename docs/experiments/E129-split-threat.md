@@ -16,3 +16,10 @@ is no margin. Even is 32.5; a share is ± 1.21 at 1,500 games and ± 0.61 at 6,0
 
 Each is behind as the lone `+x` seat, by 4.1, 3.8 and 4.7 standard errors; the stricter the test
 (a smaller enemy stops the split), the further behind.
+
+## Verdict (24 December, laptop)
+
+`split_threat` is **removed**: behind at every value tried (27.5, 30.2, 26.8 against an even 32.5), and
+further behind the more often it stops a split. Holding a seven whole because it is threatened loses
+more musters than the points it saves. The other side of the person's habit - holding a seven whole
+because it has something to attack - is E133 (`split_holds` for the player with lookahead).
