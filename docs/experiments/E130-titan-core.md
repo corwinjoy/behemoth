@@ -4,8 +4,8 @@ Second machine, build `b943407` (ctest passed), 24 December 2026, from 09:51 UTC
 `tools/trial.sh NAME "x=..." 6000 ai+r+h`: three players, 6,000 games a line-up in parts of 1,500, the
 same seeds in both line-ups and in every trial. No verdict.
 
-**Pushed part-way at the user's word (11:45 UTC):** `E130-core-prey1` is running, and an extra case
-asked for by the user (below) follows it. The table will be completed.
+The three queued trials ended at 12:54 UTC. An extra case asked for by the user (below) was started
+then; its result will be added.
 
 Share of wins, per cent, each +- 0.61 at 6,000 games; even is 32.5; the margin is the lone `+x` seat's
 share less the lone plain seat's, +- 0.86.
@@ -14,7 +14,7 @@ share less the lone plain seat's, +- 0.86.
 |---|---|---|---|---|---|---|---|
 | `titan_core=1` | 6,000 / 6,000 | 30.9 | 32.6 / 32.9 | 33.3 | -2.4 +- 0.86 | 66 to 68 | 524 to 558 |
 | `titan_core=1,titan_dent=0` | 6,000 / 0 | 30.4 | 32.2 / 33.9 | not played | none | 66 to 67 | 532 to 577 |
-| `titan_core=1,prey_doubt=1` | running | | | | | | |
+| `titan_core=1,prey_doubt=1` | 6,000 / 6,000 | 31.1 | 32.5 / 33.0 | 33.4 | -2.3 +- 0.86 | 67 to 69 | 526 to 561 |
 
 `E130-core-dent0` was stopped by `tools/trial.sh` as behind after its first line-up (30.4, 3.4 standard
 errors below even); its second line-up was not played.
