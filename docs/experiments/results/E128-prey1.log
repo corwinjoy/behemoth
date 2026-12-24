@@ -1,0 +1,29 @@
+# 2026-12-24T07:53:16+00:00  74dd319  192 threads
+== --x prey_doubt=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  
+1500 games, 562 s, mean length 68 player-turns, 264324 battle line-ups estimated
+  ai+r+h+x wins  33.1%   put out  66.9% (at player-turn 58 on average), first out  34.0%
+  ai+r+h   wins  31.0%   put out  69.0% (at player-turn 58 on average), first out  32.7%
+  ai+r+h   wins  31.8%   put out  68.2% (at player-turn 57 on average), first out  33.3%
+  whole-turn decisions 97486; changes per decision: one legion's move 0.54, a legion held 0.40, two legions' moves 0.00
+  so far: 1500 games, the lone +x seat 33.1 1.21 (share, +- error)
+1500 games, 575 s, mean length 68 player-turns, 257389 battle line-ups estimated
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 57 on average), first out  33.2%
+  ai+r+h   wins  32.3%   put out  67.7% (at player-turn 57 on average), first out  32.2%
+  ai+r+h   wins  32.0%   put out  68.0% (at player-turn 57 on average), first out  34.6%
+  whole-turn decisions 97841; changes per decision: one legion's move 0.54, a legion held 0.40, two legions' moves 0.00
+  so far: 3000 games, the lone +x seat 32.4 0.86 (share, +- error)
+1500 games, 579 s, mean length 67 player-turns, 254257 battle line-ups estimated
+  ai+r+h+x wins  33.7%   put out  66.3% (at player-turn 56 on average), first out  34.9%
+  ai+r+h   wins  31.9%   put out  68.1% (at player-turn 58 on average), first out  30.7%
+  ai+r+h   wins  30.5%   put out  69.5% (at player-turn 56 on average), first out  34.4%
+  whole-turn decisions 96718; changes per decision: one legion's move 0.54, a legion held 0.39, two legions' moves 0.00
+  so far: 4500 games, the lone +x seat 32.8 0.70 (share, +- error)
+1500 games, 546 s, mean length 67 player-turns, 255880 battle line-ups estimated
+  ai+r+h+x wins  34.7%   put out  65.3% (at player-turn 56 on average), first out  32.7%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 57 on average), first out  33.2%
+  ai+r+h   wins  30.1%   put out  69.9% (at player-turn 56 on average), first out  34.1%
+  whole-turn decisions 96484; changes per decision: one legion's move 0.54, a legion held 0.40, two legions' moves 0.00
+  so far: 6000 games, the lone +x seat 33.3 0.61 (share, +- error)
+== --x prey_doubt=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  
+
+# Stopped here at the user's word, 2026-12-24 08:35 UTC: the second line-up had not finished a part. E128-prey2, E128-both and the Tundra play-ons were not run.
