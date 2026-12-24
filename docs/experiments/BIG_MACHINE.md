@@ -1853,6 +1853,20 @@ second Warbear) 6.7 points below its own turn to the Brush (Red is the first sea
 
 Add Red's share from all five lines to the write-up.
 
+### E129 — no split while a strong enemy can reach the legion (**first machine**, after E127; pull and **rebuild**)
+
+Why: from a person's play. The AI splits a seven with an enemy in reach, and the halves feed that
+enemy points; the person holds it whole, blocks, and takes the points if the enemy splits.
+`split_threat=V`: no legion splits while an enemy legion of at least V of its worth can reach its
+land within a roll. On the person's latest game, 0.5 gives their choice at all six split decisions
+checked (holds two the AI now splits, still makes the four they made).
+
+    tools/trial.sh E129-threat05 "split_threat=0.5" 6000 ai+r+h
+    tools/trial.sh E129-threat08 "split_threat=0.8" 6000 ai+r+h
+    tools/trial.sh E129-threat03 "split_threat=0.3" 6000 ai+r+h
+
+Write-up `docs/experiments/E129-split-threat.md`: as E126's. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -106,7 +106,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
-        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt},
+        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"split_threat", &M::split_threat}, {"prey_doubt", &M::prey_doubt},
         {"split_recruits", &M::split_recruits},
         {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
@@ -143,6 +143,8 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
     return false;
 }
+
+bool g_trial_strong = false;  // --strong given: --explain's GUI player takes the --x settings too
 
 int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, int rollouts, int horizon, int at, const MasterAiConfig& trial, const std::string& first = {}) {
     // A game as text (engine/state_text.h: a snapshot or a saved game), or an old snapshot: the state as it lay in memory.
@@ -232,7 +234,7 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
         const LegionTracker& k = known[static_cast<std::size_t>(actor)];
         std::printf("\nthe GUI's player, seeing only what %s has seen:\n", kPlayerName[actor]);
         for (std::uint64_t seed = 1; seed <= 3; ++seed) {
-            MasterAiConfig c = MasterAiConfig::strong();
+            MasterAiConfig c = g_trial_strong ? trial : MasterAiConfig::strong();
             c.hidden = true, c.me = actor, c.seed = c.battle.seed = seed;
             MasterAi ai(c, estimator);
             ai.set_known(k);
@@ -960,7 +962,7 @@ int main(int argc, char** argv) {
         }
         else if (arg == "--rollouts") rollouts = std::atoi(next().c_str());
         else if (arg == "--horizon") horizon = std::atoi(next().c_str());
-        else if (arg == "--strong") base = trial = MasterAiConfig::strong();  // rollouts and horizon still from the flags
+        else if (arg == "--strong") base = trial = MasterAiConfig::strong(), g_trial_strong = true;  // rollouts and horizon still from the flags
         else if (arg == "--candidates") candidates = std::atoi(next().c_str());
         else if (arg == "--x" || arg == "--base-x") {  // weights for the +x players: points=0.7,caution=1.5; --base-x: for the others (E109)
             MasterAiConfig& to = arg == "--x" ? trial : base;

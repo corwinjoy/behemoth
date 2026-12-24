@@ -1141,6 +1141,12 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 return e.owner >= 0 && e.owner != l.owner && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), kLands[idx(e.land)].terrain) > 0.6;
             }))
             continue;
+        // split_threat (E129, from a person's play): nor while an enemy legion of this share of its worth can reach it -
+        // the halves only feed that enemy points; whole, it blocks, and takes the points if the enemy splits.
+        if (config_.split_threat > 0 && std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) {
+                return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0 && worth(s, e) >= config_.split_threat * worth(s, l);
+            }))
+            continue;
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         // split_three: three of a kind may leave a full legion together while no enemy can reach it; the lookahead decides.
