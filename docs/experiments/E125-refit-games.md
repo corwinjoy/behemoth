@@ -22,3 +22,9 @@ seat's, +- 0.86.
 
 For comparison, E120's parts on build `04b5fef` the day before: 62 to 65 player-turns; 505 to 525 s
 with `muster_future=3`, 541 to 638 s with `muster_future=5`. E118's on `086fb83`: 385 to 400 s.
+
+## Verdict (24 December)
+
+Ahead: +1.9 +- 0.86 (2.3 standard errors), at no cost in time, and the first refit of the estimate
+to gain in games (E037, E065 were level). The E121 refit is now the built-in model
+(`ai/battle_net_generated.inc`); `battle_model=1` selects the same file until a next refit.
