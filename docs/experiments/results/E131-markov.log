@@ -1,0 +1,8 @@
+12-24 11:56  recorded plain: 20000 games in 6054 s
+12-24 11:57  fit plain: held-out log-loss 0.8382 held-out log-loss 0.8384 
+12-24 13:54  recorded markov: 20000 games in 7030 s
+12-24 13:55  fit markov: held-out log-loss 0.8427 held-out log-loss 0.8429 
+12-24 14:15  plain.net, ai+r+h+n,ai+r+h,ai+r+h: 27.9 34.0 34.7  (1241 s)
+12-24 14:35  plain.net, ai+r+h+n,ai+r+h+n,ai+r+h: 28.7 30.0 37.6  (1161 s)
+12-24 15:12  markov.net, ai+r+h+n,ai+r+h,ai+r+h: 26.8 35.6 33.9  (2226 s)
+12-24 15:48  markov.net, ai+r+h+n,ai+r+h+n,ai+r+h: 30.3 29.4 36.5  (2161 s)
