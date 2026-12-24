@@ -4,8 +4,8 @@ Second machine, build `b943407` (ctest passed), 24 December 2026, from 09:51 UTC
 `tools/trial.sh NAME "x=..." 6000 ai+r+h`: three players, 6,000 games a line-up in parts of 1,500, the
 same seeds in both line-ups and in every trial. No verdict.
 
-The three queued trials ended at 12:54 UTC. An extra case asked for by the user (below) was started
-then; its result will be added.
+The three queued trials ended at 12:54 UTC. An extra case asked for by the user (below, a local patch)
+ran from 13:03 to 14:15 UTC; it is the table's last row.
 
 Share of wins, per cent, each +- 0.61 at 6,000 games; even is 32.5; the margin is the lone `+x` seat's
 share less the lone plain seat's, +- 0.86.
@@ -15,6 +15,7 @@ share less the lone plain seat's, +- 0.86.
 | `titan_core=1` | 6,000 / 6,000 | 30.9 | 32.6 / 32.9 | 33.3 | -2.4 +- 0.86 | 66 to 68 | 524 to 558 |
 | `titan_core=1,titan_dent=0` | 6,000 / 0 | 30.4 | 32.2 / 33.9 | not played | none | 66 to 67 | 532 to 577 |
 | `titan_core=1,prey_doubt=1` | 6,000 / 6,000 | 31.1 | 32.5 / 33.0 | 33.4 | -2.3 +- 0.86 | 67 to 69 | 526 to 561 |
+| `titan_core=1,titan_core_angel=0` (local patch) | 6,000 / 6,000 | 32.2 | 32.2 / 31.9 | 31.9 | +0.3 +- 0.86 | 67 to 68 | 533 to 556 |
 
 `E130-core-dent0` was stopped by `tools/trial.sh` as behind after its first line-up (30.4, 3.4 standard
 errors below even); its second line-up was not played.
@@ -32,6 +33,37 @@ To separate it, a local switch `titan_core_angel` (default true; false passes `s
 `b943407`, **not committed**, and removed after the run. Queued after `E130-core-prey1`:
 
     tools/trial.sh E130-core-noangel "titan_core=1,titan_core_angel=0" 6000 ai+r+h
+
+### Result
+
+Build `b943407` plus the patch below (`b943407+dirty` in the log), ctest passed (1/1).
+
+The switch acts. 200 games on one seed, shares by seat:
+
+| Setting | Seat 1 (`+x`) | Seat 2 | Seat 3 |
+|---|---|---|---|
+| `titan_core=1` | 29.0 | 37.5 | 29.0 |
+| `titan_core=1,titan_core_angel=1` | 29.0 | 37.5 | 29.0 |
+| `titan_core=1,titan_core_angel=0` | 26.5 | 37.0 | 30.5 |
+
+The trial, beside `titan_core=1` on the same seeds (shares +- 0.61, margins +- 0.86):
+
+| `+x` setting | Lone `+x` seat | Lone plain seat (two `+x`) | Margin |
+|---|---|---|---|
+| `titan_core=1` | 30.9 | 33.3 | -2.4 |
+| `titan_core=1,titan_core_angel=0` | 32.2 | 31.9 | +0.3 |
+| difference | +1.3 | -1.4 | +2.7 (+- 1.2 were the two trials independent; they share seeds) |
+
+Wins by seat, per cent, for the extra case: `+x,plain,plain` 32.2 / 32.2 / 31.9; `+x,+x,plain`
+33.0 / 31.7 / 31.9. The two line-ups differ by seat, so the margin is not the sample's seat skew alone.
+
+So with the Angel left out of the flee side, the best-five count (flee formula, hopeless test and the
+planner's attack value together) is within one standard error of the plain player; with the Angel in,
+it is 2.8 standard errors behind. What this does not show: the best-five count on the flee side apart
+from the attack side, and a smaller Angel term (the switch is all or nothing).
+
+The scratch worktree with the patch was removed after the run; nothing of it is in the repository
+but this diff.
 
 The patch:
 
