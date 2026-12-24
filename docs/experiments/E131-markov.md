@@ -33,3 +33,5 @@ predictor of who wins AI games, the terrain category is at least as good as the 
 network's low rating of the centre is what AI games show, not a gap in what it is told. E132's
 refit (top creatures counted above their points) is the same test with a scaled input and is
 already running; NET3 stays in the code until it reports.
+
+E132 (24 December): the scaled refit was no better either, and the input is deleted; see E132's verdict.

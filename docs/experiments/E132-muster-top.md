@@ -68,3 +68,15 @@ Level: -0.6 and -0.3, both inside +- 0.86. On the Tundra snapshot that prompted 
 still chose the Brush on 3 of 3 seeds with the scale on, because the judging network makes the final
 choice and the planner only ranks candidates. `muster_top` and `muster_top_titan` are deleted. The
 scale inside `muster_value` (`--markov-scale`) stays until the refit half reports.
+
+## Verdict on the refit half (24 December, laptop)
+
+No gain: -10.2 with the scale against -9.7 and -9.7 for E131's two, all within the error, and the fit
+no better (0.842 against 0.838 plain). On the Tundra snapshot (`tests/positions/snap-1223/tundra.behemoth`,
+the GUI's player, 16 rollouts, three seeds) the built-in judge, E131's `plain.net` and `markov.net` and
+this scaled `markov.net` each sent the Titan's legion to the Brush on 3 of 3: what the network is told
+about musters ahead does not move the choice, so the low rating of the centre comes from how the AI's
+own games turn out from there, not from a missing input. `muster_value`, `--markov-scale`,
+`--record-markov`, `--muster-value`, NET3 weights, `standing_net.py --markov` and
+`tools/markov_refit.sh` are deleted; the three `.net` files under `results/E131-nets` and
+`results/E132-nets` load only on builds up to `f15595a`.

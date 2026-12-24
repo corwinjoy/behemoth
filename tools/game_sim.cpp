@@ -872,7 +872,6 @@ int main(int argc, char** argv) {
                                // its position (.pos/.leg/.reach)
     std::string flee_eval;  // such a file: each choice judged by many rollouts, and the flee rules scored against that
     int eval_rollouts = 256, eval_mode = 2, eval_horizon = 0;
-    bool record_markov = false;
     std::string record_net;  // PREFIX of the .pos, .leg and .reach files for the standing network
     const NetWeights* other_net = nullptr;  // --net FILE: the network the +n players judge by
     const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
@@ -912,19 +911,6 @@ int main(int argc, char** argv) {
         else if (arg == "--differ") differ = true;
         else if (arg == "--record") record = next();
         else if (arg == "--record-net") record_net = next();
-        else if (arg == "--markov-scale") { if (std::sscanf(next().c_str(), "%lf,%lf,%lf", &g_muster_scale.top, &g_muster_scale.titan, &g_muster_scale.titan_keep) != 3) return std::fprintf(stderr, "--markov-scale TOP,TITAN,TITAN_KEEP\n"), 2; }
-        else if (arg == "--muster-value") {  // LAND CREATURE...: muster_value of that legion there, after any --markov-scale
-            Counts c{};
-            const int land = find_land(std::atoi(next().c_str()));
-            while (i + 1 < argc) {
-                int k = 0;
-                while (k < kCreatureCount && std::string(kCreatures[static_cast<std::size_t>(k)].name) != argv[i + 1]) ++k;
-                if (k == kCreatureCount) return std::fprintf(stderr, "no creature %s\n", argv[i + 1]), 2;
-                ++c[static_cast<std::size_t>(k)], ++i;
-            }
-            return std::printf("%.1f\n", muster_value(c, land)), 0;
-        }
-        else if (arg == "--record-markov") record_markov = true;  // E131: the recorded rows as a NET3 network reads them
         else if (arg == "--record-battles") record_battles = next();
         else if (arg == "--record-flee") record_flee = next();
         else if (arg == "--record-moves") record_moves = next();
@@ -1194,7 +1180,7 @@ int main(int argc, char** argv) {
                 if (pos_file && s.turn != net_recorded && s.stage != Stage::Setup) {
                     net_recorded = s.turn;
                     if (dice() % 3 == 0) {
-                        read_position(s, np, true, record_markov);
+                        read_position(s, np, true);
                         np.row.game = static_cast<std::uint32_t>(g);
                         lands.insert(lands.end(), np.land, np.land + np.row.legions * kNetExtras);
                         fights.insert(fights.end(), np.fight, np.fight + np.row.legions * np.row.legions);

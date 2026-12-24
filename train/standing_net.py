@@ -183,9 +183,8 @@ def main():
     layers, check, epochs = int(option("--layers", 2)), option("--check", None), int(option("--epochs", 10))
     save, lam, load = option("--save", None), float(option("--lam", 1)), option("--load", None)
     no_inc, extras = "--no-inc" in args, "--extras" in args
-    # --markov (E131): the rows were recorded with game_sim --record-markov; the weights are marked NET3 so the game reads positions the same way
-    magic = 0x4E455433 if "--markov" in args else 0x4E455432 if extras else 0x4E455431
-    for flag in ("--no-inc", "--extras", "--markov"):
+    magic = 0x4E455432 if extras else 0x4E455431
+    for flag in ("--no-inc", "--extras"):
         if flag in args:
             args.remove(flag)
     if extras:
