@@ -1944,6 +1944,19 @@ Write-up `docs/experiments/E133-split-hunt.md`: as E129's. No verdict.
 Do not run. It repeated E122 (the same games' turns played on: level, -0.7 +- 0.8 over 109) and its
 follow-up, a margin before any attack, was E119 (level, falling as the margin rose; deleted).
 
+### E135 — points and enemy value destroyed weighed lower (**whichever machine is free first**, after its queue; same build as E132)
+
+Why: from a person's play - in a game of three or more, a win that leaves the winner weak helps the
+player who was not in the fight, so points scored and enemy value destroyed should count for less
+against the attacker's own losses. Both are 0.5 of creature value now. Lower values were level on
+older builds (E026: both 0.35, -0.0 and -1.4; E048: `points=0.3` and `enemy_loss=0.25` each level),
+before the lookahead's present settings, the battle model's refit and `titan_doubt`.
+
+    tools/trial.sh E135-both035 "points=0.35,enemy_loss=0.35" 6000 ai+r+h
+    tools/trial.sh E135-both025 "points=0.25,enemy_loss=0.25" 6000 ai+r+h
+
+Write-up `docs/experiments/E135-attack-weights.md`: as E127's table, with mean game length. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
