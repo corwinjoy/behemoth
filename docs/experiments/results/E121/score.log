@@ -1,0 +1,10 @@
+# all held-out battles
+48088 held-out battles of 480832, 6011 setups; results A/D/M/T [0.6953 0.2449 0.0401 0.0197]
+ai/battle_net_generated.inc: log-loss 1.2913 +- 0.0120, four-way accuracy 76.74% +- 0.41% (its own check rows within 1.3e-07)
+docs/experiments/results/E121/battle_net_e121.inc: log-loss 1.0866 +- 0.0087, four-way accuracy 83.18% +- 0.29% (its own check rows within 1.4e-07)
+  less the first: log-loss -0.20464 +- 0.00675
+# held-out battles where a Titan defends (TITAN=18)
+13168 held-out battles of 480832, 1646 setups; results A/D/M/T [0.6953 0.2449 0.0401 0.0197]
+ai/battle_net_generated.inc: log-loss 1.8399 +- 0.0261, four-way accuracy 56.61% +- 1.01% (its own check rows within 1.3e-07)
+docs/experiments/results/E121/battle_net_e121.inc: log-loss 1.2861 +- 0.0155, four-way accuracy 77.27% +- 0.60% (its own check rows within 1.4e-07)
+  less the first: log-loss -0.55373 +- 0.01881
