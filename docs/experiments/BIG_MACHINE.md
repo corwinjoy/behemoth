@@ -1867,6 +1867,21 @@ checked (holds two the AI now splits, still makes the four they made).
 
 Write-up `docs/experiments/E129-split-threat.md`: as E126's. No verdict.
 
+### E130 — damage to a Titan's legion scored by its best five (**second machine**, after E128; pull and **rebuild**)
+
+Why: a person's scoring. A seven sheds two anyway, so killing its two cheapest costs it nothing; a
+six, one. `titan_core=1`: where the enemy legion holds a Titan, the flee formula, its hopeless test
+and the planner's attack value count only the loss past the creatures beyond its best five; and for
+an attacker that fights, less an Angel's points if it has one to summon and room for it (a flee
+denies the summon). On the two-Gargoyles snapshot the GUI's player stands on 3 of 3 seeds without it
+and flees on 3 of 3 with it.
+
+    tools/trial.sh E130-core "titan_core=1" 6000 ai+r+h
+    tools/trial.sh E130-core-dent0 "titan_core=1,titan_dent=0" 6000 ai+r+h
+    tools/trial.sh E130-core-prey1 "titan_core=1,prey_doubt=1" 6000 ai+r+h
+
+Write-up `docs/experiments/E130-titan-core.md`: as E126's. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

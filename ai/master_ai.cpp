@@ -147,6 +147,29 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
     return (1 - survives) * value;
 }
 
+// titan_core (E130, a person's scoring): what losing `lost` points of creatures costs legion `legion`, a Titan's. It
+// sheds two at seven anyway, so only its best five count: the creatures beyond them die free. And an attacker that
+// fights (`summons`) brings an Angel in from another legion once it has room - which a flee denies it.
+// ponytail: the cheapest are taken to die first (the estimate gives the value left, not which creatures); the Angel
+// counts its points, as if it cost the legion it leaves nothing; a summon already made this turn is not looked at.
+double core_loss(const GameState& s, int legion, double lost, bool summons) {
+    const Legion& l = s.legions[legion];
+    std::vector<int> points;
+    for (int c = 0; c < kCreatureCount; ++c)
+        if (c != static_cast<int>(C::Titan)) points.insert(points.end(), l.creatures[idx(c)], kCreatures[idx(c)].power * kCreatures[idx(c)].skill);
+    std::sort(points.begin(), points.end());
+    double free = 0;
+    for (int k = 0; k < l.height() - 5; ++k) free += points[idx(k)];
+    double core = std::max(0.0, lost - free);
+    if (summons && (l.height() < kMaxLegion || (!points.empty() && lost >= points[0])))
+        for (const Legion& o : s.legions)
+            if (o.owner == l.owner && &o != &l && (o.count(C::Angel) || o.count(C::Archangel))) {
+                core -= kCreatures[idx(static_cast<int>(C::Angel))].power * kCreatures[idx(static_cast<int>(C::Angel))].skill;
+                break;
+            }
+    return core;
+}
+
 // Whether legion `e` could stand in `land` after two of its own moves (or one, or none).
 bool within_two(const GameState& s, const Legion& e, int land) {
     const LandMask foes = occupied(s, e.owner);
@@ -617,7 +640,8 @@ bool MasterAi::should_flee(const GameState& s) {
     };
     const int mine = legion_value(s, s.defender), theirs = legion_value(s, s.attacker);
     const double dent = config_.enemy_loss * (1 + config_.titan_dent * (s.legions[s.attacker].count(C::Titan) > 0));
-    const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + dent * (theirs - e.attacker_left) +
+    const bool core = config_.titan_core && s.legions[s.attacker].count(C::Titan) > 0;
+    const double fight = e.defender_left + config_.points * (e.defender_points - e.attacker_points) + dent * (core ? core_loss(s, s.attacker, theirs - e.attacker_left, true) : theirs - e.attacker_left) +
                          e.defender_wins * lines(s.defender, theirs) - e.attacker_wins * lines(s.attacker, mine);
     const double flee = -config_.points * mine / 2.0 - lines(s.attacker, mine / 2);
     return flee > fight;
@@ -1085,7 +1109,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
                     const double r = left > 0 ? risk(l, left, left, a.land) : 0;
                     const double kept = left - legion_value(s, a.legion);
-                    value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (theirs - e.defender_left) +
+                    value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (config_.titan_core && w.legions[foe].count(C::Titan) ? core_loss(w, foe, theirs - e.defender_left, false) : theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
@@ -1307,7 +1331,7 @@ GameAction MasterAi::choose(const GameState& actual) {
                 const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
                 const BattleEstimate e = estimate_battle(setup, 6, config_.seed, config_.flee_player);
                 const double whole = legion_value(s, s.attacker);
-                if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || whole - e.attacker_left < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
+                if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || (config_.titan_core && s.legions[s.attacker].count(C::Titan) ? core_loss(s, s.attacker, whole - e.attacker_left, true) : whole - e.attacker_left) < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
             }
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
             const int rollouts = config_.rollouts;
