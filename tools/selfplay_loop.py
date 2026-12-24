@@ -47,9 +47,16 @@ def main():
     ap.add_argument("--yard", type=int, default=4000)
     ap.add_argument("--window", type=int, default=3)
     ap.add_argument("--no-git", action="store_true")
+    ap.add_argument("--x", default="")       # game_sim --x settings every seat plays with (E138: centre_rung=2)
+    ap.add_argument("--tag", default="E027")  # the experiment the log and the shared networks are filed under
     a = ap.parse_args()
+    global SEAT, SHARE
+    SHARE = SHARE.replace("E027", a.tag)
+    xargs = ["--x", a.x] if a.x else []
+    if a.x:
+        SEAT += "+x"
     work, share = ROOT / "train/data/loop" / a.name, ROOT / SHARE
-    log_path = f"docs/experiments/results/E027-loop-{a.name}.log"
+    log_path = f"docs/experiments/results/{a.tag}-loop-{a.name}.log"
     work.mkdir(parents=True, exist_ok=True)
     share.mkdir(parents=True, exist_ok=True)
     start = time.time()
@@ -76,7 +83,7 @@ def main():
         """How far `net` is ahead of `base` (None: the built-in), in points of win share."""
         shares = []
         for players in (f"{SEAT}+n,{SEAT},{SEAT}", f"{SEAT}+n,{SEAT}+n,{SEAT}"):
-            out = sh([SIM, "--players", players, "--games", games, "--seed", seed, *nets(net, base)])
+            out = sh([SIM, "--players", players, "--games", games, "--seed", seed, *xargs, *nets(net, base)])
             shares.append([float(x) for x in re.findall(r"wins\s+([\d.]+)%", out)])
         lone, other = shares[0][0], shares[1][2]
         log(f"  {what}: lone trial seat {lone:.1f} (the two others {shares[0][1]:.1f} / {shares[0][2]:.1f}); "
@@ -89,7 +96,7 @@ def main():
         for n, part in ((2, 0.2), (3, 0.6), (4, 0.2)):
             prefix = work / f"g{gen}-{n}p"
             sh([SIM, "--players", ",".join([SEAT] * n), "--games", int(games * part), "--seed", seed0 + gen,
-                "--record-net", prefix, *nets(None, base)])
+                "--record-net", prefix, *xargs, *nets(None, base)])
             prefixes.append(str(prefix))
         return prefixes
 
@@ -103,7 +110,7 @@ def main():
         if a.no_git:
             return
         sh(["git", "add", SHARE, log_path], check=False)
-        sh(["git", "commit", "-q", "-m", f"E027 loop {a.name}: {message}\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+        sh(["git", "commit", "-q", "-m", f"{a.tag} loop {a.name}: {message}\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
             "--", SHARE, log_path], check=False)
         branch = sh(["git", "rev-parse", "--abbrev-ref", "HEAD"]).strip()  # the branch it was started on
         sh(["git", "pull", "--rebase", "-q", "--autostash", "origin", branch], check=False)

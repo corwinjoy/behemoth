@@ -798,6 +798,23 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
 }
 
 GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameAction>& actions) {
+    // centre_rung (E137, from a person's play: 93% of such trips taken in 20 saved games, the AI's seats 60%): a legion
+    // the roll lets into a Tundra or the Mountains free of enemies, to muster a Warbear, Minotaur, Giant, Dragon or
+    // Colossus there, goes. 1: players without lookahead (the rollouts' players); 2: every player.
+    // ponytail: no look at who stands near the land; add the within_two test of muster_third if it walks into attacks.
+    if (config_.centre_rung > 0 && (config_.rollouts == 0 || config_.centre_rung > 1)) {
+        const GameAction* go = nullptr;
+        int got = -1;
+        for (const GameAction& a : actions) {
+            const Terrain t = kLands[idx(a.land)].terrain;
+            if (a.kind != GameAction::Move || (t != Terrain::Tundra && t != Terrain::Mountains)) continue;
+            if (std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != s.mover && e.land == a.land; })) continue;
+            const int r = best_recruit(s, s.legions[a.legion], t);
+            if (r < 0 || r == static_cast<int>(C::Troll) || r == static_cast<int>(C::Lion)) continue;
+            if (!go || worth(r, 0) > worth(got, 0)) go = &a, got = r;
+        }
+        if (go) return *go;
+    }
     if (config_.rollouts > 0 && config_.joint > 0 && !move_samples && !move_log && s.players[s.mover].turns > 0) return choose_turn(s, actions);
     const GameAction* done = nullptr;
     for (const GameAction& a : actions)

@@ -1968,6 +1968,37 @@ only its first line-up (33.3).
 
 Write-up `docs/experiments/E136-e128-ends.md`: E128's table, with E128's own rows beside. No verdict.
 
+### E137 — the trip to the centre taken when the roll offers the next creature (`centre_rung`) (**second machine**, after E136; current build)
+
+Why: in 20 saved games a person entered a Tundra or the Mountains 11.0 times per 100 turns and the AI's
+seats 3.1; offered a Warbear or Minotaur or better there with no enemy in the land, the person went 76
+times of 81 and the AI 16 of 26 (its Titan's legion 5 of 10; the person's 29 of 29). The person
+mustered 13 Giants, Dragons and Colossi there, the AI none. `centre_rung` makes such a trip a rule:
+1 for the rollouts' players only, 2 for every player.
+
+    tools/trial.sh E137-rung1 "centre_rung=1" 6000 ai+r+h
+    tools/trial.sh E137-rung2 "centre_rung=2" 6000 ai+r+h
+
+Write-up `docs/experiments/E137-centre-rung.md`: E127's table, with mean game length. No verdict.
+
+### E138 — the judge's self-play loop with every seat taking the trip (**first machine**, now; current build)
+
+Why: one refit of the judge on 20,000 games showed nothing (E131, E132), and the judge rates the
+centre low because the AI's own games do not follow a first Warbear with the Giant. Here every seat
+plays `centre_rung=2`, so the recorded games hold finished trips, and the judge is fitted over
+generations as in E027.
+
+    tmux new -d -s loop 'tools/selfplay_loop.py --name R --tag E138 --x centre_rung=2 --hours 8'
+
+Its log is `docs/experiments/results/E138-loop-R.log`, its networks `results/E138-nets/`; it commits and
+pushes them itself. When it ends, with BEST the newest network in `results/E138-nets/` (if none was
+promoted, say so and stop), set the pair - that judge with the rule - against the present player:
+
+    for p in ai+r+h+x+n,ai+r+h,ai+r+h ai+r+h+x+n,ai+r+h+x+n,ai+r+h; do build/release/game_sim --players $p --games 6000 --x centre_rung=2 --net BEST | grep -E "games,|wins"; done
+
+Write-up `docs/experiments/E138-centre-loop.md`: the loop's generations (fit, margin against the best
+and against the built-in judge, all under the rule) and the last match's shares and margin. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with

@@ -112,7 +112,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"muster_future", &M::muster_future}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"muster_future", &M::muster_future}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -450,6 +450,65 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
 // Every maneuver a person made in the battles of a saved game, as the game's tree search sees it: was the
 // placement among the search's candidates, and what does the search make of it beside its own choice?
 // ponytail: no stakes (the creatures at their points), so a Titan or a muster piece counts as any other.
+// --review-centre FILE: for every movement phase of a saved game, each legion of the mover's that the roll lets into
+// a Tundra or the Mountains: the best creature of that land's line it could muster there, and whether it went.
+// One line a legion ("C ..."), and one ("P ...") for each legion holding a pair of Warbears, Minotaurs, Giants or
+// Dragons whether it can get there or not. For tools outside to count (E137).
+int review_centre(const std::string& path) {
+    std::string bytes = read_file(path), start;
+    std::vector<std::string> moves;
+    bool seen = false;
+    GameState r;
+    if (!read_record(bytes, start, moves, seen) || !from_text(start, r).empty()) return std::fprintf(stderr, "game_sim: %s has no game record to go over\n", path.c_str()), 2;
+    std::string humans;
+    if (const std::size_t pos = bytes.find("\nhumans "); pos != std::string::npos) humans = bytes.substr(pos + 8, bytes.find('\n', pos + 1) - pos - 8);
+    using C = Creature;
+    const C line[] = {C::Troll, C::Lion, C::Warbear, C::Minotaur, C::Giant, C::Dragon, C::Colossus};  // by rung
+    std::vector<GameAction> acts;
+    for (std::size_t i = 0; i < moves.size();) {
+        const bool phase = r.stage == Stage::Move && to_act(r) == r.mover;
+        const GameState before = r;
+        if (phase) {
+            for (GameAction a; i < moves.size() && r.stage == Stage::Move && to_act(r) == before.mover && find_action(r, moves[i], a); ++i) apply(r, a);
+            if (r.stage == Stage::Move) continue;  // the record ends in the phase, or the roll was made again
+            const char* who = humans.find(kPlayerName[before.mover]) != std::string::npos ? "human" : "AI";
+            legal_actions(before, acts);
+            for (int l = 0; l < kMaxLegions; ++l) {
+                const Legion& g = before.legions[l];
+                if (g.owner != before.mover) continue;
+                const bool titan = g.creatures[static_cast<std::size_t>(C::Titan)] > 0;
+                int pair = -1;
+                for (int k = 2; k < 6; ++k)
+                    if (g.creatures[static_cast<std::size_t>(line[k])] >= 2) pair = k;
+                int best = -2, land = -1, foe = -1;  // -1: a centre land with nothing of the line to muster
+                for (const GameAction& a : acts) {
+                    if (a.kind != GameAction::Move || a.legion != l) continue;
+                    const Terrain t = kLands[a.land].terrain;
+                    if (t != Terrain::Tundra && t != Terrain::Mountains) continue;
+                    const std::uint32_t can = g.height() < 7 ? muster_options(g.creatures, t, before.stock) : 0;
+                    int rung = -1;
+                    for (int k = 0; k < 7; ++k)
+                        if (can >> static_cast<int>(line[k]) & 1) rung = k;
+                    if (rung > best) best = rung, land = a.land, foe = enemy_at(before, a.land, before.mover);
+                }
+                const int to = r.legions[l].owner == g.owner ? r.legions[l].land : g.land;
+                if (best > -2)
+                    std::printf("C %s turn %d height %d %s can %s in %d %s went %s to %d | %s\n", who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other",
+                                best < 0 ? "nothing" : info(line[best]).name, kLands[land].label, foe >= 0 ? "enemy" : "free",
+                                kLands[to].terrain == Terrain::Tundra || kLands[to].terrain == Terrain::Mountains ? "in" : to == g.land ? "stayed" : "elsewhere", kLands[to].label, describe(before, l).c_str());
+                if (pair >= 0)
+                    std::printf("P %s turn %d %s pair %s reach %s\n", who, before.players[before.mover].turns, titan ? "titan" : "other", info(line[pair]).name,
+                                best >= std::min(pair + 2, 6) ? "next-rung" : best > -2 ? "centre" : "no");
+            }
+            continue;
+        }
+        GameAction a;
+        if (!find_action(r, moves[i], a)) return std::fprintf(stderr, "game_sim: move %d of the record cannot be made: %s\n", static_cast<int>(i + 1), moves[i].c_str()), 2;
+        apply(r, a), ++i;
+    }
+    return 0;
+}
+
 int review_maneuvers(const std::string& path, const MasterAiConfig& config) {
     std::string bytes = read_file(path), start;
     std::vector<std::string> moves;
@@ -858,6 +917,7 @@ int main(int argc, char** argv) {
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
+    std::string centre;  // --review-centre: see review_centre
     std::string maneuvers;  // --maneuvers: a saved game whose maneuvers by a person are set against the tree search's candidates and values
     std::string battles;  // --battles: a saved game whose battles are set against the deep player's playouts of them
     std::string record;  // file for the standing model's training rows
@@ -917,6 +977,7 @@ int main(int argc, char** argv) {
         else if (arg == "--record-attacks") record_attacks = next();
         else if (arg == "--battles") battles = next();
         else if (arg == "--maneuvers") maneuvers = next();
+        else if (arg == "--review-centre") centre = next();
         else if (arg == "--strikes") return review_strikes(next(), [&] { MasterAiConfig c; return c; }());
         else if (arg == "--flee-eval") flee_eval = next();
         else if (arg == "--eval-rollouts") eval_rollouts = std::atoi(next().c_str());
@@ -1006,6 +1067,7 @@ int main(int argc, char** argv) {
 
     const auto estimator = std::make_shared<BattleEstimator>(playouts, hold_estimate);
     if (!battles.empty()) return review_battles(battles, playouts < 0 ? -1 : std::max(playouts, 64), trial);
+    if (!centre.empty()) return review_centre(centre);
     if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
