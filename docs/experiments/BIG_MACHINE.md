@@ -1939,21 +1939,10 @@ roll; 4: half the rolls). E129 was the opposite case (holding because threatened
 
 Write-up `docs/experiments/E133-split-hunt.md`: as E129's. No verdict.
 
-### E134 — the attacks the lookahead wants and a person declines, played on (**whichever machine is free first**, after its queue; same build)
+### E134 — withdrawn (24 December)
 
-Why: in seven games a person won (23 and 22 December), the lookahead's turn differs from theirs on
-about 150 movement phases, and it marks theirs behind by 5 points of win chance on average. E113
-found such turns level when played on (-0.55 +- 0.94 over 57). The widest judged gaps are where
-only one of the two attacks: 21 turns where the lookahead attacks and the person does not (judged
-12 points behind), 15 the other way (judged 13 behind). If these are level in play too, the judge
-overrates its own attacks and underrates the person's. `ATTACKS=1` keeps only those turns.
-
-    ATTACKS=1 tools/turn_playouts.sh E134-attacks 1000 tests/games/play-1223-turn64.behemoth tests/games/play-1223-turn69.behemoth tests/games/play-1223-turn68.behemoth tests/games/play-1223-turn84.behemoth tests/games/play-1222-turn67.behemoth
-
-About five minutes a turn kept, some 35 turns. Each line ends `attacks P / L`: 1 if the person's
-turn (P) or the lookahead's (L) has an attack. Write-up `docs/experiments/E134-attacks.md`: the
-mean difference (person less lookahead) with its standard error, for `attacks 0 / 1` and for
-`attacks 1 / 0` separately, and the log. No verdict.
+Do not run. It repeated E122 (the same games' turns played on: level, -0.7 +- 0.8 over 109) and its
+follow-up, a margin before any attack, was E119 (level, falling as the margin rose; deleted).
 
 ## When something is unclear
 
