@@ -5,8 +5,8 @@ Second machine, build `74dd319` (ctest passed), 24 December 2026, 05:23 to 08:35
 same seeds in both line-ups.
 
 **Stopped at the user's word at 08:35 UTC.** Two trials are whole. `E128-prey1` has its first line-up
-only (no margin). `E128-prey2`, `E128-both` and the Tundra play-ons (both positions) were **not run**;
-there is no `E128-tundra.log`.
+only (no margin). `E128-prey2` and `E128-both` were **not run**. The Tundra play-ons were run afterwards at the user's
+word (below).
 
 Share of wins, per cent, each +- 0.61; the margin is the lone `+x` seat's share less the lone plain
 seat's, +- 0.86.
@@ -31,3 +31,21 @@ The two line-ups share seeds, so a setting that changes few games gives near-ide
 
 For `titan_dent=1` the two rows agree to 0.1 in every seat: giving the second seat the setting changed
 almost no results, so its +1.7 is the first seat's share less the third's in these seeds.
+
+## The Tundra play-ons
+
+Run after the stop, at the user's word, on build `b943407` (ctest passed), 24 December from 08:42 UTC.
+Commands as queued; 3,000 games each, `ai+r` in every seat, seed 11. Red is the first seat. One share
+is +- about 0.8, a difference of two +- about 1.1. Log: `results/E128-tundra.log`.
+
+`tests/positions/snap-1223/tundra.behemoth`, Red's Titan legion (Gargoyle Ogre Ogre Titan Troll Troll):
+
+| Move | Red wins | Red first out | Seat 2 wins | Seat 3 wins | Seconds |
+|---|---|---|---|---|---|
+| to 3 (the Brush, a Gargoyle) | 23.9 | 34.0 | 53.9 | 19.1 | 812 |
+| to 2000 (a Tundra, a Warbear) | 16.8 | 44.8 | 57.6 | 22.4 | 735 |
+| to 6000 (a Tundra, a Warbear) | 21.4 | 37.1 | 57.6 | 18.5 | 782 |
+
+Against the Brush: -7.1 +- 1.1 to 2000, -2.5 +- 1.1 to 6000. (The laptop's 200 games each: 19.5, 18.5, 27.5.)
+
+The turn-28 position (`tundra2-played`, `tundra2-lookahead`) was still running when this was pushed.
