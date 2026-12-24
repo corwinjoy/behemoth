@@ -1,0 +1,4 @@
+12-24 17:48  recorded markov: 20000 games in 6937 s
+12-24 17:49  fit markov: held-out log-loss 0.8418 held-out log-loss 0.8420 
+12-24 18:22  markov.net, ai+r+h+n,ai+r+h,ai+r+h: 27.1 35.5 34.3  (1997 s)
+12-24 18:56  markov.net, ai+r+h+n,ai+r+h+n,ai+r+h: 30.2 29.0 37.3  (2048 s)

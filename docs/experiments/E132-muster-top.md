@@ -40,8 +40,27 @@ The logs are `results/E132-top2.log` and `results/E132-top15.log`.
 
 ## The judge: the markov refit
 
-The first machine's half (`NAME=E132 SCALE=2,2.5,0.95 KINDS=markov tools/markov_refit.sh`), claimed
-by it at 15:50 UTC; its log and the comparison with E131's two networks are for it to add here.
+The first machine's half (`NAME=E132 SCALE=2,2.5,0.95 KINDS=markov tools/markov_refit.sh`, as
+queued), 24 December 15:53-18:56 UTC, build 52408ba (tests passed; fit on a GPU). No verdict here.
+
+| Network | Recording 20,000 games | Held-out log-loss (the fit's two figures) |
+|---|---|---|
+| E131 `plain.net` (terrain as before) | 6,054 s | 0.8382 / 0.8384 |
+| E131 `markov.net` (`muster_value`, no scale) | 7,030 s | 0.8427 / 0.8429 |
+| E132 `markov.net` (`--markov-scale 2,2.5,0.95`) | 6,937 s | 0.8418 / 0.8420 |
+
+Each as the `+n` seats against the built-in judge, 4,000 games a line-up (a share +- 0.74, the
+margin +- about 1.5 as E131's block gives it; margin = the lone `+n` seat less the lone plain seat):
+
+| Network | Lone `+n` line-up: `+n` / plain / plain | Two `+n` line-up: `+n` / `+n` / plain | Margin | Seconds a line-up |
+|---|---|---|---|---|
+| E131 `plain.net` | 27.9 / 34.0 / 34.7 | 28.7 / 30.0 / 37.6 | -9.7 | 1,241, 1,161 |
+| E131 `markov.net` | 26.8 / 35.6 / 33.9 | 30.3 / 29.4 / 36.5 | -9.7 | 2,226, 2,161 |
+| E132 `markov.net` | 27.1 / 35.5 / 34.3 | 30.2 / 29.0 / 37.3 | -10.2 | 1,997, 2,048 |
+
+The scaled network is behind the built-in judge by as much as E131's two (within the error), and
+its held-out log-loss lies between theirs. The log is `results/E132-markov.log`; the network is
+`results/E132-nets/markov.net`.
 
 ## Verdict on the planner half (24 December, laptop)
 
