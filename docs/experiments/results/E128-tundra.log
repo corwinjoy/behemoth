@@ -7,3 +7,9 @@ to 2000:   ai+r     wins  22.4%   put out  77.6% (at player-turn 63 on average),
 to 6000:   ai+r     wins  21.4%   put out  78.6% (at player-turn 64 on average), first out  37.1%
 to 6000:   ai+r     wins  57.6%   put out  42.4% (at player-turn 66 on average), first out  21.1%
 to 6000:   ai+r     wins  18.5%   put out  81.5% (at player-turn 62 on average), first out  41.7%
+turn 28 played:   ai+r     wins  23.9%   put out  76.1% (at player-turn 71 on average), first out  43.6%
+turn 28 played:   ai+r     wins  56.9%   put out  43.1% (at player-turn 77 on average), first out  22.4%
+turn 28 played:   ai+r     wins  15.6%   put out  84.4% (at player-turn 76 on average), first out  34.0%
+turn 28 lookahead:   ai+r     wins  26.4%   put out  73.6% (at player-turn 72 on average), first out  40.0%
+turn 28 lookahead:   ai+r     wins  55.3%   put out  44.7% (at player-turn 75 on average), first out  24.8%
+turn 28 lookahead:   ai+r     wins  15.0%   put out  85.0% (at player-turn 75 on average), first out  35.2%
