@@ -1,0 +1,3447 @@
+behemoth 1
+game turn=68 stage=Over mover=Green roll=6 teleport_used summoned winner=Green
+player Red tower=500 score=684 turns=30 markers=0 dead mulligan_used
+player Blue tower=400 score=27 turns=8 markers=0 dead
+player Green tower=100 score=603 turns=29 markers=25
+legion Green 29: Unicorn Unicorn Unicorn Unicorn Unicorn moved from=23 slot=1
+legion Green 140: Cyclops Cyclops Gargoyle Gargoyle moved from=104
+legion Green 6: Griffon Griffon Lion Lion Lion Lion Minotaur moved from=1000
+legion Green 123: Behemoth Behemoth Serpent Titan Warlock moved teleported from=40 entered=Right
+legion Green 138: Lion Lion Lion slot=6
+legion Green 4000: Angel Colossus Dragon Dragon moved from=15
+legion Green 10: Angel Colossus Giant Giant Unicorn Unicorn
+legion Green 7: Griffon Lion Lion Lion moved
+legion Green 23: Unicorn Unicorn Warbear Warbear Warbear moved from=17 slot=11
+legion Green 108: Angel Cyclops Cyclops Lion Lion Troll Troll moved from=12 slot=14
+legion Green 9: Ogre Ogre Troll moved from=3 slot=17
+stock Angel=15 Archangel=6 Behemoth=14 Centaur=17 Colossus=8 Cyclops=2 Dragon=16 Gargoyle=7 Giant=16 Gorgon=9 Griffon=14 Guardian=6 Hydra=10 Lion=1 Minotaur=18 Ogre=18 Ranger=0 Serpent=8 Titan=3 Troll=10 Unicorn=0 Warbear=14 Warlock=5 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Red donor=4 acquire_next=1 battle_units=12
+record
+behemoth 1
+game turn=0 stage=Setup mover=Red
+player Red tower=500 score=0 turns=0
+player Blue tower=400 score=0 turns=0
+player Green tower=100 score=0 turns=0
+moves
+1. Red: Titan with Centaur Centaur Gargoyle
+2. Blue: Titan with Centaur Centaur Gargoyle
+3. Green: Titan with Centaur Centaur Gargoyle
+4. dice: Roll 2
+5. Red: Mulligan: roll again
+6. dice: Roll 1
+7. Red 500 (Angel Gargoyle Ogre Ogre): Move to 27
+8. Red 500 (Centaur Centaur Gargoyle Titan): Move to 129
+9. Red: Done moving
+10. Red: Muster a Troll in 27
+11. Red: Muster a Lion in 129
+12. Red: Done mustering
+13. dice: Roll 1
+14. Blue 400 (Angel Gargoyle Ogre Ogre): Move to 122
+15. Blue 400 (Centaur Centaur Gargoyle Titan): Move to 20
+16. Blue: Done moving
+17. Blue: Muster a Troll in 122
+18. Blue: Muster a Lion in 20
+19. Blue: Done mustering
+20. dice: Roll 6
+21. Green 100 (Centaur Centaur Gargoyle Titan): Teleport to 200
+22. Green 100 (Angel Gargoyle Ogre Ogre): Move to 8
+23. Green: Done moving
+24. Green: Muster a Warlock in 200
+25. Green: Muster a Troll in 8
+26. Green: Done mustering
+27. Red: Done splitting
+28. dice: Roll 1
+29. Red 129 (Centaur Centaur Gargoyle Lion Titan): Move to 500
+30. Red 27 (Angel Gargoyle Ogre Ogre Troll): Move to 28
+31. Red: Done moving
+32. Red: Muster a Warlock in 500
+33. Red: Muster a Troll in 28
+34. Red: Done mustering
+35. Blue: Done splitting
+36. dice: Roll 3
+37. Blue 122 (Angel Gargoyle Ogre Ogre Troll): Move to 21
+38. Blue: Done moving
+39. Blue: Done mustering
+40. Green: Done splitting
+41. dice: Roll 2
+42. Green 8 (Angel Gargoyle Ogre Ogre Troll): Move to 10
+43. Green 200 (Centaur Centaur Gargoyle Titan Warlock): Move to 11
+44. Green: Done moving
+45. Green: Muster a Gargoyle in 10
+46. Green: Muster a Centaur in 11
+47. Green: Done mustering
+48. Red: Done splitting
+49. dice: Roll 4
+50. Red 500 (Centaur Centaur Gargoyle Lion Titan Warlock): Move to 34
+51. Red 28 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 26
+52. Red: Done moving
+53. Red: Muster a Lion in 34
+54. Red: Muster a Gargoyle in 26
+55. Red: Done mustering
+56. Blue: Done splitting
+57. dice: Roll 3
+58. Blue 21 (Angel Gargoyle Ogre Ogre Troll): Move to 24
+59. Blue: Done moving
+60. Blue: Muster a Gargoyle in 24
+61. Blue: Done mustering
+62. Green: Done splitting
+63. dice: Roll 1
+64. Green 11 (Centaur Centaur Centaur Gargoyle Titan Warlock): Move to 110
+65. Green 10 (Angel Gargoyle Gargoyle Ogre Ogre Troll): Move to 200
+66. Green: Done moving
+67. Green: Muster an Ogre in 200
+68. Green: Muster a Lion in 110
+69. Green: Done mustering
+70. Red 34 (Centaur Centaur Gargoyle Lion Lion Titan Warlock): Split off Centaur Centaur
+71. Red 26 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre
+72. Red: Done splitting
+73. dice: Roll 5
+74. Red 34 (Centaur Centaur): Move to 39
+75. Red 26 (Angel Gargoyle Gargoyle Troll Troll): Move to 123
+76. Red 34 (Gargoyle Lion Lion Titan Warlock): Move to 133
+77. Red: Done moving
+78. Red: Muster a Ranger in 133
+79. Red: Muster a Cyclops in 123
+80. Red: Muster a Centaur in 39
+81. Red: Done mustering
+82. Blue: Done splitting
+83. dice: Roll 5
+84. Blue 20 (Centaur Centaur Gargoyle Lion Titan): Move to 119
+85. Blue 24 (Angel Gargoyle Gargoyle Ogre Ogre Troll): Move to 26, attacking from the left
+86. Blue: Done moving
+87. Blue: Resolve the engagement in 26
+88. Red: Flee
+89. Blue: Muster a Cyclops in 26
+90. Blue: Muster a Lion in 119
+91. Blue: Done mustering
+92. Green 200 (Angel Gargoyle Gargoyle Ogre Ogre Ogre Troll): Split off Ogre Ogre Ogre
+93. Green 110 (Centaur Centaur Centaur Gargoyle Lion Titan Warlock): Split off Centaur Centaur Centaur
+94. Green: Done splitting
+95. dice: Roll 1
+96. Green 110 (Gargoyle Lion Titan Warlock): Move to 109
+97. Green 110 (Centaur Centaur Centaur): Move to 11
+98. Green 200 (Angel Gargoyle Gargoyle Troll): Move to 10
+99. Green 200 (Ogre Ogre Ogre): Move to 108
+100. Green: Done moving
+101. Green: Muster a Cyclops in 10
+102. Green: Muster a Warbear in 11
+103. Green: Muster a Troll in 108
+104. Green: Muster a Gargoyle in 109
+105. Green: Done mustering
+106. Red: Done splitting
+107. dice: Roll 1
+108. Red 123 (Angel Cyclops Gargoyle Gargoyle Troll Troll): Move to 122
+109. Red 39 (Centaur Centaur Centaur): Move to 138
+110. Red: Done moving
+111. Red: Muster a Ranger in 122
+112. Red: Muster a Lion in 138
+113. Red: Done mustering
+114. Blue: Done splitting
+115. dice: Roll 4
+116. Blue 119 (Centaur Centaur Gargoyle Lion Lion Titan): Move to 115
+117. Blue 26 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Move to 124
+118. Blue: Done moving
+119. Blue: Muster a Ranger in 115
+120. Blue: Done mustering
+121. Green: Done splitting
+122. dice: Roll 5
+123. Green 109 (Gargoyle Gargoyle Lion Titan Warlock): Move to 104
+124. Green 108 (Ogre Ogre Ogre Troll): Move to 9
+125. Green 11 (Centaur Centaur Centaur Warbear): Move to 106
+126. Green: Done moving
+127. Green: Muster a Minotaur in 9
+128. Green: Muster a Cyclops in 104
+129. Green: Done mustering
+130. Red 122 (Angel Cyclops Gargoyle Gargoyle Ranger Troll Troll): Split off Gargoyle Gargoyle
+131. Red: Done splitting
+132. dice: Roll 2
+133. Red 122 (Angel Cyclops Ranger Troll Troll): Move to 120
+134. Red 122 (Gargoyle Gargoyle): Move to 24
+135. Red 133 (Gargoyle Lion Lion Ranger Titan Warlock): Move to 131
+136. Red 138 (Centaur Centaur Centaur Lion): Move to 136
+137. Red: Done moving
+138. Red: Muster a Ranger in 131
+139. Red: Muster a Cyclops in 120
+140. Red: Muster a Cyclops in 24
+141. Red: Done mustering
+142. Blue 115 (Centaur Centaur Gargoyle Lion Lion Ranger Titan): Split off Centaur Centaur
+143. Blue 124 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Split off Gargoyle Gargoyle
+144. Blue: Done splitting
+145. dice: Roll 3
+146. Blue 115 (Gargoyle Lion Lion Ranger Titan): Move to 112
+147. Blue 124 (Angel Cyclops Ogre Ogre Troll): Move to 27
+148. Blue: Done moving
+149. Blue: Muster a Ranger in 112
+150. Blue: Muster a Troll in 27
+151. Blue: Done mustering
+152. Green: Done splitting
+153. dice: Roll 4
+154. Green 106 (Centaur Centaur Centaur Warbear): Move to 8
+155. Green 9 (Minotaur Ogre Ogre Ogre Troll): Move to 13
+156. Green 10 (Angel Cyclops Gargoyle Gargoyle Troll): Move to 14
+157. Green: Done moving
+158. Green: Muster a Troll in 14
+159. Green: Muster a Troll in 13
+160. Green: Done mustering
+161. Red 131 (Gargoyle Lion Lion Ranger Ranger Titan Warlock): Split off Lion Lion
+162. Red: Done splitting
+163. dice: Roll 5
+164. Red 131 (Gargoyle Ranger Ranger Titan Warlock): Move to 126
+165. Red 120 (Angel Cyclops Cyclops Ranger Troll Troll): Move to 115, attacking from the left
+166. Red 131 (Lion Lion): Move to 36
+167. Red 136 (Centaur Centaur Centaur Lion): Move to 41
+168. Red: Done moving
+169. Red: Resolve the engagement in 115
+170. Blue: Flee
+171. Red: Muster a Ranger in 126
+172. Red: Muster a Ranger in 115
+173. Red: Done mustering
+174. Blue: Done splitting
+175. dice: Roll 4
+176. Blue 112 (Gargoyle Lion Lion Ranger Ranger Titan): Move to 108
+177. Blue 124 (Gargoyle Gargoyle): Move to 120
+178. Blue 27 (Angel Cyclops Ogre Ogre Troll Troll): Move to 31
+179. Blue: Done moving
+180. Blue: Muster a Ranger in 108
+181. Blue: Muster a Cyclops in 31
+182. Blue: Muster a Cyclops in 120
+183. Blue: Done mustering
+184. Green: Done splitting
+185. dice: Roll 1
+186. Green 13 (Minotaur Ogre Ogre Ogre Troll Troll): Move to 300
+187. Green 14 (Angel Cyclops Gargoyle Gargoyle Troll Troll): Move to 15
+188. Green 8 (Centaur Centaur Centaur Warbear): Move to 2000
+189. Green 104 (Cyclops Gargoyle Gargoyle Lion Titan Warlock): Move to 103
+190. Green: Done moving
+191. Green: Muster a Guardian in 300
+192. Green: Muster a Warbear in 2000
+193. Green: Done mustering
+194. Red 115 (Angel Cyclops Cyclops Ranger Ranger Troll Troll): Split off Troll Troll
+195. Red: Done splitting
+196. dice: Roll 6
+197. Red 41 (Centaur Centaur Centaur Lion): Move to 139
+198. Red 24 (Cyclops Gargoyle Gargoyle): Move to 120, attacking from the left
+199. Red 115 (Angel Cyclops Cyclops Ranger Ranger): Move to 109
+200. Red: Done moving
+201. Red: Resolve the engagement in 120
+202. Blue: Stand and fight
+203. Red: Fight
+204. Blue: Fight
+205. Blue: Gargoyle to D2
+206. Blue: Gargoyle to D1
+207. Blue: Cyclops to E2
+208. Blue: Done moving
+209. Blue: Done striking
+210. Red: Done striking
+211. Red: Gargoyle to A3 #2
+212. Red: Cyclops to B4
+213. Red: Gargoyle to C5
+214. Red: Done moving
+215. Red: Done striking
+216. Blue: Done striking
+217. Blue: Gargoyle on D2 to A2
+218. Blue: Gargoyle on D1 to D2
+219. Blue: Cyclops on E2 to E3
+220. Blue: Done moving
+221. Blue: Gargoyle on A2 strikes Gargoyle on A3: 4 dice, 4+
+222. dice: 1 hit
+223. Blue: Done striking
+224. Red: Gargoyle on A3 strikes Gargoyle on A2: 4 dice, 4+
+225. dice: 2 hits
+226. Red: Done striking
+227. Red: Gargoyle on C5 to B2
+228. Red: Cyclops on B4 to D4
+229. Red: Done moving
+230. Red: Cyclops on D4 strikes Cyclops on E3: 9 dice, 4+
+231. dice: 5 hits
+232. Red: Gargoyle on B2 strikes Gargoyle on A2: 4 dice, 4+
+233. dice: 3 hits
+234. Red: Done striking
+235. Blue: Cyclops on E3 strikes Cyclops on D4: 9 dice, 4+
+236. dice: 3 hits
+237. Blue: Gargoyle on A2 strikes Gargoyle on B2: 4 dice, 4+
+238. dice: 2 hits
+239. Blue: Done striking
+240. Blue: Gargoyle on D2 to C4
+241. Blue: Done moving
+242. Blue: Cyclops on E3 strikes Cyclops on D4: 9 dice, 4+
+243. dice: 7 hits
+244. Blue: Done striking
+245. Red: Cyclops on D4 strikes Gargoyle on C4: 9 dice, 5+
+246. dice: 5 hits
+247. Red: Carry the excess to Cyclops on E3
+248. Red: Done striking
+249. Red: Summon the Angel from 109
+250. Red: Angel to F3
+251. Red: Gargoyle on B2 to D1
+252. Red: Done moving
+253. Red: Angel on F3 strikes Cyclops on E3: 6 dice, 3+
+254. dice: 3 hits
+255. Red: Done striking
+256. Blue: Cyclops on E3 strikes Angel on F3: 9 dice, 6+
+257. dice: 3 hits
+258. Blue: Done striking
+259. Red: Muster a Gorgon in 109
+260. Red: Muster a Cyclops in 120
+261. Red: Muster a Lion in 139
+262. Red: Done mustering
+263. Blue 31 (Angel Cyclops Cyclops Ogre Ogre Troll Troll): Split off Ogre Ogre
+264. Blue 108 (Gargoyle Lion Lion Ranger Ranger Ranger Titan): Split off Lion Lion
+265. Blue: Done splitting
+266. dice: Roll 5
+267. Blue 31 (Ogre Ogre): Move to 30
+268. Blue 31 (Angel Cyclops Cyclops Troll Troll): Move to 36, attacking from the right
+269. Blue 108 (Lion Lion): Move to 13
+270. Blue: Done moving
+271. Blue: Resolve the engagement in 36
+272. Red: Flee
+273. Blue: Muster a Ranger in 36
+274. Blue: Done mustering
+275. Green: Done splitting
+276. dice: Roll 6
+277. Green 15 (Angel Cyclops Gargoyle Gargoyle Troll Troll): Move to 4000
+278. Green 300 (Guardian Minotaur Ogre Ogre Ogre Troll Troll): Move to 115, attacking from below
+279. Green 2000 (Centaur Centaur Centaur Warbear Warbear): Move to 13, attacking from the right
+280. Green 103 (Cyclops Gargoyle Gargoyle Lion Titan Warlock): Move to 9
+281. Green: Done moving
+282. Green: Resolve the engagement in 115
+283. Red: Flee
+284. Green: Resolve the engagement in 13
+285. Blue: Stand and fight
+286. Green: Fight
+287. Blue: Fight
+288. Blue: Lion to B2
+289. Blue: Lion to A2
+290. Blue: Done moving
+291. Blue: Done striking
+292. Green: Done striking
+293. Green: Centaur to C1
+294. Green: Centaur to D4
+295. Green: Centaur to C5
+296. Green: Warbear to D6
+297. Green: Warbear to D3
+298. Green: Done moving
+299. Green: Done striking
+300. Blue: Done striking
+301. Blue: Done moving
+302. Blue: Done striking
+303. Green: Done striking
+304. Green: Centaur on C1 to A1
+305. Green: Warbear on D3 to B1
+306. Green: Centaur on D4 to B3
+307. Green: Centaur on C5 to B4
+308. Green: Warbear on D6 to C4
+309. Green: Done moving
+310. Green: Warbear on B1 strikes Lion on B2: 6 dice, 4+
+311. dice: 2 hits
+312. Green: Centaur on A1 strikes Lion on B2: 3 dice, 3+
+313. dice: 2 hits
+314. Green: Centaur on B3 strikes Lion on B2: 3 dice, 3+
+315. dice: 3 hits
+316. Green: Carry the excess to Lion on A2
+317. Green: Done striking
+318. Blue: Lion on A2 strikes Centaur on A1: 5 dice, 5+
+319. dice: 1 hit
+320. Blue: Lion on B2 strikes Warbear on B1: 5 dice, 4+
+321. dice: 5 hits
+322. Blue: Done striking
+323. Blue: Done moving
+324. Blue: Lion on A2 strikes Centaur on B3: 5 dice, 5+
+325. dice: 2 hits
+326. Blue: Done striking
+327. Green: Centaur on B3 strikes Lion on A2: 3 dice, 3+
+328. dice: 2 hits
+329. Green: Centaur on A1 strikes Lion on A2: 3 dice, 3+
+330. dice: 2 hits
+331. Green: Done striking
+332. Green: Decline
+333. Green: Muster a Warbear in 4000
+334. Green: Done mustering
+335. Red: Done splitting
+336. dice: Roll 1
+337. Red 120 (Angel Cyclops Gargoyle Gargoyle): Move to 19
+338. Red 109 (Cyclops Cyclops Gorgon Ranger Ranger): Move to 108, attacking from the left
+339. Red 139 (Centaur Centaur Centaur Lion Lion): Move to 138
+340. Red: Done moving
+341. Red: Resolve the engagement in 108
+342. Red: Fight
+343. Blue: Fight
+344. Blue: Titan to D2
+345. Blue: Gargoyle to D3
+346. Blue: Ranger to C2
+347. Blue: Ranger to F2
+348. Blue: Ranger to E1
+349. Blue: Done moving
+350. Blue: Done striking
+351. Red: Done striking
+352. Red: Ranger to D5
+353. Red: Ranger to C5
+354. Red: Gorgon to B2
+355. Red: Cyclops to B3
+356. Red: Cyclops to E5
+357. Red: Done moving
+358. Red: Gorgon on B2 strikes Ranger on C2: 6 dice, 5+
+359. dice: 0 hits
+360. Red: Ranger on D5 strikes Gargoyle on D3: 2 dice, 3+
+361. dice: 0 hits
+362. Red: Ranger on C5 strikes Ranger on C2: 2 dice, 5+
+363. dice: 1 hit
+364. Red: Done striking
+365. Blue: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+366. dice: 1 hit
+367. Blue: Done striking
+368. Blue: Gargoyle on D3 to D6
+369. Blue: Titan on D2 to F1
+370. Blue: Done moving
+371. Blue: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+372. dice: 4 hits
+373. Blue: Gargoyle on D6 strikes Ranger on C5: 4 dice, 5+
+374. dice: 2 hits
+375. Blue: Ranger on F2 strikes Ranger on D5: 2 dice, 5+
+376. dice: 1 hit
+377. Blue: Done striking
+378. Red: Cyclops on E5 strikes Gargoyle on D6: 9 dice, 5+
+379. dice: 4 hits
+380. Red: Gorgon on B2 strikes Ranger on C2: 6 dice, 5+
+381. dice: 1 hit
+382. Red: Done striking
+383. Red: Summon the Angel from 19
+384. Red: Angel to F3
+385. Red: Cyclops on B3 to A1
+386. Red: Cyclops on E5 to F4
+387. Red: Done moving
+388. Red: Gorgon on B2 strikes Ranger on C2: 6 dice, 5+
+389. dice: 2 hits
+390. Red: Angel on F3 strikes Ranger on F2: 6 dice, 4+
+391. dice: 2 hits
+392. Red: Ranger on D5 strikes Ranger on F2: 2 dice, 5+
+393. dice: 1 hit
+394. Red: Done striking
+395. Blue: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+396. dice: 3 hits
+397. Blue: Ranger on F2 strikes Angel on F3: 4 dice, 4+
+398. dice: 3 hits
+399. Blue: Done striking
+400. Blue: Ranger on E1 to E2
+401. Blue: Done moving
+402. Blue: Ranger on F2 strikes Angel on F3: 4 dice, 4+
+403. dice: 3 hits
+404. Blue: Ranger on E2 strikes Ranger on D5: 2 dice, 5+
+405. dice: 0 hits
+406. Blue: Done striking
+407. Red: Angel on F3 strikes Ranger on F2: 6 dice, 4+
+408. dice: 2 hits
+409. Red: Done striking
+410. Red: Cyclops on A1 to C1
+411. Red: Cyclops on F4 to F2
+412. Red: Ranger on D5 to D3
+413. Red: Ranger on C5 to D2
+414. Red: Done moving
+415. Red: Ranger on D3 strikes Ranger on E2: 4 dice, 4+
+416. dice: 1 hit
+417. Red: Ranger on D2 strikes Ranger on E2: 4 dice, 4+
+418. dice: 3 hits
+419. Red: Cyclops on F2 strikes Titan on F1: 9 dice, 6+
+420. dice: 1 hit
+421. Red: Done striking
+422. Blue: Titan on F1 strikes Cyclops on F2: 6 dice, 2+
+423. dice: 5 hits
+424. Blue: Ranger on E2 strikes Ranger on D3: 4 dice, 4+
+425. dice: 1 hit
+426. Blue: Done striking
+427. Blue: Done moving
+428. Blue: Titan on F1 strikes Cyclops on F2: 6 dice, 2+
+429. dice: 5 hits
+430. Blue: Done striking
+431. Red: Cyclops on F2 strikes Titan on F1: 9 dice, 6+
+432. dice: 1 hit
+433. Red: Done striking
+434. Red: Ranger on D3 to E1
+435. Red: Ranger on D2 to F2
+436. Red: Cyclops on C1 to E2
+437. Red: Done moving
+438. Red: Cyclops on E2 strikes Titan on F1: 9 dice, 6+
+439. dice: 2 hits
+440. Red: Ranger on E1 strikes Titan on F1: 4 dice, 4+
+441. dice: 3 hits
+442. Red: Done striking
+443. Blue: Titan on F1 strikes Ranger on E1: 6 dice, 4+
+444. dice: 4 hits
+445. Blue: Carry the excess to Ranger on F2
+446. Blue: Done striking
+447. Red: Take an Angel
+448. Red: Muster a Ranger in 138
+449. Red: Muster a Cyclops in 19
+450. Red: Done mustering
+451. Green 4000 (Angel Cyclops Gargoyle Gargoyle Troll Troll Warbear): Split off Gargoyle Gargoyle
+452. Green 115 (Guardian Minotaur Ogre Ogre Ogre Troll Troll): Split off Ogre Ogre Ogre
+453. Green: Done splitting
+454. dice: Roll 3
+455. Green 115 (Guardian Minotaur Troll Troll): Move to 18
+456. Green 13 (Centaur Centaur Centaur Warbear Warbear): Move to 16
+457. Green 4000 (Angel Cyclops Troll Troll Warbear): Move to 24
+458. Green 115 (Ogre Ogre Ogre): Move to 112
+459. Green 9 (Cyclops Gargoyle Gargoyle Lion Titan Warlock): Move to 12
+460. Green: Done moving
+461. Green: Muster an Unicorn in 16
+462. Green: Muster a Minotaur in 18
+463. Green: Muster a Cyclops in 12
+464. Green: Muster a Cyclops in 24
+465. Green: Muster a Troll in 112
+466. Green: Done mustering
+467. Red: Done splitting
+468. dice: Roll 1
+469. Red 19 (Cyclops Cyclops Gargoyle Gargoyle): Move to 120
+470. Red 108 (Angel Cyclops): Move to 200
+471. Red 138 (Centaur Centaur Centaur Lion Lion Ranger): Move to 39
+472. Red: Done moving
+473. Red: Muster a Gorgon in 120
+474. Red: Muster a Warbear in 39
+475. Red: Muster a Gargoyle in 200
+476. Red: Done mustering
+477. Green 12 (Cyclops Cyclops Gargoyle Gargoyle Lion Titan Warlock): Split off Gargoyle Gargoyle
+478. Green: Done splitting
+479. dice: Roll 2
+480. Green 112 (Ogre Ogre Ogre Troll): Move to 110
+481. Green 12 (Gargoyle Gargoyle): Move to 112
+482. Green 4000 (Gargoyle Gargoyle): Move to 23
+483. Green 16 (Centaur Centaur Centaur Unicorn Warbear Warbear): Move to 22
+484. Green 24 (Angel Cyclops Cyclops Troll Troll Warbear): Move to 122
+485. Green: Done moving
+486. Green: Muster a Ranger in 122
+487. Green: Done mustering
+488. Red 39 (Centaur Centaur Centaur Lion Lion Ranger Warbear): Split off Centaur Centaur Centaur
+489. Red: Done splitting
+490. dice: Roll 3
+491. Red 120 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 21
+492. Red 39 (Lion Lion Ranger Warbear): Move to 136
+493. Red 200 (Angel Cyclops Gargoyle): Move to 106
+494. Red: Done moving
+495. Red: Muster a Ranger in 136
+496. Red: Muster a Cyclops in 106
+497. Red: Done mustering
+498. Green 122 (Angel Cyclops Cyclops Ranger Troll Troll Warbear): Split off Cyclops Cyclops
+499. Green: Done splitting
+500. dice: Roll 1
+501. Green 122 (Angel Ranger Troll Troll Warbear): Move to 400
+502. Green 12 (Cyclops Cyclops Lion Titan Warlock): Move to 113
+503. Green 18 (Guardian Minotaur Minotaur Troll Troll): Move to 117
+504. Green 23 (Gargoyle Gargoyle): Move to 24
+505. Green 22 (Centaur Centaur Centaur Unicorn Warbear Warbear): Move to 4000
+506. Green: Done moving
+507. Green: Muster a Giant in 4000
+508. Green: Muster a Cyclops in 113
+509. Green: Muster a Ranger in 117
+510. Green: Muster a Cyclops in 24
+511. Green: Muster a Gargoyle in 400
+512. Green: Done mustering
+513. Red: Done splitting
+514. dice: Roll 5
+515. Red 126 (Gargoyle Ranger Ranger Ranger Titan Warlock): Move to 122, attacking from the left
+516. Red 21 (Cyclops Cyclops Gargoyle Gargoyle Gorgon): Move to 24, attacking from below
+517. Red 136 (Lion Lion Ranger Ranger Warbear): Move to 41
+518. Red 39 (Centaur Centaur Centaur): Move to 134
+519. Red: Done moving
+520. Red: Resolve the engagement in 122
+521. Green: Flee
+522. Red: Resolve the engagement in 24
+523. Green: Flee
+524. Red: Muster a Gorgon in 24
+525. Red: Muster a Ranger in 122
+526. Red: Muster a Ranger in 41
+527. Red: Done mustering
+528. Green: Done splitting
+529. dice: Roll 2
+530. Green 4000 (Centaur Centaur Centaur Giant Unicorn Warbear Warbear): Move to 23
+531. Green 117 (Guardian Minotaur Minotaur Ranger Troll Troll): Move to 115
+532. Green 110 (Ogre Ogre Ogre Troll): Move to 108
+533. Green 113 (Cyclops Cyclops Cyclops Lion Titan Warlock): Move to 13
+534. Green 112 (Gargoyle Gargoyle): Move to 110
+535. Green: Done moving
+536. Green: Muster a Ranger in 115
+537. Green: Muster a Troll in 108
+538. Green: Done mustering
+539. Red: Done splitting
+540. dice: Roll 3
+541. Red 41 (Lion Lion Ranger Ranger Ranger Warbear): Move to 2
+542. Red: Done moving
+543. Red: Muster a Warbear in 2
+544. Red: Done mustering
+545. Green 23 (Centaur Centaur Centaur Giant Unicorn Warbear Warbear): Split off Centaur Centaur Centaur
+546. Green 115 (Guardian Minotaur Minotaur Ranger Ranger Troll Troll): Split off Troll Troll
+547. Green: Done splitting
+548. dice: Roll 3
+549. Green 115 (Guardian Minotaur Minotaur Ranger Ranger): Move to 18
+550. Green 115 (Troll Troll): Move to 14
+551. Green 13 (Cyclops Cyclops Cyclops Lion Titan Warlock): Move to 114
+552. Green 110 (Gargoyle Gargoyle): Move to 13
+553. Green 400 (Angel Gargoyle Ranger Troll Troll Warbear): Move to 22
+554. Green 23 (Giant Unicorn Warbear Warbear): Move to 30
+555. Green: Done moving
+556. Green: Muster a Ranger in 22
+557. Green: Muster an Unicorn in 30
+558. Green: Muster a Behemoth in 114
+559. Green: Muster an Unicorn in 18
+560. Green: Muster a Troll in 14
+561. Green: Done mustering
+562. Red 2 (Lion Lion Ranger Ranger Ranger Warbear Warbear): Split off Lion Lion
+563. Red: Done splitting
+564. dice: Roll 6
+565. Red 106 (Angel Cyclops Cyclops Gargoyle): Move to 10
+566. Red 2 (Ranger Ranger Ranger Warbear Warbear): Move to 8
+567. Red: Done moving
+568. Red: Muster a Gorgon in 10
+569. Red: Muster a Ranger in 8
+570. Red: Done mustering
+571. Green 22 (Angel Gargoyle Ranger Ranger Troll Troll Warbear): Split off Gargoyle Troll
+572. Green: Done splitting
+573. dice: Roll 5
+574. Green 22 (Angel Ranger Ranger Troll Warbear): Move to 2000
+575. Green 30 (Giant Unicorn Unicorn Warbear Warbear): Move to 35
+576. Green 22 (Gargoyle Troll): Move to 6000
+577. Green 23 (Centaur Centaur Centaur): Move to 32
+578. Green 18 (Guardian Minotaur Minotaur Ranger Ranger Unicorn): Move to 113
+579. Green 114 (Behemoth Cyclops Cyclops Cyclops Lion Titan Warlock): Move to 109
+580. Green 108 (Ogre Ogre Ogre Troll Troll): Move to 103
+581. Green 13 (Gargoyle Gargoyle): Move to 112
+582. Green: Done moving
+583. Green: Muster a Ranger in 103
+584. Green: Muster a Warbear in 2000
+585. Green: Muster a Troll in 6000
+586. Green: Done mustering
+587. Red 122 (Gargoyle Ranger Ranger Ranger Ranger Titan Warlock): Split off Ranger Ranger
+588. Red: Done splitting
+589. dice: Roll 6
+590. Red 8 (Ranger Ranger Ranger Ranger Warbear Warbear): Move to 2000, attacking from below
+591. Red 122 (Ranger Ranger): Move to 116
+592. Red 10 (Angel Cyclops Cyclops Gargoyle Gorgon): Move to 10
+593. Red 24 (Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon): Move to 24
+594. Red: Done moving
+595. Red: Resolve the engagement in 2000
+596. Red: Fight
+597. Green: Fight
+598. Green: Troll to E4
+599. Green: Warbear to C5
+600. Green: Warbear to F3
+601. Green: Ranger to D6
+602. Green: Ranger to E5
+603. Green: Angel to D5
+604. Green: Done moving
+605. Green: Done striking
+606. Red: Done striking
+607. Red: Ranger to A3 #3
+608. Red: Warbear to D3 #2
+609. Red: Ranger to E2
+610. Red: Warbear to F1
+611. Red: Ranger to B3 #2
+612. Red: Ranger to C3
+613. Red: Done moving
+614. Red: Ranger on E2 strikes Warbear on F3: 2 dice, 3+
+615. dice: 1 hit
+616. Red: Ranger on C3 strikes Warbear on C5: 2 dice, 3+
+617. dice: 2 hits
+618. Red: Ranger on A3 strikes Warbear on C5: 2 dice, 3+
+619. dice: 1 hit
+620. Red: Ranger on B3 strikes Warbear on C5: 2 dice, 3+
+621. dice: 1 hit
+622. Red: Done striking
+623. Green: Done striking
+624. Green: Warbear on C5 to C4
+625. Green: Troll on E4 to F2
+626. Green: Ranger on E5 to E3
+627. Green: Ranger on D6 to D4
+628. Green: Angel on D5 to B4
+629. Green: Warbear on F3 to E4
+630. Green: Done moving
+631. Green: Troll on F2 strikes Warbear on F1: 8 dice, 5+
+632. dice: 3 hits
+633. Green: Warbear on C4 strikes Ranger on B3: 6 dice, 5+
+634. dice: 1 hit
+635. Green: Angel on B4 strikes Ranger on B3: 6 dice, 4+
+636. dice: 4 hits
+637. Green: Carry the excess to Ranger on A3
+638. Green: Ranger on D4 strikes Warbear on D3: 4 dice, 3+
+639. dice: 2 hits
+640. Green: Ranger on E3 strikes Warbear on D3: 4 dice, 3+
+641. dice: 4 hits
+642. Green: Done striking
+643. Red: Ranger on A3 strikes Angel on B4: 4 dice, 4+
+644. dice: 4 hits
+645. Red: Warbear on F1 strikes Troll on F2: 6 dice, 3+
+646. dice: 4 hits
+647. Red: Warbear on D3 strikes Ranger on E3: 6 dice, 5+
+648. dice: 3 hits
+649. Red: Ranger on E2 strikes Ranger on E3: 4 dice, 4+
+650. dice: 3 hits
+651. Red: Carry the excess to Troll on F2
+652. Red: Ranger on C3 strikes Ranger on D4: 4 dice, 4+
+653. dice: 1 hit
+654. Red: Ranger on B3 strikes Angel on B4: 4 dice, 4+
+655. dice: 2 hits
+656. Red: Done striking
+657. Red: Summon the Angel from 10
+658. Red: Ranger on A3 to D3
+659. Red: Angel to B4
+660. Red: Done moving
+661. Red: Ranger on E2 strikes Troll on F2: 4 dice, 2+
+662. dice: 3 hits
+663. Red: Ranger on D3 strikes Ranger on D4: 4 dice, 4+
+664. dice: 2 hits
+665. Red: Angel on B4 strikes Warbear on C4: 6 dice, 3+
+666. dice: 5 hits
+667. Red: Ranger on C3 strikes Ranger on D4: 4 dice, 4+
+668. dice: 1 hit
+669. Red: Done striking
+670. Green: Ranger on D4 strikes Ranger on D3: 4 dice, 4+
+671. dice: 2 hits
+672. Green: Troll on F2 strikes Warbear on F1: 8 dice, 5+
+673. dice: 2 hits
+674. Green: Warbear on C4 strikes Ranger on C3: 6 dice, 5+
+675. dice: 1 hit
+676. Green: Done striking
+677. Green: Warbear on E4 to F2
+678. Green: Done moving
+679. Green: Warbear on F2 strikes Warbear on F1: 6 dice, 5+
+680. dice: 3 hits
+681. Green: Carry the excess to Ranger on E2
+682. Green: Done striking
+683. Red: Ranger on E2 strikes Warbear on F2: 4 dice, 3+
+684. dice: 2 hits
+685. Red: Warbear on F1 strikes Warbear on F2: 6 dice, 4+
+686. dice: 1 hit
+687. Red: Done striking
+688. Red: Ranger on C3 to F3
+689. Red: Angel on B4 to E3
+690. Red: Done moving
+691. Red: Ranger on E2 strikes Warbear on F2: 4 dice, 3+
+692. dice: 2 hits
+693. Red: Done striking
+694. Green: Warbear on F2 strikes Ranger on E2: 6 dice, 5+
+695. dice: 0 hits
+696. Green: Done striking
+697. Red: Take an Angel
+698. Red: Muster a Gorgon in 24
+699. Red: Muster a Gorgon in 10
+700. Red: Done mustering
+701. Green 109 (Behemoth Cyclops Cyclops Cyclops Lion Titan Warlock): Split off Cyclops Cyclops Cyclops
+702. Green: Done splitting
+703. dice: Roll 4
+704. Green 35 (Giant Unicorn Unicorn Warbear Warbear): Move to 39
+705. Green 32 (Centaur Centaur Centaur): Move to 128
+706. Green 109 (Behemoth Lion Titan Warlock): Move to 105
+707. Green 112 (Gargoyle Gargoyle): Move to 108
+708. Green 113 (Guardian Minotaur Minotaur Ranger Ranger Unicorn): Move to 15
+709. Green 103 (Ogre Ogre Ogre Ranger Troll Troll): Move to 141
+710. Green: Done moving
+711. Green: Muster an Unicorn in 39
+712. Green: Muster a Ranger in 15
+713. Green: Muster a Lion in 105
+714. Green: Done mustering
+715. Red 24 (Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon Gorgon): Split off Gargoyle Gargoyle
+716. Red: Done splitting
+717. dice: Roll 3
+718. Red 24 (Cyclops Cyclops Gorgon Gorgon Gorgon): Move to 27
+719. Red 10 (Cyclops Cyclops Gargoyle Gorgon Gorgon): Move to 108, attacking from below
+720. Red 2000 (Angel Angel Ranger Ranger): Move to 10
+721. Red 134 (Centaur Centaur Centaur): Move to 35
+722. Red 2 (Lion Lion): Move to 5
+723. Red: Done moving
+724. Red: Resolve the engagement in 108
+725. Green: Flee
+726. Red: Done mustering
+727. Green 15 (Guardian Minotaur Minotaur Ranger Ranger Ranger Unicorn): Split off Ranger Unicorn
+728. Green: Done splitting
+729. dice: Roll 3
+730. Green 15 (Guardian Minotaur Minotaur Ranger Ranger): Move to 5000
+731. Green 15 (Ranger Unicorn): Move to 18
+732. Green 6000 (Gargoyle Troll Troll): Move to 38
+733. Green 39 (Giant Unicorn Unicorn Unicorn Warbear Warbear): Move to 136
+734. Green 128 (Centaur Centaur Centaur): Move to 125
+735. Green 14 (Troll Troll Troll): Move to 17
+736. Green 105 (Behemoth Lion Lion Titan Warlock): Move to 102
+737. Green 141 (Ogre Ogre Ogre Ranger Troll Troll): Move to 42
+738. Green: Done moving
+739. Green: Muster a Dragon in 5000
+740. Green: Muster an Unicorn in 18
+741. Green: Muster a Troll in 42
+742. Green: Muster a Gargoyle in 38
+743. Green: Done mustering
+744. Red: Done splitting
+745. dice: Roll 2
+746. Red 35 (Centaur Centaur Centaur): Move to 37
+747. Red 5 (Lion Lion): Move to 105
+748. Red 122 (Gargoyle Ranger Ranger Titan Warlock): Move to 20
+749. Red 108 (Cyclops Cyclops Gargoyle Gorgon Gorgon): Move to 106
+750. Red 10 (Angel Angel Ranger Ranger): Move to 108
+751. Red 27 (Cyclops Cyclops Gorgon Gorgon Gorgon): Move to 31
+752. Red 116 (Ranger Ranger): Move to 114
+753. Red: Done moving
+754. Red: Muster a Gorgon in 31
+755. Red: Muster a Gorgon in 106
+756. Red: Muster a Ranger in 20
+757. Red: Muster a Ranger in 108
+758. Red: Muster a Ranger in 105
+759. Red: Done mustering
+760. Green 42 (Ogre Ogre Ogre Ranger Troll Troll Troll): Split off Ogre Ogre Ogre
+761. Green: Done splitting
+762. dice: Roll 5
+763. Green 136 (Giant Unicorn Unicorn Unicorn Warbear Warbear): Move to 37, attacking from the left
+764. Green 42 (Ogre Ogre Ogre): Move to 5
+765. Green 102 (Behemoth Lion Lion Titan Warlock): Move to 139
+766. Green 18 (Ranger Unicorn Unicorn): Move to 114, attacking from the right
+767. Green: Done moving
+768. Green: Resolve the engagement in 114
+769. Red: Flee
+770. Green: Resolve the engagement in 37
+771. Red: Flee
+772. Green: Muster an Unicorn in 37
+773. Green: Muster a Lion in 139
+774. Green: Done mustering
+775. Red: Done splitting
+776. dice: Roll 1
+777. Red 24 (Gargoyle Gargoyle): Move to 25
+778. Red 31 (Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon): Move to 500
+779. Red 108 (Angel Angel Ranger Ranger Ranger): Move to 200
+780. Red 20 (Gargoyle Ranger Ranger Ranger Titan Warlock): Move to 400
+781. Red 105 (Lion Lion Ranger): Move to 104
+782. Red: Done moving
+783. Red: Muster a Guardian in 400
+784. Red: Muster a Guardian in 200
+785. Red: Muster a Guardian in 500
+786. Red: Done mustering
+787. Green 37 (Giant Unicorn Unicorn Unicorn Unicorn Warbear Warbear): Split off Warbear Warbear
+788. Green: Done splitting
+789. dice: Roll 2
+790. Green 37 (Giant Unicorn Unicorn Unicorn Unicorn): Move to 1
+791. Green 37 (Warbear Warbear): Move to 39
+792. Green 38 (Gargoyle Gargoyle Troll Troll): Move to 136
+793. Green 42 (Ranger Troll Troll Troll): Move to 38
+794. Green 114 (Ranger Unicorn Unicorn): Move to 112
+795. Green 17 (Troll Troll Troll): Move to 13
+796. Green: Done moving
+797. Green: Muster a Ranger in 112
+798. Green: Muster an Unicorn in 39
+799. Green: Muster a Ranger in 13
+800. Green: Muster a Ranger in 136
+801. Green: Done mustering
+802. Red 400 (Gargoyle Guardian Ranger Ranger Ranger Titan Warlock): Split off Ranger Ranger
+803. Red 500 (Cyclops Cyclops Gorgon Gorgon Gorgon Gorgon Guardian): Split off Cyclops Cyclops
+804. Red: Done splitting
+805. dice: Roll 5
+806. Red 400 (Ranger Ranger): Move to 24
+807. Red 106 (Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon): Move to 101
+808. Red 500 (Gorgon Gorgon Gorgon Gorgon Guardian): Move to 35
+809. Red 200 (Angel Angel Guardian Ranger Ranger Ranger): Move to 13, attacking from the right
+810. Red 500 (Cyclops Cyclops): Move to 125, attacking from the right
+811. Red 25 (Gargoyle Gargoyle): Move to 120
+812. Red 104 (Lion Lion Ranger): Move to 141
+813. Red: Done moving
+814. Red: Resolve the engagement in 13
+815. Green: Flee
+816. Red: Resolve the engagement in 125
+817. Green: Stand and fight
+818. Red: Fight
+819. Green: Fight
+820. Green: Centaur to C4
+821. Green: Centaur to C3
+822. Green: Centaur to C2
+823. Green: Done moving
+824. Green: Done striking
+825. Red: Done striking
+826. Red: Cyclops to E1
+827. Red: Cyclops to F2
+828. Red: Done moving
+829. Red: Done striking
+830. Green: Done striking
+831. Green: Centaur on C2 to D1
+832. Green: Centaur on C3 to D2
+833. Green: Centaur on C4 to C2
+834. Green: Done moving
+835. Green: Centaur on D1 strikes Cyclops on E1: 3 dice, 2+
+836. dice: 3 hits
+837. Green: Centaur on D2 strikes Cyclops on E1: 3 dice, 2+
+838. dice: 3 hits
+839. Green: Done striking
+840. Red: Cyclops on E1 strikes Centaur on D2: 9 dice, 6+
+841. dice: 3 hits
+842. Red: Done striking
+843. Red: Summon the Angel from 13
+844. Red: Angel to D2
+845. Red: Cyclops on F2 to D4
+846. Red: Done moving
+847. Red: Cyclops on E1 strikes Centaur on D1: 9 dice, 6+
+848. dice: 0 hits
+849. Red: Angel on D2 strikes Centaur on C2: 6 dice, 4+
+850. dice: 3 hits
+851. Red: Done striking
+852. Green: Centaur on C2 strikes Angel on D2: 3 dice, 4+
+853. dice: 2 hits
+854. Green: Centaur on D1 strikes Angel on D2: 3 dice, 4+
+855. dice: 1 hit
+856. Green: Done striking
+857. Green: Done moving
+858. Green: Centaur on D1 strikes Angel on D2: 3 dice, 4+
+859. dice: 2 hits
+860. Green: Done striking
+861. Red: Cyclops on E1 strikes Centaur on D1: 9 dice, 6+
+862. dice: 2 hits
+863. Red: Angel on D2 strikes Centaur on D1: 6 dice, 4+
+864. dice: 3 hits
+865. Red: Done striking
+866. Red: Take an Angel
+867. Red: Muster a Ranger in 13
+868. Red: Muster a Cyclops in 125
+869. Red: Muster a Cyclops in 120
+870. Red: Done mustering
+871. Green: Done splitting
+872. dice: Roll 3
+873. Green 5000 (Dragon Guardian Minotaur Minotaur Ranger Ranger): Move to 31
+874. Green 38 (Ranger Troll Troll Troll): Move to 41
+875. Green 136 (Gargoyle Gargoyle Ranger Troll Troll): Move to 133
+876. Green 139 (Behemoth Lion Lion Lion Titan Warlock): Move to 136
+877. Green 109 (Cyclops Cyclops Cyclops): Move to 106
+878. Green: Done moving
+879. Green: Muster a Gorgon in 106
+880. Green: Muster a Ranger in 41
+881. Green: Muster a Lion in 133
+882. Green: Done mustering
+883. Red: Done splitting
+884. dice: Roll 2
+885. Red 35 (Gorgon Gorgon Gorgon Gorgon Guardian): Move to 31, attacking from below
+886. Red 101 (Cyclops Cyclops Gargoyle Gorgon Gorgon Gorgon): Move to 41, attacking from the left
+887. Red 125 (Angel Angel Cyclops Cyclops Cyclops): Move to 123
+888. Red 141 (Lion Lion Ranger): Move to 139
+889. Red 24 (Ranger Ranger): Move to 122
+890. Red 13 (Angel Guardian Ranger Ranger Ranger Ranger): Move to 115
+891. Red: Done moving
+892. Red: Resolve the engagement in 41
+893. Green: Stand and fight
+894. Red: Fight
+895. Green: Fight
+896. Green: Troll to E2
+897. Green: Troll to F2
+898. Green: Troll to D2
+899. Green: Ranger to E1
+900. Green: Ranger to D1
+901. Green: Done moving
+902. Green: Done striking
+903. Red: Done striking
+904. Red: Gargoyle to D6
+905. Red: Cyclops to B4 #2
+906. Red: Gorgon to F4 #3
+907. Red: Gorgon to E4
+908. Red: Cyclops to C5
+909. Red: Gorgon to B2
+910. Red: Done moving
+911. Red: Gorgon on E4 strikes Troll on E2: 3 dice, 3+
+912. dice: 1 hit
+913. Red: Gorgon on B2 strikes Troll on D2: 3 dice, 3+
+914. dice: 0 hits
+915. Red: Gorgon on F4 strikes Troll on F2: 3 dice, 3+
+916. dice: 0 hits
+917. Red: Done striking
+918. Green: Done striking
+919. Green: Troll on D2 to D4
+920. Green: Troll on E2 to F3
+921. Green: Troll on F2 to E3
+922. Green: Ranger on E1 to C3
+923. Green: Ranger on D1 to C2
+924. Green: Done moving
+925. Green: Ranger on C3 strikes Gorgon on B2: 4 dice, 3+
+926. dice: 1 hit
+927. Green: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+928. dice: 3 hits
+929. Green: Troll on D4 strikes Gorgon on E4: 8 dice, 5+
+930. dice: 4 hits
+931. Green: Troll on E3 strikes Gorgon on E4: 8 dice, 5+
+932. dice: 1 hit
+933. Green: Troll on F3 strikes Gorgon on E4: 8 dice, 5+
+934. dice: 4 hits
+935. Green: Carry the excess to Gorgon on F4
+936. Green: Done striking
+937. Red: Gorgon on F4 strikes Troll on F3: 6 dice, 3+
+938. dice: 4 hits
+939. Red: Gorgon on E4 strikes Troll on F3: 6 dice, 3+
+940. dice: 4 hits
+941. Red: Carry the excess to Troll on E3
+942. Red: Gorgon on B2 strikes Ranger on C3: 6 dice, 5+
+943. dice: 1 hit
+944. Red: Done striking
+945. Red: Summon the Angel from 115
+946. Red: Cyclops on C5 to C4
+947. Red: Cyclops on B4 to B3
+948. Red: Gargoyle on D6 to D3
+949. Red: Gorgon on F4 to E4
+950. Red: Angel to B1
+951. Red: Done moving
+952. Red: Cyclops on B3 strikes Ranger on C3: 9 dice, 6+
+953. dice: 1 hit
+954. Red: Angel on B1 strikes Ranger on C2: 6 dice, 4+
+955. dice: 3 hits
+956. Red: Gorgon on E4 strikes Troll on E3: 6 dice, 3+
+957. dice: 2 hits
+958. Red: Gorgon on B2 strikes Ranger on C3: 6 dice, 5+
+959. dice: 2 hits
+960. Red: Cyclops on C4 strikes Troll on D4: 9 dice, 4+
+961. dice: 4 hits
+962. Red: Gargoyle on D3 strikes Troll on E3: 4 dice, 3+
+963. dice: 3 hits
+964. Red: Done striking
+965. Green: Troll on D4 strikes Gorgon on E4: 8 dice, 5+
+966. dice: 3 hits
+967. Green: Troll on E3 strikes Gargoyle on D3: 8 dice, 5+
+968. dice: 3 hits
+969. Green: Ranger on C3 strikes Gorgon on B2: 4 dice, 3+
+970. dice: 2 hits
+971. Green: Ranger on C2 strikes Gargoyle on D3: 4 dice, 4+
+972. dice: 2 hits
+973. Green: Carry the excess to Angel on B1
+974. Green: Done striking
+975. Green: Troll on E3 to D5
+976. Green: Done moving
+977. Green: Ranger on C2 strikes Angel on B1: 4 dice, 4+
+978. dice: 1 hit
+979. Green: Troll on D5 strikes Cyclops on C4: 8 dice, 4+
+980. dice: 4 hits
+981. Green: Troll on D4 strikes Cyclops on C4: 8 dice, 4+
+982. dice: 3 hits
+983. Green: Done striking
+984. Red: Angel on B1 strikes Ranger on C2: 6 dice, 4+
+985. dice: 2 hits
+986. Red: Cyclops on C4 strikes Troll on D5: 9 dice, 4+
+987. dice: 5 hits
+988. Red: Carry the excess to Troll on D4
+989. Red: Done striking
+990. Red: Angel on B1 to D3
+991. Red: Cyclops on B3 to B2
+992. Red: Done moving
+993. Red: Cyclops on C4 strikes Troll on D4: 9 dice, 4+
+994. dice: 4 hits
+995. Red: Done striking
+996. Green: Troll on D4 strikes Cyclops on C4: 8 dice, 4+
+997. dice: 4 hits
+998. Green: Done striking
+999. Red: Take an Archangel
+1000. Red: Resolve the engagement in 31
+1001. Green: Stand and fight
+1002. Red: Fight
+1003. Green: Fight
+1004. Green: Guardian to E4
+1005. Green: Minotaur to C5
+1006. Green: Minotaur to D6
+1007. Green: Dragon to E5
+1008. Green: Ranger to F3
+1009. Green: Ranger to D5
+1010. Green: Done moving
+1011. Green: Done striking
+1012. Red: Done striking
+1013. Red: Gorgon to F1
+1014. Red: Gorgon to E2
+1015. Red: Gorgon to D3
+1016. Red: Gorgon to A3
+1017. Red: Guardian to C2
+1018. Red: Done moving
+1019. Red: Gorgon on A3 strikes Minotaur on C5: 3 dice, 5+
+1020. dice: 0 hits
+1021. Red: Gorgon on D3 strikes Ranger on D5: 3 dice, 5+
+1022. dice: 1 hit
+1023. Red: Gorgon on F1 strikes Ranger on F3: 3 dice, 5+
+1024. dice: 1 hit
+1025. Red: Gorgon on E2 strikes Ranger on F3: 3 dice, 5+
+1026. dice: 0 hits
+1027. Red: Done striking
+1028. Green: Done striking
+1029. Green: Guardian on E4 to D4
+1030. Green: Ranger on D5 to F2
+1031. Green: Minotaur on C5 to A2
+1032. Green: Minotaur on D6 to B4
+1033. Green: Dragon on E5 to E4
+1034. Green: Done moving
+1035. Green: Guardian on D4 strikes Gorgon on D3: 12 dice, 5+
+1036. dice: 2 hits
+1037. Green: Minotaur on A2 strikes Gorgon on A3: 4 dice, 4+
+1038. dice: 2 hits
+1039. Green: Minotaur on B4 strikes Gorgon on A3: 4 dice, 4+
+1040. dice: 2 hits
+1041. Green: Ranger on F2 strikes Gorgon on E2: 4 dice, 3+
+1042. dice: 2 hits
+1043. Green: Dragon on E4 strikes Gorgon on E2: 4 dice, 5+
+1044. dice: 0 hits
+1045. Green: Ranger on F3 strikes Gorgon on E2: 2 dice, 4+
+1046. dice: 1 hit
+1047. Green: Done striking
+1048. Red: Gorgon on F1 strikes Ranger on F2: 6 dice, 5+
+1049. dice: 4 hits
+1050. Red: Gorgon on D3 strikes Guardian on D4: 6 dice, 3+
+1051. dice: 4 hits
+1052. Red: Gorgon on A3 strikes Minotaur on A2: 6 dice, 5+
+1053. dice: 3 hits
+1054. Red: Done striking
+1055. Red: Gorgon on F1 to F2
+1056. Red: Gorgon on E2 to C4
+1057. Red: Guardian on C2 to B3
+1058. Red: Done moving
+1059. Red: Gorgon on F2 strikes Ranger on F3: 6 dice, 5+
+1060. dice: 4 hits
+1061. Red: Gorgon on D3 strikes Guardian on D4: 6 dice, 3+
+1062. dice: 5 hits
+1063. Red: Gorgon on A3 strikes Minotaur on A2: 6 dice, 5+
+1064. dice: 3 hits
+1065. Red: Carry the excess to Minotaur on B4
+1066. Red: Guardian on B3 strikes Minotaur on B4: 12 dice, 6+
+1067. dice: 1 hit
+1068. Red: Gorgon on C4 strikes Minotaur on B4: 6 dice, 5+
+1069. dice: 1 hit
+1070. Red: Done striking
+1071. Green: Ranger on F3 strikes Gorgon on F2: 4 dice, 3+
+1072. dice: 4 hits
+1073. Green: Guardian on D4 strikes Gorgon on D3: 12 dice, 5+
+1074. dice: 4 hits
+1075. Green: Minotaur on A2 strikes Gorgon on A3: 4 dice, 4+
+1076. dice: 1 hit
+1077. Green: Minotaur on B4 strikes Gorgon on A3: 4 dice, 4+
+1078. dice: 2 hits
+1079. Green: Carry the excess to Gorgon on C4
+1080. Green: Done striking
+1081. Green: Dragon on E4 to E1
+1082. Green: Done moving
+1083. Green: Guardian on D4 strikes Gorgon on C4: 12 dice, 6+
+1084. dice: 1 hit
+1085. Green: Dragon on E1 strikes Gorgon on F2: 4 dice, 4+
+1086. dice: 2 hits
+1087. Green: Done striking
+1088. Red: Gorgon on C4 strikes Guardian on D4: 6 dice, 3+
+1089. dice: 5 hits
+1090. Red: Done striking
+1091. Red: Gorgon on C4 to E3
+1092. Red: Guardian on B3 to D3
+1093. Red: Done moving
+1094. Red: Gorgon on E3 strikes Dragon on E1: 3 dice, 4+
+1095. dice: 1 hit
+1096. Red: Done striking
+1097. Green: Done striking
+1098. Green: Dragon on E1 to F1
+1099. Green: Done moving
+1100. Green: Dragon on F1 strikes Gorgon on E3: 4 dice, 5+
+1101. dice: 1 hit
+1102. Green: Done striking
+1103. Red: Done striking
+1104. Red: Guardian on D3 to F2
+1105. Red: Done moving
+1106. Red: Guardian on F2 strikes Dragon on F1: 12 dice, 5+
+1107. dice: 3 hits
+1108. Red: Done striking
+1109. Green: Dragon on F1 strikes Guardian on F2: 9 dice, 3+
+1110. dice: 7 hits
+1111. Green: Done striking
+1112. Green: Done moving
+1113. Green: Dragon on F1 strikes Guardian on F2: 9 dice, 3+
+1114. dice: 5 hits
+1115. Green: Done striking
+1116. Red: Guardian on F2 strikes Dragon on F1: 12 dice, 5+
+1117. dice: 4 hits
+1118. Red: Done striking
+1119. Green: Take an Angel
+1120. Red: Muster a Gorgon in 123
+1121. Red: Muster a Lion in 139
+1122. Red: Muster a Troll in 122
+1123. Red: Muster a Lion in 115
+1124. Red: Done mustering
+1125. Green: Done splitting
+1126. dice: Roll 2
+1127. Green 136 (Behemoth Lion Lion Lion Titan Warlock): Move to 34
+1128. Green 133 (Gargoyle Gargoyle Lion Ranger Troll Troll): Move to 131
+1129. Green 1 (Giant Unicorn Unicorn Unicorn Unicorn): Move to 2000
+1130. Green 112 (Ranger Ranger Unicorn Unicorn): Move to 110
+1131. Green 5 (Ogre Ogre Ogre): Move to 105
+1132. Green 106 (Cyclops Cyclops Cyclops Gorgon): Move to 104
+1133. Green: Done moving
+1134. Green: Muster a Giant in 2000
+1135. Green: Muster a Behemoth in 104
+1136. Green: Muster a Troll in 131
+1137. Green: Muster a Lion in 34
+1138. Green: Muster a Lion in 110
+1139. Green: Done mustering
+1140. Red: Done splitting
+1141. dice: Roll 3
+1142. Red 41 (Angel Archangel Cyclops): Move to 2
+1143. Red 122 (Ranger Ranger Troll): Move to 119
+1144. Red 120 (Cyclops Gargoyle Gargoyle): Move to 21
+1145. Red 123 (Angel Angel Cyclops Cyclops Cyclops Gorgon): Move to 120
+1146. Red: Done moving
+1147. Red: Muster a Gorgon in 120
+1148. Red: Muster a Lion in 119
+1149. Red: Done mustering
+1150. Green 131 (Gargoyle Gargoyle Lion Ranger Troll Troll Troll): Split off Troll Troll
+1151. Green 34 (Behemoth Lion Lion Lion Lion Titan Warlock): Split off Lion Lion
+1152. Green: Done splitting
+1153. dice: Roll 5
+1154. Green 31 (Angel Dragon): Move to 36
+1155. Green 34 (Lion Lion): Move to 133
+1156. Green 131 (Troll Troll): Move to 126
+1157. Green 110 (Lion Ranger Ranger Unicorn Unicorn): Move to 15
+1158. Green 105 (Ogre Ogre Ogre): Move to 142
+1159. Green 104 (Behemoth Cyclops Cyclops Cyclops Gorgon): Move to 141
+1160. Green 39 (Unicorn Warbear Warbear): Move to 134
+1161. Green 34 (Behemoth Lion Lion Titan Warlock): Move to 41
+1162. Green: Done moving
+1163. Green: Muster a Gorgon in 141
+1164. Green: Muster a Troll in 126
+1165. Green: Muster a Lion in 133
+1166. Green: Muster a Lion in 15
+1167. Green: Done mustering
+1168. Red: Done splitting
+1169. dice: Roll 2
+1170. Red 2 (Angel Archangel Cyclops): Move to 4
+1171. Red 139 (Lion Lion Lion Ranger): Move to 137
+1172. Red 120 (Angel Angel Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 20
+1173. Red: Done moving
+1174. Red: Done mustering
+1175. Green: Done splitting
+1176. dice: Roll 2
+1177. Green 41 (Behemoth Lion Lion Titan Warlock): Move to 1
+1178. Green 36 (Angel Dragon): Move to 1000
+1179. Green 2000 (Giant Giant Unicorn Unicorn Unicorn Unicorn): Move to 9
+1180. Green 134 (Unicorn Warbear Warbear): Move to 34
+1181. Green 131 (Gargoyle Gargoyle Lion Ranger Troll): Move to 33
+1182. Green 133 (Lion Lion Lion): Move to 131
+1183. Green 142 (Ogre Ogre Ogre): Move to 140
+1184. Green 141 (Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 41
+1185. Green 126 (Troll Troll Troll): Move to 124
+1186. Green: Done moving
+1187. Green: Muster a Dragon in 1000
+1188. Green: Muster an Unicorn in 9
+1189. Green: Muster a Cyclops in 33
+1190. Green: Muster a Lion in 1
+1191. Green: Muster a Troll in 140
+1192. Green: Done mustering
+1193. Red: Done splitting
+1194. dice: Roll 5
+1195. Red 20 (Angel Angel Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 27
+1196. Red 115 (Guardian Lion Ranger Ranger Ranger Ranger): Move to 15, attacking from the right
+1197. Red 4 (Angel Archangel Cyclops): Move to 141
+1198. Red 21 (Cyclops Gargoyle Gargoyle): Move to 26
+1199. Red 400 (Gargoyle Guardian Ranger Titan Warlock): Move to 24
+1200. Red: Done moving
+1201. Red: Resolve the engagement in 15
+1202. Green: Stand and fight
+1203. Red: Fight
+1204. Green: Fight
+1205. Green: Lion to B3
+1206. Green: Lion to B2
+1207. Green: Ranger to B4
+1208. Green: Ranger to B1
+1209. Green: Unicorn to A3
+1210. Green: Unicorn to A1
+1211. Green: Done moving
+1212. Green: Done striking
+1213. Red: Done striking
+1214. Red: Guardian to E3
+1215. Red: Ranger to D6
+1216. Red: Ranger to D5
+1217. Red: Ranger to D4
+1218. Red: Ranger to D3
+1219. Red: Lion to D1
+1220. Red: Done moving
+1221. Red: Ranger on D3 strikes Ranger on B1: 2 dice, 4+
+1222. dice: 0 hits
+1223. Red: Ranger on D6 strikes Ranger on B4: 2 dice, 4+
+1224. dice: 0 hits
+1225. Red: Ranger on D5 strikes Ranger on B4: 2 dice, 4+
+1226. dice: 1 hit
+1227. Red: Ranger on D4 strikes Ranger on B4: 2 dice, 4+
+1228. dice: 1 hit
+1229. Red: Done striking
+1230. Green: Done striking
+1231. Green: Lion on B2 to E1
+1232. Green: Lion on B3 to C1
+1233. Green: Ranger on B4 to D2
+1234. Green: Unicorn on A1 to C2
+1235. Green: Unicorn on A3 to C3
+1236. Green: Ranger on B1 to B4
+1237. Green: Done moving
+1238. Green: Unicorn on C2 strikes Ranger on D3: 6 dice, 4+
+1239. dice: 4 hits
+1240. Green: Unicorn on C3 strikes Ranger on D4: 6 dice, 4+
+1241. dice: 3 hits
+1242. Green: Ranger on B4 strikes Ranger on D4: 2 dice, 4+
+1243. dice: 1 hit
+1244. Green: Lion on C1 strikes Lion on D1: 5 dice, 4+
+1245. dice: 2 hits
+1246. Green: Ranger on D2 strikes Lion on D1: 4 dice, 3+
+1247. dice: 3 hits
+1248. Green: Done striking
+1249. Red: Ranger on D4 strikes Unicorn on C3: 4 dice, 4+
+1250. dice: 4 hits
+1251. Red: Lion on D1 strikes Lion on C1: 5 dice, 4+
+1252. dice: 3 hits
+1253. Red: Ranger on D3 strikes Unicorn on C2: 4 dice, 4+
+1254. dice: 3 hits
+1255. Red: Done striking
+1256. Red: Ranger on D6 to E4
+1257. Red: Guardian on E3 to C4
+1258. Red: Done moving
+1259. Red: Ranger on E4 strikes Unicorn on C3: 2 dice, 4+
+1260. dice: 1 hit
+1261. Red: Guardian on C4 strikes Unicorn on C3: 12 dice, 6+
+1262. dice: 0 hits
+1263. Red: Ranger on D5 strikes Unicorn on C3: 2 dice, 4+
+1264. dice: 1 hit
+1265. Red: Done striking
+1266. Green: Unicorn on C3 strikes Guardian on C4: 6 dice, 2+
+1267. dice: 4 hits
+1268. Green: Ranger on B4 strikes Guardian on C4: 4 dice, 2+
+1269. dice: 3 hits
+1270. Green: Done striking
+1271. Green: Unicorn on C2 to F4
+1272. Green: Lion on E1 to F3
+1273. Green: Lion on C1 to B3
+1274. Green: Ranger on D2 to D3
+1275. Green: Done moving
+1276. Green: Unicorn on F4 strikes Ranger on E4: 6 dice, 4+
+1277. dice: 3 hits
+1278. Green: Lion on F3 strikes Ranger on E4: 5 dice, 5+
+1279. dice: 2 hits
+1280. Green: Lion on B3 strikes Guardian on C4: 5 dice, 3+
+1281. dice: 4 hits
+1282. Green: Ranger on B4 strikes Guardian on C4: 4 dice, 2+
+1283. dice: 3 hits
+1284. Green: Ranger on D3 strikes Ranger on D5: 2 dice, 4+
+1285. dice: 2 hits
+1286. Green: Done striking
+1287. Red: Guardian on C4 strikes Ranger on B4: 12 dice, 6+
+1288. dice: 0 hits
+1289. Red: Ranger on E4 strikes Unicorn on F4: 4 dice, 4+
+1290. dice: 3 hits
+1291. Red: Done striking
+1292. Red: Summon the Archangel from 141
+1293. Red: Ranger on D5 to E1
+1294. Red: Archangel to E4
+1295. Red: Done moving
+1296. Red: Archangel on E4 strikes Lion on F3: 9 dice, 3+
+1297. dice: 6 hits
+1298. Red: Ranger on E1 strikes Ranger on D3: 2 dice, 4+
+1299. dice: 0 hits
+1300. Red: Done striking
+1301. Green: Lion on F3 strikes Archangel on E4: 5 dice, 5+
+1302. dice: 0 hits
+1303. Green: Done striking
+1304. Green: Reinforce with a Lion
+1305. Green: Lion to C3
+1306. Green: Lion on B3 to D2
+1307. Green: Ranger on B4 to C1
+1308. Green: Done moving
+1309. Green: Lion on D2 strikes Ranger on E1: 5 dice, 5+
+1310. dice: 0 hits
+1311. Green: Ranger on C1 strikes Ranger on E1: 2 dice, 4+
+1312. dice: 0 hits
+1313. Green: Ranger on D3 strikes Ranger on E1: 2 dice, 4+
+1314. dice: 2 hits
+1315. Green: Done striking
+1316. Red: Ranger on E1 strikes Lion on D2: 4 dice, 3+
+1317. dice: 3 hits
+1318. Red: Done striking
+1319. Red: Archangel on E4 to B3
+1320. Red: Done moving
+1321. Red: Archangel on B3 strikes Lion on C3: 9 dice, 3+
+1322. dice: 6 hits
+1323. Red: Done striking
+1324. Green: Lion on C3 strikes Archangel on B3: 5 dice, 5+
+1325. dice: 0 hits
+1326. Green: Done striking
+1327. Green: Ranger on D3 to C4
+1328. Green: Ranger on C1 to C3
+1329. Green: Done moving
+1330. Green: Ranger on C4 strikes Archangel on B3: 4 dice, 4+
+1331. dice: 1 hit
+1332. Green: Ranger on C3 strikes Archangel on B3: 4 dice, 4+
+1333. dice: 3 hits
+1334. Green: Done striking
+1335. Red: Archangel on B3 strikes Ranger on C4: 9 dice, 4+
+1336. dice: 2 hits
+1337. Red: Done striking
+1338. Red: Done moving
+1339. Red: Archangel on B3 strikes Ranger on C3: 9 dice, 4+
+1340. dice: 5 hits
+1341. Red: Done striking
+1342. Green: Ranger on C3 strikes Archangel on B3: 4 dice, 4+
+1343. dice: 2 hits
+1344. Green: Done striking
+1345. Red: Take an Angel
+1346. Red: Muster a Cyclops in 141
+1347. Red: Muster a Cyclops in 26
+1348. Red: Muster a Gargoyle in 24
+1349. Red: Done mustering
+1350. Green: Done splitting
+1351. dice: Roll 4
+1352. Green 9 (Giant Giant Unicorn Unicorn Unicorn Unicorn Unicorn): Move to 15, attacking from the right
+1353. Green 1 (Behemoth Lion Lion Lion Titan Warlock): Move to 5
+1354. Green 41 (Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 141, attacking from the left
+1355. Green 131 (Lion Lion Lion): Move to 35
+1356. Green 33 (Cyclops Gargoyle Gargoyle Lion Ranger Troll): Move to 131
+1357. Green 34 (Unicorn Warbear Warbear): Move to 38
+1358. Green: Done moving
+1359. Green: Resolve the engagement in 141
+1360. Green: Fight
+1361. Red: Fight
+1362. Red: Angel to C1
+1363. Red: Cyclops to D1
+1364. Red: Cyclops to E1
+1365. Red: Done moving
+1366. Red: Done striking
+1367. Green: Done striking
+1368. Green: Behemoth to C4
+1369. Green: Gorgon to D5
+1370. Green: Cyclops to A2
+1371. Green: Gorgon to A3
+1372. Green: Cyclops to B3
+1373. Green: Cyclops to B4
+1374. Green: Done moving
+1375. Green: Done striking
+1376. Red: Done striking
+1377. Red: Angel on C1 to A1
+1378. Red: Cyclops on D1 to B1
+1379. Red: Cyclops on E1 to C2
+1380. Red: Done moving
+1381. Red: Angel on A1 strikes Cyclops on A2: 6 dice, 2+
+1382. dice: 4 hits
+1383. Red: Done striking
+1384. Green: Cyclops on A2 strikes Angel on A1: 9 dice, 6+
+1385. dice: 1 hit
+1386. Green: Done striking
+1387. Green: Cyclops on B3 to B2
+1388. Green: Behemoth on C4 to D2
+1389. Green: Gorgon on D5 to E3
+1390. Green: Cyclops on B4 to C3
+1391. Green: Gorgon on A3 to D4
+1392. Green: Done moving
+1393. Green: Behemoth on D2 strikes Cyclops on C2: 8 dice, 3+
+1394. dice: 7 hits
+1395. Green: Cyclops on C3 strikes Cyclops on C2: 9 dice, 4+
+1396. dice: 7 hits
+1397. Green: Cyclops on A2 strikes Angel on A1: 9 dice, 6+
+1398. dice: 2 hits
+1399. Green: Cyclops on B2 strikes Angel on A1: 9 dice, 6+
+1400. dice: 2 hits
+1401. Green: Done striking
+1402. Red: Cyclops on B1 strikes Cyclops on B2: 9 dice, 4+
+1403. dice: 6 hits
+1404. Red: Angel on A1 strikes Cyclops on A2: 6 dice, 2+
+1405. dice: 3 hits
+1406. Red: Cyclops on C2 strikes Behemoth on D2: 9 dice, 5+
+1407. dice: 3 hits
+1408. Red: Done striking
+1409. Red: Done moving
+1410. Red: Cyclops on B1 strikes Cyclops on B2: 9 dice, 4+
+1411. dice: 3 hits
+1412. Red: Angel on A1 strikes Cyclops on A2: 6 dice, 2+
+1413. dice: 4 hits
+1414. Red: Done striking
+1415. Green: Cyclops on A2 strikes Angel on A1: 9 dice, 6+
+1416. dice: 5 hits
+1417. Green: Cyclops on B2 strikes Cyclops on B1: 9 dice, 4+
+1418. dice: 5 hits
+1419. Green: Done striking
+1420. Green: Cyclops on C3 to B2
+1421. Green: Gorgon on D4 to C3
+1422. Green: Gorgon on E3 to D3
+1423. Green: Done moving
+1424. Green: Gorgon on C3 strikes Cyclops on B1: 3 dice, 3+
+1425. dice: 2 hits
+1426. Green: Gorgon on D3 strikes Cyclops on B1: 3 dice, 3+
+1427. dice: 2 hits
+1428. Green: Done striking
+1429. Red: Cyclops on B1 strikes Cyclops on B2: 9 dice, 4+
+1430. dice: 5 hits
+1431. Red: Done striking
+1432. Green: Take an Angel
+1433. Green: Decline
+1434. Green: Resolve the engagement in 15
+1435. Green: Fight
+1436. Red: Fight
+1437. Red: Archangel to D6
+1438. Red: Angel to D5
+1439. Red: Done moving
+1440. Red: Done striking
+1441. Green: Done striking
+1442. Green: Unicorn to C4
+1443. Green: Unicorn to D4
+1444. Green: Unicorn to E4
+1445. Green: Unicorn to E5
+1446. Green: Unicorn to F4
+1447. Green: Giant to C3
+1448. Green: Giant to D3
+1449. Green: Done moving
+1450. Green: Unicorn on C4 strikes Angel on D5: 6 dice, 4+
+1451. dice: 0 hits
+1452. Green: Unicorn on D4 strikes Angel on D5: 6 dice, 4+
+1453. dice: 4 hits
+1454. Green: Unicorn on E4 strikes Angel on D5: 6 dice, 4+
+1455. dice: 4 hits
+1456. Green: Unicorn on E5 strikes Archangel on D6: 6 dice, 4+
+1457. dice: 5 hits
+1458. Green: Done striking
+1459. Red: Archangel on D6 strikes Unicorn on E5: 9 dice, 4+
+1460. dice: 4 hits
+1461. Red: Angel on D5 strikes Unicorn on C4: 6 dice, 4+
+1462. dice: 4 hits
+1463. Red: Done striking
+1464. Red: Done moving
+1465. Red: Archangel on D6 strikes Unicorn on E5: 9 dice, 4+
+1466. dice: 3 hits
+1467. Red: Done striking
+1468. Green: Unicorn on E5 strikes Archangel on D6: 6 dice, 4+
+1469. dice: 1 hit
+1470. Green: Done striking
+1471. Green: Summon the Angel from 141
+1472. Green: Unicorn on D4 to C5
+1473. Green: Unicorn on E4 to D5
+1474. Green: Unicorn on F4 to E5
+1475. Green: Angel to E4
+1476. Green: Done moving
+1477. Green: Unicorn on C5 strikes Archangel on D6: 6 dice, 4+
+1478. dice: 5 hits
+1479. Green: Done striking
+1480. Red: Archangel on D6 strikes Unicorn on C5: 9 dice, 4+
+1481. dice: 3 hits
+1482. Red: Done striking
+1483. Green: Muster a Gorgon in 141
+1484. Green: Muster a Griffon in 35
+1485. Green: Muster a Behemoth in 5
+1486. Green: Muster a Troll in 131
+1487. Green: Done mustering
+1488. Red: Done splitting
+1489. dice: Roll 4
+1490. Red 27 (Angel Angel Cyclops Cyclops Cyclops Gorgon Gorgon): Move to 31
+1491. Red 137 (Lion Lion Lion Ranger): Move to 133
+1492. Red 26 (Cyclops Cyclops Gargoyle Gargoyle): Move to 124, attacking from the left
+1493. Red: Done moving
+1494. Red: Resolve the engagement in 124
+1495. Green: Stand and fight
+1496. Red: Fight
+1497. Green: Fight
+1498. Green: Troll to D1
+1499. Green: Troll to E1
+1500. Green: Troll to F1
+1501. Green: Done moving
+1502. Green: Done striking
+1503. Red: Done striking
+1504. Red: Gargoyle to A2
+1505. Red: Gargoyle to B3
+1506. Red: Cyclops to C4
+1507. Red: Cyclops to D5
+1508. Red: Done moving
+1509. Red: Done striking
+1510. Green: Done striking
+1511. Green: Done moving
+1512. Green: Done striking
+1513. Red: Done striking
+1514. Red: Cyclops on C4 to C2
+1515. Red: Cyclops on D5 to D3
+1516. Red: Gargoyle on A2 to C1
+1517. Red: Gargoyle on B3 to D2
+1518. Red: Done moving
+1519. Red: Gargoyle on C1 strikes Troll on D1: 4 dice, 3+
+1520. dice: 2 hits
+1521. Red: Gargoyle on D2 strikes Troll on D1: 4 dice, 3+
+1522. dice: 2 hits
+1523. Red: Done striking
+1524. Green: Troll on E1 strikes Gargoyle on D2: 8 dice, 5+
+1525. dice: 3 hits
+1526. Green: Troll on D1 strikes Gargoyle on D2: 8 dice, 5+
+1527. dice: 3 hits
+1528. Green: Carry the excess to Gargoyle on C1
+1529. Green: Done striking
+1530. Green: Troll on E1 to E2
+1531. Green: Troll on F1 to E3
+1532. Green: Done moving
+1533. Green: Troll on E3 strikes Cyclops on D3: 8 dice, 4+
+1534. dice: 3 hits
+1535. Green: Troll on E2 strikes Cyclops on D3: 8 dice, 4+
+1536. dice: 5 hits
+1537. Green: Troll on D1 strikes Gargoyle on C1: 8 dice, 5+
+1538. dice: 3 hits
+1539. Green: Done striking
+1540. Red: Gargoyle on C1 strikes Troll on D1: 4 dice, 3+
+1541. dice: 4 hits
+1542. Red: Cyclops on D3 strikes Troll on E2: 9 dice, 4+
+1543. dice: 5 hits
+1544. Red: Done striking
+1545. Red: Summon the Angel from 31
+1546. Red: Angel to F3
+1547. Red: Cyclops on C2 to D4
+1548. Red: Done moving
+1549. Red: Cyclops on D4 strikes Troll on E3: 9 dice, 4+
+1550. dice: 4 hits
+1551. Red: Angel on F3 strikes Troll on E3: 6 dice, 2+
+1552. dice: 6 hits
+1553. Red: Cyclops on D3 strikes Troll on E2: 9 dice, 4+
+1554. dice: 5 hits
+1555. Red: Done striking
+1556. Green: Troll on E2 strikes Cyclops on D3: 8 dice, 4+
+1557. dice: 5 hits
+1558. Green: Troll on E3 strikes Angel on F3: 8 dice, 6+
+1559. dice: 1 hit
+1560. Green: Done striking
+1561. Red: Muster a Gorgon in 31
+1562. Red: Muster a Lion in 133
+1563. Red: Done mustering
+1564. Green 15 (Angel Giant Giant Unicorn Unicorn Unicorn Unicorn): Split off Unicorn Unicorn Unicorn
+1565. Green 131 (Cyclops Gargoyle Gargoyle Lion Ranger Troll Troll): Split off Gargoyle Gargoyle
+1566. Green 5 (Behemoth Behemoth Lion Lion Lion Titan Warlock): Split off Lion Lion
+1567. Green: Done splitting
+1568. dice: Roll 3
+1569. Green 5 (Behemoth Behemoth Lion Titan Warlock): Move to 104
+1570. Green 15 (Unicorn Unicorn Unicorn): Move to 18
+1571. Green 1000 (Angel Dragon Dragon): Move to 3
+1572. Green 141 (Behemoth Cyclops Gorgon Gorgon Gorgon): Move to 138
+1573. Green 38 (Unicorn Warbear Warbear): Move to 41
+1574. Green 35 (Griffon Lion Lion Lion): Move to 38
+1575. Green 131 (Cyclops Lion Ranger Troll Troll): Move to 128
+1576. Green 131 (Gargoyle Gargoyle): Move to 34
+1577. Green: Done moving
+1578. Green: Muster a Serpent in 104
+1579. Green: Muster an Unicorn in 18
+1580. Green: Muster a Lion in 128
+1581. Green: Done mustering
+1582. Red: Done splitting
+1583. dice: Roll 1
+1584. Red 124 (Angel Cyclops): Move to 25
+1585. Red 24 (Gargoyle Gargoyle Guardian Ranger Titan Warlock): Move to 400
+1586. Red 119 (Lion Ranger Ranger Troll): Move to 118
+1587. Red 133 (Lion Lion Lion Lion Ranger): Move to 132
+1588. Red 31 (Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon): Move to 500
+1589. Red: Done moving
+1590. Red: Muster a Guardian in 400
+1591. Red: Muster a Lion in 118
+1592. Red: Done mustering
+1593. Green: Done splitting
+1594. dice: Roll 3
+1595. Green 104 (Behemoth Behemoth Lion Serpent Titan Warlock): Move to 101
+1596. Green 5 (Lion Lion): Move to 104
+1597. Green 3 (Angel Dragon Dragon): Move to 6
+1598. Green 41 (Unicorn Warbear Warbear): Move to 2
+1599. Green 18 (Unicorn Unicorn Unicorn Unicorn): Move to 115
+1600. Green 138 (Behemoth Cyclops Gorgon Gorgon Gorgon): Move to 135
+1601. Green 34 (Gargoyle Gargoyle): Move to 37
+1602. Green 38 (Griffon Lion Lion Lion): Move to 35
+1603. Green 128 (Cyclops Lion Lion Ranger Troll Troll): Move to 125
+1604. Green: Done moving
+1605. Green: Muster a Griffon in 35
+1606. Green: Muster a Behemoth in 135
+1607. Green: Muster an Unicorn in 2
+1608. Green: Muster a Cyclops in 125
+1609. Green: Muster a Lion in 101
+1610. Green: Done mustering
+1611. Red: Done splitting
+1612. dice: Roll 4
+1613. Red 25 (Angel Cyclops): Move to 121
+1614. Red 132 (Lion Lion Lion Lion Ranger): Move to 128
+1615. Red 500 (Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon): Move to 34
+1616. Red: Done moving
+1617. Red: Muster a Griffon in 128
+1618. Red: Done mustering
+1619. Green 101 (Behemoth Behemoth Lion Lion Serpent Titan Warlock): Split off Lion Lion
+1620. Green: Done splitting
+1621. dice: Roll 6
+1622. Green 101 (Lion Lion): Move to 7
+1623. Green 15 (Angel Giant Giant Unicorn): Move to 2000
+1624. Green 115 (Unicorn Unicorn Unicorn Unicorn): Move to 17
+1625. Green 35 (Griffon Griffon Lion Lion Lion): Move to 41
+1626. Green 37 (Gargoyle Gargoyle): Move to 5
+1627. Green 2 (Unicorn Unicorn Warbear Warbear): Move to 8
+1628. Green 135 (Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon): Move to 129
+1629. Green 125 (Cyclops Cyclops Lion Lion Ranger Troll Troll): Move to 121, attacking from the right
+1630. Green: Done moving
+1631. Green: Resolve the engagement in 121
+1632. Green: Fight
+1633. Red: Fight
+1634. Red: Cyclops to A3
+1635. Red: Angel to A2
+1636. Red: Done moving
+1637. Red: Done striking
+1638. Green: Done striking
+1639. Green: Ranger to D6
+1640. Green: Troll to E2
+1641. Green: Troll to E3
+1642. Green: Lion to D5
+1643. Green: Lion to E5
+1644. Green: Cyclops to E1
+1645. Green: Cyclops to F3
+1646. Green: Done moving
+1647. Green: Ranger on D6 strikes Cyclops on A3: 2 dice, 3+
+1648. dice: 2 hits
+1649. Green: Done striking
+1650. Red: Done striking
+1651. Red: Angel on A2 to B4
+1652. Red: Done moving
+1653. Red: Done striking
+1654. Green: Done striking
+1655. Green: Lion on D5 to C3
+1656. Green: Troll on E3 to D5
+1657. Green: Troll on E2 to D4
+1658. Green: Cyclops on E1 to C1
+1659. Green: Ranger on D6 to B2
+1660. Green: Done moving
+1661. Green: Ranger on B2 strikes Cyclops on A3: 2 dice, 2+
+1662. dice: 2 hits
+1663. Green: Done striking
+1664. Red: Done striking
+1665. Red: Angel on B4 to A2
+1666. Red: Cyclops on A3 to B3
+1667. Red: Done moving
+1668. Red: Angel on A2 strikes Ranger on B2: 6 dice, 4+
+1669. dice: 4 hits
+1670. Red: Cyclops on B3 strikes Lion on C3: 9 dice, 5+
+1671. dice: 4 hits
+1672. Red: Done striking
+1673. Green: Lion on C3 strikes Cyclops on B3: 5 dice, 3+
+1674. dice: 4 hits
+1675. Green: Ranger on B2 strikes Cyclops on B3: 4 dice, 4+
+1676. dice: 1 hit
+1677. Green: Done striking
+1678. Green: Lion on C3 to B4
+1679. Green: Cyclops on C1 to A1
+1680. Green: Troll on D4 to B2
+1681. Green: Troll on D5 to C3
+1682. Green: Cyclops on F3 to D4
+1683. Green: Lion on E5 to D5
+1684. Green: Done moving
+1685. Green: Cyclops on A1 strikes Angel on A2: 9 dice, 6+
+1686. dice: 4 hits
+1687. Green: Troll on B2 strikes Angel on A2: 8 dice, 6+
+1688. dice: 2 hits
+1689. Green: Done striking
+1690. Red: Angel on A2 strikes Troll on B2: 6 dice, 2+
+1691. dice: 6 hits
+1692. Red: Done striking
+1693. Green: Take an Angel
+1694. Green: Muster a Colossus in 2000
+1695. Green: Muster a Cyclops in 5
+1696. Green: Muster a Lion in 7
+1697. Green: Done mustering
+1698. Red 34 (Angel Cyclops Cyclops Cyclops Gorgon Gorgon Gorgon): Split off Cyclops Cyclops
+1699. Red 400 (Gargoyle Gargoyle Guardian Guardian Ranger Titan Warlock): Split off Gargoyle Gargoyle
+1700. Red: Done splitting
+1701. dice: Roll 3
+1702. Red 34 (Cyclops Cyclops): Move to 39
+1703. Red 118 (Lion Lion Ranger Ranger Troll): Move to 115
+1704. Red 128 (Griffon Lion Lion Lion Lion Ranger): Move to 125
+1705. Red 34 (Angel Cyclops Gorgon Gorgon Gorgon): Move to 135
+1706. Red 400 (Gargoyle Gargoyle): Move to 26
+1707. Red: Done moving
+1708. Red: Muster a Cyclops in 135
+1709. Red: Muster a Cyclops in 26
+1710. Red: Muster a Lion in 115
+1711. Red: Done mustering
+1712. Green: Done splitting
+1713. dice: Roll 2
+1714. Green 2000 (Angel Colossus Giant Giant Unicorn): Move to 9
+1715. Green 8 (Unicorn Unicorn Warbear Warbear): Move to 10
+1716. Green 6 (Angel Dragon Dragon): Move to 8
+1717. Green 5 (Cyclops Gargoyle Gargoyle): Move to 105
+1718. Green 104 (Lion Lion): Move to 102
+1719. Green 101 (Behemoth Behemoth Serpent Titan Warlock): Move to 141
+1720. Green 41 (Griffon Griffon Lion Lion Lion): Move to 1
+1721. Green 140 (Ogre Ogre Ogre Troll): Move to 138
+1722. Green 129 (Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon): Move to 127
+1723. Green 121 (Angel Cyclops Cyclops Lion Lion Troll Troll): Move to 119
+1724. Green: Done moving
+1725. Green: Muster a Gorgon in 127
+1726. Green: Muster an Unicorn in 9
+1727. Green: Muster a Lion in 1
+1728. Green: Done mustering
+1729. Red: Done splitting
+1730. dice: Roll 2
+1731. Red 39 (Cyclops Cyclops): Move to 138, attacking from below
+1732. Red 125 (Griffon Lion Lion Lion Lion Ranger): Move to 123
+1733. Red 115 (Lion Lion Lion Ranger Ranger Troll): Move to 113
+1734. Red: Done moving
+1735. Red: Resolve the engagement in 138
+1736. Green: Stand and fight
+1737. Red: Fight
+1738. Green: Fight
+1739. Green: Ogre to E4
+1740. Green: Troll to D5
+1741. Green: Ogre to C5
+1742. Green: Ogre to F3
+1743. Green: Done moving
+1744. Green: Done striking
+1745. Red: Done striking
+1746. Red: Cyclops to A1 #2
+1747. Red: Cyclops to B1
+1748. Red: Done moving
+1749. Red: Done striking
+1750. Green: Done striking
+1751. Green: Done moving
+1752. Green: Done striking
+1753. Red: Done striking
+1754. Red: Done moving
+1755. Red: Done striking
+1756. Green: Done striking
+1757. Green: Done moving
+1758. Green: Done striking
+1759. Red: Done striking
+1760. Red: Done moving
+1761. Red: Done striking
+1762. Green: Done striking
+1763. Green: Done moving
+1764. Green: Done striking
+1765. Red: Done striking
+1766. Red: Cyclops on A1 to A3
+1767. Red: Done moving
+1768. Red: Done striking
+1769. Green: Done striking
+1770. Green: Ogre on C5 to B3
+1771. Green: Troll on D5 to B4
+1772. Green: Ogre on E4 to C3
+1773. Green: Ogre on F3 to D4
+1774. Green: Done moving
+1775. Green: Troll on B4 strikes Cyclops on A3: 8 dice, 4+
+1776. dice: 4 hits
+1777. Green: Ogre on B3 strikes Cyclops on A3: 6 dice, 4+
+1778. dice: 0 hits
+1779. Green: Done striking
+1780. Red: Cyclops on A3 strikes Ogre on B3: 9 dice, 4+
+1781. dice: 3 hits
+1782. Red: Done striking
+1783. Red: Cyclops on B1 to A2
+1784. Red: Done moving
+1785. Red: Cyclops on A2 strikes Ogre on B3: 9 dice, 4+
+1786. dice: 2 hits
+1787. Red: Cyclops on A3 strikes Ogre on B3: 9 dice, 4+
+1788. dice: 1 hit
+1789. Red: Done striking
+1790. Green: Troll on B4 strikes Cyclops on A3: 8 dice, 4+
+1791. dice: 5 hits
+1792. Green: Ogre on B3 strikes Cyclops on A2: 6 dice, 4+
+1793. dice: 3 hits
+1794. Green: Done striking
+1795. Green: Ogre on C3 to A3
+1796. Green: Troll on B4 to B2
+1797. Green: Ogre on D4 to B3
+1798. Green: Done moving
+1799. Green: Ogre on A3 strikes Cyclops on A2: 6 dice, 4+
+1800. dice: 4 hits
+1801. Green: Ogre on B3 strikes Cyclops on A2: 6 dice, 4+
+1802. dice: 4 hits
+1803. Green: Done striking
+1804. Red: Cyclops on A2 strikes Ogre on A3: 9 dice, 4+
+1805. dice: 5 hits
+1806. Red: Done striking
+1807. Red: Done mustering
+1808. Green: Done splitting
+1809. dice: Roll 6
+1810. Green 8 (Angel Dragon Dragon): Move to 3000
+1811. Green 17 (Unicorn Unicorn Unicorn Unicorn): Move to 23
+1812. Green 10 (Unicorn Unicorn Warbear Warbear): Move to 16
+1813. Green 7 (Lion Lion Lion): Move to 7
+1814. Green 127 (Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon): Move to 123, attacking from the right
+1815. Green 119 (Angel Cyclops Cyclops Lion Lion Troll Troll): Move to 113, attacking from the left
+1816. Green 138 (Ogre Ogre Troll): Move to 2
+1817. Green 102 (Lion Lion): Move to 138
+1818. Green: Done moving
+1819. Green: Resolve the engagement in 123
+1820. Red: Flee
+1821. Green: Resolve the engagement in 113
+1822. Red: Flee
+1823. Green: Muster a Colossus in 3000
+1824. Green: Muster an Unicorn in 23
+1825. Green: Muster a Griffon in 7
+1826. Green: Muster a Warbear in 16
+1827. Green: Muster a Lion in 138
+1828. Green: Done mustering
+1829. Red: Done splitting
+1830. dice: Roll 3
+1831. Red 26 (Cyclops Gargoyle Gargoyle): Move to 125
+1832. Red: Done moving
+1833. Red: Muster a Cyclops in 125
+1834. Red: Done mustering
+1835. Green: Done splitting
+1836. dice: Roll 1
+1837. Green 141 (Behemoth Behemoth Serpent Titan Warlock): Move to 40
+1838. Green 2 (Ogre Ogre Troll): Move to 3
+1839. Green 1 (Griffon Griffon Lion Lion Lion Lion): Move to 1000
+1840. Green 3000 (Angel Colossus Dragon Dragon): Move to 15
+1841. Green 16 (Unicorn Unicorn Warbear Warbear Warbear): Move to 17
+1842. Green 123 (Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon): Move to 122
+1843. Green 113 (Angel Cyclops Cyclops Lion Lion Troll Troll): Move to 12
+1844. Green 9 (Angel Colossus Giant Giant Unicorn Unicorn): Move to 10
+1845. Green 105 (Cyclops Gargoyle Gargoyle): Move to 104
+1846. Green: Done moving
+1847. Green: Muster a Serpent in 40
+1848. Green: Muster a Minotaur in 1000
+1849. Green: Muster a Cyclops in 104
+1850. Green: Done mustering
+1851. Red: Done splitting
+1852. dice: Roll 2
+1853. Red 125 (Cyclops Cyclops Gargoyle Gargoyle): Move to 123
+1854. Red: Done moving
+1855. Red: Muster a Gorgon in 123
+1856. Red: Done mustering
+1857. Green: Done splitting
+1858. dice: Roll 6
+1859. Green 7 (Griffon Lion Lion Lion): Move to 7
+1860. Green 1000 (Griffon Griffon Lion Lion Lion Lion Minotaur): Move to 6
+1861. Green 23 (Unicorn Unicorn Unicorn Unicorn Unicorn): Move to 29
+1862. Green 17 (Unicorn Unicorn Warbear Warbear Warbear): Move to 23
+1863. Green 15 (Angel Colossus Dragon Dragon): Move to 4000
+1864. Green 122 (Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon): Move to 400, attacking from below
+1865. Green 12 (Angel Cyclops Cyclops Lion Lion Troll Troll): Move to 108
+1866. Green 40 (Behemoth Behemoth Serpent Serpent Titan Warlock): Teleport to 123, attacking from the right
+1867. Green 3 (Ogre Ogre Troll): Move to 9
+1868. Green 104 (Cyclops Cyclops Gargoyle Gargoyle): Move to 140
+1869. Green: Done moving
+1870. Green: Resolve the engagement in 123
+1871. Red: Stand and fight
+1872. Green: Fight
+1873. Red: Fight
+1874. Red: Gorgon to A3
+1875. Red: Cyclops to A2
+1876. Red: Cyclops to A1
+1877. Red: Gargoyle to B4
+1878. Red: Gargoyle to B3
+1879. Red: Done moving
+1880. Red: Done striking
+1881. Green: Done striking
+1882. Green: Behemoth to D5
+1883. Green: Serpent to E3
+1884. Green: Serpent to E5
+1885. Green: Behemoth to E4
+1886. Green: Titan to F3
+1887. Green: Warlock to F2
+1888. Green: Done moving
+1889. Green: Done striking
+1890. Red: Done striking
+1891. Red: Gorgon on A3 to C2
+1892. Red: Cyclops on A2 to B2
+1893. Red: Cyclops on A1 to C1
+1894. Red: Gargoyle on B4 to A3
+1895. Red: Gargoyle on B3 to A1
+1896. Red: Done moving
+1897. Red: Gorgon on C2 strikes Serpent on E3: 3 dice, 3+
+1898. dice: 3 hits
+1899. Red: Done striking
+1900. Green: Done striking
+1901. Green: Serpent on E3 to D2
+1902. Green: Behemoth on E4 to D3
+1903. Green: Behemoth on D5 to C3
+1904. Green: Serpent on E5 to C4
+1905. Green: Warlock on F2 to E1
+1906. Green: Titan on F3 to D4
+1907. Green: Done moving
+1908. Green: Behemoth on D3 strikes Gorgon on C2: 8 dice, 4+
+1909. dice: 4 hits
+1910. Green: Warlock on E1 strikes Gorgon on C2: 2 dice, 3+
+1911. dice: 2 hits
+1912. Green: Behemoth on C3 strikes Cyclops on B2: 8 dice, 3+
+1913. dice: 6 hits
+1914. Green: Serpent on D2 strikes Cyclops on C1: 18 dice, 4+
+1915. dice: 7 hits
+1916. Green: Done striking
+1917. Red: Cyclops on B2 strikes Behemoth on C3: 9 dice, 5+
+1918. dice: 1 hit
+1919. Red: Cyclops on C1 strikes Serpent on D2: 9 dice, 4+
+1920. dice: 3 hits
+1921. Red: Gorgon on C2 strikes Serpent on D2: 6 dice, 3+
+1922. dice: 4 hits
+1923. Red: Done striking
+1924. Red: Gargoyle on A3 to C2
+1925. Red: Gargoyle on A1 to D1
+1926. Red: Done moving
+1927. Red: Cyclops on B2 strikes Behemoth on C3: 9 dice, 5+
+1928. dice: 1 hit
+1929. Red: Cyclops on C1 strikes Serpent on D2: 9 dice, 4+
+1930. dice: 7 hits
+1931. Red: Gargoyle on D1 strikes Warlock on E1: 4 dice, 5+
+1932. dice: 0 hits
+1933. Red: Gargoyle on C2 strikes Serpent on D2: 4 dice, 4+
+1934. dice: 2 hits
+1935. Red: Carry the excess to Behemoth on C3
+1936. Red: Done striking
+1937. Green: Warlock on E1 strikes Gargoyle on D1: 5 dice, 4+
+1938. dice: 5 hits
+1939. Green: Behemoth on D3 strikes Gargoyle on C2: 8 dice, 4+
+1940. dice: 3 hits
+1941. Green: Behemoth on C3 strikes Gargoyle on C2: 8 dice, 4+
+1942. dice: 4 hits
+1943. Green: Carry the excess to Cyclops on B2
+1944. Green: Serpent on D2 strikes Cyclops on C1: 18 dice, 4+
+1945. dice: 11 hits
+1946. Green: Done striking
+1947. Green: Take an Archangel
+1948. Green: Decline
+1949. Green: Resolve the engagement in 400
+1950. Green: Fight
+1951. Red: Fight
+1952. Red: Titan to D4
+1953. Red: Warlock to D5
+1954. Red: Guardian to E4
+1955. Red: Guardian to C4
+1956. Red: Ranger to E3
+1957. Red: Done moving
+1958. Red: Done striking
+1959. Green: Done striking
+1960. Green: Gorgon to C3
+1961. Green: Gorgon to D3
+1962. Green: Gorgon to F1 #2
+1963. Green: Gorgon to A3
+1964. Green: Behemoth to B3
+1965. Green: Behemoth to E2
+1966. Green: Cyclops to C2
+1967. Green: Done moving
+1968. Green: Behemoth on E2 strikes Ranger on E3: 8 dice, 6+
+1969. dice: 2 hits
+1970. Green: Behemoth on B3 strikes Guardian on C4: 8 dice, 4+
+1971. dice: 3 hits
+1972. Green: Gorgon on F1 strikes Ranger on E3: 3 dice, 6+
+1973. dice: 1 hit
+1974. Green: Gorgon on A3 strikes Guardian on C4: 3 dice, 4+
+1975. dice: 2 hits
+1976. Green: Gorgon on D3 strikes Ranger on E3: 6 dice, 5+
+1977. dice: 3 hits
+1978. Green: Gorgon on C3 strikes Guardian on C4: 6 dice, 3+
+1979. dice: 2 hits
+1980. Green: Done striking
+1981. Red: Titan on D4 strikes Gorgon on C3: 12 dice, 2+
+1982. dice: 11 hits
+1983. Red: Carry the excess to Gorgon on D3
+1984. Red: Guardian on C4 strikes Behemoth on B3: 12 dice, 4+
+1985. dice: 5 hits
+1986. Red: Ranger on E3 strikes Behemoth on E2: 4 dice, 2+
+1987. dice: 2 hits
+1988. Red: Done striking
+1989. Red: Guardian on E4 to C3
+1990. Red: Done moving
+1991. Red: Guardian on C4 strikes Behemoth on B3: 12 dice, 4+
+1992. dice: 4 hits
+1993. Red: Titan on D4 strikes Gorgon on D3: 12 dice, 2+
+1994. dice: 11 hits
+1995. Red: Guardian on C3 strikes Cyclops on C2: 12 dice, 3+
+1996. dice: 7 hits
+1997. Red: Warlock on D5 strikes Cyclops on C2: 2 dice, 2+
+1998. dice: 2 hits
+1999. Red: Done striking
+2000. Green: Cyclops on C2 strikes Guardian on C3: 9 dice, 5+
+2001. dice: 4 hits
+2002. Green: Behemoth on B3 strikes Guardian on C4: 8 dice, 4+
+2003. dice: 6 hits
+2004. Green: Carry the excess to Guardian on C3
+2005. Green: Gorgon on D3 strikes Guardian on C3: 6 dice, 3+
+2006. dice: 4 hits
+2007. Green: Done striking
+2008. Green: Summon the Archangel from 123
+2009. Green: Archangel to E3
+2010. Green: Behemoth on E2 to D3
+2011. Green: Gorgon on F1 to E4
+2012. Green: Gorgon on A3 to C4
+2013. Green: Done moving
+2014. Green: Archangel on E3 strikes Titan on D4: 9 dice, 5+
+2015. dice: 3 hits
+2016. Green: Gorgon on C4 strikes Guardian on C3: 6 dice, 3+
+2017. dice: 2 hits
+2018. Green: Behemoth on D3 strikes Titan on D4: 8 dice, 6+
+2019. dice: 2 hits
+2020. Green: Gorgon on E4 strikes Titan on D4: 6 dice, 6+
+2021. dice: 2 hits
+2022. Green: Done striking
+2023. Red: Warlock on D5 strikes Gorgon on E4: 5 dice, 3+
+2024. dice: 5 hits
+2025. Red: Titan on D4 strikes Archangel on E3: 12 dice, 3+
+2026. dice: 7 hits
+2027. Red: Guardian on C3 strikes Gorgon on C4: 12 dice, 5+
+2028. dice: 4 hits
+2029. Red: Done striking
+2030. Red: Done moving
+2031. Red: Warlock on D5 strikes Gorgon on E4: 5 dice, 3+
+2032. dice: 3 hits
+2033. Red: Carry the excess to Gorgon on C4
+2034. Red: Guardian on C3 strikes Behemoth on D3: 12 dice, 5+
+2035. dice: 7 hits
+2036. Red: Titan on D4 strikes Archangel on E3: 12 dice, 3+
+2037. dice: 8 hits
+2038. Red: Done striking
+2039. Green: Archangel on E3 strikes Titan on D4: 9 dice, 5+
+2040. dice: 3 hits
+2041. Green: Gorgon on E4 strikes Titan on D4: 6 dice, 6+
+2042. dice: 0 hits
+2043. Green: Behemoth on D3 strikes Titan on D4: 8 dice, 6+
+2044. dice: 2 hits
+2045. Green: Gorgon on C4 strikes Guardian on C3: 6 dice, 3+
+2046. dice: 5 hits
+2047. Green: Done striking
+end record
+humans Green
+shown 4 Warlock turn=3 1 Titan
+shown 4 Centaur turn=6 1 Centaur
+shown 4 Lion turn=9 2 Centaur
+shown 4 Gargoyle turn=12 1 Gargoyle
+shown 4 Cyclops turn=15 2 Gargoyle
+shown 4 Cyclops turn=26 1 Cyclops
+shown 4 Gorgon turn=30 2 Cyclops
+shown 4 Cyclops turn=30 1 Cyclops
+shown 4 Behemoth turn=34 3 Cyclops
+shown 4 Lion turn=38 1 Lion
+shown 4 Lion turn=42 1 Lion
+shown 4 Lion turn=48 1 Lion
+shown 4 Lion turn=52 1 Lion
+shown 4 Behemoth turn=54 1 Behemoth
+shown 4 Serpent turn=56 2 Behemoth
+shown 4 Lion turn=58 1 Lion
+shown 4 Serpent turn=66 1 Serpent
+shown 8 Warbear turn=12 3 Centaur
+shown 8 Warbear turn=21 1 Warbear
+shown 8 Unicorn turn=26 2 Warbear
+shown 8 Giant turn=30 2 Warbear
+shown 8 Unicorn turn=34 1 Unicorn
+shown 8 Unicorn turn=38 1 Unicorn
+shown 8 Unicorn turn=42 1 Unicorn
+shown 8 Giant turn=48 1 Giant
+shown 8 Unicorn turn=52 1 Unicorn
+shown 8 Colossus turn=60 2 Giant
+shown 8 Unicorn turn=62 1 Unicorn
+shown 7 Troll turn=12 2 Ogre
+shown 7 Minotaur turn=15 3 Ogre
+shown 7 Troll turn=18 1 Troll
+shown 7 Guardian turn=21 3 Ogre
+shown 7 Minotaur turn=26 1 Minotaur
+shown 7 Ranger turn=30 2 Troll
+shown 7 Ranger turn=32 1 Ranger
+shown 7 Unicorn turn=34 2 Minotaur
+shown 7 Ranger turn=38 1 Ranger
+shown 7 Dragon turn=40 2 Minotaur
+shown 7 Dragon turn=52 1 Dragon
+shown 7 Colossus turn=64 2 Dragon
+shown 14 Troll turn=36 1 Troll
+shown 14 Gargoyle turn=40 1 Gargoyle
+shown 14 Ranger turn=44 2 Troll
+shown 14 Lion turn=46 1 Ranger
+shown 14 Troll turn=48 1 Troll
+shown 14 Cyclops turn=52 2 Gargoyle
+shown 14 Troll turn=54 1 Troll
+shown 14 Lion turn=56 1 Lion
+shown 14 Cyclops turn=58 1 Cyclops
+shown 11 Unicorn turn=44 2 Warbear
+shown 11 Unicorn turn=58 1 Unicorn
+shown 11 Warbear turn=64 1 Warbear
+shown 3 Lion turn=50 1 Lion
+shown 3 Griffon turn=54 3 Lion
+shown 3 Griffon turn=58 1 Griffon
+shown 3 Lion turn=62 1 Lion
+shown 3 Minotaur turn=66 2 Lion
+shown 17 Troll turn=52 2 Ogre
+shown 1 Unicorn turn=56 1 Unicorn
+shown 1 Unicorn turn=64 1 Unicorn
+shown 2 Cyclops turn=60 2 Gargoyle
+shown 2 Cyclops turn=66 1 Cyclops
+shown 9 Lion turn=60 1 Lion
+shown 9 Griffon turn=64 3 Lion
+shown 6 Lion turn=64 1 Lion
+log
+You are [color=#3fa35a]Green[/color].
+[color=#d64545]Red[/color]: Titan with Centaur Centaur Gargoyle
+[color=#3f74d1]Blue[/color]: Titan with Centaur Centaur Gargoyle
+[color=#3fa35a]Green[/color]: Titan with Centaur Centaur Gargoyle
+dice: Roll 2
+[color=#d64545]Red[/color]: Mulligan: roll again
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 27 (from 500: 4 creatures)
+[color=#d64545]Red[/color]: Move to 129 (from 500: 4 creatures)
+[color=#d64545]Red[/color]: Muster a Troll in 27, showing 2 Ogre
+[color=#d64545]Red[/color]: Muster a Lion in 129, showing 2 Centaur
+dice: Roll 1
+[color=#3f74d1]Blue[/color]: Move to 122 (from 400: 4 creatures)
+[color=#3f74d1]Blue[/color]: Move to 20 (from 400: 4 creatures)
+[color=#3f74d1]Blue[/color]: Muster a Troll in 122, showing 2 Ogre
+[color=#3f74d1]Blue[/color]: Muster a Lion in 20, showing 2 Centaur
+dice: Roll 6
+[color=#3fa35a]Green[/color]: Teleport to 200 (from 100: Centaur Centaur Gargoyle Titan)
+[color=#3fa35a]Green[/color]: Move to 8 (from 100: Angel Gargoyle Ogre Ogre)
+[color=#3fa35a]Green[/color]: Muster a Warlock in 200, showing 1 Titan
+[color=#3fa35a]Green[/color]: Muster a Troll in 8, showing 2 Ogre
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 500 (from 129: 5 creatures)
+[color=#d64545]Red[/color]: Move to 28 (from 27: 5 creatures)
+[color=#d64545]Red[/color]: Muster a Warlock in 500, showing 1 Titan
+[color=#d64545]Red[/color]: Muster a Troll in 28, showing 1 Troll
+dice: Roll 3
+[color=#3f74d1]Blue[/color]: Move to 21 (from 122: 5 creatures)
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 10 (from 8: Angel Gargoyle Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 11 (from 200: Centaur Centaur Gargoyle Titan Warlock)
+[color=#3fa35a]Green[/color]: Muster a Gargoyle in 10, showing 1 Gargoyle
+[color=#3fa35a]Green[/color]: Muster a Centaur in 11, showing 1 Centaur
+dice: Roll 4
+[color=#d64545]Red[/color]: Move to 34 (from 500: 6 creatures)
+[color=#d64545]Red[/color]: Move to 26 (from 28: 6 creatures)
+[color=#d64545]Red[/color]: Muster a Lion in 34, showing 1 Lion
+[color=#d64545]Red[/color]: Muster a Gargoyle in 26, showing 1 Gargoyle
+dice: Roll 3
+[color=#3f74d1]Blue[/color]: Move to 24 (from 21: 5 creatures)
+[color=#3f74d1]Blue[/color]: Muster a Gargoyle in 24, showing 1 Gargoyle
+dice: Roll 1
+[color=#3fa35a]Green[/color]: Move to 110 (from 11: Centaur Centaur Centaur Gargoyle Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 200 (from 10: Angel Gargoyle Gargoyle Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Muster an Ogre in 200
+[color=#3fa35a]Green[/color]: Muster a Lion in 110, showing 2 Centaur
+[color=#d64545]Red[/color]: Split off 2 (from 34: 7 creatures)
+[color=#d64545]Red[/color]: Split off 2 (from 26: 7 creatures)
+dice: Roll 5
+[color=#d64545]Red[/color]: Move to 39 (from 34: 2 creatures)
+[color=#d64545]Red[/color]: Move to 123 (from 26: 5 creatures)
+[color=#d64545]Red[/color]: Move to 133 (from 34: 5 creatures)
+[color=#d64545]Red[/color]: Muster a Ranger in 133, showing 2 Lion
+[color=#d64545]Red[/color]: Muster a Cyclops in 123, showing 2 Gargoyle
+[color=#d64545]Red[/color]: Muster a Centaur in 39, showing 1 Centaur
+dice: Roll 5
+[color=#3f74d1]Blue[/color]: Move to 119 (from 20: 5 creatures)
+[color=#3f74d1]Blue[/color]: Move to 26, attacking from the left (from 24: 6 creatures)
+[color=#3f74d1]Blue[/color]: Resolve the engagement in 26
+[color=#d64545]Red[/color]: Flee
+[color=#3f74d1]Blue[/color]: Muster a Cyclops in 26, showing 2 Gargoyle
+[color=#3f74d1]Blue[/color]: Muster a Lion in 119, showing 1 Lion
+[color=#3fa35a]Green[/color]: Split off Ogre Ogre Ogre (from 200: Angel Gargoyle Gargoyle Ogre Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Split off Centaur Centaur Centaur (from 110: Centaur Centaur Centaur Gargoyle Lion Titan Warlock)
+dice: Roll 1
+[color=#3fa35a]Green[/color]: Move to 109 (from 110: Gargoyle Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 11 (from 110: Centaur Centaur Centaur)
+[color=#3fa35a]Green[/color]: Move to 10 (from 200: Angel Gargoyle Gargoyle Troll)
+[color=#3fa35a]Green[/color]: Move to 108 (from 200: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 10, showing 2 Gargoyle
+[color=#3fa35a]Green[/color]: Muster a Warbear in 11, showing 3 Centaur
+[color=#3fa35a]Green[/color]: Muster a Troll in 108, showing 2 Ogre
+[color=#3fa35a]Green[/color]: Muster a Gargoyle in 109, showing 1 Gargoyle
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 122 (from 123: 6 creatures)
+[color=#d64545]Red[/color]: Move to 138 (from 39: 3 creatures)
+[color=#d64545]Red[/color]: Muster a Ranger in 122, showing 2 Troll
+[color=#d64545]Red[/color]: Muster a Lion in 138, showing 2 Centaur
+dice: Roll 4
+[color=#3f74d1]Blue[/color]: Move to 115 (from 119: 6 creatures)
+[color=#3f74d1]Blue[/color]: Move to 124 (from 26: 7 creatures)
+[color=#3f74d1]Blue[/color]: Muster a Ranger in 115, showing 2 Lion
+dice: Roll 5
+[color=#3fa35a]Green[/color]: Move to 104 (from 109: Gargoyle Gargoyle Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 9 (from 108: Ogre Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 106 (from 11: Centaur Centaur Centaur Warbear)
+[color=#3fa35a]Green[/color]: Muster a Minotaur in 9, showing 3 Ogre
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 104, showing 2 Gargoyle
+[color=#d64545]Red[/color]: Split off 2 (from 122: 7 creatures)
+dice: Roll 2
+[color=#d64545]Red[/color]: Move to 120 (from 122: 5 creatures)
+[color=#d64545]Red[/color]: Move to 24 (from 122: 2 creatures)
+[color=#d64545]Red[/color]: Move to 131 (from 133: 6 creatures)
+[color=#d64545]Red[/color]: Move to 136 (from 138: 4 creatures)
+[color=#d64545]Red[/color]: Muster a Ranger in 131, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Cyclops in 120, showing 1 Cyclops
+[color=#d64545]Red[/color]: Muster a Cyclops in 24, showing 2 Gargoyle
+[color=#3f74d1]Blue[/color]: Split off 2 (from 115: 7 creatures)
+[color=#3f74d1]Blue[/color]: Split off 2 (from 124: 7 creatures)
+dice: Roll 3
+[color=#3f74d1]Blue[/color]: Move to 112 (from 115: 5 creatures)
+[color=#3f74d1]Blue[/color]: Move to 27 (from 124: 5 creatures)
+[color=#3f74d1]Blue[/color]: Muster a Ranger in 112, showing 1 Ranger
+[color=#3f74d1]Blue[/color]: Muster a Troll in 27, showing 1 Troll
+dice: Roll 4
+[color=#3fa35a]Green[/color]: Move to 8 (from 106: Centaur Centaur Centaur Warbear)
+[color=#3fa35a]Green[/color]: Move to 13 (from 9: Minotaur Ogre Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 14 (from 10: Angel Cyclops Gargoyle Gargoyle Troll)
+[color=#3fa35a]Green[/color]: Muster a Troll in 14, showing 1 Troll
+[color=#3fa35a]Green[/color]: Muster a Troll in 13, showing 1 Troll
+[color=#d64545]Red[/color]: Split off 2 (from 131: 7 creatures)
+dice: Roll 5
+[color=#d64545]Red[/color]: Move to 126 (from 131: 5 creatures)
+[color=#d64545]Red[/color]: Move to 115, attacking from the left (from 120: 6 creatures)
+[color=#d64545]Red[/color]: Move to 36 (from 131: 2 creatures)
+[color=#d64545]Red[/color]: Move to 41 (from 136: 4 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 115
+[color=#3f74d1]Blue[/color]: Flee
+[color=#d64545]Red[/color]: Muster a Ranger in 126, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Ranger in 115, showing 1 Ranger
+dice: Roll 4
+[color=#3f74d1]Blue[/color]: Move to 108 (from 112: 6 creatures)
+[color=#3f74d1]Blue[/color]: Move to 120 (from 124: 2 creatures)
+[color=#3f74d1]Blue[/color]: Move to 31 (from 27: 6 creatures)
+[color=#3f74d1]Blue[/color]: Muster a Ranger in 108, showing 1 Ranger
+[color=#3f74d1]Blue[/color]: Muster a Cyclops in 31, showing 1 Cyclops
+[color=#3f74d1]Blue[/color]: Muster a Cyclops in 120, showing 2 Gargoyle
+dice: Roll 1
+[color=#3fa35a]Green[/color]: Move to 300 (from 13: Minotaur Ogre Ogre Ogre Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 15 (from 14: Angel Cyclops Gargoyle Gargoyle Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 2000 (from 8: Centaur Centaur Centaur Warbear)
+[color=#3fa35a]Green[/color]: Move to 103 (from 104: Cyclops Gargoyle Gargoyle Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Muster a Guardian in 300, showing 3 Ogre
+[color=#3fa35a]Green[/color]: Muster a Warbear in 2000, showing 1 Warbear
+[color=#d64545]Red[/color]: Split off 2 (from 115: 7 creatures)
+dice: Roll 6
+[color=#d64545]Red[/color]: Move to 139 (from 41: 4 creatures)
+[color=#d64545]Red[/color]: Move to 120, attacking from the left (from 24: 3 creatures)
+[color=#d64545]Red[/color]: Move to 109 (from 115: 5 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 120
+[color=#3f74d1]Blue[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3f74d1]Blue[/color]: Fight
+[color=#3f74d1]Blue[/color]: Gargoyle on A2 strikes Gargoyle on A3: 4 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Gargoyle on A3 strikes Gargoyle on A2: 4 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on D4 strikes Cyclops on E3: 9 dice, 4+
+dice: 5 hits
+[color=#d64545]Red[/color]: Gargoyle on B2 strikes Gargoyle on A2: 4 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Cyclops on E3 strikes Cyclops on D4: 9 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on A2 strikes Gargoyle on B2: 4 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Cyclops on E3 strikes Cyclops on D4: 9 dice, 4+
+dice: 7 hits
+[color=#d64545]Red[/color]: Cyclops on D4 strikes Gargoyle on C4: 9 dice, 5+
+dice: 5 hits
+[color=#d64545]Red[/color]: Carry the excess to Cyclops on E3
+[color=#d64545]Red[/color]: Summon the Angel from 109
+[color=#d64545]Red[/color]: Angel on F3 strikes Cyclops on E3: 6 dice, 3+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Cyclops on E3 strikes Angel on F3: 9 dice, 6+
+dice: 3 hits
+[color=#d64545]Red[/color]: Muster a Gorgon in 109, showing 2 Cyclops
+[color=#d64545]Red[/color]: Muster a Cyclops in 120, showing 2 Gargoyle
+[color=#d64545]Red[/color]: Muster a Lion in 139, showing 1 Lion
+[color=#3f74d1]Blue[/color]: Split off 2 (from 31: 7 creatures)
+[color=#3f74d1]Blue[/color]: Split off 2 (from 108: 7 creatures)
+dice: Roll 5
+[color=#3f74d1]Blue[/color]: Move to 30 (from 31: 2 creatures)
+[color=#3f74d1]Blue[/color]: Move to 36, attacking from the right (from 31: 5 creatures)
+[color=#3f74d1]Blue[/color]: Move to 13 (from 108: 2 creatures)
+[color=#3f74d1]Blue[/color]: Resolve the engagement in 36
+[color=#d64545]Red[/color]: Flee
+[color=#3f74d1]Blue[/color]: Muster a Ranger in 36, showing 2 Troll
+dice: Roll 6
+[color=#3fa35a]Green[/color]: Move to 4000 (from 15: Angel Cyclops Gargoyle Gargoyle Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 115, attacking from below (from 300: Guardian Minotaur Ogre Ogre Ogre Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 13, attacking from the right (from 2000: Centaur Centaur Centaur Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 9 (from 103: Cyclops Gargoyle Gargoyle Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Resolve the engagement in 115
+[color=#d64545]Red[/color]: Flee
+[color=#3fa35a]Green[/color]: Resolve the engagement in 13
+[color=#3f74d1]Blue[/color]: Stand and fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#3f74d1]Blue[/color]: Fight
+(taken back)
+[color=#3fa35a]Green[/color]: Warbear on B1 strikes Lion on B2: 6 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Centaur on A1 strikes Lion on B2: 3 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Centaur on B3 strikes Lion on B2: 3 dice, 3+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Lion on A2
+[color=#3f74d1]Blue[/color]: Lion on A2 strikes Centaur on A1: 5 dice, 5+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Lion on B2 strikes Warbear on B1: 5 dice, 4+
+dice: 5 hits
+[color=#3f74d1]Blue[/color]: Lion on A2 strikes Centaur on B3: 5 dice, 5+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Centaur on B3 strikes Lion on A2: 3 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Centaur on A1 strikes Lion on A2: 3 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Decline
+[color=#3fa35a]Green[/color]: Muster a Warbear in 4000, showing 2 Troll
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 19 (from 120: 4 creatures)
+[color=#d64545]Red[/color]: Move to 108, attacking from the left (from 109: 5 creatures)
+[color=#d64545]Red[/color]: Move to 138 (from 139: 5 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 108
+[color=#d64545]Red[/color]: Fight
+[color=#3f74d1]Blue[/color]: Fight
+[color=#d64545]Red[/color]: Gorgon on B2 strikes Ranger on C2: 6 dice, 5+
+dice: 0 hits
+[color=#d64545]Red[/color]: Ranger on D5 strikes Gargoyle on D3: 2 dice, 3+
+dice: 0 hits
+[color=#d64545]Red[/color]: Ranger on C5 strikes Ranger on C2: 2 dice, 5+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+dice: 4 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on D6 strikes Ranger on C5: 4 dice, 5+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Ranger on F2 strikes Ranger on D5: 2 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Cyclops on E5 strikes Gargoyle on D6: 9 dice, 5+
+dice: 4 hits
+[color=#d64545]Red[/color]: Gorgon on B2 strikes Ranger on C2: 6 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Summon the Angel from 19
+[color=#d64545]Red[/color]: Gorgon on B2 strikes Ranger on C2: 6 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on F3 strikes Ranger on F2: 6 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Ranger on D5 strikes Ranger on F2: 2 dice, 5+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ranger on F2 strikes Angel on F3: 4 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ranger on F2 strikes Angel on F3: 4 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ranger on E2 strikes Ranger on D5: 2 dice, 5+
+dice: 0 hits
+[color=#d64545]Red[/color]: Angel on F3 strikes Ranger on F2: 6 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Ranger on D3 strikes Ranger on E2: 4 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Ranger on D2 strikes Ranger on E2: 4 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Cyclops on F2 strikes Titan on F1: 9 dice, 6+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Titan on F1 strikes Cyclops on F2: 6 dice, 2+
+dice: 5 hits
+[color=#3f74d1]Blue[/color]: Ranger on E2 strikes Ranger on D3: 4 dice, 4+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Titan on F1 strikes Cyclops on F2: 6 dice, 2+
+dice: 5 hits
+[color=#d64545]Red[/color]: Cyclops on F2 strikes Titan on F1: 9 dice, 6+
+dice: 1 hit
+[color=#d64545]Red[/color]: Cyclops on E2 strikes Titan on F1: 9 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Ranger on E1 strikes Titan on F1: 4 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Titan on F1 strikes Ranger on E1: 6 dice, 4+
+dice: 4 hits
+[color=#3f74d1]Blue[/color]: Carry the excess to Ranger on F2
+[color=#d64545]Red[/color]: Take an Angel
+[color=#d64545]Red[/color] scores 66 half points for the remaining creatures and legions of a player put out (now 204). [color=#fc6]No Angel for passing 200 this way: only points for creatures slain in battle, or for a legion that flees, count towards Angels.[/color]
+[color=#d64545]Red[/color]: Muster a Ranger in 138, showing 2 Lion
+[color=#d64545]Red[/color]: Muster a Cyclops in 19, showing 1 Cyclops
+[color=#3fa35a]Green[/color]: Split off Gargoyle Gargoyle (from 4000: Angel Cyclops Gargoyle Gargoyle Troll Troll Warbear)
+[color=#3fa35a]Green[/color]: Split off Ogre Ogre Ogre (from 115: Guardian Minotaur Ogre Ogre Ogre Troll Troll)
+dice: Roll 3
+[color=#3fa35a]Green[/color]: Move to 18 (from 115: Ogre Ogre Ogre)
+(taken back)
+[color=#3fa35a]Green[/color]: Move to 18 (from 115: Guardian Minotaur Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 16 (from 13: Centaur Centaur Centaur Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 24 (from 4000: Angel Cyclops Troll Troll Warbear)
+[color=#3fa35a]Green[/color]: Move to 112 (from 115: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Move to 12 (from 9: Cyclops Gargoyle Gargoyle Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 16, showing 2 Warbear
+[color=#3fa35a]Green[/color]: Muster a Minotaur in 18, showing 1 Minotaur
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 12, showing 1 Cyclops
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 24, showing 1 Cyclops
+[color=#3fa35a]Green[/color]: Muster a Troll in 112, showing 2 Ogre
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 120 (from 19: 4 creatures)
+[color=#d64545]Red[/color]: Move to 200 (from 108: 2 creatures)
+[color=#d64545]Red[/color]: Move to 39 (from 138: 6 creatures)
+[color=#d64545]Red[/color]: Muster a Gorgon in 120, showing 2 Cyclops
+[color=#d64545]Red[/color]: Muster a Warbear in 39, showing 3 Centaur
+[color=#d64545]Red[/color]: Muster a Gargoyle in 200
+[color=#3fa35a]Green[/color]: Split off Gargoyle Gargoyle (from 12: Cyclops Cyclops Gargoyle Gargoyle Lion Titan Warlock)
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 110 (from 112: Ogre Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 112 (from 12: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 23 (from 4000: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 22 (from 16: Centaur Centaur Centaur Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 122 (from 24: Angel Cyclops Cyclops Troll Troll Warbear)
+[color=#3fa35a]Green[/color]: Muster a Ranger in 122, showing 2 Troll
+[color=#d64545]Red[/color]: Split off 3 (from 39: 7 creatures)
+dice: Roll 3
+[color=#d64545]Red[/color]: Move to 21 (from 120: 5 creatures)
+[color=#d64545]Red[/color]: Move to 136 (from 39: 4 creatures)
+[color=#d64545]Red[/color]: Move to 106 (from 200: 3 creatures)
+[color=#d64545]Red[/color]: Muster a Ranger in 136, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Cyclops in 106, showing 1 Cyclops
+[color=#3fa35a]Green[/color]: Split off Cyclops Cyclops (from 122: Angel Cyclops Cyclops Ranger Troll Troll Warbear)
+dice: Roll 1
+[color=#3fa35a]Green[/color]: Move to 400 (from 122: Angel Ranger Troll Troll Warbear)
+[color=#3fa35a]Green[/color]: Move to 113 (from 12: Cyclops Cyclops Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 117 (from 18: Guardian Minotaur Minotaur Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 24 (from 23: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 4000 (from 22: Centaur Centaur Centaur Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Muster a Giant in 4000, showing 2 Warbear
+[color=#3fa35a]Green[/color]: Muster a Gorgon in 113, showing 2 Cyclops
+(taken back)
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 113, showing 1 Cyclops
+[color=#3fa35a]Green[/color]: Muster a Ranger in 117, showing 2 Troll
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 24, showing 2 Gargoyle
+[color=#3fa35a]Green[/color]: Muster a Gargoyle in 400
+dice: Roll 5
+[color=#d64545]Red[/color]: Move to 122, attacking from the left (from 126: 6 creatures)
+[color=#d64545]Red[/color]: Move to 24, attacking from below (from 21: 5 creatures)
+[color=#d64545]Red[/color]: Move to 41 (from 136: 5 creatures)
+[color=#d64545]Red[/color]: Move to 134 (from 39: 3 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 122
+[color=#3fa35a]Green[/color]: Flee
+[color=#d64545]Red[/color]: Resolve the engagement in 24
+[color=#3fa35a]Green[/color]: Flee
+[color=#d64545]Red[/color]: Muster a Gorgon in 24, showing 1 Gorgon
+[color=#d64545]Red[/color]: Muster a Ranger in 122, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Ranger in 41, showing 1 Ranger
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 23 (from 4000: Centaur Centaur Centaur Giant Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 115 (from 117: Guardian Minotaur Minotaur Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 108 (from 110: Ogre Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 13 (from 113: Cyclops Cyclops Cyclops Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 110 (from 112: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Muster a Ranger in 115, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Muster a Troll in 108, showing 1 Troll
+dice: Roll 3
+[color=#d64545]Red[/color]: Move to 2 (from 41: 6 creatures)
+[color=#d64545]Red[/color]: Muster a Warbear in 2, showing 1 Warbear
+[color=#3fa35a]Green[/color]: Split off Centaur Centaur Centaur (from 23: Centaur Centaur Centaur Giant Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Split off Troll Troll (from 115: Guardian Minotaur Minotaur Ranger Ranger Troll Troll)
+dice: Roll 3
+[color=#3fa35a]Green[/color]: Move to 18 (from 115: Guardian Minotaur Minotaur Ranger Ranger)
+[color=#3fa35a]Green[/color]: Move to 14 (from 115: Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 114 (from 13: Cyclops Cyclops Cyclops Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 13 (from 110: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 22 (from 400: Angel Gargoyle Ranger Troll Troll Warbear)
+[color=#3fa35a]Green[/color]: Move to 30 (from 23: Giant Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Muster a Ranger in 22, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 30, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Behemoth in 114, showing 3 Cyclops
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 18, showing 2 Minotaur
+[color=#3fa35a]Green[/color]: Muster a Troll in 14, showing 1 Troll
+[color=#d64545]Red[/color]: Split off 2 (from 2: 7 creatures)
+dice: Roll 6
+[color=#d64545]Red[/color]: Move to 10 (from 106: 4 creatures)
+[color=#d64545]Red[/color]: Move to 8 (from 2: 5 creatures)
+[color=#d64545]Red[/color]: Muster a Gorgon in 10, showing 2 Cyclops
+[color=#d64545]Red[/color]: Muster a Ranger in 8, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Split off Gargoyle Troll (from 22: Angel Gargoyle Ranger Ranger Troll Troll Warbear)
+dice: Roll 5
+[color=#3fa35a]Green[/color]: Move to 2000 (from 22: Angel Ranger Ranger Troll Warbear)
+[color=#3fa35a]Green[/color]: Move to 35 (from 30: Giant Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 6000 (from 22: Gargoyle Troll)
+[color=#3fa35a]Green[/color]: Move to 32 (from 23: Centaur Centaur Centaur)
+[color=#3fa35a]Green[/color]: Move to 113 (from 18: Guardian Minotaur Minotaur Ranger Ranger Unicorn)
+[color=#3fa35a]Green[/color]: Move to 109 (from 114: Behemoth Cyclops Cyclops Cyclops Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 103 (from 108: Ogre Ogre Ogre Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 112 (from 13: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Muster a Ranger in 103, showing 2 Troll
+[color=#3fa35a]Green[/color]: Muster a Warbear in 2000, showing 1 Warbear
+[color=#3fa35a]Green[/color]: Muster a Troll in 6000, showing 1 Troll
+[color=#d64545]Red[/color]: Split off 2 (from 122: 7 creatures)
+dice: Roll 6
+[color=#d64545]Red[/color]: Move to 2000, attacking from below (from 8: 6 creatures)
+[color=#d64545]Red[/color]: Move to 116 (from 122: 2 creatures)
+[color=#d64545]Red[/color]: Move to 10 (from 10: 5 creatures)
+[color=#d64545]Red[/color]: Move to 24 (from 24: 6 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 2000
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Ranger on E2 strikes Warbear on F3: 2 dice, 3+
+dice: 1 hit
+[color=#d64545]Red[/color]: Ranger on C3 strikes Warbear on C5: 2 dice, 3+
+dice: 2 hits
+[color=#d64545]Red[/color]: Ranger on A3 strikes Warbear on C5: 2 dice, 3+
+dice: 1 hit
+[color=#d64545]Red[/color]: Ranger on B3 strikes Warbear on C5: 2 dice, 3+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Troll on F2 strikes Warbear on F1: 8 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Warbear on C4 strikes Ranger on B3: 6 dice, 5+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Angel on B4 strikes Ranger on B3: 6 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Ranger on A3
+[color=#3fa35a]Green[/color]: Ranger on D4 strikes Warbear on D3: 4 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Ranger on E3 strikes Warbear on D3: 4 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Ranger on A3 strikes Angel on B4: 4 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Warbear on F1 strikes Troll on F2: 6 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Warbear on D3 strikes Ranger on E3: 6 dice, 5+
+dice: 3 hits
+[color=#d64545]Red[/color]: Ranger on E2 strikes Ranger on E3: 4 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Carry the excess to Troll on F2
+[color=#d64545]Red[/color]: Ranger on C3 strikes Ranger on D4: 4 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Ranger on B3 strikes Angel on B4: 4 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Summon the Angel from 10
+[color=#d64545]Red[/color]: Ranger on E2 strikes Troll on F2: 4 dice, 2+
+dice: 3 hits
+[color=#d64545]Red[/color]: Ranger on D3 strikes Ranger on D4: 4 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on B4 strikes Warbear on C4: 6 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Ranger on C3 strikes Ranger on D4: 4 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Ranger on D4 strikes Ranger on D3: 4 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Troll on F2 strikes Warbear on F1: 8 dice, 5+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Warbear on C4 strikes Ranger on C3: 6 dice, 5+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Warbear on F2 strikes Warbear on F1: 6 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Ranger on E2
+[color=#d64545]Red[/color]: Ranger on E2 strikes Warbear on F2: 4 dice, 3+
+dice: 2 hits
+[color=#d64545]Red[/color]: Warbear on F1 strikes Warbear on F2: 6 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Ranger on E2 strikes Warbear on F2: 4 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Warbear on F2 strikes Ranger on E2: 6 dice, 5+
+dice: 0 hits
+[color=#d64545]Red[/color]: Take an Angel
+[color=#d64545]Red[/color]: Muster a Gorgon in 24, showing 1 Gorgon
+[color=#d64545]Red[/color]: Muster a Gorgon in 10, showing 1 Gorgon
+[color=#3fa35a]Green[/color]: Split off Cyclops Cyclops Cyclops (from 109: Behemoth Cyclops Cyclops Cyclops Lion Titan Warlock)
+dice: Roll 4
+[color=#3fa35a]Green[/color]: Move to 39 (from 35: Giant Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 128 (from 32: Centaur Centaur Centaur)
+[color=#3fa35a]Green[/color]: Move to 105 (from 109: Behemoth Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 108 (from 112: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 15 (from 113: Guardian Minotaur Minotaur Ranger Ranger Unicorn)
+[color=#3fa35a]Green[/color]: Move to 141 (from 103: Ogre Ogre Ogre Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 39, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Ranger in 15, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Muster a Lion in 105, showing 1 Lion
+[color=#d64545]Red[/color]: Split off 2 (from 24: 7 creatures)
+dice: Roll 3
+[color=#d64545]Red[/color]: Move to 27 (from 24: 5 creatures)
+[color=#d64545]Red[/color]: Move to 108, attacking from below (from 10: 5 creatures)
+[color=#d64545]Red[/color]: Move to 10 (from 2000: 4 creatures)
+[color=#d64545]Red[/color]: Move to 35 (from 134: 3 creatures)
+[color=#d64545]Red[/color]: Move to 5 (from 2: 2 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 108
+[color=#3fa35a]Green[/color]: Flee
+[color=#3fa35a]Green[/color]: Split off Ranger Unicorn (from 15: Guardian Minotaur Minotaur Ranger Ranger Ranger Unicorn)
+dice: Roll 3
+[color=#3fa35a]Green[/color]: Move to 5000 (from 15: Guardian Minotaur Minotaur Ranger Ranger)
+[color=#3fa35a]Green[/color]: Move to 18 (from 15: Ranger Unicorn)
+[color=#3fa35a]Green[/color]: Move to 38 (from 6000: Gargoyle Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 136 (from 39: Giant Unicorn Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 125 (from 128: Centaur Centaur Centaur)
+[color=#3fa35a]Green[/color]: Move to 17 (from 14: Troll Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 102 (from 105: Behemoth Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 42 (from 141: Ogre Ogre Ogre Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Muster a Dragon in 5000, showing 2 Minotaur
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 18, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Troll in 42, showing 1 Troll
+[color=#3fa35a]Green[/color]: Muster a Gargoyle in 38, showing 1 Gargoyle
+dice: Roll 2
+[color=#d64545]Red[/color]: Move to 37 (from 35: 3 creatures)
+[color=#d64545]Red[/color]: Move to 105 (from 5: 2 creatures)
+[color=#d64545]Red[/color]: Move to 20 (from 122: 5 creatures)
+[color=#d64545]Red[/color]: Move to 106 (from 108: 5 creatures)
+[color=#d64545]Red[/color]: Move to 108 (from 10: 4 creatures)
+[color=#d64545]Red[/color]: Move to 31 (from 27: 5 creatures)
+[color=#d64545]Red[/color]: Move to 114 (from 116: 2 creatures)
+[color=#d64545]Red[/color]: Muster a Gorgon in 31, showing 1 Gorgon
+[color=#d64545]Red[/color]: Muster a Gorgon in 106, showing 1 Gorgon
+[color=#d64545]Red[/color]: Muster a Ranger in 20, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Ranger in 108, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Ranger in 105, showing 2 Lion
+[color=#3fa35a]Green[/color]: Split off Ogre Ogre Ogre (from 42: Ogre Ogre Ogre Ranger Troll Troll Troll)
+dice: Roll 5
+[color=#3fa35a]Green[/color]: Move to 37, attacking from the left (from 136: Giant Unicorn Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 5 (from 42: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Move to 139 (from 102: Behemoth Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 114, attacking from the right (from 18: Ranger Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Resolve the engagement in 114
+[color=#d64545]Red[/color]: Flee
+[color=#3fa35a]Green[/color]: Resolve the engagement in 37
+[color=#d64545]Red[/color]: Flee
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 37, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Lion in 139, showing 1 Lion
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 25 (from 24: 2 creatures)
+[color=#d64545]Red[/color]: Move to 500 (from 31: 6 creatures)
+[color=#d64545]Red[/color]: Move to 200 (from 108: 5 creatures)
+[color=#d64545]Red[/color]: Move to 400 (from 20: 6 creatures)
+[color=#d64545]Red[/color]: Move to 104 (from 105: 3 creatures)
+[color=#d64545]Red[/color]: Muster a Guardian in 400, showing 3 Ranger
+[color=#d64545]Red[/color]: Muster a Guardian in 200, showing 3 Ranger
+[color=#d64545]Red[/color]: Muster a Guardian in 500, showing 3 Gorgon
+[color=#3fa35a]Green[/color]: Split off Warbear Warbear (from 37: Giant Unicorn Unicorn Unicorn Unicorn Warbear Warbear)
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 1 (from 37: Giant Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 39 (from 37: Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 136 (from 38: Gargoyle Gargoyle Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 38 (from 42: Ranger Troll Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 112 (from 114: Ranger Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 13 (from 17: Troll Troll Troll)
+[color=#3fa35a]Green[/color]: Muster a Ranger in 112, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 39, showing 2 Warbear
+[color=#3fa35a]Green[/color]: Muster a Ranger in 13, showing 2 Troll
+[color=#3fa35a]Green[/color]: Muster a Ranger in 136, showing 2 Troll
+[color=#d64545]Red[/color]: Split off 2 (from 400: 7 creatures)
+[color=#d64545]Red[/color]: Split off 2 (from 500: 7 creatures)
+dice: Roll 5
+[color=#d64545]Red[/color]: Move to 24 (from 400: 2 creatures)
+[color=#d64545]Red[/color]: Move to 101 (from 106: 6 creatures)
+[color=#d64545]Red[/color]: Move to 35 (from 500: 5 creatures)
+[color=#d64545]Red[/color]: Move to 13, attacking from the right (from 200: 6 creatures)
+[color=#d64545]Red[/color]: Move to 125, attacking from the right (from 500: 2 creatures)
+[color=#d64545]Red[/color]: Move to 120 (from 25: 2 creatures)
+[color=#d64545]Red[/color]: Move to 141 (from 104: 3 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 13
+[color=#3fa35a]Green[/color]: Flee
+[color=#d64545]Red[/color]: Resolve the engagement in 125
+[color=#3fa35a]Green[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#3fa35a]Green[/color]: Centaur on D1 strikes Cyclops on E1: 3 dice, 2+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Centaur on D2 strikes Cyclops on E1: 3 dice, 2+
+dice: 3 hits
+[color=#d64545]Red[/color]: Cyclops on E1 strikes Centaur on D2: 9 dice, 6+
+dice: 3 hits
+[color=#d64545]Red[/color]: Summon the Angel from 13
+[color=#d64545]Red[/color]: Cyclops on E1 strikes Centaur on D1: 9 dice, 6+
+dice: 0 hits
+[color=#d64545]Red[/color]: Angel on D2 strikes Centaur on C2: 6 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Centaur on C2 strikes Angel on D2: 3 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Centaur on D1 strikes Angel on D2: 3 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Centaur on D1 strikes Angel on D2: 3 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on E1 strikes Centaur on D1: 9 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on D2 strikes Centaur on D1: 6 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Take an Angel
+[color=#d64545]Red[/color]: Muster a Ranger in 13, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Cyclops in 125, showing 1 Cyclops
+[color=#d64545]Red[/color]: Muster a Cyclops in 120, showing 2 Gargoyle
+dice: Roll 3
+[color=#3fa35a]Green[/color]: Move to 31 (from 5000: Dragon Guardian Minotaur Minotaur Ranger Ranger)
+[color=#3fa35a]Green[/color]: Move to 41 (from 38: Ranger Troll Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 133 (from 136: Gargoyle Gargoyle Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 136 (from 139: Behemoth Lion Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 106 (from 109: Cyclops Cyclops Cyclops)
+[color=#3fa35a]Green[/color]: Muster a Gorgon in 106, showing 2 Cyclops
+[color=#3fa35a]Green[/color]: Muster a Ranger in 41, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Muster a Lion in 133, showing 1 Ranger
+dice: Roll 2
+[color=#d64545]Red[/color]: Move to 31, attacking from below (from 35: 5 creatures)
+[color=#d64545]Red[/color]: Move to 41, attacking from the left (from 101: 6 creatures)
+[color=#d64545]Red[/color]: Move to 123 (from 125: 5 creatures)
+[color=#d64545]Red[/color]: Move to 139 (from 141: 3 creatures)
+[color=#d64545]Red[/color]: Move to 122 (from 24: 2 creatures)
+[color=#d64545]Red[/color]: Move to 115 (from 13: 6 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 41
+[color=#3fa35a]Green[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Gorgon on E4 strikes Troll on E2: 3 dice, 3+
+dice: 1 hit
+[color=#d64545]Red[/color]: Gorgon on B2 strikes Troll on D2: 3 dice, 3+
+dice: 0 hits
+[color=#d64545]Red[/color]: Gorgon on F4 strikes Troll on F2: 3 dice, 3+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Ranger on C3 strikes Gorgon on B2: 4 dice, 3+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Ranger on C2 strikes Gorgon on B2: 4 dice, 3+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Troll on D4 strikes Gorgon on E4: 8 dice, 5+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Troll on E3 strikes Gorgon on E4: 8 dice, 5+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Troll on F3 strikes Gorgon on E4: 8 dice, 5+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Gorgon on F4
+[color=#d64545]Red[/color]: Gorgon on F4 strikes Troll on F3: 6 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Gorgon on E4 strikes Troll on F3: 6 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Carry the excess to Troll on E3
+[color=#d64545]Red[/color]: Gorgon on B2 strikes Ranger on C3: 6 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Summon the Angel from 115
+[color=#d64545]Red[/color]: Cyclops on B3 strikes Ranger on C3: 9 dice, 6+
+dice: 1 hit
+[color=#d64545]Red[/color]: Angel on B1 strikes Ranger on C2: 6 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Gorgon on E4 strikes Troll on E3: 6 dice, 3+
+dice: 2 hits
+[color=#d64545]Red[/color]: Gorgon on B2 strikes Ranger on C3: 6 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on C4 strikes Troll on D4: 9 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Gargoyle on D3 strikes Troll on E3: 4 dice, 3+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Troll on D4 strikes Gorgon on E4: 8 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Troll on E3 strikes Gargoyle on D3: 8 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Ranger on C3 strikes Gorgon on B2: 4 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Ranger on C2 strikes Gargoyle on D3: 4 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Angel on B1
+[color=#3fa35a]Green[/color]: Ranger on C2 strikes Angel on B1: 4 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Troll on D5 strikes Cyclops on C4: 8 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Troll on D4 strikes Cyclops on C4: 8 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Angel on B1 strikes Ranger on C2: 6 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on C4 strikes Troll on D5: 9 dice, 4+
+dice: 5 hits
+[color=#d64545]Red[/color]: Carry the excess to Troll on D4
+[color=#d64545]Red[/color]: Cyclops on C4 strikes Troll on D4: 9 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Troll on D4 strikes Cyclops on C4: 8 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Take an Archangel
+[color=#d64545]Red[/color]: Resolve the engagement in 31
+[color=#3fa35a]Green[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Gorgon on A3 strikes Minotaur on C5: 3 dice, 5+
+dice: 0 hits
+[color=#d64545]Red[/color]: Gorgon on D3 strikes Ranger on D5: 3 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Gorgon on F1 strikes Ranger on F3: 3 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Gorgon on E2 strikes Ranger on F3: 3 dice, 5+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Guardian on D4 strikes Gorgon on D3: 12 dice, 5+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Minotaur on A2 strikes Gorgon on A3: 4 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Minotaur on B4 strikes Gorgon on A3: 4 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Ranger on F2 strikes Gorgon on E2: 4 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Dragon on E4 strikes Gorgon on E2: 4 dice, 5+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Ranger on F3 strikes Gorgon on E2: 2 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Gorgon on F1 strikes Ranger on F2: 6 dice, 5+
+dice: 4 hits
+[color=#d64545]Red[/color]: Gorgon on D3 strikes Guardian on D4: 6 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Gorgon on A3 strikes Minotaur on A2: 6 dice, 5+
+dice: 3 hits
+[color=#d64545]Red[/color]: Gorgon on F2 strikes Ranger on F3: 6 dice, 5+
+dice: 4 hits
+[color=#d64545]Red[/color]: Gorgon on D3 strikes Guardian on D4: 6 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Gorgon on A3 strikes Minotaur on A2: 6 dice, 5+
+dice: 3 hits
+[color=#d64545]Red[/color]: Carry the excess to Minotaur on B4
+[color=#d64545]Red[/color]: Guardian on B3 strikes Minotaur on B4: 12 dice, 6+
+dice: 1 hit
+[color=#d64545]Red[/color]: Gorgon on C4 strikes Minotaur on B4: 6 dice, 5+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Ranger on F3 strikes Gorgon on F2: 4 dice, 3+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Guardian on D4 strikes Gorgon on D3: 12 dice, 5+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Minotaur on A2 strikes Gorgon on A3: 4 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Minotaur on B4 strikes Gorgon on A3: 4 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Gorgon on C4
+[color=#3fa35a]Green[/color]: Guardian on D4 strikes Gorgon on C4: 12 dice, 6+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Dragon on E1 strikes Gorgon on F2: 4 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Gorgon on C4 strikes Guardian on D4: 6 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Gorgon on E3 strikes Dragon on E1: 3 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Dragon on F1 strikes Gorgon on E3: 4 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Guardian on F2 strikes Dragon on F1: 12 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Dragon on F1 strikes Guardian on F2: 9 dice, 3+
+dice: 7 hits
+[color=#3fa35a]Green[/color]: Dragon on F1 strikes Guardian on F2: 9 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Guardian on F2 strikes Dragon on F1: 12 dice, 5+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Take an Angel
+[color=#d64545]Red[/color]: Muster a Gorgon in 123, showing 2 Cyclops
+[color=#d64545]Red[/color]: Muster a Lion in 139, showing 1 Lion
+[color=#d64545]Red[/color]: Muster a Troll in 122, showing 1 Ranger
+[color=#d64545]Red[/color]: Muster a Lion in 115, showing 1 Ranger
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 34 (from 136: Behemoth Lion Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 131 (from 133: Gargoyle Gargoyle Lion Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 2000 (from 1: Giant Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 110 (from 112: Ranger Ranger Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 105 (from 5: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Move to 104 (from 106: Cyclops Cyclops Cyclops Gorgon)
+[color=#3fa35a]Green[/color]: Muster a Giant in 2000, showing 1 Giant
+[color=#3fa35a]Green[/color]: Muster a Behemoth in 104, showing 3 Cyclops
+[color=#3fa35a]Green[/color]: Muster a Troll in 131, showing 1 Troll
+[color=#3fa35a]Green[/color]: Muster a Lion in 34, showing 1 Lion
+[color=#3fa35a]Green[/color]: Muster a Lion in 110, showing 1 Ranger
+dice: Roll 3
+[color=#d64545]Red[/color]: Move to 2 (from 41: 3 creatures)
+[color=#d64545]Red[/color]: Move to 119 (from 122: 3 creatures)
+[color=#d64545]Red[/color]: Move to 21 (from 120: 3 creatures)
+[color=#d64545]Red[/color]: Move to 120 (from 123: 6 creatures)
+[color=#d64545]Red[/color]: Muster a Gorgon in 120, showing 1 Gorgon
+[color=#d64545]Red[/color]: Muster a Lion in 119, showing 1 Ranger
+[color=#3fa35a]Green[/color]: Split off Troll Troll (from 131: Gargoyle Gargoyle Lion Ranger Troll Troll Troll)
+[color=#3fa35a]Green[/color]: Split off Lion Lion (from 34: Behemoth Lion Lion Lion Lion Titan Warlock)
+dice: Roll 5
+[color=#3fa35a]Green[/color]: Move to 133 (from 34: Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 36 (from 131: Gargoyle Gargoyle Lion Ranger Troll)
+[color=#3fa35a]Green[/color]: Move to 15 (from 110: Lion Ranger Ranger Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 141 (from 104: Behemoth Cyclops Cyclops Cyclops Gorgon)
+[color=#3fa35a]Green[/color]: Move to 142 (from 105: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Move to 134 (from 39: Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 126 (from 131: Troll Troll)
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+[color=#3fa35a]Green[/color]: Move to 36 (from 31: Angel Dragon)
+[color=#3fa35a]Green[/color]: Move to 133 (from 34: Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 126 (from 131: Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 15 (from 110: Lion Ranger Ranger Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 142 (from 105: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Move to 141 (from 104: Behemoth Cyclops Cyclops Cyclops Gorgon)
+[color=#3fa35a]Green[/color]: Move to 134 (from 39: Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 41 (from 34: Behemoth Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Muster a Gorgon in 141, showing 1 Gorgon
+[color=#3fa35a]Green[/color]: Muster a Troll in 126, showing 1 Troll
+[color=#3fa35a]Green[/color]: Muster a Lion in 133, showing 1 Lion
+[color=#3fa35a]Green[/color]: Muster a Lion in 15, showing 1 Lion
+dice: Roll 2
+[color=#d64545]Red[/color]: Move to 4 (from 2: 3 creatures)
+[color=#d64545]Red[/color]: Move to 137 (from 139: 4 creatures)
+[color=#d64545]Red[/color]: Move to 20 (from 120: 7 creatures)
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 1 (from 41: Behemoth Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 1000 (from 36: Angel Dragon)
+[color=#3fa35a]Green[/color]: Move to 9 (from 2000: Giant Giant Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 34 (from 134: Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 33 (from 131: Gargoyle Gargoyle Lion Ranger Troll)
+[color=#3fa35a]Green[/color]: Move to 131 (from 133: Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 140 (from 142: Ogre Ogre Ogre)
+[color=#3fa35a]Green[/color]: Move to 41 (from 141: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 124 (from 126: Troll Troll Troll)
+[color=#3fa35a]Green[/color]: Muster a Dragon in 1000, showing 1 Dragon
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 9, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 33, showing 2 Gargoyle
+[color=#3fa35a]Green[/color]: Muster a Lion in 1, showing 1 Lion
+[color=#3fa35a]Green[/color]: Muster a Troll in 140, showing 2 Ogre
+dice: Roll 5
+[color=#d64545]Red[/color]: Move to 27 (from 20: 7 creatures)
+[color=#d64545]Red[/color]: Move to 15, attacking from the right (from 115: 6 creatures)
+[color=#d64545]Red[/color]: Move to 141 (from 4: 3 creatures)
+[color=#d64545]Red[/color]: Move to 26 (from 21: 3 creatures)
+[color=#d64545]Red[/color]: Move to 24 (from 400: 5 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 15
+[color=#3fa35a]Green[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+(taken back)
+[color=#d64545]Red[/color]: Ranger on D3 strikes Ranger on B1: 2 dice, 4+
+dice: 0 hits
+[color=#d64545]Red[/color]: Ranger on D6 strikes Ranger on B4: 2 dice, 4+
+dice: 0 hits
+[color=#d64545]Red[/color]: Ranger on D5 strikes Ranger on B4: 2 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Ranger on D4 strikes Ranger on B4: 2 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Unicorn on C2 strikes Ranger on D3: 6 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Unicorn on C3 strikes Ranger on D4: 6 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Ranger on B4 strikes Ranger on D4: 2 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Lion on C1 strikes Lion on D1: 5 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Ranger on D2 strikes Lion on D1: 4 dice, 3+
+dice: 3 hits
+[color=#d64545]Red[/color]: Ranger on D4 strikes Unicorn on C3: 4 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Lion on D1 strikes Lion on C1: 5 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Ranger on D3 strikes Unicorn on C2: 4 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Ranger on E4 strikes Unicorn on C3: 2 dice, 4+
+dice: 1 hit
+[color=#d64545]Red[/color]: Guardian on C4 strikes Unicorn on C3: 12 dice, 6+
+dice: 0 hits
+[color=#d64545]Red[/color]: Ranger on D5 strikes Unicorn on C3: 2 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Unicorn on C3 strikes Guardian on C4: 6 dice, 2+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Ranger on B4 strikes Guardian on C4: 4 dice, 2+
+dice: 3 hits
+(taken back)
+[color=#3fa35a]Green[/color]: Unicorn on F4 strikes Ranger on E4: 6 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Lion on F3 strikes Ranger on E4: 5 dice, 5+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Lion on B3 strikes Guardian on C4: 5 dice, 3+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Ranger on B4 strikes Guardian on C4: 4 dice, 2+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Ranger on D3 strikes Ranger on D5: 2 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Guardian on C4 strikes Ranger on B4: 12 dice, 6+
+dice: 0 hits
+[color=#d64545]Red[/color]: Ranger on E4 strikes Unicorn on F4: 4 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Summon the Archangel from 141
+[color=#d64545]Red[/color]: Archangel on E4 strikes Lion on F3: 9 dice, 3+
+dice: 6 hits
+[color=#d64545]Red[/color]: Ranger on E1 strikes Ranger on D3: 2 dice, 4+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Lion on F3 strikes Archangel on E4: 5 dice, 5+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Reinforce with a Lion
+(taken back)
+[color=#3fa35a]Green[/color]: Lion on D2 strikes Ranger on E1: 5 dice, 5+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Ranger on C1 strikes Ranger on E1: 2 dice, 4+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Ranger on D3 strikes Ranger on E1: 2 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Ranger on E1 strikes Lion on D2: 4 dice, 3+
+dice: 3 hits
+[color=#d64545]Red[/color]: Archangel on B3 strikes Lion on C3: 9 dice, 3+
+dice: 6 hits
+[color=#3fa35a]Green[/color]: Lion on C3 strikes Archangel on B3: 5 dice, 5+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Ranger on C4 strikes Archangel on B3: 4 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Ranger on C3 strikes Archangel on B3: 4 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Archangel on B3 strikes Ranger on C4: 9 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Archangel on B3 strikes Ranger on C3: 9 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Ranger on C3 strikes Archangel on B3: 4 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Take an Angel
+[color=#d64545]Red[/color]: Muster a Cyclops in 141, showing 1 Cyclops
+[color=#d64545]Red[/color]: Muster a Cyclops in 26, showing 1 Cyclops
+[color=#d64545]Red[/color]: Muster a Gargoyle in 24, showing 1 Gargoyle
+dice: Roll 4
+[color=#3fa35a]Green[/color]: Move to 15, attacking from the right (from 9: Giant Giant Unicorn Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 5 (from 1: Behemoth Lion Lion Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 141, attacking from the left (from 41: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 35 (from 131: Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 131 (from 33: Cyclops Gargoyle Gargoyle Lion Ranger Troll)
+[color=#3fa35a]Green[/color]: Move to 38 (from 34: Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Resolve the engagement in 141
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Fight
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+(taken back)
+[color=#d64545]Red[/color]: Angel on A1 strikes Cyclops on A2: 6 dice, 2+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Cyclops on A2 strikes Angel on A1: 9 dice, 6+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Behemoth on D2 strikes Cyclops on C2: 8 dice, 3+
+dice: 7 hits
+[color=#3fa35a]Green[/color]: Cyclops on C3 strikes Cyclops on C2: 9 dice, 4+
+dice: 7 hits
+[color=#3fa35a]Green[/color]: Cyclops on A2 strikes Angel on A1: 9 dice, 6+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Cyclops on B2 strikes Angel on A1: 9 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on B1 strikes Cyclops on B2: 9 dice, 4+
+dice: 6 hits
+[color=#d64545]Red[/color]: Angel on A1 strikes Cyclops on A2: 6 dice, 2+
+dice: 3 hits
+[color=#d64545]Red[/color]: Cyclops on C2 strikes Behemoth on D2: 9 dice, 5+
+dice: 3 hits
+[color=#d64545]Red[/color]: Cyclops on B1 strikes Cyclops on B2: 9 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Angel on A1 strikes Cyclops on A2: 6 dice, 2+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Cyclops on A2 strikes Angel on A1: 9 dice, 6+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Cyclops on B2 strikes Cyclops on B1: 9 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Gorgon on C3 strikes Cyclops on B1: 3 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Gorgon on D3 strikes Cyclops on B1: 3 dice, 3+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on B1 strikes Cyclops on B2: 9 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Take an Angel
+[color=#3fa35a]Green[/color]: Decline
+[color=#3fa35a]Green[/color]: Resolve the engagement in 15
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Unicorn on C4 strikes Angel on D5: 6 dice, 4+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Unicorn on D4 strikes Angel on D5: 6 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Unicorn on E4 strikes Angel on D5: 6 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Unicorn on E5 strikes Archangel on D6: 6 dice, 4+
+dice: 5 hits
+[color=#d64545]Red[/color]: Archangel on D6 strikes Unicorn on E5: 9 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Angel on D5 strikes Unicorn on C4: 6 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Archangel on D6 strikes Unicorn on E5: 9 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Unicorn on E5 strikes Archangel on D6: 6 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Summon the Angel from 141
+[color=#3fa35a]Green[/color]: Unicorn on C5 strikes Archangel on D6: 6 dice, 4+
+dice: 5 hits
+[color=#d64545]Red[/color]: Archangel on D6 strikes Unicorn on C5: 9 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Muster a Gorgon in 141, showing 1 Gorgon
+[color=#3fa35a]Green[/color]: Muster a Griffon in 35, showing 3 Lion
+[color=#3fa35a]Green[/color]: Muster a Behemoth in 5, showing 1 Behemoth
+[color=#3fa35a]Green[/color]: Muster a Troll in 131, showing 1 Troll
+dice: Roll 4
+[color=#d64545]Red[/color]: Move to 31 (from 27: 7 creatures)
+[color=#d64545]Red[/color]: Move to 133 (from 137: 4 creatures)
+[color=#d64545]Red[/color]: Move to 124, attacking from the left (from 26: 4 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 124
+[color=#3fa35a]Green[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Gargoyle on C1 strikes Troll on D1: 4 dice, 3+
+dice: 2 hits
+[color=#d64545]Red[/color]: Gargoyle on D2 strikes Troll on D1: 4 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Troll on E1 strikes Gargoyle on D2: 8 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Troll on D1 strikes Gargoyle on D2: 8 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Gargoyle on C1
+[color=#3fa35a]Green[/color]: Troll on E3 strikes Cyclops on D3: 8 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Troll on E2 strikes Cyclops on D3: 8 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Troll on D1 strikes Gargoyle on C1: 8 dice, 5+
+dice: 3 hits
+[color=#d64545]Red[/color]: Gargoyle on C1 strikes Troll on D1: 4 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Cyclops on D3 strikes Troll on E2: 9 dice, 4+
+dice: 5 hits
+[color=#d64545]Red[/color]: Summon the Angel from 31
+[color=#d64545]Red[/color]: Cyclops on D4 strikes Troll on E3: 9 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Angel on F3 strikes Troll on E3: 6 dice, 2+
+dice: 6 hits
+[color=#d64545]Red[/color]: Cyclops on D3 strikes Troll on E2: 9 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Troll on E2 strikes Cyclops on D3: 8 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Troll on E3 strikes Angel on F3: 8 dice, 6+
+dice: 1 hit
+[color=#d64545]Red[/color]: Muster a Gorgon in 31, showing 1 Gorgon
+[color=#d64545]Red[/color]: Muster a Lion in 133, showing 1 Lion
+[color=#3fa35a]Green[/color]: Split off Unicorn Unicorn Unicorn (from 15: Angel Giant Giant Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Split off Gargoyle Gargoyle (from 131: Cyclops Gargoyle Gargoyle Lion Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Split off Lion Lion (from 5: Behemoth Behemoth Lion Lion Lion Titan Warlock)
+dice: Roll 3
+[color=#3fa35a]Green[/color]: Move to 104 (from 5: Behemoth Behemoth Lion Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 18 (from 15: Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 3 (from 1000: Angel Dragon Dragon)
+[color=#3fa35a]Green[/color]: Move to 138 (from 141: Behemoth Cyclops Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 41 (from 38: Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 38 (from 35: Griffon Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 128 (from 131: Cyclops Lion Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 34 (from 131: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Muster a Serpent in 104, showing 2 Behemoth
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 18, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Lion in 128, showing 1 Lion
+dice: Roll 1
+[color=#d64545]Red[/color]: Move to 25 (from 124: 2 creatures)
+[color=#d64545]Red[/color]: Move to 400 (from 24: 6 creatures)
+[color=#d64545]Red[/color]: Move to 118 (from 119: 4 creatures)
+[color=#d64545]Red[/color]: Move to 132 (from 133: 5 creatures)
+[color=#d64545]Red[/color]: Move to 500 (from 31: 7 creatures)
+[color=#d64545]Red[/color]: Muster a Guardian in 400, showing 1 Guardian
+[color=#d64545]Red[/color]: Muster a Lion in 118, showing 1 Lion
+dice: Roll 3
+[color=#3fa35a]Green[/color]: Move to 101 (from 104: Behemoth Behemoth Lion Serpent Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 104 (from 5: Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 6 (from 3: Angel Dragon Dragon)
+[color=#3fa35a]Green[/color]: Move to 2 (from 41: Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 115 (from 18: Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 135 (from 34: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 35 (from 38: Griffon Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 41 (from 138: Behemoth Cyclops Gorgon Gorgon Gorgon)
+(taken back)
+(taken back)
+(taken back)
+[color=#3fa35a]Green[/color]: Move to 135 (from 138: Behemoth Cyclops Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 37 (from 34: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 35 (from 38: Griffon Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 125 (from 128: Cyclops Lion Lion Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Muster a Griffon in 35, showing 1 Griffon
+[color=#3fa35a]Green[/color]: Muster a Behemoth in 135, showing 1 Behemoth
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 2, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 125, showing 1 Cyclops
+[color=#3fa35a]Green[/color]: Muster a Lion in 101, showing 1 Lion
+dice: Roll 4
+[color=#d64545]Red[/color]: Move to 121 (from 25: 2 creatures)
+[color=#d64545]Red[/color]: Move to 128 (from 132: 5 creatures)
+[color=#d64545]Red[/color]: Move to 34 (from 500: 7 creatures)
+[color=#d64545]Red[/color]: Muster a Griffon in 128, showing 3 Lion
+[color=#3fa35a]Green[/color]: Split off Lion Lion (from 101: Behemoth Behemoth Lion Lion Serpent Titan Warlock)
+dice: Roll 6
+[color=#3fa35a]Green[/color]: Move to 7 (from 101: Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 2000 (from 15: Angel Giant Giant Unicorn)
+[color=#3fa35a]Green[/color]: Move to 17 (from 115: Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 41 (from 35: Griffon Griffon Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 5 (from 37: Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 8 (from 2: Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 129 (from 135: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 121, attacking from the right (from 125: Cyclops Cyclops Lion Lion Ranger Troll Troll)
+[color=#3fa35a]Green[/color]: Resolve the engagement in 121
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Ranger on D6 strikes Cyclops on A3: 2 dice, 3+
+dice: 2 hits
+(taken back)
+(taken back)
+[color=#3fa35a]Green[/color]: Ranger on B2 strikes Cyclops on A3: 2 dice, 2+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on A2 strikes Ranger on B2: 6 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Cyclops on B3 strikes Lion on C3: 9 dice, 5+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Lion on C3 strikes Cyclops on B3: 5 dice, 3+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Ranger on B2 strikes Cyclops on B3: 4 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Cyclops on A1 strikes Angel on A2: 9 dice, 6+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Troll on B2 strikes Angel on A2: 8 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on A2 strikes Troll on B2: 6 dice, 2+
+dice: 6 hits
+[color=#3fa35a]Green[/color]: Take an Angel
+[color=#3fa35a]Green[/color]: Muster a Colossus in 2000, showing 2 Giant
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 5, showing 2 Gargoyle
+[color=#3fa35a]Green[/color]: Muster a Lion in 7, showing 1 Lion
+[color=#d64545]Red[/color]: Split off 2 (from 34: 7 creatures)
+[color=#d64545]Red[/color]: Split off 2 (from 400: 7 creatures)
+dice: Roll 3
+[color=#d64545]Red[/color]: Move to 39 (from 34: 2 creatures)
+[color=#d64545]Red[/color]: Move to 115 (from 118: 5 creatures)
+[color=#d64545]Red[/color]: Move to 125 (from 128: 6 creatures)
+[color=#d64545]Red[/color]: Move to 135 (from 34: 5 creatures)
+[color=#d64545]Red[/color]: Move to 26 (from 400: 2 creatures)
+[color=#d64545]Red[/color]: Muster a Cyclops in 135, showing 1 Cyclops
+[color=#d64545]Red[/color]: Muster a Cyclops in 26, showing 2 Gargoyle
+[color=#d64545]Red[/color]: Muster a Lion in 115, showing 1 Lion
+dice: Roll 2
+[color=#3fa35a]Green[/color]: Move to 9 (from 2000: Angel Colossus Giant Giant Unicorn)
+[color=#3fa35a]Green[/color]: Move to 10 (from 8: Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 8 (from 6: Angel Dragon Dragon)
+[color=#3fa35a]Green[/color]: Move to 105 (from 5: Cyclops Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Move to 102 (from 104: Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 141 (from 101: Behemoth Behemoth Serpent Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 1 (from 41: Griffon Griffon Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 138 (from 140: Ogre Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 127 (from 129: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 119 (from 121: Angel Cyclops Cyclops Lion Lion Troll Troll)
+[color=#3fa35a]Green[/color]: Muster a Gorgon in 127, showing 1 Gorgon
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 9, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Lion in 1, showing 1 Lion
+dice: Roll 2
+[color=#d64545]Red[/color]: Move to 138, attacking from below (from 39: 2 creatures)
+[color=#d64545]Red[/color]: Move to 123 (from 125: 6 creatures)
+[color=#d64545]Red[/color]: Move to 113 (from 115: 6 creatures)
+[color=#d64545]Red[/color]: Resolve the engagement in 138
+[color=#3fa35a]Green[/color]: Stand and fight
+[color=#d64545]Red[/color]: Fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#3fa35a]Green[/color]: Troll on B4 strikes Cyclops on A3: 8 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Ogre on B3 strikes Cyclops on A3: 6 dice, 4+
+dice: 0 hits
+[color=#d64545]Red[/color]: Cyclops on A3 strikes Ogre on B3: 9 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Cyclops on A2 strikes Ogre on B3: 9 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Cyclops on A3 strikes Ogre on B3: 9 dice, 4+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Troll on B4 strikes Cyclops on A3: 8 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Ogre on B3 strikes Cyclops on A2: 6 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Ogre on A3 strikes Cyclops on A2: 6 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Ogre on B3 strikes Cyclops on A2: 6 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Cyclops on A2 strikes Ogre on A3: 9 dice, 4+
+dice: 5 hits
+dice: Roll 6
+[color=#3fa35a]Green[/color]: Move to 3000 (from 8: Angel Dragon Dragon)
+[color=#3fa35a]Green[/color]: Move to 23 (from 17: Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 16 (from 10: Unicorn Unicorn Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 7 (from 7: Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 123, attacking from the right (from 127: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 113, attacking from the left (from 119: Angel Cyclops Cyclops Lion Lion Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 2 (from 138: Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 138 (from 102: Lion Lion)
+[color=#3fa35a]Green[/color]: Resolve the engagement in 123
+[color=#d64545]Red[/color]: Flee
+[color=#3fa35a]Green[/color]: Resolve the engagement in 113
+[color=#d64545]Red[/color]: Flee
+[color=#3fa35a]Green[/color]: Muster a Colossus in 3000, showing 2 Dragon
+[color=#3fa35a]Green[/color]: Muster an Unicorn in 23, showing 1 Unicorn
+[color=#3fa35a]Green[/color]: Muster a Griffon in 7, showing 3 Lion
+[color=#3fa35a]Green[/color]: Muster a Warbear in 16, showing 1 Warbear
+[color=#3fa35a]Green[/color]: Muster a Lion in 138, showing 1 Lion
+dice: Roll 3
+[color=#d64545]Red[/color]: Move to 125 (from 26: 3 creatures)
+[color=#d64545]Red[/color]: Muster a Cyclops in 125, showing 1 Cyclops
+dice: Roll 1
+[color=#3fa35a]Green[/color]: Move to 40 (from 141: Behemoth Behemoth Serpent Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 3 (from 2: Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 1000 (from 1: Griffon Griffon Lion Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 15 (from 3000: Angel Colossus Dragon Dragon)
+[color=#3fa35a]Green[/color]: Move to 17 (from 16: Unicorn Unicorn Warbear Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 122 (from 123: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 12 (from 113: Angel Cyclops Cyclops Lion Lion Troll Troll)
+[color=#3fa35a]Green[/color]: Move to 10 (from 9: Angel Colossus Giant Giant Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 104 (from 105: Cyclops Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Muster a Serpent in 40, showing 1 Serpent
+[color=#3fa35a]Green[/color]: Muster a Minotaur in 1000, showing 2 Lion
+[color=#3fa35a]Green[/color]: Muster a Cyclops in 104, showing 1 Cyclops
+dice: Roll 2
+[color=#d64545]Red[/color]: Move to 123 (from 125: 4 creatures)
+[color=#d64545]Red[/color]: Muster a Gorgon in 123, showing 2 Cyclops
+dice: Roll 6
+[color=#3fa35a]Green[/color]: Move to 7 (from 7: Griffon Lion Lion Lion)
+[color=#3fa35a]Green[/color]: Move to 6 (from 1000: Griffon Griffon Lion Lion Lion Lion Minotaur)
+[color=#3fa35a]Green[/color]: Move to 29 (from 23: Unicorn Unicorn Unicorn Unicorn Unicorn)
+[color=#3fa35a]Green[/color]: Move to 23 (from 17: Unicorn Unicorn Warbear Warbear Warbear)
+[color=#3fa35a]Green[/color]: Move to 4000 (from 15: Angel Colossus Dragon Dragon)
+[color=#3fa35a]Green[/color]: Move to 400, attacking from below (from 122: Behemoth Behemoth Cyclops Gorgon Gorgon Gorgon Gorgon)
+[color=#3fa35a]Green[/color]: Move to 108 (from 12: Angel Cyclops Cyclops Lion Lion Troll Troll)
+[color=#3fa35a]Green[/color]: Teleport to 135, attacking from the right (from 40: Behemoth Behemoth Serpent Serpent Titan Warlock)
+(taken back)
+[color=#3fa35a]Green[/color]: Teleport to 123, attacking from the right (from 40: Behemoth Behemoth Serpent Serpent Titan Warlock)
+[color=#3fa35a]Green[/color]: Move to 9 (from 3: Ogre Ogre Troll)
+[color=#3fa35a]Green[/color]: Move to 140 (from 104: Cyclops Cyclops Gargoyle Gargoyle)
+[color=#3fa35a]Green[/color]: Resolve the engagement in 123
+[color=#d64545]Red[/color]: Stand and fight
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Fight
+[color=#d64545]Red[/color]: Gorgon on C2 strikes Serpent on E3: 3 dice, 3+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Behemoth on D3 strikes Gorgon on C2: 8 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Warlock on E1 strikes Gorgon on C2: 2 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Behemoth on C3 strikes Cyclops on B2: 8 dice, 3+
+dice: 6 hits
+[color=#3fa35a]Green[/color]: Serpent on D2 strikes Cyclops on C1: 18 dice, 4+
+dice: 7 hits
+[color=#d64545]Red[/color]: Cyclops on B2 strikes Behemoth on C3: 9 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Cyclops on C1 strikes Serpent on D2: 9 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Gorgon on C2 strikes Serpent on D2: 6 dice, 3+
+dice: 4 hits
+[color=#d64545]Red[/color]: Cyclops on B2 strikes Behemoth on C3: 9 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Cyclops on C1 strikes Serpent on D2: 9 dice, 4+
+dice: 7 hits
+[color=#d64545]Red[/color]: Gargoyle on D1 strikes Warlock on E1: 4 dice, 5+
+dice: 0 hits
+[color=#d64545]Red[/color]: Gargoyle on C2 strikes Serpent on D2: 4 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Carry the excess to Behemoth on C3
+[color=#3fa35a]Green[/color]: Warlock on E1 strikes Gargoyle on D1: 5 dice, 4+
+dice: 5 hits
+[color=#3fa35a]Green[/color]: Behemoth on D3 strikes Gargoyle on C2: 8 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Behemoth on C3 strikes Gargoyle on C2: 8 dice, 4+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Cyclops on B2
+[color=#3fa35a]Green[/color]: Serpent on D2 strikes Cyclops on C1: 18 dice, 4+
+dice: 11 hits
+[color=#3fa35a]Green[/color]: Take an Archangel
+[color=#3fa35a]Green[/color]: Decline
+[color=#3fa35a]Green[/color]: Resolve the engagement in 400
+[color=#3fa35a]Green[/color]: Fight
+[color=#d64545]Red[/color]: Fight
+(taken back)
+[color=#3fa35a]Green[/color]: Behemoth on E2 strikes Ranger on E3: 8 dice, 6+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Behemoth on B3 strikes Guardian on C4: 8 dice, 4+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Gorgon on F1 strikes Ranger on E3: 3 dice, 6+
+dice: 1 hit
+[color=#3fa35a]Green[/color]: Gorgon on A3 strikes Guardian on C4: 3 dice, 4+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Gorgon on D3 strikes Ranger on E3: 6 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Gorgon on C3 strikes Guardian on C4: 6 dice, 3+
+dice: 2 hits
+[color=#d64545]Red[/color]: Titan on D4 strikes Gorgon on C3: 12 dice, 2+
+dice: 11 hits
+[color=#d64545]Red[/color]: Carry the excess to Gorgon on D3
+[color=#d64545]Red[/color]: Guardian on C4 strikes Behemoth on B3: 12 dice, 4+
+dice: 5 hits
+[color=#d64545]Red[/color]: Ranger on E3 strikes Behemoth on E2: 4 dice, 2+
+dice: 2 hits
+[color=#d64545]Red[/color]: Guardian on C4 strikes Behemoth on B3: 12 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Titan on D4 strikes Gorgon on D3: 12 dice, 2+
+dice: 11 hits
+[color=#d64545]Red[/color]: Guardian on C3 strikes Cyclops on C2: 12 dice, 3+
+dice: 7 hits
+[color=#d64545]Red[/color]: Warlock on D5 strikes Cyclops on C2: 2 dice, 2+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Cyclops on C2 strikes Guardian on C3: 9 dice, 5+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Behemoth on B3 strikes Guardian on C4: 8 dice, 4+
+dice: 6 hits
+[color=#3fa35a]Green[/color]: Carry the excess to Guardian on C3
+[color=#3fa35a]Green[/color]: Gorgon on D3 strikes Guardian on C3: 6 dice, 3+
+dice: 4 hits
+[color=#3fa35a]Green[/color]: Summon the Archangel from 123
+[color=#3fa35a]Green[/color]: Archangel on E3 strikes Titan on D4: 9 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Gorgon on C4 strikes Guardian on C3: 6 dice, 3+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Behemoth on D3 strikes Titan on D4: 8 dice, 6+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Gorgon on E4 strikes Titan on D4: 6 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Warlock on D5 strikes Gorgon on E4: 5 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Titan on D4 strikes Archangel on E3: 12 dice, 3+
+dice: 7 hits
+[color=#d64545]Red[/color]: Guardian on C3 strikes Gorgon on C4: 12 dice, 5+
+dice: 4 hits
+[color=#d64545]Red[/color]: Warlock on D5 strikes Gorgon on E4: 5 dice, 3+
+dice: 3 hits
+[color=#d64545]Red[/color]: Carry the excess to Gorgon on C4
+[color=#d64545]Red[/color]: Guardian on C3 strikes Behemoth on D3: 12 dice, 5+
+dice: 7 hits
+[color=#d64545]Red[/color]: Titan on D4 strikes Archangel on E3: 12 dice, 3+
+dice: 8 hits
+[color=#3fa35a]Green[/color]: Archangel on E3 strikes Titan on D4: 9 dice, 5+
+dice: 3 hits
+[color=#3fa35a]Green[/color]: Gorgon on E4 strikes Titan on D4: 6 dice, 6+
+dice: 0 hits
+[color=#3fa35a]Green[/color]: Behemoth on D3 strikes Titan on D4: 8 dice, 6+
+dice: 2 hits
+[color=#3fa35a]Green[/color]: Gorgon on C4 strikes Guardian on C3: 6 dice, 3+
+dice: 5 hits
+[color=#3fa35a]Green[/color] scores 57 half points for the remaining creatures and legions of a player put out (now 603). [color=#fc6]No Angel for passing 600 this way: only points for creatures slain in battle, or for a legion that flees, count towards Angels.[/color]
+[color=#9cf]Game saved: /home/corwin/src/behemoth/saves/turn 68 2026-12-23T01-34-32.behemoth[/color]

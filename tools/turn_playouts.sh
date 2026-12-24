@@ -19,12 +19,14 @@ for save in "$@"; do
   for p in "$d"/after-*-played.behemoth; do
     grep -q "^# $who played" "$p" || continue
     l=${p%-played.behemoth}-lookahead.behemoth
+    # ATTACKS=1 (E134): only the turns in which one of the two attacks and the other does not
+    [ -n "$ATTACKS" ] && [ "$(sed -n 2p "$p" | grep -c attacks)" = "$(sed -n 2p "$l" | grep -c attacks)" ] && continue
     seat=$(grep '^player' "$p" | grep -n "^player $who" | cut -d: -f1)
     seats=$(grep -c '^player' "$p" | awk '{ s = "ai+r"; for (i = 1; i < $1; i++) s = s ",ai+r"; print s }')
     share() { $G --players "$seats" --from "$1" --games "$n" 2>&1 | grep ' wins ' | sed -n "${seat}p" | sed 's/.*wins *\([0-9.]*\)%.*/\1/'; }
     turn() { sed -n 2p "$1" | awk -F': ' '{ m = split($0, a, " -> "); print m - 1, ($0 ~ /Titan[^;]*->/ ? "T" : "-") }' ; }
     a=$(share "$p"); b=$(share "$l")
-    echo "$(basename "$save" .behemoth) $(basename "$p" -played.behemoth) ; played $a ; lookahead $b ; diff $(echo "$a $b" | awk '{ printf "%+.1f", $1 - $2 }') ; moved $(turn "$p") / $(turn "$l")" | tee -a "$out"
+    echo "$(basename "$save" .behemoth) $(basename "$p" -played.behemoth) ; played $a ; lookahead $b ; diff $(echo "$a $b" | awk '{ printf "%+.1f", $1 - $2 }') ; moved $(turn "$p") / $(turn "$l") ; attacks $(sed -n 2p "$p" | grep -c attacks) / $(sed -n 2p "$l" | grep -c attacks)" | tee -a "$out"
   done
 done
 awk -F';' '{ split($4, d, " "); split($5, m, " "); k++; t += d[2]; if (m[2] > m[5]) { mk++; mt += d[2] } if (m[3] == "T" && m[6] == "-") { tk++; tt += d[2] } }
