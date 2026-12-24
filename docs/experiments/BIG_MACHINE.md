@@ -2007,6 +2007,12 @@ Why: `points=0.35,enemy_loss=0.35` stood at +1.7 +- 0.86, two standard errors, o
 
 Add the result to `docs/experiments/E135-attack-weights.md` under a heading "Other seeds". No verdict.
 
+Then, the same for E136's `prey_doubt=1` (+1.5 +- 0.86 on the usual seeds, seat 1 high in both line-ups):
+
+    tools/trial.sh E139-prey1 "prey_doubt=1" 6000 ai+r+h --seed 9
+
+Add its row to `docs/experiments/E136-e128-ends.md` under "Other seeds". No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
