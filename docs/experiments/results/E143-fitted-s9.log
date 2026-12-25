@@ -1,0 +1,8 @@
+# 2026-12-25T06:16:45+00:00  b993b4e  192 threads
+== --x fitted_worth=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  --seed 9
+6000 games, 1878 s, mean length 66 player-turns, 948604 battle line-ups estimated
+  ai+r+h+x wins  31.8%   put out  68.2% (at player-turn 55 on average), first out  34.8%
+  ai+r+h   wins  32.8%   put out  67.2% (at player-turn 56 on average), first out  32.8%
+  ai+r+h   wins  31.9%   put out  68.1% (at player-turn 56 on average), first out  32.5%
+  whole-turn decisions 380122; changes per decision: one legion's move 0.55, a legion held 0.40, two legions' moves 0.00
+== --x fitted_worth=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  --seed 9
