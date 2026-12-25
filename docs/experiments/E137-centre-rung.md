@@ -46,3 +46,29 @@ mustered nothing on 24% of turns and the person's on 10%; and a creature above a
 on offer on 21% of the person's legion-turns (272 of 1,267) and 6% of the AI's (91 of 1,614). Moves
 per 100 own turns: 191 by the person, 134 by the AI. Musters per 100 own turns: Lion 15.8 and 8.9,
 Minotaur 5.6 and 1.5, Warbear 3.1 and 0.5, Unicorn 4.7 and 0.1, Behemoth 3.8 and 1.1.
+
+## Big run
+
+Second machine (192 threads), 24 December 23:04 to 25 December 01:25 UTC, build `8adcd0d` (tests
+passed). `tools/trial.sh NAME "x=..." 6000 ai+r+h` as queued. No verdict.
+
+Both trials played both line-ups in full, 6,000 games each; no failures. Even is 32.5; a share is
++- 0.61 and the margin +- 0.86.
+
+| `+x` setting | Lone `+x` seat | Lone plain seat | Margin | Mean length, player-turns | Seconds a part of 1,500 |
+|---|---|---|---|---|---|
+| `centre_rung=1` | 32.6 | 31.8 | +0.8 | 67 to 68 | 509 to 531 |
+| `centre_rung=2` | 31.6 | 32.6 | -1.0 | 67 to 68 | 512 to 575 |
+
+Both margins are under two standard errors (0.9 and 1.2).
+
+Wins by seat, per cent:
+
+| `+x` setting | `+x`, plain, plain | `+x`, `+x`, plain |
+|---|---|---|
+| `centre_rung=1` | 32.6 / 32.7 / 30.9 | 31.0 / 32.9 / 31.8 |
+| `centre_rung=2` | 31.6 / 33.4 / 31.3 | 31.8 / 31.7 / 32.6 |
+
+The line-ups differ by seat in both trials (by up to 1.7), so the settings change games.
+
+The logs are `results/E137-rung1.log` and `results/E137-rung2.log`.
