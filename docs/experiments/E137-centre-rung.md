@@ -72,3 +72,10 @@ Wins by seat, per cent:
 The line-ups differ by seat in both trials (by up to 1.7), so the settings change games.
 
 The logs are `results/E137-rung1.log` and `results/E137-rung2.log`.
+
+## Verdict (laptop, 25 December)
+
+Level against the present player at both settings (+0.8 and -1.0, +- 0.86). **Not made the default.**
+The setting is kept for now, not deleted: it is on for the GUI's player at the user's word (25
+December, to try in play), and E138's loop, where every seat plays it and the judging network is refit
+to those games, is the fairer test of it. It goes or stays on E138's result and the user's word.
