@@ -56,7 +56,26 @@ double worth(const GameState& s, const Legion& l) {
 // board: each turn it sees the roll, then stays, or moves and musters what serves it best from there on. A legion
 // that reaches seven sheds its two cheapest creatures (not lords), as a split would: what only they could muster is
 // gone, so the muster that needs them comes first, and a third Troll counts for the Warbear it leads to.
-// ponytail: other legions, teleports and the stock are not looked at; the memo is per thread and never emptied.
+// ponytail: other legions and teleports are not looked at; the memo is per thread and never emptied.
+// muster_stock (E144): the caretaker's stock counts. A creature with none left cannot be mustered, and one `ahead`
+// turns off is there with chance stock / (1 + drain * ahead), at most 1: `drain` is how many of a kind the players
+// still in are taken to draw a turn. ponytail: one rate for every kind and no memory of what the legion itself
+// drew; measure rates by kind if the one rate proves too blunt.
+thread_local Counts g_stock;      // clamped where more makes no difference, so the memo's keys stay few
+thread_local double g_drain = 0;  // 0: the stock is not looked at
+thread_local int g_depth0 = 0;
+void set_stock(const GameState& s, double per_player, int depth) {
+    int alive = 0;
+    for (const auto& p : s.players) alive += p.alive;
+    g_drain = per_player * alive, g_depth0 = depth;
+    if (g_drain <= 0) return;
+    const int cap = static_cast<int>(std::ceil(1 + g_drain * depth));
+    // ponytail: four levels a kind (none, one, half the cap, the cap): finer costs the memo its hits (several times the run time).
+    for (int k = 0; k < kCreatureCount; ++k) {
+        const int n = s.stock[idx(k)];
+        g_stock[idx(k)] = static_cast<Counts::value_type>(n <= 0 ? 0 : n >= cap ? cap : n * 3 <= cap ? 1 : std::max(1, cap / 2));
+    }
+}
 void shed_at_seven(Counts& c) {
     int height = 0;
     for (const auto n : c) height += n;
@@ -73,6 +92,7 @@ double muster_future(const Counts& c, int land, int depth) {
     thread_local std::unordered_map<std::string, double> memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
     key += static_cast<char>(land), key += static_cast<char>(depth), key += static_cast<char>(g_fitted_worth);
+    if (g_drain > 0) key.append(reinterpret_cast<const char*>(g_stock.data()), sizeof(g_stock)), key += std::to_string(g_drain), key += static_cast<char>(g_depth0);
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
     static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
     int height = 0;
@@ -85,17 +105,19 @@ double muster_future(const Counts& c, int land, int depth) {
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
             best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1));
-            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
+            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, g_drain > 0 ? g_stock : plenty) : 0;
             for (int m = 0; m < kCreatureCount; ++m) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
                 ++grown[idx(m)];
                 shed_at_seven(grown);
-                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1));
+                const double there = g_drain > 0 ? std::min(1.0, g_stock[idx(m)] / (1 + g_drain * (g_depth0 - depth))) : 1;
+                best = std::max(best, there * (worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1)));
             }
         }
         total += best;
     }
+    if (memo.size() > 2000000) memo.clear();  // the stock in the key makes it grow without end (it ran a laptop out of memory)
     return memo[key] = total / 6;
 }
 
@@ -1070,6 +1092,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             Counts c = l.creatures;
             if (taller) ++c[idx(recruit)];
             shed_at_seven(c);
+            set_stock(s, config_.muster_stock, config_.muster_future);
             return config_.ground * muster_future(c, land, config_.muster_future) + ways;
         }
         if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;

@@ -2067,6 +2067,20 @@ them (the Titan by E142's formula). The judging network and the battle estimate 
 Both, whatever the first says: the usual seeds alone have misled three times (E136, E139). Table in
 `docs/experiments/E143-fitted-worth.md` with both margins and the two together. No verdict.
 
+### E144: the muster value counts the caretaker's stock (first machine)
+
+`muster_stock=D` makes `muster_future` use the real stock: a kind with none left cannot be mustered, and a muster
+`n` turns off is there with chance stock / (1 + D x players in x n), at most 1. On top of the fitted battle values
+(E143, level). The first trial is the reference without stock. Pull and rebuild first.
+Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is too much, run with fewer.
+
+    tools/trial.sh E144-ref     "fitted_worth=1,muster_future=5" 6000 ai+r+h
+    tools/trial.sh E144-stock01 "fitted_worth=1,muster_future=5,muster_stock=0.1" 6000 ai+r+h
+    tools/trial.sh E144-stock03 "fitted_worth=1,muster_future=5,muster_stock=0.3" 6000 ai+r+h
+
+Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
+E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
