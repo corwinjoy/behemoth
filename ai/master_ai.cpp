@@ -1128,13 +1128,25 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
 
     // E117: the Titan's legion may weigh its exposure differently from the rest.
     const auto caution = [&](const Legion& l) { return config_.caution_titan >= 0 && l.count(C::Titan) ? config_.caution_titan : config_.caution; };
+    // muster_worth (E146): a legion's value is its creatures' and what it could yet muster (muster_future, with the
+    // stock if muster_stock is on): lost with the legion, and in the share of it that falls in a battle. Strength is not
+    // touched. ponytail: the future is the legion's as it stands, where it stands, not as the move or a muster leaves it.
+    const auto future = [&](const Legion& l) {
+        if (config_.muster_worth <= 0) return 0.0;
+        const int depth = config_.muster_future > 0 ? config_.muster_future : 5;
+        Counts c = l.creatures;
+        shed_at_seven(c);
+        set_stock(s, config_.muster_stock, depth);
+        return config_.muster_worth * muster_future(c, l.land, depth);
+    };
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
         prepare(a.legion);
         const double mine = my_worth[a.legion];
+        const double ahead = future(l);
         if (!stay_known[a.legion]) {
-            stay_risk[a.legion] = risk(l, mine, mine, l.land);
+            stay_risk[a.legion] = risk(l, mine, mine + ahead, l.land);
             stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, -1);
             stay_known[a.legion] = true;
         }
@@ -1147,7 +1159,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
-            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
+            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth + ahead, a.land);
             value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
@@ -1158,19 +1170,22 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 if (flees) {
-                    const double r = risk(l, mine, mine, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit);
+                    const double r = risk(l, mine, mine + ahead, a.land);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * (theirs + future(d)) + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
-                    const double r = left > 0 ? risk(l, left, left, a.land) : 0;
-                    const double kept = left - legion_value(s, a.legion);
+                    const double whole = legion_value(s, a.legion);
+                    const double stands = whole > 0 ? std::clamp(left / whole, 0.0, 1.0) : 0;  // the share of my legion left
+                    const double r = left > 0 ? risk(l, left, left + stands * ahead, a.land) : 0;
+                    const double kept = left - whole - (1 - stands) * ahead;
                     value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (config_.titan_core && w.legions[foe].count(C::Titan) ? core_loss(w, foe, theirs - e.defender_left) : theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
                     value += e.attacker_wins * (recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit));
+                    if (theirs > 0) value += config_.enemy_loss * future(d) * std::clamp((theirs - e.defender_left) / theirs, 0.0, 1.0);
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;

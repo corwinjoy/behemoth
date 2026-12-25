@@ -2081,6 +2081,20 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E146: a legion's value counts what it could yet muster (first machine, after E144)
+
+`muster_worth=W`: where the planner prices a legion at stake (the risk of being attacked, its own losses in
+an attack, the enemy's losses), W times the legion's muster value (`muster_future`, with the stock) is added
+to its creatures' battle values. Strength is not touched. Pull and rebuild first.
+
+    tools/trial.sh E146-ref  "fitted_worth=1,muster_future=5,muster_stock=0.1" 6000 ai+r+h
+    tools/trial.sh E146-mw05 "fitted_worth=1,muster_future=5,muster_stock=0.1,muster_worth=0.5" 6000 ai+r+h
+    tools/trial.sh E146-mw1  "fitted_worth=1,muster_future=5,muster_stock=0.1,muster_worth=1" 6000 ai+r+h
+
+E146-ref is E144-stock01 again: skip it and use that run if it is on the same build's play (say which).
+Table in `docs/experiments/E146-muster-worth.md`. Repeat the setting furthest ahead, and the reference,
+with `--seed 9`.
+
 ### E145: refit the judging network on the new player's games (**second machine**, now)
 
 Every seat plays the fitted battle values with the stock-aware muster value, and the judge is refitted on
