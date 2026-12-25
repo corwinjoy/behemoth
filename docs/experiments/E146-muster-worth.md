@@ -19,5 +19,17 @@ Mean length 65 to 67 player-turns in all three.
 two builds' play is not the same game for game.
 
 The `--seed 9` repeats of `muster_worth=0.5` (furthest ahead of the reference, by 0.1)
-and of the reference follow below when played. Their logs' headers show the commit of
-this write-up; the binary is the one built at 59f5f58.
+and of the reference, 19:20 to 21:55 UTC, one run of 6,000 games a line-up. Their logs'
+headers show 1f7f008, the commit of the first write-up; the binary is the one built at 59f5f58.
+
+| Trial | `+x` adds | Lone `+x` seat | Lone plain seat | Margin | Seconds a line-up |
+|---|---|---|---|---|---|
+| `E146-ref-s9` | nothing | 30.9 | 33.0 | -2.1 | 2,186 and 2,380 |
+| `E146-mw05-s9` | `muster_worth=0.5` | 30.8 | 33.9 | -3.1 | 2,213 and 2,437 |
+
+The two seed sets together (each share ± 0.43, margin ± 0.61):
+
+| `+x` adds | Lone `+x` seat | Lone plain seat | Margin |
+|---|---|---|---|
+| nothing | 31.5 | 33.1 | -1.6 |
+| `muster_worth=0.5` | 30.9 | 32.95 | -2.05 |
