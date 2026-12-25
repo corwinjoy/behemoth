@@ -19,7 +19,26 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 
 // What a creature is worth to have: flyers and rangestrikers fight above
 // their points (the same bonus the muster simulation uses).
+// fitted_worth (E143): the battle values of E142 in place of the rule - 200,000 designed battles, a logistic
+// regression on creature counts, in points; the Titan by the formula that fits the rest within 9%.
+// Set by each player on entry (enter()), as the battle player's weights are.
+thread_local bool g_fitted_worth = false;
+
 double worth(int creature, int titan_power) {
+    if (g_fitted_worth) {
+        static const std::array<double, kCreatureCount> fitted = [] {
+            const std::pair<const char*, double> values[] = {
+                {"Colossus", 48.3}, {"Archangel", 44.5}, {"Serpent", 34.2}, {"Giant", 32.6}, {"Hydra", 31.2}, {"Dragon", 27.6}, {"Angel", 25.4}, {"Unicorn", 23.5},
+                {"Warlock", 22.4}, {"Behemoth", 20.4}, {"Guardian", 20.1}, {"Griffon", 19.0}, {"Wyvern", 17.1}, {"Gorgon", 16.7}, {"Minotaur", 16.1}, {"Ranger", 15.8},
+                {"Warbear", 13.1}, {"Cyclops", 12.8}, {"Troll", 10.2}, {"Lion", 9.9}, {"Centaur", 8.4}, {"Gargoyle", 7.6}, {"Ogre", 6.1}};
+            std::array<double, kCreatureCount> out{};
+            for (int c = 0; c < kCreatureCount; ++c)
+                for (const auto& [name, value] : values)
+                    if (std::string_view(kCreatures[idx(c)].name) == name) out[idx(c)] = value;
+            return out;
+        }();
+        return creature == static_cast<int>(C::Titan) ? 1.666 * std::pow(titan_power, 1.47) : fitted[idx(creature)];
+    }
     const CreatureInfo& c = kCreatures[idx(creature)];
     const int power = creature == static_cast<int>(C::Titan) ? titan_power : c.power;
     return power * c.skill * (1 + (c.flies ? 0.25 : 0) + (c.rangestrikes ? 0.25 : 0));
@@ -53,7 +72,7 @@ double muster_future(const Counts& c, int land, int depth) {
     if (depth <= 0) return 0;
     thread_local std::unordered_map<std::string, double> memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
-    key += static_cast<char>(land), key += static_cast<char>(depth);
+    key += static_cast<char>(land), key += static_cast<char>(depth), key += static_cast<char>(g_fitted_worth);
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
     static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
     int height = 0;
@@ -496,6 +515,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
 // For hints: where one legion had best go, judged the way choose() judges
 // (the planner proposes, rollouts decide), against its staying where it is.
 std::vector<GameAction> MasterAi::move_order(const GameState& actual) {
+    g_fitted_worth = config_.fitted_worth;
     GameState believed;  // a hidden AI judges from what it knows, as in choose()
     if (config_.hidden) {
         std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);
@@ -513,6 +533,7 @@ std::vector<GameAction> MasterAi::move_order(const GameState& actual) {
 }
 
 bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& out) {
+    g_fitted_worth = config_.fitted_worth;
     // A hidden AI judges from what it knows, as in choose().
     GameState believed;
     if (config_.hidden) {
@@ -594,6 +615,7 @@ Stakes MasterAi::stakes(const GameState& s) const {
 }
 
 std::vector<MoveRecord> MasterAi::compare(const std::vector<GameState>& afters, int me) {
+    g_fitted_worth = config_.fitted_worth;
     std::vector<MoveRecord> gains;
     const double race = config_.race;
     config_.race = 0;
@@ -604,6 +626,7 @@ std::vector<MoveRecord> MasterAi::compare(const std::vector<GameState>& afters, 
 }
 
 MoveRecord MasterAi::fight_gain(const GameState& s) {
+    g_fitted_worth = config_.fitted_worth;
     const auto find = [&](GameAction::Kind kind) {
         std::vector<GameAction> actions;
         legal_actions(s, actions);
@@ -622,6 +645,7 @@ MoveRecord MasterAi::fight_gain(const GameState& s) {
 }
 
 bool MasterAi::should_flee(const GameState& s) {
+    g_fitted_worth = config_.fitted_worth;
     const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
     const BattleEstimate e = (*estimator_)(setup);
     // Every hundred a score passes is an Angel and a point of Titan power, over and above the points:
@@ -1257,6 +1281,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
 }
 
 GameAction MasterAi::choose(const GameState& actual) {
+    g_fitted_worth = config_.fitted_worth;
     GameState believed;
     if (config_.hidden) {
         std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);

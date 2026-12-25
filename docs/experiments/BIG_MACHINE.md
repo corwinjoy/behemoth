@@ -2055,6 +2055,18 @@ take about an hour and a half. Rows go to `docs/experiments/results/E142-values.
 commit it with the log. Put the printed table and the two lines under it into
 `docs/experiments/E142-piece-values.md` under "Big run", with the wall time. No verdict.
 
+### E143 — the fitted battle values as a creature's worth (**first machine**, now; pull and **rebuild**)
+
+Why: E142's values tell who wins a battle far better than the rule in use (log-loss 0.378 against
+0.528). `fitted_worth=1`: the planner, the flee and attack scoring, the muster and split choices use
+them (the Titan by E142's formula). The judging network and the battle estimate are untouched.
+
+    tools/trial.sh E143-fitted "fitted_worth=1" 6000 ai+r+h
+    tools/trial.sh E143-fitted-s9 "fitted_worth=1" 6000 ai+r+h --seed 9
+
+Both, whatever the first says: the usual seeds alone have misled three times (E136, E139). Table in
+`docs/experiments/E143-fitted-worth.md` with both margins and the two together. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
