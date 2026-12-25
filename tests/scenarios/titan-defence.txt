@@ -23,3 +23,5 @@ tower right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centau
 woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle | reinforce=centaur
 # From the user's game of 22 December (turn 27): the defending Titan stood on F4 while a Warlock rangestruck it from F1, three turns running, and was never moved to tie the Warlock up.
 brush bottom A: cyclops titan troll troll troll warlock | D: centaur centaur centaur cyclops lion lion titan | summon=angel reinforce=cyclops,gargoyle
+# 24 December snapshot (18:02): the defender's Warlocks and Guardian left the Tower in round 2 and two Warlocks died to sixes. Holding through round 3 loses 1.44 creatures to the search's 1.69 (32 fights each): level.
+tower bottom A[107]: guardian ogre ogre ogre troll troll | D[30]: titan guardian ranger warlock warlock warlock | reinforce=warlock
