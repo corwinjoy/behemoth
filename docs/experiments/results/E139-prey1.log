@@ -1,0 +1,13 @@
+# 2026-12-25T02:31:33+00:00  3bfb48a  192 threads
+== --x prey_doubt=1  ai+r+h+x,ai+r+h,ai+r+h  6000 games  --seed 9
+6000 games, 1892 s, mean length 67 player-turns, 959148 battle line-ups estimated
+  ai+r+h+x wins  31.9%   put out  68.1% (at player-turn 57 on average), first out  33.6%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 57 on average), first out  33.0%
+  ai+r+h   wins  32.2%   put out  67.8% (at player-turn 57 on average), first out  33.3%
+  whole-turn decisions 386230; changes per decision: one legion's move 0.54, a legion held 0.41, two legions' moves 0.00
+== --x prey_doubt=1  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  --seed 9
+6000 games, 1907 s, mean length 68 player-turns, 977365 battle line-ups estimated
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 58 on average), first out  33.3%
+  ai+r+h+x wins  32.5%   put out  67.5% (at player-turn 57 on average), first out  33.7%
+  ai+r+h   wins  32.1%   put out  67.9% (at player-turn 58 on average), first out  33.0%
+  whole-turn decisions 390558; changes per decision: one legion's move 0.55, a legion held 0.41, two legions' moves 0.00
