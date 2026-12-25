@@ -38,3 +38,16 @@ Ahead at both values, +1.7 +- 0.86 (2.0 standard errors each; the two share seed
 settings, so they are not two independent findings). Older builds had these level (E026, E048). The
 GUI's player (`MasterAiConfig::strong()`) plays `points = enemy_loss = 0.35` from now; the default for
 every player waits on E139, the same trial on other seeds.
+
+## Other seeds (E139, second machine, 25 December, build `3bfb48a`)
+
+    tools/trial.sh E139-both035 "points=0.35,enemy_loss=0.35" 6000 ai+r+h --seed 9
+
+| Seeds | Lone `+x` | Lone plain | Margin |
+|---|---|---|---|
+| usual (E135) | | | +1.7 +- 0.86 |
+| `--seed 9` | 32.4 | 32.5 | -0.1 +- 0.86 |
+
+The two together are +0.8 +- 0.61. **Verdict (laptop): not confirmed, not made the default.** As with
+`titan_dent=1` (E136) the first run's margin was largely the usual seeds' seat effect. 0.35 stays on
+for the GUI's player only, as the user's read of play against people, until they say otherwise.
