@@ -2041,6 +2041,20 @@ Note the wall time of each run. Table in `docs/experiments/E141-tree-safe.md`: e
 (Titan dead, creatures lost), and the line for the Tower battle above (the last of titan-defence.txt).
 No verdict; no game trial unless the laptop asks.
 
+### E142 — battle values of the creatures from designed battles (**first machine**, now; pull and **rebuild**; battles only)
+
+Why: a creature's worth is power x skill, a quarter more for flying and for rangestriking - never
+measured. Random mixed legions of about equal points, every kind as likely as any other, fight on
+lands drawn as the board has them; a logistic regression on the count differences gives each kind a
+weight (`tools/piece_values.py`). The E138 loop was stopped at the user's word; this replaces it.
+
+    train/.venv/bin/python tools/piece_values.py E142-values --battles 200000 2>E142.err | tee docs/experiments/results/E142-values.log
+
+About 5 thread-seconds a battle on the laptop (1,600 battles, 9 minutes on 16 threads): 200,000 should
+take about an hour and a half. Rows go to `docs/experiments/results/E142-values.tsv` as they finish;
+commit it with the log. Put the printed table and the two lines under it into
+`docs/experiments/E142-piece-values.md` under "Big run", with the wall time. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
