@@ -33,3 +33,28 @@ Planner alone with `caution=0.3`: 8.5 / 1.4 on the Lion row; with `caution=0`: 6
 
     tools/trial.sh E140-hold3 "hold_doubt=3" 6000 ai+r+h
     tools/trial.sh E140-hold100 "hold_doubt=100" 6000 ai+r+h
+
+## Big run
+
+Second machine (192 threads), 25 December 2026, 03:37 to 05:07 UTC, build `a137639` (tests passed).
+`tools/trial.sh NAME "x=..." 6000 ai+r+h` as queued, on the usual seeds. No verdict.
+
+`E140-hold3` played both line-ups in full. `E140-hold100` was stopped by `tools/trial.sh` as behind
+after 3,000 games of its first line-up; its second line-up was not played, so it has no margin. Even
+is 32.5; a share is +- 0.61 at 6,000 games and +- 0.86 at 3,000; the margin is +- 0.86.
+
+| `+x` setting | Games a line-up | Lone `+x` seat | The two plain seats | Lone plain seat (two `+x`) | Margin | Mean length, player-turns | Seconds a part of 1,500 |
+|---|---|---|---|---|---|---|---|
+| `hold_doubt=3` | 6,000 / 6,000 | 32.4 | 33.3 / 31.0 | 33.6 | -1.2 +- 0.86 | 65 to 68 | 510 to 555 |
+| `hold_doubt=100` | 3,000 / 0 | 29.6 | 33.0 / 34.2 | not played | none | 65 to 66 | 515 to 541 |
+
+`hold_doubt=3` is 1.3 standard errors behind (level). `hold_doubt=100` as the lone `+x` seat is 3.4
+standard errors below even.
+
+Wins by seat for `hold_doubt=3`, per cent: `+x`, plain, plain 32.4 / 33.3 / 31.0; `+x`, `+x`, plain
+32.3 / 31.1 / 33.6. The second seat falls by 2.2 when it takes the setting and the third rises by 2.6.
+
+E135, E136 and E139 found margins of 1.5 to 1.7 on the usual seeds that did not repeat on
+`--seed 9`; `hold_doubt=3`'s -1.2 is within that. `hold_doubt=100`'s lone seat is 2.9 below even.
+
+The logs are `results/E140-hold3.log` and `results/E140-hold100.log`.
