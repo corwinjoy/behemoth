@@ -1,0 +1,29 @@
+50000 line-ups, 200000 battles; attacker won 48.8%. One point is 0.0850 of log-odds.
+| Creature | Power x skill | Worth today | Battle value | +- | Value / points |
+|---|---|---|---|---|---|
+| Colossus | 40 | 40 | 48.3 | 0.3 | 1.21 |
+| Archangel | 36 | 45 | 44.5 | 0.3 | 1.23 |
+| Serpent | 36 | 36 | 34.2 | 0.2 | 0.95 |
+| Giant | 28 | 35 | 32.6 | 0.3 | 1.17 |
+| Hydra | 30 | 37.5 | 31.2 | 0.3 | 1.04 |
+| Dragon | 27 | 40.5 | 27.6 | 0.2 | 1.02 |
+| Angel | 24 | 30 | 25.4 | 0.2 | 1.06 |
+| Unicorn | 24 | 24 | 23.5 | 0.2 | 0.98 |
+| Warlock | 20 | 25 | 22.4 | 0.1 | 1.12 |
+| Behemoth | 24 | 24 | 20.4 | 0.2 | 0.85 |
+| Guardian | 24 | 30 | 20.1 | 0.1 | 0.84 |
+| Griffon | 20 | 25 | 19.0 | 0.1 | 0.95 |
+| Wyvern | 21 | 26.25 | 17.1 | 0.2 | 0.81 |
+| Gorgon | 18 | 27 | 16.7 | 0.1 | 0.93 |
+| Minotaur | 16 | 20 | 16.1 | 0.1 | 1.01 |
+| Ranger | 16 | 24 | 15.8 | 0.1 | 0.99 |
+| Warbear | 18 | 18 | 13.1 | 0.1 | 0.73 |
+| Cyclops | 18 | 18 | 12.8 | 0.1 | 0.71 |
+| Troll | 16 | 16 | 10.2 | 0.1 | 0.64 |
+| Lion | 15 | 15 | 9.9 | 0.1 | 0.66 |
+| Centaur | 12 | 12 | 8.4 | 0.1 | 0.70 |
+| Gargoyle | 12 | 15 | 7.6 | 0.1 | 0.64 |
+| Ogre | 12 | 12 | 6.1 | 0.1 | 0.51 |
+
+Ten points of creatures on their native ground: +1.5 points (+- 0.0).
+The attacker's edge by land, in points: brush -0, desert -1, hills -5, jungle -3, marsh -2, mountains -6, plains +0, swamp -3, tower -21, tundra +1, woods -1
