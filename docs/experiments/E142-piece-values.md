@@ -59,3 +59,23 @@ Ten points of creatures on their native ground: +1.5 points (+- 0.0).
 The attacker's edge by land, in points: brush -0, desert -1, hills -5, jungle -3, marsh -2, mountains -6, plains +0, swamp -3, tower -21, tundra +1, woods -1
 
 The rows are `results/E142-values.tsv` (50,000 line-ups), the output `results/E142-values.log`.
+
+## Consistency checks on the big run (laptop, 25 December; `tools/piece_values_check.py`)
+
+- **Stable.** Fitted to each half of the line-ups apart, no value moves by more than 0.7 points.
+- **By ground.** On Plains and Tower every value is 1 to 3 points higher than on the other lands (the
+  same scale, a steeper curve: less is left to the ground); the order hardly changes.
+- **Every muster line rises**: Ogre 6.1 < Troll 10.2 < Wyvern 17.1 < Hydra 31.2; Troll < Warbear 13.1 <
+  Giant 32.6 < Colossus 48.3; Lion 9.9 < Minotaur 16.1 < Dragon 27.6; Lion < Griffon 19.0 < Hydra;
+  Lion < Ranger 15.8; Cyclops 12.8 < Gorgon 16.7; Cyclops < Behemoth 20.4 < Serpent 34.2.
+- **A formula fits all 23 within 9%**: value = 0.13 x power^1.47 x skill^1.84, x 1.04 for a flyer,
+  x 1.16 for a rangestriker. Furthest off: Warlock 1.09, Minotaur 1.08, Cyclops 1.08 above; Dragon 0.92,
+  Hydra 0.93 below. Skill counts for more than power (Centaur 3-4 8.4 against Ogre 6-2 6.1), and both
+  more than in proportion: strength in one creature beats the same points in several.
+- **How well each rule tells who won** (log-loss over the 200,000 battles, the summed difference refitted
+  with the ground terms): power x skill 0.5113; worth today (the quarter more for flying and for
+  rangestriking) 0.5277, worse than plain points; the formula 0.3919; the 23 free values 0.3779.
+
+The formula also gives the Titan a value from its power (skill 4): 22 at power 6, 34 at 8, 47 at 10.
+Nothing needed adjusting by hand. No verdict on use yet: step 2 (these values in `worth()` and the
+muster calculation, then a game trial) waits on the user.
