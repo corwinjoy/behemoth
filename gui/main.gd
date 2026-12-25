@@ -681,9 +681,12 @@ func _apply(index: int) -> void:
 	var before: Array = state["battle"]["units"] if state.has("battle") else []
 	game.apply(index)
 	steps += 1
-	# The end of a strike phase, with someone at the table to read it: hold.
-	if was_striking and not battle.strikes.is_empty() and humans.has(true):
-		var after: Dictionary = game.state()
+	# The end of a strike phase, with someone at the table to read it: hold. And the end of a
+	# battle that can be fought over, however it ended and whoever played it: nothing is
+	# accepted until the player says so.
+	var after: Dictionary = game.state()
+	var ended: bool = state.has("battle") and not after.has("battle") and mark_live
+	if ended or (was_striking and not battle.strikes.is_empty() and humans.has(true)):
 		if not after.has("battle") or not after["battle"]["striking"]:
 			strikes_held = true
 			# The dead leave the field as the phase ends; until the strikes are
@@ -1710,14 +1713,20 @@ func _add_pause_buttons() -> void:
 		other.pressed.connect(func() -> void: lab_dialog.popup_centered(Vector2i(1190, 900)))
 		buttons.add_child(other)
 	if strikes_held:
+		var over: bool = not state.has("battle") and mark_live
 		var ok := Button.new()
-		ok.text = "Clear the strikes"
+		ok.text = "Accept the result" if over else "Clear the strikes"
 		ok.pressed.connect(_dismiss_strikes)
 		_primary(ok, _dismiss_strikes)
 		buttons.add_child(ok)
+		if over:
+			var again := Button.new()
+			again.text = "Restart the battle"
+			again.pressed.connect(_restart_battle)
+			buttons.add_child(again)
 		var note := Label.new()
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		note.text = "The strike phase is over. The slain are still shown, crossed out, where they fell. Look the strikes over, then click here or anywhere on the battlefield."
+		note.text = "The battle is over. Accept the result, or fight it over with new dice." if over else "The strike phase is over. The slain are still shown, crossed out, where they fell. Look the strikes over, then click here or anywhere on the battlefield."
 		note.modulate = Color(1, 1, 1, 0.7)
 		buttons.add_child(note)
 
