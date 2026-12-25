@@ -1,0 +1,25 @@
+tests/games/play-1219-turn16-15-40-38.behemoth person 4 2 1 0
+tests/games/play-1216-turn23-20-55-21.behemoth person 6 4 0 2
+tests/games/play-1213-turn37.behemoth person 7 4 0 2
+tests/games/play-1216-turn57-22-30-13.behemoth person 10 4 0 3
+tests/games/play-1222-turn47-20-42-22.behemoth person 18 6 1 7
+tests/games/play-1223-turn64.behemoth person 20 8 2 6
+tests/games/Ethan1.behemoth person 21 4 1 11
+tests/games/play-1219-turn65-17-43-01.behemoth person 26 7 1 11
+tests/games/play-1221-turn48.behemoth person 23 6 2 11
+tests/games/play-1222-turn48-17-31-55.behemoth person 15 4 0 8
+tests/games/play-1219-turn57-20-14-46.behemoth person 21 6 2 8
+tests/games/play-1222-turn72.behemoth person 25 10 1 7
+tests/games/play-1221-turn63-22-22-53.behemoth person 24 6 2 8
+tests/games/play-1221-turn57-21-25-38.behemoth person 18 5 0 11
+tests/games/play-1224-turn74-19-11-03.behemoth person 24 5 1 12
+tests/games/play-1223-turn68.behemoth person 29 5 1 12
+tests/games/play-1224-turn76-17-45-29.behemoth person 26 15 1 3
+tests/games/play-1223-turn68-01-34-32.behemoth person 29 5 1 12
+tests/games/play-1222-turn73-18-43-03.behemoth person 27 9 1 12
+tests/games/play-1223-turn84.behemoth person 31 8 3 12
+tests/games/play-1222-turn85.behemoth person 30 3 2 18
+tests/games/play-1223-turn69.behemoth person 23 4 2 4
+tests/games/play-1219-turn118-23-04-09.behemoth person 44 5 4 30
+tests/games/play-1222-turn67.behemoth person 26 4 1 20
+E147-g14  [fitted_worth=1,muster_future=5,muster_stock=0.1,muster_worth=1]  same 139 of 527 phases (26.4%), where different: rated ahead 30, behind 230

@@ -1,0 +1,25 @@
+tests/games/play-1219-turn16-15-40-38.behemoth person 4 2 1 0
+tests/games/play-1216-turn23-20-55-21.behemoth person 6 3 0 2
+tests/games/play-1213-turn37.behemoth person 7 4 0 2
+tests/games/play-1216-turn57-22-30-13.behemoth person 10 3 1 4
+tests/games/play-1223-turn64.behemoth person 20 10 2 4
+tests/games/play-1222-turn72.behemoth person 25 13 2 8
+tests/games/play-1222-turn47-20-42-22.behemoth person 18 7 2 7
+tests/games/play-1221-turn63-22-22-53.behemoth person 24 6 3 8
+tests/games/play-1219-turn65-17-43-01.behemoth person 26 5 2 11
+tests/games/play-1221-turn57-21-25-38.behemoth person 18 2 1 11
+tests/games/play-1224-turn76-17-45-29.behemoth person 26 15 0 5
+tests/games/play-1222-turn48-17-31-55.behemoth person 15 3 0 8
+tests/games/Ethan1.behemoth person 21 3 1 10
+tests/games/play-1221-turn48.behemoth person 23 6 3 10
+tests/games/play-1219-turn57-20-14-46.behemoth person 21 6 3 8
+tests/games/play-1223-turn84.behemoth person 31 9 0 14
+tests/games/play-1224-turn74-19-11-03.behemoth person 24 7 4 10
+tests/games/play-1223-turn69.behemoth person 23 4 3 5
+tests/games/play-1222-turn85.behemoth person 30 3 2 15
+tests/games/play-1223-turn68.behemoth person 29 3 3 16
+tests/games/play-1223-turn68-01-34-32.behemoth person 29 3 3 16
+tests/games/play-1222-turn73-18-43-03.behemoth person 27 12 1 10
+tests/games/play-1222-turn67.behemoth person 26 3 2 17
+tests/games/play-1219-turn118-23-04-09.behemoth person 44 6 2 22
+E147-strong  []  same 138 of 527 phases (26.2%), where different: rated ahead 41, behind 223
