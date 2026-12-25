@@ -1,0 +1,11 @@
+brush bottom A: titan cyclops cyclops gorgon gargoyle | D: gargoyle gargoyle cyclops | reinforce=cyclops ; attacker wins 97.00% ; defender 3.12 ; Cyc 97% Gar 100%
+desert right A: lion lion lion griffon ranger ranger | D: lion lion lion | reinforce=griffon ; attacker wins 100.00% ; defender 3.00 ; Lio 100%
+hills left A: minotaur minotaur ogre ogre troll troll | D: ogre ogre ogre minotaur | reinforce=minotaur ; attacker wins 85.50% ; defender 4.33 ; Min 90% Ogr 100%
+jungle bottom A: behemoth cyclops cyclops cyclops gargoyle | D: gargoyle gargoyle cyclops cyclops | reinforce=behemoth ; attacker wins 99.50% ; defender 4.00 ; Cyc 100% Gar 100%
+marsh right A: cyclops gargoyle gargoyle titan warlock warlock | D: ogre ogre ogre troll | reinforce=troll ; attacker wins 100.00% ; defender 4.08 ; Ogr 100% Tro 100%
+mountains bottom A: lion lion lion minotaur minotaur ranger | D: lion lion minotaur | reinforce=minotaur ; attacker wins 100.00% ; defender 3.02 ; Lio 100% Min 100%
+plains left A: lion lion lion ranger ranger centaur | D: centaur centaur lion | reinforce=lion ; attacker wins 100.00% ; defender 3.02 ; Cen 100% Lio 100%
+swamp left A: titan angel troll troll troll ogre | D: troll troll troll ogre | reinforce=wyvern ; attacker wins 99.50% ; defender 4.00 ; Ogr 100% Tro 100% Wyv 100%
+tower bottom A: warbear warbear lion lion centaur centaur | D: centaur centaur gargoyle | reinforce=warlock ; attacker wins 99.50% ; defender 3.00 ; Cen 100% Gar 100%
+woods right A: warbear warbear unicorn centaur centaur lion | D: centaur centaur centaur warbear | reinforce=warbear ; attacker wins 100.00% ; defender 4.00 ; Cen 100% Wbr 100%
+# wall 358 s, second machine, build 87c109e
