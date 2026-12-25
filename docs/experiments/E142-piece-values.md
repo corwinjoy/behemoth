@@ -76,6 +76,6 @@ The rows are `results/E142-values.tsv` (50,000 line-ups), the output `results/E1
   with the ground terms): power x skill 0.5113; worth today (the quarter more for flying and for
   rangestriking) 0.5277, worse than plain points; the formula 0.3919; the 23 free values 0.3779.
 
-The formula also gives the Titan a value from its power (skill 4): 22 at power 6, 34 at 8, 47 at 10.
+The formula also gives the Titan a value from its power (skill 4): about 23 at power 6, 35 at 8, 49 at 10.
 Nothing needed adjusting by hand. No verdict on use yet: step 2 (these values in `worth()` and the
 muster calculation, then a game trial) waits on the user.
