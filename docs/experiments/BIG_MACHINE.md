@@ -2081,6 +2081,19 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E145: refit the judging network on the new player's games (**second machine**, now)
+
+Every seat plays the fitted battle values with the stock-aware muster value, and the judge is refitted on
+those games. E138 fitted to 20,000 to 36,000 games and closed from -16.5 to -6.3 as the games grew; the
+built-in judge had 300,000. So here the first generation records 100,000 games (about 11 hours) before
+the first fit, and no generation's games are dropped. Pull and rebuild first.
+Memory: about 0.3 GB a thread; if that is too much for 192 threads, say so and stop.
+
+    tmux new -d -s loop 'tools/selfplay_loop.py --name S --tag E145 --x fitted_worth=1,muster_future=5,muster_stock=0.1 --games 100000 --window 20 --hours 20'
+
+Its log is `docs/experiments/results/E145-loop-S.log`, its networks `results/E145-nets/`; it commits and
+pushes them itself. Write-up `docs/experiments/E145-refit.md`: each generation's fit and margins. No verdict.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
