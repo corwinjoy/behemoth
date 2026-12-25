@@ -58,3 +58,12 @@ E135, E136 and E139 found margins of 1.5 to 1.7 on the usual seeds that did not 
 `--seed 9`; `hold_doubt=3`'s -1.2 is within that. `hold_doubt=100`'s lone seat is 2.9 below even.
 
 The logs are `results/E140-hold3.log` and `results/E140-hold100.log`.
+
+## Verdict (laptop, 25 December)
+
+`hold_doubt=100` (the lookahead never holds a legion back) is behind: 29.6 as the lone seat after 3,000
+games, 3.4 standard errors under even. `hold_doubt=3` is level (-1.2 +- 0.86). **Not the default.**
+Against the AI's own play the legions the lookahead holds back are held back rightly, by and large:
+the staying a person does not do is not, in self-play, a mistake. Whether it is one against a person
+self-play cannot say. The setting is kept for the GUI's player at 3 (it was 100 for a few hours on 25
+December), to be tried in play; it goes if the user finds nothing in it.

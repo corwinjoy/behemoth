@@ -194,7 +194,7 @@ struct MasterAiConfig {
         c.muster_future = 5;
         c.titan_core = true;
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
-        c.centre_rung = 2, c.prey_doubt = 1, c.hold_doubt = 100;  // 25 December, at the user's word, to try in play; trials E137, E139, E140 still out
+        c.centre_rung = 2, c.prey_doubt = 1, c.hold_doubt = 3;  // 25 December, at the user's word, to try in play; in trials all level (E137, E139, E140: hold_doubt 100 was 3 points behind, so 3)
         return c;
     }
 };
