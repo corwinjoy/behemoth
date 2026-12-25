@@ -13,3 +13,6 @@
 12-25 01:43  generation 1: not promoted
 12-25 02:27  generation 2: 8000 games recorded with the built-in judge
 12-25 02:28    fit extras-lam to 764929 positions: held-out log-loss 0.8337
+12-25 02:59    the candidate against the best: lone trial seat 28.8 (the two others 35.0 / 32.6); lone other seat 35.1 (the two trial 31.3 / 30.0); margin -6.3, 3000 games a line-up
+12-25 02:59  generation 2: not promoted
+12-25 03:42  # stopped at the user's word during generation 3's recording (8,000 games, not finished); no network promoted
