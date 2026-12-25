@@ -2023,6 +2023,24 @@ often as the person or the planner does (`docs/experiments/E140-hold-doubt.md`).
 
 Add a "Big run" section with the usual table to `docs/experiments/E140-hold-doubt.md`. No verdict.
 
+### E141 — the side well ahead does not gamble its creatures (**second machine**, after E140; pull and **rebuild**; battles only)
+
+Why: 24 December snapshot, a Tower defended by a Titan, Guardian, Ranger and three Warlocks against a
+Guardian, Ogres and Trolls: the Warlocks left the walls in round 2 and two died to sixes. The search
+plans on expected hits; `tree_risk` charges an unlikely kill the same for both sides. `--x-tree-safe V`
+(`battle_tree_safe`): while a side holds twice the other's worth, its own creatures' unlikely deaths
+are charged V times over. Laptop, that battle, 32 fights: 1.69 creatures lost with and without V=3
+(no change); V=10 did not finish in 200 s (the search prunes less). So this is a screen, not a hope.
+
+    for s in defence rush; do for v in 0 3 6; do
+      SUITE=tests/scenarios/titan-$s.txt tools/titan_defence.sh E141-$s-safe$v 200 --game-stakes 50 --x-titan-back 16 --x-tree-safe $v
+    done; done
+    for v in 0 3 6; do SUITE=tests/scenarios/outmatched.txt tools/titan_defence.sh E141-outmatched-safe$v 200 --game-stakes 50 --x-titan-back 16 --x-tree-safe $v; done
+
+Note the wall time of each run. Table in `docs/experiments/E141-tree-safe.md`: each run's last line
+(Titan dead, creatures lost), and the line for the Tower battle above (the last of titan-defence.txt).
+No verdict; no game trial unless the laptop asks.
+
 ## When something is unclear
 
 Ask the user. Do not guess at what a number means or fill a table with
