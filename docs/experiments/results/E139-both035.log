@@ -1,0 +1,13 @@
+# 2026-12-25T01:28:03+00:00  3bfb48a  192 threads
+== --x points=0.35,enemy_loss=0.35  ai+r+h+x,ai+r+h,ai+r+h  6000 games  --seed 9
+6000 games, 1897 s, mean length 67 player-turns, 959817 battle line-ups estimated
+  ai+r+h+x wins  32.4%   put out  67.6% (at player-turn 56 on average), first out  33.6%
+  ai+r+h   wins  32.0%   put out  68.0% (at player-turn 56 on average), first out  33.0%
+  ai+r+h   wins  31.9%   put out  68.1% (at player-turn 56 on average), first out  33.4%
+  whole-turn decisions 384833; changes per decision: one legion's move 0.55, a legion held 0.40, two legions' moves 0.00
+== --x points=0.35,enemy_loss=0.35  ai+r+h+x,ai+r+h+x,ai+r+h  6000 games  --seed 9
+6000 games, 1906 s, mean length 67 player-turns, 968602 battle line-ups estimated
+  ai+r+h+x wins  32.1%   put out  67.9% (at player-turn 56 on average), first out  33.3%
+  ai+r+h+x wins  31.7%   put out  68.3% (at player-turn 56 on average), first out  34.1%
+  ai+r+h   wins  32.5%   put out  67.5% (at player-turn 57 on average), first out  32.6%
+  whole-turn decisions 385560; changes per decision: one legion's move 0.55, a legion held 0.41, two legions' moves 0.00
