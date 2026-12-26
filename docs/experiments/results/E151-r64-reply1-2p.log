@@ -1,0 +1,11 @@
+== ai+r+h+x,ai+r+h  --rollouts 64 --x reply=1
+1000 games, 1560 s, mean length 35 player-turns, 573289 battle line-ups estimated
+  ai+r+h+x wins  49.4%   put out  50.6% (at player-turn 34 on average), first out  49.1%
+  ai+r+h   wins  47.4%   put out  52.6% (at player-turn 37 on average), first out  50.9%
+# 1560.22 s wall
+== ai+r+h,ai+r+h+x  --rollouts 64 --x reply=1
+1000 games, 1881 s, mean length 36 player-turns, 589566 battle line-ups estimated
+  ai+r+h   wins  43.1%   put out  56.9% (at player-turn 36 on average), first out  54.7%
+  ai+r+h+x wins  52.8%   put out  47.2% (at player-turn 36 on average), first out  45.3%
+# 1881.25 s wall
+# second machine, build d70ac03
