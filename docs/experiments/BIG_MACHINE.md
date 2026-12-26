@@ -2081,6 +2081,20 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E151: reply search on top of 64 rollouts, and its compute spent on rollouts (**second machine**, now)
+
+Why: E150's `rollouts=64` gave +3.9 in two players at a quarter of `reply=1`'s time (+9.2), and +7.0 in three
+(seed pattern to be checked). Two questions: does the reply search still add when every seat has 64 rollouts,
+and does a rollout count of about `reply=1`'s cost (256) match it in two players? Pull and rebuild first.
+
+    two() { for p in ai+r+h+x,ai+r+h ai+r+h,ai+r+h+x; do echo "== $p  $*"; /usr/bin/time -f "# %e s wall" build/release/game_sim --players $p --games 1000 "$@" 2>&1 | grep -E "games,|wins|wall"; done; }
+    two --rollouts 64 --x reply=1 | tee docs/experiments/results/E151-r64-reply1-2p.log
+    two --x rollouts=256          | tee docs/experiments/results/E151-r256-2p.log
+    tools/trial.sh E151-r64-reply1 "reply=1" 1000 ai+r+h --rollouts 64
+    tools/trial.sh E151-r64-seed9 "rollouts=64" 4000 ai+r+h --seed 9
+
+Table with seconds a game in `docs/experiments/E151-reply-on-64.md`. No verdict.
+
 ### E150: reply search, the second opponent and the same compute spent on rollouts (**both machines at once**, now)
 
 Why: E149's `reply=2` did nothing because the rollouts run one player-turn deep (`horizon=1`), so in three
