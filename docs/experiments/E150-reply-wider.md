@@ -43,8 +43,16 @@ one number here that compares the same seat with and without the setting, is +2.
 | `rollouts=64`      | 2 | 50.2 | 46.4 | +3.9 +- 2.2 | 0.25 |
 | `reply=1` (E149, first machine) | 3 | 33.3 | 30.8 | +2.5 +- 2.1 | 2.1 / 4.4 |
 | `rollouts=64`      | 3 | 35.9 | 28.9 | +7.0 +- 2.1 | 0.67 / 0.71 |
-| `horizon=2,reply=2` | 3 | | | first machine | |
-| `horizon=2`         | 3 | | | first machine | |
+| `horizon=2,reply=2` (first machine) | 3 | 29.6 | 34.3 | -4.7 +- 2.1 | 2.3 / 4.8 |
+| `horizon=2` (first machine) | 3 | 29.0 | 36.0 | -7.0 +- 2.1 | 0.58 / 0.62 |
 
 `rollouts=64` is far cheaper than `reply=1`: about a quarter of its time in two players and a third to a
 sixth in three, so it is not "the same compute" as the reply search but a good deal less.
+
+### First machine: `E150-h2r2` and `E150-h2`
+
+Three players, 1,000 games a line-up in parts of 250, build 21a604a, 14:05 to 16:21 UTC
+26 Dec, 192 threads, no failures; both trials played in full. Each share is ± 1.49.
+Seconds a part of 250: `horizon=2,reply=2` 545, 684, 524, 515 (lone `+x`) and 984, 1,417,
+1,145, 1,225 (lone plain); `horizon=2` 155, 136, 149, 139 and 139, 164, 176, 136.
+Mean length 66 to 74 player-turns with `horizon=2,reply=2`, 62 to 69 with `horizon=2`.
