@@ -2081,6 +2081,23 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E152: reply search on 64 rollouts - other seeds, and cheaper replies (**both machines at once**, now)
+
+Why: E151's `reply=1` with every seat on 64 rollouts was +7.9 +- 2.1 in three players (usual seeds only, where
+the first seat runs high) and +5.9 in two, at 5 to 8 seconds a game. First: is it there on other seeds. Second:
+does a reply chosen with fewer rollouts (the default is 4) keep the gain at less cost. Pull and rebuild first.
+
+**First machine** (other seeds; one run of 2,000 a line-up, several hours):
+
+    tools/trial.sh E152-r64-reply1-seed9 "reply=1" 2000 ai+r+h --rollouts 64 --seed 9
+
+**Second machine** (cheaper replies, the usual seeds so they sit beside E151's +7.9):
+
+    tools/trial.sh E152-rr2 "reply=1,reply_rollouts=2" 1000 ai+r+h --rollouts 64
+    tools/trial.sh E152-rr1 "reply=1,reply_rollouts=1" 1000 ai+r+h --rollouts 64
+
+Table with seconds a game and wins by seat in `docs/experiments/E152-reply-cheaper.md`. No verdict.
+
 ### E151: reply search on top of 64 rollouts, and its compute spent on rollouts (**second machine**, now)
 
 Why: E150's `rollouts=64` gave +3.9 in two players at a quarter of `reply=1`'s time (+9.2), and +7.0 in three
