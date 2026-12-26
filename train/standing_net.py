@@ -183,6 +183,9 @@ def main():
     layers, check, epochs = int(option("--layers", 2)), option("--check", None), int(option("--epochs", 10))
     save, lam, load = option("--save", None), float(option("--lam", 1)), option("--load", None)
     no_inc, extras = "--no-inc" in args, "--extras" in args
+    audit = "--audit" in args
+    if audit:
+        args.remove("--audit")
     magic = 0x4E455432 if extras else 0x4E455431
     for flag in ("--no-inc", "--extras"):
         if flag in args:
@@ -244,6 +247,46 @@ def main():
         print(f"towards the --lam {lam} target (the loss shown is still against the winner):")
         fit(max(1, epochs // 2), 3e-4)
     print(f"knowing nothing: {torch.log(data.alive[torch.tensor(data.test, device=dev)].sum(1).float()).mean().item():.4f}")
+    if audit:  # E148: is the judge's chance what happens? Held-out games, every living player, by situation.
+        with torch.no_grad():
+            v = torch.cat([torch.softmax(net(*data.batch(r[0], r[-1] + 1)[0]), 1) for r in data.blocks]).cpu().numpy()
+        pos, leg = data.pos, data.leg_np
+        at, owner, height = np.repeat(np.arange(len(pos)), pos["legions"]), leg["owner"].astype(int), leg["counts"].sum(1)
+
+        def per(values):  # summed over each player's legions
+            out = np.zeros((len(pos), PLAYERS))
+            np.add.at(out, (at, owner), values)
+            return out
+
+        legions, creatures, titan = per(np.ones(len(leg))), per(height), per(height * (leg["titan"] > 0))
+        centre = per(np.isin(leg["terrain"], (5, 9)))  # Mountains, Tundra
+        seats = np.arange(PLAYERS)[None, :]
+        living = ((pos["alive"][:, None] >> seats) & 1) > 0
+        keep = data.test[:, None] & living
+        won = (seats == pos["winner"][:, None]).astype(float)
+        share = creatures / np.maximum(creatures.sum(1, keepdims=True), 1) * living.sum(1, keepdims=True)  # 1: an even share
+        turn, alive = pos["turn"][:, None] + 0 * seats, living.sum(1)[:, None] + 0 * seats
+        game = pos["game"][:, None] + 0 * seats
+        band = lambda x, edges: np.digitize(x, edges)
+        cuts = {"the judge's chance (tenths)": (np.minimum((v * 10).astype(int), 9), None),
+                "turn": (band(turn, [11, 21, 41, 81]), ["1-10", "11-20", "21-40", "41-80", "81+"]),
+                "players alive": (alive, None),
+                "Titan legion's height": (titan.astype(int), None),
+                "legions": (band(legions, [3, 5, 7]), ["1-2", "3-4", "5-6", "7+"]),
+                "legions in the Mountains or Tundra": (np.minimum(centre, 2).astype(int), ["0", "1", "2+"]),
+                "share of the creatures (1 = even)": (band(share, [0.6, 0.9, 1.1, 1.5]), ["under 0.6", "0.6-0.9", "0.9-1.1", "1.1-1.5", "over 1.5"]),
+                "thin Titan legion (3 or fewer) and 5 or more legions": (((titan <= 3) & (legions >= 5)).astype(int), ["no", "yes"]),
+                "Titan legion of 6 or 7 and 3 or fewer legions": (((titan >= 6) & (legions <= 3)).astype(int), ["no", "yes"])}
+        print("audit: held-out games; gap = the judge's chance less the share won, in points; error by game")
+        for name, (key, labels) in cuts.items():
+            print(f"audit {name}:")
+            for k in np.unique(key[keep]):
+                m = keep & (key == k)
+                diff = np.where(m, v - won, 0).sum(1)
+                _, inverse = np.unique(game[:, 0], return_inverse=True)
+                by_game = np.bincount(inverse, diff)
+                n = int(m.sum())
+                print(f"audit   {labels[k] if labels else k}\t{n}\t{100 * v[m].mean():.1f}\t{100 * won[m].mean():.1f}\t{100 * diff.sum() / n:+.1f}\t+- {100 * by_game.std() * len(by_game) ** 0.5 / n:.1f}")
     if check:
         other = Data([check])
         print(f"log-loss on {check}: {other.held_out(net, everything=True):.4f}")
