@@ -35,3 +35,48 @@ about 32.5; each share is ± 1.49 and the margin ± 2.1.
 
 Margin +2.5 ± 2.1. Recent trials of the plain player's settings on this machine took about
 0.33 to 0.45 seconds a game (500 to 680 a part of 1,500), with a mean length of 65 to 67.
+
+### Second machine: two players with `reply=1`, three players with `reply=2`
+
+Build b65ad52 (tests passed), 192 threads, 26 December 10:16 to 12:36 UTC, as queued; no failures.
+No verdict.
+
+**Two players, `reply=1`** (`results/E149-reply1-2p.log`), 1,000 games a line-up, one run each:
+
+| Line-up | `+x` wins | Plain wins | Seconds | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| `+x`, plain | 52.6 | 44.3 | 939 | 0.94 | 37 player-turns |
+| plain, `+x` | 53.4 | 43.4 | 961 | 0.96 | 39 player-turns |
+| both | 53.0 | 43.9 | | | |
+
+(The shares do not sum to 100: about 3% of games have no winner.) Over the 2,000 games the `+x`
+player's wins less the plain player's are +9.2 +- 2.2 (the error of a per-game difference of
++1, 0 or -1), 4.2 standard errors; +8.3 in the first seat and +10.0 in the second. No plain
+two-player run was made on this build for the seconds a game without `reply`.
+
+**Three players, `reply=2`** (`results/E149-reply2.log`), 1,000 games a line-up in parts of 250.
+Even is about 32.5; each share is +- 1.49 and the margin +- 2.1.
+
+| Line-up | Lone seat | Share | Seconds a part of 250 | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| `+x,plain,plain` | the `+x` seat | 33.5 | 544, 532, 431, 546 | 2.1 | 64 to 73 player-turns |
+| `+x,+x,plain` | the plain seat | 31.3 | 668, 1,022, 1,488, 1,234 | 4.4 | 68 to 71 player-turns |
+
+Margin +2.2 +- 2.1. No part of 250 took over an hour (the longest 1,488 s).
+
+**`reply=2` plays almost the same games as `reply=1`.** Its parts take the same seconds as the first
+machine's `E149-reply1` on the same seeds (546, 538, 432, 546 there), its first part has the same
+shares to the game (35.2 / 28.8 / 34.4 in both), and the other parts differ by a few games. A check
+here on one seed (`--players ai+r+h+x,ai+r+h,ai+r+h --games 192 --seed 5`, same build):
+
+| `+x` setting | Seconds | Battle line-ups estimated | Shares by seat |
+|---|---|---|---|
+| `reply=0` | 132 | 33,339 | 26.6 / 34.9 / 35.9 |
+| `reply=1` | 315 | 133,552 | 34.9 / 31.2 / 30.7 |
+| `reply=2` | 315 | 133,552 | 34.9 / 31.2 / 30.7 |
+
+`reply=1` and `reply=2` are identical there. So `E149-reply2` is in effect a second sample of
+`reply=1` on the same seeds, not a test of a second reply; the two three-player trials are not
+independent (+2.5 and +2.2). In `ai/master_ai.cpp` the reply is searched only while
+`s.turn <= last - config_.horizon + config_.reply`; whether a second reply's turn is ever inside the
+rollout at the present horizon is for the laptop to say.
