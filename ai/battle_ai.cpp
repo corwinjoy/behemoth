@@ -675,16 +675,7 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
                 const Unit& t = s.units[s.target];
                 const int left = t.power - t.hits;
                 const double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);
-                double swing = (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
-                // tree_safe (E141): the side well ahead has no need to gamble - its own creatures' unlikely deaths are
-                // charged this many times over while it holds twice the other side's worth.
-                // ponytail: a fixed two to one; a slider if the trial says the idea pays.
-                if (config_.tree_safe > 0 && t.side == me && swing < 0) {
-                    double mine = 0, theirs = 0;
-                    for (int i = 0; i < s.unit_count; ++i)
-                        if (fighting(s.units[i])) (s.units[i].side == me ? mine : theirs) += worth(s, s.units[i], stakes_) * health(s.units[i]);
-                    if (mine >= 2 * theirs) swing *= config_.tree_safe;
-                }
+                const double swing = (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
                 tail += t.side == me ? swing : -swing;
             }
             apply(s, {Action::Hits, -1, static_cast<std::int8_t>(hits)});

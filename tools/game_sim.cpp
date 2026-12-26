@@ -106,13 +106,13 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
-        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt}, {"muster_stock", &M::muster_stock}, {"muster_worth", &M::muster_worth},
+        {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
         {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"muster_future", &M::muster_future}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -132,9 +132,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_focus") return c.battle.focus = v, true;
     if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
     if (key == "battle_tree_defend") return c.battle.tree_defend = static_cast<int>(v), true;
-    if (key == "fitted_worth") return c.fitted_worth = v > 0, true;
     if (key == "battle_tree_risk") return c.battle.tree_risk = v, true;
-    if (key == "battle_tree_safe") return c.battle.tree_safe = v, true;
     if (key == "battle_tree_leaf") return c.battle.tree_leaf = v > 0, true;
     if (key == "battle_titan_attacker") return c.battle.titan_back_attacker = v > 0, true;
     if (key == "battle_titan_hexes") return c.battle.titan_hexes = static_cast<int>(v), true;

@@ -97,8 +97,6 @@ struct MasterAiConfig {
     int titan_keeps = 5;
     double ground = 0.3;       // on from 14 December (0.6 until E023); > 0 (E006): what standing in a land is worth for next turn's muster from it: this share of
                                // the best recruit each roll would carry the legion to, averaged over the rolls
-    double muster_stock = 0;   // on trial (E144); > 0: muster_future counts the caretaker's stock, each player still in taken to draw this many of a kind a turn
-    double muster_worth = 0;   // on trial (E146); > 0: a legion's value at stake (risk, attack losses both ways) counts this much of what it could yet muster
     int muster_future = 0;     // on trial (E120); > 0: ground looks this many of the legion's own turns ahead, for the legion as this turn's muster leaves it, and sheds a pair at seven (muster_future() in master_ai.cpp)
     double ground_ends = 1;    // on from 15 December (E019, E022, E023); > 0: ground counts the musters where a roll can end, not in every land it passes through
     double mobility = 5;       // on from 15 December (E021 to E023); > 0 (STRATEGY_IDEAS 29): a land is worth this much for each land a legion could go on to from it, averaged over the rolls
@@ -135,6 +133,8 @@ struct MasterAiConfig {
     int attack_battle = 1;     // 1 from 16 December (E044: the lone seat 34.0, the lone seat without 30.6); > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
+    int reply = 0;             // on trial (E149); > 0: in a rollout, the movement of each of the next this-many player-turns that is not the chooser's is decided by a small lookahead (reply_rollouts), not by the planner
+    int reply_rollouts = 4;
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
     int joint = 1;             // > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002: one to two
@@ -157,7 +157,6 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
-    bool fitted_worth = false; // on trial (E143): a creature's worth is its battle value of E142, not power x skill with a quarter more for flying and for rangestriking
     double hold_doubt = 0;     // on trial (E140); > 0: the same for a whole turn that differs by a legion staying where it is
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
     int titan_split = 1;  // on from 17 December at the person's request, untrialled (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
@@ -299,6 +298,8 @@ private:
     // this land (-1: any), by these players (flee_battle's 1 or 2).
     int played_turn_ = -1, played_land_ = -1, played_by_ = 0;
     std::unique_ptr<MasterAi> policy_;
+    std::unique_ptr<MasterAi> reply_;  // E149: the lookahead that moves for the others in a rollout
+    std::unordered_map<std::string, std::vector<GameAction>> reply_memo_;  // its movement phases, by position, for one decision
     std::vector<std::pair<double, GameAction>> phase_ranked_;  // rank_once: the phase in hand as first scored
     int phase_turn_ = -1, phase_mover_ = -1;
     int decisions_ = 0;  // move decisions recorded in move_samples

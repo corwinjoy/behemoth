@@ -8,6 +8,7 @@
 
 #include "ai/battle_model.h"
 #include "ai/standing_net.h"
+#include "engine/state_text.h"
 #include "ai/standing_generated.inc"
 
 namespace bh {
@@ -19,26 +20,7 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 
 // What a creature is worth to have: flyers and rangestrikers fight above
 // their points (the same bonus the muster simulation uses).
-// fitted_worth (E143): the battle values of E142 in place of the rule - 200,000 designed battles, a logistic
-// regression on creature counts, in points; the Titan by the formula that fits the rest within 9%.
-// Set by each player on entry (enter()), as the battle player's weights are.
-thread_local bool g_fitted_worth = false;
-
 double worth(int creature, int titan_power) {
-    if (g_fitted_worth) {
-        static const std::array<double, kCreatureCount> fitted = [] {
-            const std::pair<const char*, double> values[] = {
-                {"Colossus", 48.3}, {"Archangel", 44.5}, {"Serpent", 34.2}, {"Giant", 32.6}, {"Hydra", 31.2}, {"Dragon", 27.6}, {"Angel", 25.4}, {"Unicorn", 23.5},
-                {"Warlock", 22.4}, {"Behemoth", 20.4}, {"Guardian", 20.1}, {"Griffon", 19.0}, {"Wyvern", 17.1}, {"Gorgon", 16.7}, {"Minotaur", 16.1}, {"Ranger", 15.8},
-                {"Warbear", 13.1}, {"Cyclops", 12.8}, {"Troll", 10.2}, {"Lion", 9.9}, {"Centaur", 8.4}, {"Gargoyle", 7.6}, {"Ogre", 6.1}};
-            std::array<double, kCreatureCount> out{};
-            for (int c = 0; c < kCreatureCount; ++c)
-                for (const auto& [name, value] : values)
-                    if (std::string_view(kCreatures[idx(c)].name) == name) out[idx(c)] = value;
-            return out;
-        }();
-        return creature == static_cast<int>(C::Titan) ? 1.666 * std::pow(titan_power, 1.47) : fitted[idx(creature)];
-    }
     const CreatureInfo& c = kCreatures[idx(creature)];
     const int power = creature == static_cast<int>(C::Titan) ? titan_power : c.power;
     return power * c.skill * (1 + (c.flies ? 0.25 : 0) + (c.rangestrikes ? 0.25 : 0));
@@ -56,26 +38,7 @@ double worth(const GameState& s, const Legion& l) {
 // board: each turn it sees the roll, then stays, or moves and musters what serves it best from there on. A legion
 // that reaches seven sheds its two cheapest creatures (not lords), as a split would: what only they could muster is
 // gone, so the muster that needs them comes first, and a third Troll counts for the Warbear it leads to.
-// ponytail: other legions and teleports are not looked at; the memo is per thread and never emptied.
-// muster_stock (E144): the caretaker's stock counts. A creature with none left cannot be mustered, and one `ahead`
-// turns off is there with chance stock / (1 + drain * ahead), at most 1: `drain` is how many of a kind the players
-// still in are taken to draw a turn. ponytail: one rate for every kind and no memory of what the legion itself
-// drew; measure rates by kind if the one rate proves too blunt.
-thread_local Counts g_stock;      // clamped where more makes no difference, so the memo's keys stay few
-thread_local double g_drain = 0;  // 0: the stock is not looked at
-thread_local int g_depth0 = 0;
-void set_stock(const GameState& s, double per_player, int depth) {
-    int alive = 0;
-    for (const auto& p : s.players) alive += p.alive;
-    g_drain = per_player * alive, g_depth0 = depth;
-    if (g_drain <= 0) return;
-    const int cap = static_cast<int>(std::ceil(1 + g_drain * depth));
-    // ponytail: four levels a kind (none, one, half the cap, the cap): finer costs the memo its hits (several times the run time).
-    for (int k = 0; k < kCreatureCount; ++k) {
-        const int n = s.stock[idx(k)];
-        g_stock[idx(k)] = static_cast<Counts::value_type>(n <= 0 ? 0 : n >= cap ? cap : n * 3 <= cap ? 1 : std::max(1, cap / 2));
-    }
-}
+// ponytail: other legions, teleports and the stock are not looked at; the memo is per thread and never emptied.
 void shed_at_seven(Counts& c) {
     int height = 0;
     for (const auto n : c) height += n;
@@ -91,8 +54,7 @@ double muster_future(const Counts& c, int land, int depth) {
     if (depth <= 0) return 0;
     thread_local std::unordered_map<std::string, double> memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
-    key += static_cast<char>(land), key += static_cast<char>(depth), key += static_cast<char>(g_fitted_worth);
-    if (g_drain > 0) key.append(reinterpret_cast<const char*>(g_stock.data()), sizeof(g_stock)), key += std::to_string(g_drain), key += static_cast<char>(g_depth0);
+    key += static_cast<char>(land), key += static_cast<char>(depth);
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
     static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
     int height = 0;
@@ -105,19 +67,18 @@ double muster_future(const Counts& c, int land, int depth) {
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
             best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1));
-            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, g_drain > 0 ? g_stock : plenty) : 0;
+            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
             for (int m = 0; m < kCreatureCount; ++m) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
                 ++grown[idx(m)];
                 shed_at_seven(grown);
-                const double there = g_drain > 0 ? std::min(1.0, g_stock[idx(m)] / (1 + g_drain * (g_depth0 - depth))) : 1;
-                best = std::max(best, there * (worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1)));
+                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1));
             }
         }
         total += best;
     }
-    if (memo.size() > 2000000) memo.clear();  // the stock in the key makes it grow without end (it ran a laptop out of memory)
+    if (memo.size() > 2000000) memo.clear();  // bounded: a long session ran a laptop out of memory
     return memo[key] = total / 6;
 }
 
@@ -397,6 +358,19 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             } else if (!config_.sampled_battles || !replay_battle(s, *estimator_, rng)) {
                 sample_battle(s, rng, config_.battle_model);
             }
+        } else if (reply_ && to_act(s) != me && s.stage == Stage::Move && s.turn > last - config_.horizon && s.turn <= last - config_.horizon + config_.reply &&
+                   s.players[s.mover].turns > 0) {
+            // E149: the reply is searched. The same position (the same candidate and roll) is decided once.
+            const auto [it, fresh] = reply_memo_.try_emplace(to_text(s));
+            if (fresh) {
+                reply_->turn_plan_.clear();
+                GameState r = s;
+                while (r.stage == Stage::Move && r.turn == s.turn && to_act(r) == s.mover) {
+                    it->second.push_back(reply_->choose(r));
+                    apply(r, it->second.back());
+                }
+            }
+            for (const GameAction& a : it->second) apply(s, a);
         } else {
             apply(s, policy_->choose(s));
         }
@@ -459,6 +433,12 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         fitted->model = config_.battle_model;
         policy_ = std::make_unique<MasterAi>(plain, config_.policy_playouts ? estimator_ : fitted);
     }
+    if (config_.reply > 0 && !reply_) {
+        MasterAiConfig small = config_;
+        small.reply = 0, small.rollouts = config_.reply_rollouts, small.hidden = false, small.imagined = true;
+        reply_ = std::make_unique<MasterAi>(small, estimator_);
+    }
+    reply_memo_.clear();
     const std::uint64_t base = rng_();
     // The first is the planner's own choice. Another replaces it only if it
     // did better by more than the luck of the draw would explain: rollout k
@@ -537,7 +517,6 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
 // For hints: where one legion had best go, judged the way choose() judges
 // (the planner proposes, rollouts decide), against its staying where it is.
 std::vector<GameAction> MasterAi::move_order(const GameState& actual) {
-    g_fitted_worth = config_.fitted_worth;
     GameState believed;  // a hidden AI judges from what it knows, as in choose()
     if (config_.hidden) {
         std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);
@@ -555,7 +534,6 @@ std::vector<GameAction> MasterAi::move_order(const GameState& actual) {
 }
 
 bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& out) {
-    g_fitted_worth = config_.fitted_worth;
     // A hidden AI judges from what it knows, as in choose().
     GameState believed;
     if (config_.hidden) {
@@ -637,7 +615,6 @@ Stakes MasterAi::stakes(const GameState& s) const {
 }
 
 std::vector<MoveRecord> MasterAi::compare(const std::vector<GameState>& afters, int me) {
-    g_fitted_worth = config_.fitted_worth;
     std::vector<MoveRecord> gains;
     const double race = config_.race;
     config_.race = 0;
@@ -648,7 +625,6 @@ std::vector<MoveRecord> MasterAi::compare(const std::vector<GameState>& afters, 
 }
 
 MoveRecord MasterAi::fight_gain(const GameState& s) {
-    g_fitted_worth = config_.fitted_worth;
     const auto find = [&](GameAction::Kind kind) {
         std::vector<GameAction> actions;
         legal_actions(s, actions);
@@ -667,7 +643,6 @@ MoveRecord MasterAi::fight_gain(const GameState& s) {
 }
 
 bool MasterAi::should_flee(const GameState& s) {
-    g_fitted_worth = config_.fitted_worth;
     const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
     const BattleEstimate e = (*estimator_)(setup);
     // Every hundred a score passes is an Angel and a point of Titan power, over and above the points:
@@ -1092,7 +1067,6 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             Counts c = l.creatures;
             if (taller) ++c[idx(recruit)];
             shed_at_seven(c);
-            set_stock(s, config_.muster_stock, config_.muster_future);
             return config_.ground * muster_future(c, land, config_.muster_future) + ways;
         }
         if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
@@ -1128,25 +1102,13 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
 
     // E117: the Titan's legion may weigh its exposure differently from the rest.
     const auto caution = [&](const Legion& l) { return config_.caution_titan >= 0 && l.count(C::Titan) ? config_.caution_titan : config_.caution; };
-    // muster_worth (E146): a legion's value is its creatures' and what it could yet muster (muster_future, with the
-    // stock if muster_stock is on): lost with the legion, and in the share of it that falls in a battle. Strength is not
-    // touched. ponytail: the future is the legion's as it stands, where it stands, not as the move or a muster leaves it.
-    const auto future = [&](const Legion& l) {
-        if (config_.muster_worth <= 0) return 0.0;
-        const int depth = config_.muster_future > 0 ? config_.muster_future : 5;
-        Counts c = l.creatures;
-        shed_at_seven(c);
-        set_stock(s, config_.muster_stock, depth);
-        return config_.muster_worth * muster_future(c, l.land, depth);
-    };
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Move) continue;
         const Legion& l = s.legions[a.legion];
         prepare(a.legion);
         const double mine = my_worth[a.legion];
-        const double ahead = future(l);
         if (!stay_known[a.legion]) {
-            stay_risk[a.legion] = risk(l, mine, mine + ahead, l.land);
+            stay_risk[a.legion] = risk(l, mine, mine, l.land);
             stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, -1);
             stay_known[a.legion] = true;
         }
@@ -1159,7 +1121,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
-            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth + ahead, a.land);
+            f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
             value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
@@ -1170,22 +1132,19 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 const double theirs = legion_value(w, foe);
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 if (flees) {
-                    const double r = risk(l, mine, mine + ahead, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * (theirs + future(d)) + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit);
+                    const double r = risk(l, mine, mine, a.land);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
                     // What is left can be below nothing (the Angel summoned is subtracted): nothing is left to lose.
-                    const double whole = legion_value(s, a.legion);
-                    const double stands = whole > 0 ? std::clamp(left / whole, 0.0, 1.0) : 0;  // the share of my legion left
-                    const double r = left > 0 ? risk(l, left, left + stands * ahead, a.land) : 0;
-                    const double kept = left - whole - (1 - stands) * ahead;
+                    const double r = left > 0 ? risk(l, left, left, a.land) : 0;
+                    const double kept = left - legion_value(s, a.legion);
                     value = kept + config_.points * (e.attacker_points - e.defender_points) + config_.enemy_loss * (config_.titan_core && w.legions[foe].count(C::Titan) ? core_loss(w, foe, theirs - e.defender_left) : theirs - e.defender_left) +
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
                     value += e.attacker_wins * (recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit));
-                    if (theirs > 0) value += config_.enemy_loss * future(d) * std::clamp((theirs - e.defender_left) / theirs, 0.0, 1.0);
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;
@@ -1319,7 +1278,6 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
 }
 
 GameAction MasterAi::choose(const GameState& actual) {
-    g_fitted_worth = config_.fitted_worth;
     GameState believed;
     if (config_.hidden) {
         std::mt19937_64 draw(config_.seed * 0x9e3779b97f4a7c15ull + actual.turn);

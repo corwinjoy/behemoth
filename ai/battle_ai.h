@@ -84,7 +84,6 @@ struct BattleAiConfig {
     double explore = 0;  // for recording (E100): this share of the tree player's maneuvers take one of its candidate placements at random
     int tree_defend = 0;     // > 0: the defender searches this deep instead (E090: it defends the Tower far better at 6 than at 4; +2.9 in games at 6 and at 8)
     double tree_risk = 0;    // > 0: each blow's chance of a kill the mean line does not show (or of missing one it does) is charged at this many times the creature's worth - so a Titan or a creature the masterboard prizes (stakes) is not put where an unlikely roll loses it
-    double tree_safe = 0;    // on trial (E141); > 0, with tree_risk: see tree_value
 
     static BattleAiConfig fast() { return {}; }
     // Deep planning on a budget: four playouts per candidate. Kept most of the

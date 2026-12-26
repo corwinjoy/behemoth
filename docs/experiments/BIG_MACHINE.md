@@ -2081,6 +2081,25 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E149: the lookahead searches the reply (pilot, **both machines at once**, now)
+
+Why: every gain on record came from search that models the reply (E084 +10.2 in battles); on the
+masterboard the lookahead's rollouts still play everyone's next turns with the planner. `reply=N`: in a
+rollout, the movement of each of the next N player-turns that is not the chooser's is decided by a small
+lookahead (4 rollouts), once a position. It is several times slower; this pilot looks for 3 points or more.
+Pull and rebuild first. Note the seconds of the first part: if a part of 250 games takes over an hour, stop and say so.
+
+**First machine** (three players, one reply):
+
+    tools/trial.sh E149-reply1 "reply=1" 1000 ai+r+h
+
+**Second machine** (two players, where stronger is well defined; then three players with both replies):
+
+    for p in ai+r+h+x,ai+r+h ai+r+h,ai+r+h+x; do echo "== $p"; build/release/game_sim --players $p --games 1000 --x reply=1 | grep -E "games,|wins"; done | tee docs/experiments/results/E149-reply1-2p.log
+    tools/trial.sh E149-reply2 "reply=2" 1000 ai+r+h
+
+Table of all three with the seconds a game in `docs/experiments/E149-reply-search.md` (it exists: add a "Big run" section). No verdict.
+
 ### E146: a legion's value counts what it could yet muster (first machine, after E144)
 
 `muster_worth=W`: where the planner prices a legion at stake (the risk of being attacked, its own losses in
