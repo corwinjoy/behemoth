@@ -1,0 +1,18 @@
+12-25 08:05  # S: 20.0 hours from now, build 1028bd7, generation 0, best the built-in judge
+12-25 18:57  generation 0: 100000 games by the built-in player recorded, 2.6 games a second
+12-25 18:59    fit plain to 2050728 positions: held-out log-loss 0.8460
+12-25 19:53    plain against the built-in judge: lone trial seat 26.0 (the two others 36.7 / 33.6); lone other seat 42.0 (the two trial 26.5 / 28.4); margin -16.0, 4000 games a line-up
+12-25 19:55    fit extras to 2050728 positions: held-out log-loss 0.8436
+12-25 20:51    extras against the built-in judge: lone trial seat 29.3 (the two others 33.4 / 33.4); lone other seat 33.9 (the two trial 30.9 / 31.7); margin -4.6, 4000 games a line-up
+12-25 20:54    fit extras-lam to 2050728 positions: held-out log-loss 0.8425
+12-25 21:50    extras-lam against the built-in judge: lone trial seat 31.8 (the two others 31.7 / 32.9); lone other seat 34.0 (the two trial 30.7 / 31.5); margin -2.2, 4000 games a line-up
+12-25 21:50  generation 0: recipe extras-lam (-2.2); none ahead, the built-in judge stays the best
+12-25 23:11  generation 1: 11500 games recorded with the built-in judge
+12-25 23:14    fit extras-lam to 2288000 positions: held-out log-loss 0.8413
+12-25 23:57    the candidate against the best: lone trial seat 31.0 (the two others 33.0 / 32.3); lone other seat 31.5 (the two trial 32.0 / 33.2); margin -0.5, 3000 games a line-up
+12-25 23:57  generation 1: not promoted
+12-26 01:19  generation 2: 11500 games recorded with the built-in judge
+12-26 01:21    fit extras-lam to 2523762 positions: held-out log-loss 0.8426
+12-26 02:05    the candidate against the best: lone trial seat 32.4 (the two others 32.4 / 31.3); lone other seat 33.4 (the two trial 31.9 / 30.7); margin -1.0, 3000 games a line-up
+12-26 02:05  generation 2: not promoted
+12-26 02:05  # stopped after 18.0 hours and 3 generations; best: the built-in judge
