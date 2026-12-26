@@ -2081,6 +2081,27 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E150: reply search, the second opponent and the same compute spent on rollouts (**both machines at once**, now)
+
+Why: E149's `reply=2` did nothing because the rollouts run one player-turn deep (`horizon=1`), so in three
+players only the next opponent's reply was ever searched (+2.5), while in two players that one reply is the
+whole opposition (+9.2). Here the rollouts run two player-turns deep so both opponents reply by search, with
+the controls that say whether the gain is the reply or just the depth or the compute. `reply=1` cost about
+5 times the plain player; `rollouts=64` is the plain player with 4 times the rollouts.
+Pull and rebuild first. If a part of 250 games takes over an hour, stop and say so.
+
+**First machine** (three players):
+
+    tools/trial.sh E150-h2r2 "horizon=2,reply=2" 1000 ai+r+h
+    tools/trial.sh E150-h2   "horizon=2" 1000 ai+r+h
+
+**Second machine** (the same compute spent on rollouts; two players, then three):
+
+    for p in ai+r+h+x,ai+r+h ai+r+h,ai+r+h+x; do echo "== $p"; build/release/game_sim --players $p --games 1000 --x rollouts=64 | grep -E "games,|wins"; done | tee docs/experiments/results/E150-r64-2p.log
+    tools/trial.sh E150-r64 "rollouts=64" 1000 ai+r+h
+
+Table of all four with the seconds a game in `docs/experiments/E150-reply-wider.md`. No verdict.
+
 ### E149: the lookahead searches the reply (pilot, **both machines at once**, now)
 
 Why: every gain on record came from search that models the reply (E084 +10.2 in battles); on the

@@ -80,3 +80,17 @@ here on one seed (`--players ai+r+h+x,ai+r+h,ai+r+h --games 192 --seed 5`, same 
 independent (+2.5 and +2.2). In `ai/master_ai.cpp` the reply is searched only while
 `s.turn <= last - config_.horizon + config_.reply`; whether a second reply's turn is ever inside the
 rollout at the present horizon is for the laptop to say.
+
+## Laptop timing and reading (26 December)
+
+16 games, one `+x` seat of three, seed 5: plain 113 s; `reply=1` 432 s (3.8 times); `reply=1,reply_rollouts=2`
+324 s (2.9 times). On the big machines `reply=1` is about 5 times the plain player's seconds a game.
+
+`reply=2` equals `reply=1` because the rollouts run one player-turn deep (`horizon=1`): there is no second
+reply inside them. So in three players only the next opponent's reply was searched (+2.5 +- 2.1, and +2.2 on
+the same seeds), and in two players that one reply is the whole opposition (+9.2 +- 2.2). At `horizon=2` the
+second reply does fire: 16 games took 141 s plain, 373 s with `reply=1`, over 500 s with `reply=2`.
+
+Not decided: three players sit between the stop (+2) and go (+3) marks, two players are far over. E150 runs
+both opponents' replies at `horizon=2`, with `horizon=2` alone and `rollouts=64` (the same compute spent on
+rollouts) as controls.
