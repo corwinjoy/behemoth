@@ -23,6 +23,7 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 // their points (the same bonus the muster simulation uses).
 // For game_sim --muster-study --fitted alone: the battle values fitted from designed battles (E142), not power x skill.
 bool g_study_fitted = false;
+Counts g_study_stock = [] { Counts s; s.fill(99); return s; }();  // --muster-study --stock: what the caretaker has
 double g_study_discount = 1;  // --muster-study --discount: the chance the legion is there next turn
 double fitted_value(int creature) {
     static const std::array<double, kCreatureCount> table = [] {
@@ -56,7 +57,8 @@ double worth(const GameState& s, const Legion& l) {
 // board: each turn it sees the roll, then stays, or moves and musters what serves it best from there on. A legion
 // that reaches seven sheds its two cheapest creatures (not lords), as a split would: what only they could muster is
 // gone, so the muster that needs them comes first, and a third Troll counts for the Warbear it leads to.
-// ponytail: other legions, teleports and the stock are not looked at; the memo is per thread and never emptied.
+// ponytail: other legions and teleports are not looked at, and the stock only as the study gives it (it does not run
+// down as the legion or anyone else musters: count that when a pick is made from this); the memo is per thread and never emptied.
 void shed_at_seven(Counts& c) {
     int height = 0;
     for (const auto n : c) height += n;
@@ -74,7 +76,6 @@ double muster_future(const Counts& c, int land, int depth) {
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
     key += static_cast<char>(land), key += static_cast<char>(depth);
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
-    static const Counts plenty = [] { Counts s; s.fill(99); return s; }();
     int height = 0;
     for (const auto n : c) height += n;
     double total = 0;
@@ -86,7 +87,7 @@ double muster_future(const Counts& c, int land, int depth) {
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
             best = std::max(best, keep * muster_future(c, static_cast<int>(d), depth - 1));
-            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
+            const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, g_study_stock) : 0;
             for (int m = 0; m < kCreatureCount; ++m) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
@@ -1439,8 +1440,9 @@ GameAction MasterAi::choose(const GameState& actual) {
     return actions.front();
 }
 
-double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted, double discount) {
-    g_study_fitted = fitted, g_study_discount = discount;  // one valuation a process: the memo does not tell them apart
+double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted, double discount, const Counts* stock) {
+    g_study_fitted = fitted, g_study_discount = discount;
+    if (stock) g_study_stock = *stock;  // one valuation a process: the memo does not tell them apart
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
     shed_at_seven(legion);
