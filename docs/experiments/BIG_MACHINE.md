@@ -2081,6 +2081,23 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E153: the faster reply (**both machines at once**, now)
+
+Why: sampled on the laptop, 40% of a reply-search game's time was the reply's own small rollouts playing its
+attacks out with the battle AI. Now the reply prices its own attacks by the estimate (one line in
+`MasterAi::best_position`); 16 games on the laptop went from over 560 s to 330 s. Does the gain survive?
+The same trials as E151 and E152 on the same seeds, so the rows sit side by side. Pull and rebuild first.
+
+**First machine** (usual seeds; E151 had +7.9 +- 2.1 at 5.4 / 8.2 s a game):
+
+    tools/trial.sh E153-fast "reply=1" 1000 ai+r+h --rollouts 64
+
+**Second machine** (seed 9; E152 had +4.9 +- 1.5 at 2.0 / 3.7 s a game):
+
+    tools/trial.sh E153-fast-seed9 "reply=1" 2000 ai+r+h --rollouts 64 --seed 9
+
+Table beside those two rows, with seconds a game and wins by seat, in `docs/experiments/E153-reply-fast.md`. No verdict.
+
 ### E152: reply search on 64 rollouts - other seeds, and cheaper replies (**both machines at once**, now)
 
 Why: E151's `reply=1` with every seat on 64 rollouts was +7.9 +- 2.1 in three players (usual seeds only, where

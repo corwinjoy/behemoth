@@ -436,6 +436,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     if (config_.reply > 0 && !reply_) {
         MasterAiConfig small = config_;
         small.reply = 0, small.rollouts = config_.reply_rollouts, small.hidden = false, small.imagined = true;
+        small.attack_battle = 0;  // the reply's own attacks by the estimate: played out they were 40% of all the time (sampled, 26 December)
         reply_ = std::make_unique<MasterAi>(small, estimator_);
     }
     reply_memo_.clear();
