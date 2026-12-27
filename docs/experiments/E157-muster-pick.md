@@ -32,4 +32,10 @@ the trials played. The first interim push replaced the `muster_pick=4` log
 file under the running trial; its output was recovered whole from the file
 the trial still held open, and the log here is complete.
 
-No verdict.
+## Verdict (laptop, 27 December)
+
+`muster_pick=4` is level and is on by default from 27 December, at the user's word ("if it comes back at
+least even, adopt it"). `muster_pick=8` is 3.4 points behind (1.6 standard errors) and is not used, though it is
+the depth at which the pick matches a person's Cyclops over Gorgon: the player does not yet steer the legion
+to where the longer plan pays. With the default on, the Titan's legion in `tests/positions/snap-1223/tundra.behemoth`
+moves to the Tundra, which the old pick did not.
