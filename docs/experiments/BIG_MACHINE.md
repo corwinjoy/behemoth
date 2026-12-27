@@ -2081,6 +2081,22 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E156: refit the judging network on the reply-search player's games (**second machine**, now; about two days)
+
+Why: five refits never beat the built-in judge, each on games of nearly the same player. The default player is
+now about 9 points stronger (64 rollouts and one searched reply, E150 to E153), so its games are a different
+distribution: the first refit after a real change of play. Every seat plays the default; nothing in `--x`.
+It is slow: about 3 to 5 seconds a game with all three seats searching, so the first generation is 40,000
+games, not 100,000. Pull and rebuild first.
+
+    tmux new -d -s loop 'tools/selfplay_loop.py --name R2 --tag E156 --games 40000 --window 20 --hours 60'
+
+After the first 1,000 games are recorded, note the seconds they took in `docs/experiments/E156-refit.md` and push,
+so the size can be changed if it is far off. Its log is `docs/experiments/results/E156-loop-R2.log`, its networks
+`results/E156-nets/`; it commits and pushes them itself. Write-up in the same file: each generation's fit and
+margins against the built-in judge. No verdict. Keep the candidate networks that are not promoted (copy them to
+`docs/experiments/results/E156-nets/candidates/` and commit): E145's were lost to the laptop.
+
 ### E155: does the searched reply change the flagged decisions (**second machine**, now)
 
 Why: 64 rollouts and one searched reply are the default from this build (E150 to E153). The searched reply was
