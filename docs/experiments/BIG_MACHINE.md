@@ -2095,6 +2095,24 @@ player (64 rollouts, one searched reply). Pull and rebuild first.
 
 Table with seconds a game and wins by seat in `docs/experiments/E157-muster-pick.md`. No verdict.
 
+### E156, changed (27 December): stop the 60-hour loop; a two-hour indicator first (**second machine**, now)
+
+Sixty hours is too long with no sign that a refit can gain. **Stop the loop** (`tmux kill-session -t loop`); keep
+what it recorded under `train/data/loop/R2/`. Then measure whether the built-in judge is already right about the
+new player's games. If it is calibrated on them, as it was on the old player's (E148), a refit has nothing to
+learn and is not run.
+
+    P=train/data/e156-3p
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --games 2000 --seed 77 --record-net $P | grep -E "games,|wins"
+    train/.venv/bin/python train/standing_net.py $P --extras --no-inc --load docs/experiments/results/E027-nets/gen2.net --audit | tee docs/experiments/results/E156-audit-3p.log
+    train/.venv/bin/python train/standing_net.py train/data/loop/R2/g0-2p --extras --no-inc --load docs/experiments/results/E027-nets/gen2.net --audit | tee docs/experiments/results/E156-audit-2p.log
+
+`--load` fits nothing: it scores gen2.net (the built-in judge) on these positions. If `--extras` does not match the
+file, say so and run it without. Commit both logs; in `docs/experiments/E156-refit.md` give the held-out log-loss,
+the "knowing nothing" log-loss, and the audit's largest gaps with their errors. No verdict.
+
+(The block below is the withdrawn 60-hour loop, kept for the record.)
+
 ### E156: refit the judging network on the reply-search player's games (**second machine**, now; about two days)
 
 Why: five refits never beat the built-in judge, each on games of nearly the same player. The default player is
