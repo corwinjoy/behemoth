@@ -2109,6 +2109,15 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E160, repeat on other seeds (**first machine**, now)
+
+`lost_doubt=3` was +2.3 +- 2.1 on the usual seeds, where the first seat runs about 1.5 high (it was first in both
+line-ups). The same on seed 9, twice the games. No rebuild needed if the build is 89d4512 or later.
+
+    tools/trial.sh E160-lost3-seed9 "lost_doubt=3" 2000 ai+r+h --seed 9
+
+A second row in `docs/experiments/E160-lost-attack.md`, with wins by seat. No verdict.
+
 ### E160: an attack the estimate calls lost must clearly pay (**first machine**, now)
 
 Why: a person flagged attacks made to be lost for what they kill on the way down (Cyclops and two Gargoyles into
