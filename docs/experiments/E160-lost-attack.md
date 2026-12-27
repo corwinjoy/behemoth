@@ -39,3 +39,18 @@ and a margin ± 1.5. Played in full, no failures.
 Mean length 70 and 71 player-turns.
 
 No verdict.
+
+## Reading (laptop, 27 December)
+
+Both runs together: about +2.1 +- 1.2. Ahead by 1.7 standard errors, not proven: in all four line-ups the
+gain is the first seat's (33.4, 33.7, 33.8, 34.1) and the second `+x` seat does no better than the plain one
+(31.9 and 31.4 against 31.1 and 31.8). Against it, E158's play-on of the one flagged position the rule changes
+(Marsh 140) has the attack 4.8 +- 2.2 ahead of not attacking.
+`lost_doubt=3` is on for the GUI's player from 27 December at the user's word; it is not the trial default.
+
+A margin of the same kind for wins that leave under half the legion (`costly_doubt`) was built and removed
+unrun: on the flagged attack on 21 (`2026-12-22T19-40-41`, a 95% win with the Angel summoned that E158 has 8.7
+behind moving away) the lookahead puts the attack 30 +- 7 thousandths above the move to 116, over four standard
+errors, and the planner ranks it first, so no margin of a few standard errors changes it. The fault there is
+in what the position after the win is judged to be worth.
+
