@@ -2094,7 +2094,9 @@ does a reply chosen with fewer rollouts (the default is 4) keep the gain at less
 **Second machine** (cheaper replies, the usual seeds so they sit beside E151's +7.9):
 
     tools/trial.sh E152-rr2 "reply=1,reply_rollouts=2" 1000 ai+r+h --rollouts 64
-    tools/trial.sh E152-rr1 "reply=1,reply_rollouts=1" 1000 ai+r+h --rollouts 64
+
+**`E152-rr1` is withdrawn (27 December): do not run it; stop it if it has started.** Two reply rollouts saved no time, because the
+time is in the battles the reply plays out, not in the count of rollouts. A faster reply follows as E153.
 
 Table with seconds a game and wins by seat in `docs/experiments/E152-reply-cheaper.md`. No verdict.
 
