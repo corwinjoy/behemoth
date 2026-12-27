@@ -20,4 +20,22 @@ failures.
 
 Mean length 69 to 75 player-turns a part.
 
+### First machine, repeat on seed 9 (27 Dec, 17:51 to 22:19 UTC)
+
+The same binary (built at 89d4512; the log's header shows bfde17b, the claim
+commit), `--seed 9`, 2,000 games a line-up in one run each. A share is ± 1.05
+and a margin ± 1.5. Played in full, no failures.
+
+| `+x` | seeds | lone `+x` seat | lone plain seat | margin |
+|---|---|---|---|---|
+| `lost_doubt=3` | usual, 1,000 a line-up | 33.4 | 31.1 | +2.3 ± 2.1 |
+| `lost_doubt=3` | `--seed 9`, 2,000 a line-up | 33.8 | 31.8 | +2.0 ± 1.5 |
+
+| line-up (seed 9) | wins by seat | seconds | seconds a game |
+|---|---|---|---|
+| `+x,plain,plain` | 33.8 / 31.6 / 31.3 | 7,986 | 4.0 |
+| `+x,+x,plain` | 34.1 / 31.4 / 31.8 | 8,062 | 4.0 |
+
+Mean length 70 and 71 player-turns.
+
 No verdict.
