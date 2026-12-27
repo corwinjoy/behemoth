@@ -15,16 +15,21 @@ failures. Even is about 32.5; each share is ± 1.05 and the margin ± 1.5.
 
 Margin +4.9 ± 1.5.
 
-### Second machine: `E152-rr2` and `E152-rr1` (cheaper replies, the usual seeds) — in progress
+### Second machine: `E152-rr2` (two reply rollouts, the usual seeds)
 
-Build `670c441`, ctest passed, started 20:39 UTC 26 Dec. State at 23:58 UTC; the finished table replaces
-this. `E152-rr1` has not started.
+`reply=1,reply_rollouts=2` in the `+x` seats, every seat on 64 rollouts, parts of 250, build `670c441`,
+ctest passed, 20:39 UTC 26 Dec to 00:05 UTC 27 Dec, 192 threads, no failures. Each share is ± 1.49 and
+the margin ± 2.1.
 
-`reply=1,reply_rollouts=2`, every seat on 64 rollouts, parts of 250:
+| Line-up | Wins by seat (first, second, third) | Lone seat | Share | Seconds a part of 250 | Seconds a game | Mean length |
+|---|---|---|---|---|---|---|
+| `+x,plain,plain` | 35.2 / 31.0 / 30.2 | the `+x` seat | 35.2 | 1,221, 971, 1,110, 1,413 | 4.7 | 66 to 71 player-turns |
+| `+x,+x,plain` | 32.4 / 34.2 / 30.7 | the plain seat | 30.7 | 2,756, 2,042, 1,557, 1,295 | 7.7 | 67 to 70 player-turns |
 
-| Line-up | Games | Wins by seat (first, second, third) | Lone seat | Share | Seconds a part of 250 |
-|---|---|---|---|---|---|
-| `+x,plain,plain` | 1,000 | 35.2 / 31.0 / 30.2 | the `+x` seat | 35.2 ± 1.49 | 1,221, 971, 1,110, 1,413 |
-| `+x,+x,plain` | 750 of 1,000 | 31.7 / 34.4 / 31.2 | the plain seat | 31.2 ± 1.72 | 2,756, 2,042, 1,557 |
+Margin +4.5 ± 2.1. The second seat with the setting less the second seat without: +3.2 ± 2.1.
 
-Margin so far +4.0 ± 2.3. The parts take about as long as E151's with 4 reply rollouts (1,013 to 2,616 s).
+Beside E151's four reply rollouts on the same seeds and parts (36.4 / 28.5, +7.9 ± 2.1; 5.4 and 8.2 s a
+game): two reply rollouts took 4.7 and 7.7 s a game, about a tenth less. No part of 250 passed an hour.
+
+`E152-rr1` (one reply rollout) was withdrawn by the laptop and at the user's word. It had started at
+00:05 UTC and was stopped at 00:12 before its first part of 250 finished; nothing of it is kept.
