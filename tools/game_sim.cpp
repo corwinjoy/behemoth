@@ -112,7 +112,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -215,6 +215,8 @@ int explain_snapshot(const std::string& path, const std::shared_ptr<BattleEstima
     const int actor = to_act(s);
     std::printf("stage %d, roll %d, player %d to act; standings by the network:", static_cast<int>(s.stage), s.roll, actor);
     for (int p = 0; p < s.player_count; ++p) std::printf(" %.3f", net_standing(s, p));
+    std::printf("\nstock:");  // what the caretaker has left (the dead do not come back)
+    for (int c = 0; c < kCreatureCount; ++c) std::printf(" %s=%d", kCreatures[static_cast<std::size_t>(c)].name, s.stock[static_cast<std::size_t>(c)]);
     std::printf("\n");
     if (actor < 0) return 0;
     const auto text = [&](const GameAction& a) {

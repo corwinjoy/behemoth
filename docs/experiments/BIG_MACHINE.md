@@ -2081,6 +2081,20 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E157: the muster picked by battle value and the legion's discounted growth (pilot, **first machine**, now)
+
+Why: on a lone legion the Gorgon is preferred to a third Cyclops only because of power x skill pricing and no
+look-ahead; with the fitted battle values, the real stock, and a discount by the legion's strength (E154), the
+third Cyclops leads from about 4 to 8 turns ahead, as a person took it in 8 of 8 saved-game cases.
+`muster_pick=D`: the real player's own muster is the creature with the best fitted battle value plus what the
+legion can then expect to add in D - 1 more turns. The rollouts' players keep the old rule. Against the default
+player (64 rollouts, one searched reply). Pull and rebuild first.
+
+    tools/trial.sh E157-pick4 "muster_pick=4" 1000 ai+r+h
+    tools/trial.sh E157-pick8 "muster_pick=8" 1000 ai+r+h
+
+Table with seconds a game and wins by seat in `docs/experiments/E157-muster-pick.md`. No verdict.
+
 ### E156: refit the judging network on the reply-search player's games (**second machine**, now; about two days)
 
 Why: five refits never beat the built-in judge, each on games of nearly the same player. The default player is

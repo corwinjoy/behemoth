@@ -22,10 +22,11 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 // What a creature is worth to have: flyers and rangestrikers fight above
 // their points (the same bonus the muster simulation uses).
 // For game_sim --muster-study --fitted alone: the battle values fitted from designed battles (E142), not power x skill.
-bool g_study_fitted = false;
-Counts g_study_stock = [] { Counts s; s.fill(99); return s; }();  // --muster-study --stock: what the caretaker has
-double g_study_enemy = 0;     // --muster-study --enemy: the strongest enemy legion's points; then the discount is by the legion's strength
-double g_study_discount = 1;  // --muster-study --discount: the chance the legion is there next turn
+thread_local bool g_study_fitted = false;
+thread_local Counts g_study_stock = [] { Counts s; s.fill(99); return s; }();  // --muster-study --stock: what the caretaker has
+thread_local double g_study_enemy = 0;     // --muster-study --enemy: the strongest enemy legion's points; then the discount is by the legion's strength
+thread_local std::unordered_map<std::string, double> g_muster_memo;  // muster_future's; emptied when the settings above change
+thread_local double g_study_discount = 1;  // --muster-study --discount: the chance the legion is there next turn
 double fitted_value(int creature) {
     static const std::array<double, kCreatureCount> table = [] {
         std::array<double, kCreatureCount> t{};
@@ -88,7 +89,7 @@ double keep_of(const Counts& c) {
 
 double muster_future(const Counts& c, int land, int depth) {
     if (depth <= 0) return 0;
-    thread_local std::unordered_map<std::string, double> memo;
+    auto& memo = g_muster_memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
     key += static_cast<char>(land), key += static_cast<char>(depth);
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
@@ -1289,6 +1290,22 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
+    if (config_.muster_pick > 0 && config_.rollouts > 0 && !config_.imagined) {
+        // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can
+        // then expect to add in muster_pick - 1 more turns alone: the stock as it is, the discount by the legion's
+        // strength against the strongest enemy legion (E154). The rollouts' players keep the rule below.
+        double enemy = 1;
+        for (int e = 0; e < kMaxLegions; ++e)
+            if (s.legions[e].owner >= 0 && s.legions[e].owner != s.mover) enemy = std::max(enemy, static_cast<double>(legion_value(s, e)));
+        for (const GameAction& a : actions) {
+            if (a.kind != GameAction::Muster) continue;
+            const Legion& l = s.legions[a.legion];
+            const double score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
+            if (!best || score > best_score) best_score = score, best = &a;
+        }
+        muster_ahead(Counts{}, 0, 0, -1);  // the study's settings off again, for the planner's own use of muster_future
+        if (best) return *best;
+    }
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Muster) continue;
         // Between equals, the one the legion already holds: pairs recruit.
@@ -1457,8 +1474,11 @@ GameAction MasterAi::choose(const GameState& actual) {
 }
 
 double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted, double discount, const Counts* stock, double enemy) {
-    g_study_fitted = fitted, g_study_discount = discount, g_study_enemy = enemy;
-    if (stock) g_study_stock = *stock;  // one valuation a process: the memo does not tell them apart
+    Counts now;
+    now.fill(99);
+    if (stock) now = *stock;
+    if (fitted != g_study_fitted || discount != g_study_discount || enemy != g_study_enemy || now != g_study_stock) g_muster_memo.clear();
+    g_study_fitted = fitted, g_study_discount = discount, g_study_enemy = enemy, g_study_stock = now;  // one valuation a process: the memo does not tell them apart
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
     shed_at_seven(legion);
