@@ -973,7 +973,7 @@ int main(int argc, char** argv) {
     const FieldNet *field_x = nullptr, *field_base = nullptr;  // --field-net, --field-net-base
     MasterAiConfig trial;  // what the +x players use
     MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
-    int rollouts = 16, horizon = 1, candidates = 12;
+    int rollouts = 64, horizon = 1, candidates = 12;  // 64 from 27 December (E150, E151: +4.4 +- 0.94 over 16)
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const auto next = [&]() -> std::string {

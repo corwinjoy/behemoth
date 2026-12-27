@@ -1,0 +1,306 @@
+behemoth 1
+# Snapshot: Battle over: the defender wins - the attacker ran out of time or took nothing with it
+# The AI suggested: (nothing)
+#   on offer: Done mustering
+game turn=1 stage=Muster mover=Red
+player Red tower=200 score=0 turns=0 markers=13
+player Blue tower=100 score=0 turns=0 markers=12
+legion Blue 2: Centaur Titan mustered slot=1
+stock Angel=19 Archangel=6 Behemoth=18 Centaur=24 Colossus=10 Cyclops=28 Dragon=18 Gargoyle=21 Giant=18 Gorgon=25 Griffon=18 Guardian=6 Hydra=10 Lion=28 Minotaur=21 Ogre=25 Ranger=28 Serpent=10 Titan=6 Troll=28 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=-1 defender=-1 defender_owner=Blue acquire_next=1 battle_units=11
+record
+behemoth 1
+game turn=1 stage=Battle mover=Red
+player Red tower=200 score=0 turns=0 markers=12
+player Blue tower=100 score=0 turns=0 markers=12
+legion Red 2: Angel Lion Lion Troll Troll moved entered=Bottom
+legion Blue 2: Centaur Centaur Gargoyle Ogre Ogre Titan
+stock Angel=18 Archangel=6 Behemoth=18 Centaur=25 Colossus=10 Cyclops=28 Dragon=18 Gargoyle=21 Giant=18 Gorgon=25 Griffon=18 Guardian=6 Hydra=10 Lion=28 Minotaur=21 Ogre=25 Ranger=28 Serpent=10 Titan=6 Troll=28 Unicorn=12 Warbear=21 Warlock=6 Wyvern=18
+engagement attacker=0 defender=1 defender_owner=Blue battle_units=11
+battle terrain=Woods side=Bottom round=1 phase=Maneuver active=Defender reinforcements=Centaur
+unit Attacker Angel
+unit Attacker Lion
+unit Attacker Lion
+unit Attacker Troll
+unit Attacker Troll
+unit Defender Centaur
+unit Defender Centaur
+unit Defender Gargoyle
+unit Defender Ogre
+unit Defender Ogre
+unit Defender Titan power=6
+moves
+1. Blue: Ogre to F3
+2. Blue: Ogre to E4
+3. Blue: Titan to F4
+4. Blue: Centaur to C5
+5. Blue: Centaur to D5
+6. Blue: Gargoyle to D6
+7. Blue: Done moving
+8. Blue: Done striking
+9. Red: Done striking
+10. Red: Angel to B4
+11. Red: Lion to B3 #2
+12. Red: Lion to B2
+13. Red: Troll to B1 #2
+14. Red: Troll to A2
+15. Red: Done moving
+16. Red: Angel on B4 strikes Centaur on C5: 6 dice, 4+
+17. dice: 5 hits
+18. Red: Done striking
+19. Blue: Centaur on C5 strikes Angel on B4: 3 dice, 4+
+20. dice: 2 hits
+21. Blue: Done striking
+22. Blue: Ogre on E4 to C4
+23. Blue: Centaur on D5 to C5
+24. Blue: Ogre on F3 to E4
+25. Blue: Done moving
+26. Blue: Centaur on C5 strikes Angel on B4: 3 dice, 4+
+27. dice: 2 hits
+28. Blue: Ogre on C4 strikes Angel on B4: 6 dice, 6+
+29. dice: 2 hits
+30. Blue: Done striking
+31. Red: Lion on B3 strikes Ogre on C4: 5 dice, 3+
+32. dice: 3 hits
+33. Red: Angel on B4 strikes Centaur on C5: 6 dice, 4+
+34. dice: 2 hits
+35. Red: Done striking
+36. Red: Lion on B2 to D2
+37. Red: Troll on A2 to C2
+38. Red: Done moving
+39. Red: Lion on B3 strikes Ogre on C4: 5 dice, 3+
+40. dice: 3 hits
+41. Red: Done striking
+42. Blue: Ogre on C4 strikes Lion on B3: 6 dice, 5+
+43. dice: 3 hits
+44. Blue: Done striking
+45. Blue: Gargoyle on D6 to B4
+46. Blue: Ogre on E4 to C4
+47. Blue: Titan on F4 to D6
+48. Blue: Done moving
+49. Blue: Gargoyle on B4 strikes Lion on B3: 4 dice, 4+
+50. dice: 1 hit
+51. Blue: Ogre on C4 strikes Lion on B3: 6 dice, 5+
+52. dice: 2 hits
+53. Blue: Done striking
+54. Red: Lion on B3 strikes Gargoyle on B4: 5 dice, 4+
+55. dice: 3 hits
+56. Red: Done striking
+57. Red: Troll on C2 to E2
+58. Red: Troll on B1 to A2
+59. Red: Done moving
+60. Red: Done striking
+61. Blue: Done striking
+62. Blue: Reinforce with a Centaur
+63. Blue: Centaur to D5
+64. Blue: Done moving
+65. Blue: Done striking
+66. Red: Done striking
+67. Red: Lion on D2 to F1
+68. Red: Troll on E2 to E1
+69. Red: Troll on A2 to A1
+70. Red: Done moving
+71. Red: Done striking
+72. Blue: Done striking
+73. Blue: Done moving
+74. Blue: Done striking
+75. Red: Done striking
+76. Red: Done moving
+77. Red: Done striking
+78. Blue: Done striking
+79. Blue: Done moving
+80. Blue: Done striking
+81. Red: Done striking
+82. Red: Lion on F1 to D4
+83. Red: Troll on E1 to C2
+84. Red: Troll on A1 to B3
+85. Red: Done moving
+86. Red: Troll on B3 strikes Gargoyle on B4: 8 dice, 5+
+87. dice: 3 hits
+88. Red: Carry the excess to Ogre on C4
+89. Red: Lion on D4 strikes Ogre on C4: 5 dice, 3+
+90. dice: 4 hits
+91. Red: Done striking
+92. Blue: Gargoyle on B4 strikes Troll on B3: 4 dice, 3+
+93. dice: 1 hit
+94. Blue: Ogre on C4 strikes Troll on B3: 6 dice, 4+
+95. dice: 2 hits
+96. Blue: Centaur on D5 strikes Lion on D4: 3 dice, 3+
+97. dice: 2 hits
+98. Blue: Done striking
+99. Blue: Done moving
+100. Blue: Centaur on D5 strikes Lion on D4: 3 dice, 3+
+101. dice: 3 hits
+102. Blue: Done striking
+103. Red: Lion on D4 strikes Centaur on D5: 5 dice, 5+
+104. dice: 2 hits
+105. Red: Done striking
+106. Red: Troll on B3 to C4
+107. Red: Troll on C2 to D4
+108. Red: Done moving
+109. Red: Troll on D4 strikes Centaur on D5: 8 dice, 6+
+110. dice: 2 hits
+111. Red: Troll on C4 strikes Centaur on C5: 8 dice, 6+
+112. dice: 0 hits
+113. Red: Done striking
+114. Blue: Centaur on C5 strikes Troll on C4: 3 dice, 2+
+115. dice: 3 hits
+116. Blue: Centaur on D5 strikes Troll on C4: 3 dice, 2+
+117. dice: 2 hits
+118. Blue: Done striking
+end record
+humans Blue
+log
+Battle simulator: woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle
+(taken back)
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F3: 6 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Centaur on F3 strikes Angel on F2: 3 dice, 4+
+dice: 0 hits
+[color=#3f74d1]Blue[/color]: Centaur on F3 strikes Angel on F2: 3 dice, 4+
+dice: 0 hits
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F3: 6 dice, 4+
+dice: 0 hits
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F3: 6 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on F3 strikes Angel on F2: 3 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Centaur on F3 strikes Angel on F2: 3 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F3: 6 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Angel on D6 strikes Titan on D5: 6 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Lion on F4 strikes Gargoyle on E4: 5 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Troll on B3 strikes Ogre on C4: 8 dice, 4+
+dice: 7 hits
+[color=#d64545]Red[/color]: Carry the excess to Ogre on B4
+[color=#d64545]Red[/color]: Lion on D4 strikes Titan on D5: 5 dice, 5+
+dice: 3 hits
+(the battle is begun again)
+(taken back)
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F3: 6 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on F3 strikes Angel on F2: 3 dice, 4+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Centaur on F3 strikes Angel on F2: 3 dice, 4+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Ogre on B4 strikes Lion on B3: 6 dice, 5+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Lion on B3: 6 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F3: 6 dice, 4+
+dice: 4 hits
+[color=#d64545]Red[/color]: Lion on B3 strikes Ogre on B4: 5 dice, 3+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on F1 strikes Angel on F2: 3 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on F3 strikes Angel on F2: 4 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Angel on F2 strikes Centaur on F1: 6 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Angel on F2 strikes Gargoyle on F3: 6 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Troll on D4 strikes Ogre on C4: 8 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Lion on D5 strikes Titan on C5: 5 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Troll on B3 strikes Ogre on B4: 8 dice, 4+
+dice: 4 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on F3 strikes Angel on F2: 4 dice, 5+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Ogre on B4 strikes Troll on B3: 6 dice, 4+
+dice: 4 hits
+[color=#3f74d1]Blue[/color]: Titan on C5 strikes Lion on D5: 6 dice, 3+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Lion on D5: 6 dice, 5+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Titan on C5 strikes Lion on D5: 6 dice, 3+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Troll on B3: 6 dice, 4+
+dice: 3 hits
+[color=#d64545]Red[/color]: Troll on B3 strikes Ogre on C4: 8 dice, 4+
+dice: 7 hits
+[color=#d64545]Red[/color]: Lion on D5 strikes Titan on C5: 5 dice, 5+
+dice: 1 hit
+[color=#d64545]Red[/color]: Troll on D5 strikes Titan on C5: 8 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Troll on D6 strikes Titan on C5: 8 dice, 6+
+dice: 4 hits
+(the battle is begun again)
+[color=#d64545]Red[/color]: Angel on F2 strikes Ogre on F3: 6 dice, 2+
+dice: 6 hits
+[color=#3f74d1]Blue[/color]: Ogre on F3 strikes Angel on F2: 6 dice, 6+
+dice: 0 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on F3 strikes Angel on F2: 4 dice, 5+
+dice: 0 hits
+[color=#d64545]Red[/color]: Angel on F2 strikes Gargoyle on F3: 6 dice, 3+
+dice: 5 hits
+[color=#d64545]Red[/color]: Troll on D4 strikes Ogre on E4: 8 dice, 4+
+dice: 6 hits
+[color=#d64545]Red[/color]: Angel on F3 strikes Titan on F4: 6 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Lion on D5 strikes Centaur on C4: 5 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Lion on C5 strikes Centaur on C4: 5 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Carry the excess to Centaur on B4
+[color=#d64545]Red[/color]: Troll on B3 strikes Centaur on B4: 8 dice, 6+
+dice: 0 hits
+[color=#3f74d1]Blue[/color]: Titan on F4 strikes Angel on F3: 6 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ogre on E4 strikes Angel on F3: 6 dice, 6+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Centaur on B4 strikes Lion on C5: 3 dice, 3+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on C4 strikes Lion on C5: 3 dice, 3+
+dice: 1 hit
+(the battle is begun again)
+(taken back)
+[color=#d64545]Red[/color]: Angel on B4 strikes Centaur on C5: 6 dice, 4+
+dice: 5 hits
+[color=#3f74d1]Blue[/color]: Centaur on C5 strikes Angel on B4: 3 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on C5 strikes Angel on B4: 3 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Angel on B4: 6 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Lion on B3 strikes Ogre on C4: 5 dice, 3+
+dice: 3 hits
+[color=#d64545]Red[/color]: Angel on B4 strikes Centaur on C5: 6 dice, 4+
+dice: 2 hits
+[color=#d64545]Red[/color]: Lion on B3 strikes Ogre on C4: 5 dice, 3+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Lion on B3: 6 dice, 5+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on B4 strikes Lion on B3: 4 dice, 4+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Lion on B3: 6 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Lion on B3 strikes Gargoyle on B4: 5 dice, 4+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Reinforce with a Centaur
+[color=#d64545]Red[/color]: Troll on B3 strikes Gargoyle on B4: 8 dice, 5+
+dice: 3 hits
+[color=#d64545]Red[/color]: Carry the excess to Ogre on C4
+[color=#d64545]Red[/color]: Lion on D4 strikes Ogre on C4: 5 dice, 3+
+dice: 4 hits
+[color=#3f74d1]Blue[/color]: Gargoyle on B4 strikes Troll on B3: 4 dice, 3+
+dice: 1 hit
+[color=#3f74d1]Blue[/color]: Ogre on C4 strikes Troll on B3: 6 dice, 4+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on D5 strikes Lion on D4: 3 dice, 3+
+dice: 2 hits
+[color=#3f74d1]Blue[/color]: Centaur on D5 strikes Lion on D4: 3 dice, 3+
+dice: 3 hits
+[color=#d64545]Red[/color]: Lion on D4 strikes Centaur on D5: 5 dice, 5+
+dice: 2 hits
+[color=#d64545]Red[/color]: Troll on D4 strikes Centaur on D5: 8 dice, 6+
+dice: 2 hits
+[color=#d64545]Red[/color]: Troll on C4 strikes Centaur on C5: 8 dice, 6+
+dice: 0 hits
+[color=#3f74d1]Blue[/color]: Centaur on C5 strikes Troll on C4: 3 dice, 2+
+dice: 3 hits
+[color=#3f74d1]Blue[/color]: Centaur on D5 strikes Troll on C4: 3 dice, 2+
+dice: 2 hits

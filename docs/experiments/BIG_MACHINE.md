@@ -2081,6 +2081,19 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E155: does the searched reply change the flagged decisions (**second machine**, now)
+
+Why: 64 rollouts and one searched reply are the default from this build (E150 to E153). The searched reply was
+built on the idea that overbold attacks and exposed Titans come from rollouts whose opponents do not punish them.
+`tests/positions/flagged` holds the 34 masterboard positions a person flagged in play, each headed by what the AI
+suggested then. `tools/flagged.sh` has the GUI's player decide each with the reply search off and on.
+Pull and rebuild first.
+
+    JOBS=32 tools/flagged.sh E155-reply "reply=0"
+
+Commit `docs/experiments/results/E155-reply.log` as it is, with the count of changed decisions and the seconds
+it took in `docs/experiments/E155-flagged.md`. No verdict: the laptop reads the changed ones.
+
 ### E154: how long legions last (**first machine**, now; about 20 minutes)
 
 Why: a precomputed muster value needs a discount: the chance a legion is still there on its player's next turn.

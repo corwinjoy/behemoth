@@ -133,7 +133,7 @@ struct MasterAiConfig {
     int attack_battle = 1;     // 1 from 16 December (E044: the lone seat 34.0, the lone seat without 30.6); > 0: likewise for a move: the battles its rollouts come to in the turn in hand are played (1, 2 as above)
     double split_recruits = 0.5;  // a split is also scored by what both halves could then muster, over all the terrains, this
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
-    int reply = 0;             // on trial (E149); > 0: in a rollout, the movement of each of the next this-many player-turns that is not the chooser's is decided by a small lookahead (reply_rollouts), not by the planner
+    int reply = 1;             // 1 from 27 December (E151 to E153: +4.2 to +8.1 on 64 rollouts in three players, +5.9 in two); > 0: in a rollout, the movement of each of the next this-many player-turns that is not the chooser's is decided by a small lookahead (reply_rollouts), not by the planner
     int reply_rollouts = 4;
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
