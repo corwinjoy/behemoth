@@ -2081,6 +2081,17 @@ Memory: about 0.3 GB a thread (the muster table, now capped); if 192 threads is 
 Table of the three in `docs/experiments/E144-muster-stock.md`. Whichever stock setting is furthest ahead of
 E144-ref, repeat it and E144-ref with `--seed 9` (the usual seeds lean about 1.5 to the first seat).
 
+### E154: how long legions last (**first machine**, now; about 20 minutes)
+
+Why: a precomputed muster value needs a discount: the chance a legion is still there on its player's next turn.
+`--lifetimes` counts, of the legions a player has as its turn begins, how many are gone by its next turn, by
+Titan's legion or not, by its points against the strongest enemy legion's, and by the player's turn.
+Pull and rebuild first.
+
+    for n in 3 4; do p=$(yes ai+r+h | head -$n | paste -sd,); echo "== $n players"; build/release/game_sim --players $p --games 3000 --rollouts 64 --lifetimes | grep -A9 -E "games,|legions gone"; done | tee docs/experiments/results/E154-lifetimes.log
+
+Commit the log; the two tables as they are in `docs/experiments/E154-lifetimes.md`. No verdict.
+
 ### E153: the faster reply (**both machines at once**, now)
 
 Why: sampled on the laptop, 40% of a reply-search game's time was the reply's own small rollouts playing its

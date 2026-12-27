@@ -944,6 +944,12 @@ int main(int argc, char** argv) {
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
     std::atomic<int> dumped{0};
+    // --lifetimes: of the legions a player has as its turn begins, how many are gone by its next turn. By Titan's legion
+    // or not, by its points against the strongest enemy legion's (under 0.5, to 0.8, to 1.25, over), and by the player's
+    // turn (1-5, 6-10, 11-20, later): [..][0] legion-turns, [..][1] of them gone.
+    // ponytail: a legion is its slot; one lost and its slot taken again by a split within the round counts as kept.
+    bool lifetimes = std::find(argv, argv + argc, std::string("--lifetimes")) != argv + argc;
+    static std::atomic<long> life[2][4][4][2];
     std::string centre;  // --review-centre: see review_centre
     std::string maneuvers;  // --maneuvers: a saved game whose maneuvers by a person are set against the tree search's candidates and values
     std::string battles;  // --battles: a saved game whose battles are set against the deep player's playouts of them
@@ -988,6 +994,7 @@ int main(int argc, char** argv) {
         else if (arg == "--explain") explain = next();
         else if (arg == "--muster-study") muster_study = next();
         else if (arg == "--fitted") study_fitted = true;
+        else if (arg == "--lifetimes") {}  // read where it is used
         else if (arg == "--review") review = next();
         else if (arg == "--review-out") review_out = next();
         else if (arg == "--from") from = next();
@@ -1235,6 +1242,10 @@ int main(int argc, char** argv) {
             std::vector<First> first(static_cast<std::size_t>(n));
             int stood = 0;
             int shown = 0, recorded = 0;
+            struct LifeSeen {
+                int owner = -1, titan = 0, ratio = 0, phase = 0;
+            } life_seen[kMaxLegions];
+            int life_turn = 0;
             std::vector<std::array<double, kStandingInputs + 2>> seen;  // turn, player, inputs
             std::vector<PositionRow> positions;
             std::vector<LegionRow> legion_rows;
@@ -1320,6 +1331,25 @@ int main(int argc, char** argv) {
                         if (!s.players[p].alive) continue;
                         seen.push_back({static_cast<double>(s.turn), static_cast<double>(p)});
                         standing_inputs(s, p, seen.back().data() + 2);
+                    }
+                }
+                if (lifetimes && s.turn != life_turn && s.stage != Stage::Setup) {
+                    life_turn = s.turn;
+                    for (int l = 0; l < kMaxLegions; ++l) {
+                        LifeSeen& k = life_seen[l];
+                        if (k.owner < 0 || (k.owner != s.mover && s.players[k.owner].alive)) continue;
+                        ++life[k.titan][k.ratio][k.phase][0];
+                        if (s.legions[l].owner != k.owner) ++life[k.titan][k.ratio][k.phase][1];
+                        k.owner = -1;
+                    }
+                    int strongest = 1;
+                    for (int l = 0; l < kMaxLegions; ++l)
+                        if (s.legions[l].owner >= 0 && s.legions[l].owner != s.mover) strongest = std::max(strongest, legion_value(s, l));
+                    const int turns = s.players[s.mover].turns;
+                    for (int l = 0; l < kMaxLegions; ++l) {
+                        if (s.legions[l].owner != s.mover) continue;
+                        const double r = static_cast<double>(legion_value(s, l)) / strongest;
+                        life_seen[l] = {s.mover, s.legions[l].count(Creature::Titan) ? 1 : 0, r < 0.5 ? 0 : r < 0.8 ? 1 : r < 1.25 ? 2 : 3, turns < 5 ? 0 : turns < 10 ? 1 : turns < 20 ? 2 : 3};
                     }
                 }
                 if (verbose && s.turn != shown && s.stage != Stage::Setup) print_turn(s), shown = s.turn;
@@ -1567,6 +1597,20 @@ int main(int argc, char** argv) {
         std::printf("  whole-turn decisions %ld; changes per decision: one legion's move %.2f, a legion held %.2f, two legions' moves %.2f\n", joint[0].load(),
                     static_cast<double>(joint[1]) / static_cast<double>(joint[0]), static_cast<double>(joint[2]) / static_cast<double>(joint[0]),
                     static_cast<double>(joint[3]) / static_cast<double>(joint[0]));
+    if (lifetimes) {
+        static const char* const ratios[] = {"under 0.5", "0.5 to 0.8", "0.8 to 1.25", "over 1.25"};
+        static const char* const phases[] = {"turns 1-5", "6-10", "11-20", "21 on"};
+        std::printf("  legions gone by their player's next turn (legion-turns, share gone): points against the strongest enemy legion's, by the player's turn\n");
+        for (int titan = 0; titan < 2; ++titan)
+            for (int r = 0; r < 4; ++r) {
+                std::printf("  %-7s %-12s", titan ? "Titan's" : "other", ratios[r]);
+                for (int ph = 0; ph < 4; ++ph) {
+                    const long turns = life[titan][r][ph][0], gone = life[titan][r][ph][1];
+                    std::printf("  %s %7ld %5.1f%%", phases[ph], turns, turns ? 100.0 * static_cast<double>(gone) / static_cast<double>(turns) : 0.0);
+                }
+                std::printf("\n");
+            }
+    }
     std::printf("  draws %.1f%%, unfinished after %d turns %.1f%%\n", 100.0 * static_cast<double>(draws) / static_cast<double>(games),
                 turn_limit, 100.0 * static_cast<double>(unfinished) / static_cast<double>(games));
     return 0;
