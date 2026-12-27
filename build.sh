@@ -18,9 +18,9 @@ done
 find_godot() { command -v godot || ls gui/.tools/Godot_v*_linux.x86_64 2>/dev/null | tail -n 1; }
 
 cmake --preset release
-cmake --build --preset release -j
+cmake --build --preset release -j "${JOBS:-$(nproc)}"  # a bare -j is unlimited: it ran a 30 GB laptop out of memory
 cmake -S gui/extension -B build/gui -DCMAKE_BUILD_TYPE=Release
-cmake --build build/gui -j
+cmake --build build/gui -j "${JOBS:-$(nproc)}"
 
 godot=$(find_godot) || true
 if [ -z "$godot" ]; then

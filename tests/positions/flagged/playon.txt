@@ -1,0 +1,7 @@
+# file | the AI's suggestion | the alternative (no attack, or no split). For tools/flagged_playon.sh (E158).
+2026-12-19T16-10-27|Red 40 (Cyclops Gargoyle Gargoyle): Move to 140, attacking from the right|Red: Done moving
+2026-12-22T19-40-41|Green 120 (Cyclops Cyclops Cyclops Ranger): Move to 21, attacking from below|Green 120 (Cyclops Cyclops Cyclops Ranger): Move to 116
+2026-12-10T22-38-41|Green 134 (Angel Centaur Centaur Centaur Cyclops): Move to 130, attacking from the right|Green 134 (Angel Centaur Centaur Centaur Cyclops): Move to 37
+2026-12-03T19-52-46|Red 500 (Angel Centaur Centaur Centaur Gargoyle Gargoyle Lion): Split off Centaur Centaur|Red: Done splitting
+2026-12-16T20-34-46|Green 6 (Centaur Centaur Gargoyle Lion Lion Lion Titan): Split off Centaur Centaur|Green: Done splitting
+2026-12-22T19-20-02|Green 125 (Angel Cyclops Cyclops Lion Lion Lion Ranger): Split off Lion Lion|Green: Done splitting

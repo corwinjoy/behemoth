@@ -2095,6 +2095,20 @@ player (64 rollouts, one searched reply). Pull and rebuild first.
 
 Table with seconds a game and wins by seat in `docs/experiments/E157-muster-pick.md`. No verdict.
 
+### E158: do the flagged attacks and splits pay when played on (**second machine**, now)
+
+Why: a person flagged these suggestions as wrong (three attacks by a weaker legion, three splits). E155 showed the
+searched reply does not change them. Before rules are written against them: does the new default player, in every
+seat, win more after the suggestion or after the alternative (no attack; no split)? E091 found the Marsh 140
+attack +1.8 ahead with the old player; this is the new one, which searches the opponent's reply, on six positions.
+Pull and rebuild first.
+
+    tools/flagged_playon.sh E158-playon 1000
+
+One line a position in `docs/experiments/results/E158-playon.log` (the mover's share after each, the difference)
+and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
+`docs/experiments/E158-flagged-playon.md`. No verdict.
+
 ### E156, changed (27 December): stop the 60-hour loop; a two-hour indicator first (**second machine**, now)
 
 Sixty hours is too long with no sign that a refit can gain. **Stop the loop** (`tmux kill-session -t loop`); keep
