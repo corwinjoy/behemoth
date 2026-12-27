@@ -24,6 +24,7 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 // For game_sim --muster-study --fitted alone: the battle values fitted from designed battles (E142), not power x skill.
 bool g_study_fitted = false;
 Counts g_study_stock = [] { Counts s; s.fill(99); return s; }();  // --muster-study --stock: what the caretaker has
+double g_study_enemy = 0;     // --muster-study --enemy: the strongest enemy legion's points; then the discount is by the legion's strength
 double g_study_discount = 1;  // --muster-study --discount: the chance the legion is there next turn
 double fitted_value(int creature) {
     static const std::array<double, kCreatureCount> table = [] {
@@ -70,6 +71,21 @@ void shed_at_seven(Counts& c) {
     }
 }
 
+// The chance a legion is there on its player's next turn. With --enemy, from E154 (three players, after turn 5): the
+// share lost by the legion's points against the strongest enemy legion's, the Titan's legion apart.
+// ponytail: straight lines between the four measured bands; the Titan counted at 24 points.
+double keep_of(const Counts& c) {
+    if (g_study_enemy <= 0) return g_study_discount;
+    double points = 0;
+    for (int k = 0; k < kCreatureCount; ++k) points += c[idx(k)] * (k == static_cast<int>(C::Titan) ? 24 : kCreatures[idx(k)].power * kCreatures[idx(k)].skill);
+    static const double at[] = {0.35, 0.65, 1.0, 1.5}, other[] = {0.105, 0.07, 0.048, 0.008}, titan[] = {0.05, 0.032, 0.013, 0.002};
+    const double* lost = c[idx(static_cast<int>(C::Titan))] ? titan : other;
+    const double r = std::clamp(points / g_study_enemy, at[0], at[3]);
+    int i = 0;
+    while (i < 2 && r > at[i + 1]) ++i;
+    return 1 - (lost[i] + (lost[i + 1] - lost[i]) * (r - at[i]) / (at[i + 1] - at[i]));
+}
+
 double muster_future(const Counts& c, int land, int depth) {
     if (depth <= 0) return 0;
     thread_local std::unordered_map<std::string, double> memo;
@@ -82,7 +98,7 @@ double muster_future(const Counts& c, int land, int depth) {
     for (int roll = 1; roll <= 6; ++roll) {
         LandMask ends, fights;
         normal_moves(land, roll, {}, ends, fights);
-        const double keep = g_study_discount;
+        const double keep = keep_of(c);
         double best = keep * muster_future(c, land, depth - 1);  // stays
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
@@ -93,7 +109,7 @@ double muster_future(const Counts& c, int land, int depth) {
                 Counts grown = c;
                 ++grown[idx(m)];
                 shed_at_seven(grown);
-                best = std::max(best, worth(m, 0) + keep * muster_future(grown, static_cast<int>(d), depth - 1));
+                best = std::max(best, worth(m, 0) + keep_of(grown) * muster_future(grown, static_cast<int>(d), depth - 1));
             }
         }
         total += best;
@@ -1440,13 +1456,13 @@ GameAction MasterAi::choose(const GameState& actual) {
     return actions.front();
 }
 
-double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted, double discount, const Counts* stock) {
-    g_study_fitted = fitted, g_study_discount = discount;
+double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted, double discount, const Counts* stock, double enemy) {
+    g_study_fitted = fitted, g_study_discount = discount, g_study_enemy = enemy;
     if (stock) g_study_stock = *stock;  // one valuation a process: the memo does not tell them apart
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
     shed_at_seven(legion);
-    return worth(muster, 0) + discount * muster_future(legion, land, depth - 1);
+    return worth(muster, 0) + keep_of(legion) * muster_future(legion, land, depth - 1);
 }
 
 }  // namespace bh
