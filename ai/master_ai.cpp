@@ -9,6 +9,8 @@
 #include "ai/battle_model.h"
 #include "ai/standing_net.h"
 #include "engine/names.h"
+
+#include <map>
 #include "engine/state_text.h"
 #include "ai/standing_generated.inc"
 
@@ -25,7 +27,8 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 thread_local bool g_study_fitted = false;
 thread_local Counts g_study_stock = [] { Counts s; s.fill(99); return s; }();  // --muster-study --stock: what the caretaker has
 thread_local double g_study_enemy = 0;     // --muster-study --enemy: the strongest enemy legion's points; then the discount is by the legion's strength
-thread_local std::unordered_map<std::string, double> g_muster_memo;  // muster_future's; emptied when the settings above change
+thread_local std::map<std::string, std::unordered_map<std::string, double>> g_muster_memos;  // muster_future's tables, one for each set of the settings above
+thread_local std::unordered_map<std::string, double>* g_muster_memo = nullptr;  // the one in use
 thread_local double g_study_discount = 1;  // --muster-study --discount: the chance the legion is there next turn
 double fitted_value(int creature) {
     static const std::array<double, kCreatureCount> table = [] {
@@ -89,7 +92,8 @@ double keep_of(const Counts& c) {
 
 double muster_future(const Counts& c, int land, int depth) {
     if (depth <= 0) return 0;
-    auto& memo = g_muster_memo;
+    if (!g_muster_memo) g_muster_memo = &g_muster_memos[""];
+    auto& memo = *g_muster_memo;
     std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
     key += static_cast<char>(land), key += static_cast<char>(depth);
     if (const auto it = memo.find(key); it != memo.end()) return it->second;
@@ -115,7 +119,7 @@ double muster_future(const Counts& c, int land, int depth) {
         }
         total += best;
     }
-    if (memo.size() > 2000000) memo.clear();  // bounded: a long session ran a laptop out of memory
+    if (memo.size() > 400000) memo.clear();  // bounded: a long session ran a laptop out of memory (and there are up to 12 tables a thread)
     return memo[key] = total / 6;
 }
 
@@ -1490,8 +1494,15 @@ double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted,
     Counts now;
     now.fill(99);
     if (stock) now = *stock;
-    if (fitted != g_study_fitted || discount != g_study_discount || enemy != g_study_enemy || now != g_study_stock) g_muster_memo.clear();
-    g_study_fitted = fitted, g_study_discount = discount, g_study_enemy = enemy, g_study_stock = now;  // one valuation a process: the memo does not tell them apart
+    // So that picks share their tables (E157): the stock only as which creatures have run out, the enemy's strength in
+    // steps of 25 points. ponytail: the stock does not run down within the look-ahead; count it if a pick turns on it.
+    for (auto& n : now) n = n > 0 ? 99 : 0;
+    if (enemy > 0) enemy = std::max(25.0, 25 * std::round(enemy / 25));
+    g_study_fitted = fitted, g_study_discount = discount, g_study_enemy = enemy, g_study_stock = now;
+    std::string key = std::to_string(fitted) + ' ' + std::to_string(discount) + ' ' + std::to_string(enemy) + ' ';
+    for (const auto n : now) key += n ? '1' : '0';
+    if (g_muster_memos.size() >= 12 && !g_muster_memos.count(key)) g_muster_memos.clear();
+    g_muster_memo = &g_muster_memos[key];
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
     shed_at_seven(legion);
