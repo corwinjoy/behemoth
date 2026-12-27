@@ -441,7 +441,8 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     // prey_doubt (E128): an attack on a legion that holds a Titan - picking a creature or two off it and losing is not worth it.
     const bool prey = attack && s.legions[enemy_at(s, a.land, s.mover)].count(Creature::Titan) > 0;
     const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : prey && config_.prey_doubt > 0 ? 3 : 0;
-    if (!kind) return 0;
+    // lost_doubt (E160): an attack the estimate calls lost outright, made for what it kills on the way down.
+    if (!kind) return attack && config_.lost_doubt > 0 && estimator_ && (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < 0.1 ? 5 : 0;
     int alive = 0;
     for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
     return alive >= 3 ? kind : 0;
@@ -542,7 +543,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : config_.prey_doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : config_.prey_doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {

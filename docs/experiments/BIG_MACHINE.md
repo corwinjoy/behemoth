@@ -2109,6 +2109,19 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E160: an attack the estimate calls lost must clearly pay (**first machine**, now)
+
+Why: a person flagged attacks made to be lost for what they kill on the way down (Cyclops and two Gargoyles into
+six in Marsh 140, `tests/positions/flagged/2026-12-19T16-10-27.behemoth`). A margin on every attack was level to
+behind (E119). This one is narrow: `lost_doubt=N`, an attack the battle estimate gives under one chance in ten
+must beat the best other move by N standard errors. At 3 the GUI's player no longer attacks in Marsh 140 on any
+of three seeds; the other flagged attacks are unchanged. Against the default player (which from this build
+picks its muster four turns ahead, E157). Pull and rebuild first.
+
+    tools/trial.sh E160-lost3 "lost_doubt=3" 1000 ai+r+h
+
+Table with seconds a game in `docs/experiments/E160-lost-attack.md`. No verdict.
+
 ### E159: the seven stays whole only when it alone can face the threat (**second machine**, after E158)
 
 Why: E129 held a seven whole against any strong enemy in reach and was behind at every value. A person's rule
