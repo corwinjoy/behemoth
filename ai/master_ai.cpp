@@ -23,6 +23,7 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 // their points (the same bonus the muster simulation uses).
 // For game_sim --muster-study --fitted alone: the battle values fitted from designed battles (E142), not power x skill.
 bool g_study_fitted = false;
+double g_study_discount = 1;  // --muster-study --discount: the chance the legion is there next turn
 double fitted_value(int creature) {
     static const std::array<double, kCreatureCount> table = [] {
         std::array<double, kCreatureCount> t{};
@@ -80,17 +81,18 @@ double muster_future(const Counts& c, int land, int depth) {
     for (int roll = 1; roll <= 6; ++roll) {
         LandMask ends, fights;
         normal_moves(land, roll, {}, ends, fights);
-        double best = muster_future(c, land, depth - 1);  // stays
+        const double keep = g_study_discount;
+        double best = keep * muster_future(c, land, depth - 1);  // stays
         for (std::size_t d = 0; d < kLandCount; ++d) {
             if (!ends[d]) continue;
-            best = std::max(best, muster_future(c, static_cast<int>(d), depth - 1));
+            best = std::max(best, keep * muster_future(c, static_cast<int>(d), depth - 1));
             const std::uint32_t options = height < kMaxLegion ? muster_options(c, kLands[d].terrain, plenty) : 0;
             for (int m = 0; m < kCreatureCount; ++m) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
                 ++grown[idx(m)];
                 shed_at_seven(grown);
-                best = std::max(best, worth(m, 0) + muster_future(grown, static_cast<int>(d), depth - 1));
+                best = std::max(best, worth(m, 0) + keep * muster_future(grown, static_cast<int>(d), depth - 1));
             }
         }
         total += best;
@@ -1437,12 +1439,12 @@ GameAction MasterAi::choose(const GameState& actual) {
     return actions.front();
 }
 
-double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted) {
-    g_study_fitted = fitted;  // one valuation a process: the memo does not tell them apart
+double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted, double discount) {
+    g_study_fitted = fitted, g_study_discount = discount;  // one valuation a process: the memo does not tell them apart
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
     shed_at_seven(legion);
-    return worth(muster, 0) + muster_future(legion, land, depth - 1);
+    return worth(muster, 0) + discount * muster_future(legion, land, depth - 1);
 }
 
 }  // namespace bh

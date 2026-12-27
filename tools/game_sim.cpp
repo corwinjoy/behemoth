@@ -937,6 +937,7 @@ int main(int argc, char** argv) {
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
     std::string muster_study;
+    double study_discount = 1;  // --muster-study: the chance a legion is there on its next turn
     bool study_fitted = false;  // --muster-study by the fitted battle values (E142)
     bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
     std::string mine;  // --mine DIR: each game stops at one movement phase of rounds 11 to 15, written there as a position
@@ -994,6 +995,7 @@ int main(int argc, char** argv) {
         else if (arg == "--explain") explain = next();
         else if (arg == "--muster-study") muster_study = next();
         else if (arg == "--fitted") study_fitted = true;
+        else if (arg == "--discount") study_discount = std::atof(next().c_str());
         else if (arg == "--lifetimes") {}  // read where it is used
         else if (arg == "--review") review = next();
         else if (arg == "--review-out") review_out = next();
@@ -1110,6 +1112,27 @@ int main(int argc, char** argv) {
     }
     if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
+    if (muster_study == "values") {
+        // --muster-study values: what one, two and three of a creature alone can expect to add by mustering in ten turns,
+        // averaged over every land they might stand on, for each of them; beside the creature's own worth.
+        std::printf("%-10s %6s   %s\n", "creature", "worth", "muster value each, in a legion of one, two, three of it");
+        for (int k = 0; k < kCreatureCount; ++k) {
+            if (kCreatures[static_cast<std::size_t>(k)].lord) continue;
+            Counts one{};
+            one[static_cast<std::size_t>(k)] = 1;
+            std::printf("%-10s %6.1f  ", kCreatures[static_cast<std::size_t>(k)].name, muster_ahead(Counts{}, 0, 1, k, study_fitted, study_discount));
+            for (int count = 1; count <= 3; ++count) {
+                Counts c{};
+                c[static_cast<std::size_t>(k)] = static_cast<std::uint8_t>(count);
+                double sum = 0;
+                for (std::size_t land = 0; land < kLandCount; ++land) sum += muster_ahead(c, static_cast<int>(land), 10, -1, study_fitted, study_discount);
+                std::printf(" %7.1f", sum / static_cast<double>(kLandCount) / count);
+            }
+            std::printf("\n");
+            std::fflush(stdout);
+        }
+        return 0;
+    }
     if (!muster_study.empty()) {
         // --muster-study "LAND Creature Creature ...": a legion alone on the board. For each creature it could muster where
         // it stands, the worth of that muster plus what it can then expect to add in the turns after, by turns looked ahead.
@@ -1135,7 +1158,7 @@ int main(int argc, char** argv) {
         for (int m = -1; m < kCreatureCount; ++m) {
             if (m >= 0 && !(options & (1u << m))) continue;
             std::printf("%-10s", m < 0 ? "nothing" : kCreatures[static_cast<std::size_t>(m)].name);
-            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m, study_fitted));
+            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m, study_fitted, study_discount));
             std::printf("\n");
         }
         return 0;
