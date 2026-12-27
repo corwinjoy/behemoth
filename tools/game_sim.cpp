@@ -936,6 +936,7 @@ int main(int argc, char** argv) {
     bool hold_estimate = false;  // battle estimates: the defender may stand back and wait (the GUI's have it)
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
+    std::string muster_study;
     bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
     std::string mine;  // --mine DIR: each game stops at one movement phase of rounds 11 to 15, written there as a position
     std::string from, first_moves;  // --from: every game starts at this position; --first: after these moves of it ("a; b")
@@ -984,6 +985,7 @@ int main(int argc, char** argv) {
         else if (arg == "--seed") seed = std::strtoull(next().c_str(), nullptr, 10);
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
+        else if (arg == "--muster-study") muster_study = next();
         else if (arg == "--review") review = next();
         else if (arg == "--review-out") review_out = next();
         else if (arg == "--from") from = next();
@@ -1099,6 +1101,36 @@ int main(int argc, char** argv) {
     }
     if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
     if (!review.empty()) return review_game(review, estimator, rollouts, horizon, review_out, at, trial);
+    if (!muster_study.empty()) {
+        // --muster-study "LAND Creature Creature ...": a legion alone on the board. For each creature it could muster where
+        // it stands, the worth of that muster plus what it can then expect to add in the turns after, by turns looked ahead.
+        std::istringstream in(muster_study);
+        int land = 0;
+        in >> land;
+        Counts c{};
+        for (std::string name; in >> name;) {
+            const int k = find_creature(name);
+            if (k < 0) return std::fprintf(stderr, "unknown creature %s\n", name.c_str()), 2;
+            ++c[static_cast<std::size_t>(k)];
+        }
+        const int found = find_land(land);
+        if (found < 0) return std::fprintf(stderr, "unknown land %d\n", land), 2;
+        const std::size_t at = static_cast<std::size_t>(found);
+        Counts plenty;
+        plenty.fill(99);
+        const std::uint32_t options = muster_options(c, kLands[at].terrain, plenty);
+        static const int depths[] = {1, 2, 3, 4, 6, 8, 10, 12};
+        std::printf("%s (%s)\n%-10s", muster_study.c_str(), kTerrainName[static_cast<std::size_t>(kLands[at].terrain)], "turns:");
+        for (const int d : depths) std::printf("%7d", d);
+        std::printf("\n");
+        for (int m = -1; m < kCreatureCount; ++m) {
+            if (m >= 0 && !(options & (1u << m))) continue;
+            std::printf("%-10s", m < 0 ? "nothing" : kCreatures[static_cast<std::size_t>(m)].name);
+            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m));
+            std::printf("\n");
+        }
+        return 0;
+    }
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);
     const auto model = std::make_shared<BattleEstimator>(0), refit = std::make_shared<BattleEstimator>(0);
     refit->model = 1;

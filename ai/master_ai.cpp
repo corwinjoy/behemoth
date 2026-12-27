@@ -1420,4 +1420,11 @@ GameAction MasterAi::choose(const GameState& actual) {
     return actions.front();
 }
 
+double muster_ahead(Counts legion, int land, int depth, int muster) {
+    if (muster < 0) return muster_future(legion, land, depth);
+    ++legion[idx(muster)];
+    shed_at_seven(legion);
+    return worth(muster, 0) + muster_future(legion, land, depth - 1);
+}
+
 }  // namespace bh
