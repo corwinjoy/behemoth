@@ -1258,7 +1258,10 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         // Between equals, the one the legion already holds: pairs recruit.
         const Legion& l = s.legions[a.legion];
         double score = worth(a.value, 0) + 0.5 * l.creatures[a.value];
-        if (config_.muster_third && l.creatures[a.value] == 2 && (a.value == static_cast<int>(C::Lion) || a.value == static_cast<int>(C::Troll) || a.value == static_cast<int>(C::Cyclops)) &&
+        if (config_.muster_third && l.creatures[a.value] == 2 && [&] {  // not once the legion holds what the three lead to: a third Lion is for a Griffon, a Troll for a Wyvern, a Cyclops for a Behemoth
+                const C made = a.value == static_cast<int>(C::Lion) ? C::Griffon : a.value == static_cast<int>(C::Troll) ? C::Wyvern : a.value == static_cast<int>(C::Cyclops) ? C::Behemoth : C::Titan;
+                return made != C::Titan && !l.count(made);
+            }() &&
             std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && worth(s, e) >= 0.8 * worth(s, l) && within_two(s, e, l.land); }))
             score += 100;  // E127
         // In a Tower, where the three on offer are all of the first rank, one that makes up the
