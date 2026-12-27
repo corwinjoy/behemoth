@@ -20,3 +20,24 @@ the position's two runs together.
 
 Mean of the four so far: -1.65 (each +- 2.2, so the mean +- 1.1). The run has taken 9.6 hours for four
 positions; the last two should take about 3 hours each.
+
+## For the laptop: an engine bug the user found while reading this (not fixed here)
+
+**A defender that wins because the attacker concedes gets no reinforcement.** The user's reading of the
+rules (14.2): the defender is still entitled to one. In `engine/game.cpp`, `GameAction::Concede`:
+
+    settle(s, by_attacker ? s.defender : s.attacker, points, !by_attacker, false);
+
+The last argument is `may_reinforce`, and it is `false` on both branches. A fought battle the defender
+wins passes `victor == s.defender` there (the `settle` call after the battle), so that case is right,
+whatever round the battle ends in. The change that would follow the rule is `by_attacker` in place of
+the last `false`; `settle` and `advance` already check that the legion has not mustered and has
+something to muster. Not made here: `engine/` is the laptop's.
+
+It does not touch any trial: the AI never concedes (`ai/master_ai.cpp` returns `Fight` at both concede
+stages), so the case arises only when a person attacking in the GUI concedes.
+
+The user's view of the Marsh 140 attack, for whoever reads the +4.8 above: a good defender gives up its
+two Gargoyles first and loses almost nothing, takes 42 points and musters, so the attack should not
+pay; if it pays here it may be because the AI defends worse than that. Which of the defender's
+creatures die in that battle has not been counted.
