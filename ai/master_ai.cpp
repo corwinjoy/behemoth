@@ -543,7 +543,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : config_.prey_doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : config_.prey_doubt;
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
@@ -1228,6 +1228,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     double best_score = -std::numeric_limits<double>::infinity();
     Reach reach(s);
     std::vector<const GameAction*> threes;  // and the other splits the lookahead is shown
+    std::map<int, std::pair<double, const GameAction*>> each;  // the best split of each legion (split_each)
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Split) continue;
         const Legion& l = s.legions[a.legion];
@@ -1253,6 +1254,15 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             for (int t = 0; t < kTerrainCount; ++t)
                 if (const int r = best_recruit(s, rest, static_cast<Terrain>(t)); r >= 0) best_muster = std::max(best_muster, worth(r, 0));
             if (best_muster <= std::max(worth(static_cast<int>(a.part[0]), 0), worth(static_cast<int>(a.part[1]), 0))) continue;
+            // And only if some roll takes the five left to a land they can muster in (28 December, the user's rule: it splits to grow).
+            // ponytail: by the board alone - legions in the way and teleports are not counted.
+            bool grows = false;
+            for (int roll = 1; roll <= 6 && !grows; ++roll) {
+                LandMask ends, fights;
+                normal_moves(l.land, roll, {}, ends, fights);
+                for (std::size_t d = 0; d < kLandCount && !grows; ++d) grows = ends[d] && best_recruit(s, rest, kLands[d].terrain) >= 0;
+            }
+            if (!grows) continue;
         }
         double score = -worth(static_cast<int>(a.part[0]), 0) - worth(static_cast<int>(a.part[1]), 0);
         if (a.part[0] == a.part[1]) score += 20;
@@ -1279,6 +1289,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 score += breaks ? -config_.split_sets : spent ? config_.split_sets : 0;
             }
         if (score > best_score) best_score = score, best = &a;
+        if (auto& mine = each[a.legion]; !mine.second || score > mine.first) mine = {score, &a};
     }
     // split_stand (on trial, E159; narrower than E129's removed split_threat, which held against any strong enemy): the seven stays whole when an enemy within a roll of it would beat the five left
     // (its chance over split_stand) but not the seven (under 0.5): then only the seven can face it. A threat the
@@ -1294,13 +1305,23 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 return actions.back();
     }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
-        std::vector<GameState> afters(2 + threes.size(), s);  // split, or done splitting, or three of a kind
-        apply(afters[0], *best);
-        apply(afters[1], actions.back());
-        for (std::size_t k = 0; k < threes.size(); ++k) apply(afters[2 + k], *threes[k]);
-        const std::size_t pick = best_position(afters, s.mover);
-        if (pick == 1) return actions.back();
-        if (pick >= 2) return *threes[pick - 2];
+        std::vector<const GameAction*> order{best};
+        if (config_.split_each)
+            for (const auto& e : each)
+                if (e.second.second != best) order.push_back(e.second.second);
+        for (const GameAction* split : order) {
+            const std::size_t more = split == best ? threes.size() : 0;
+            std::vector<GameState> afters(2 + more, s);  // split, or done splitting, or three of a kind
+            apply(afters[0], *split);
+            apply(afters[1], actions.back());
+            for (std::size_t k = 0; k < more; ++k) apply(afters[2 + k], *threes[k]);
+            std::vector<char> marks(afters.size(), 0);
+            if (config_.split_doubt > 0) marks[1] = 7;  // split_doubt (E161): done splitting must beat the split by more
+            const std::size_t pick = best_position(afters, s.mover, nullptr, &marks);
+            if (pick == 0) return *split;
+            if (pick >= 2) return *threes[pick - 2];
+        }
+        return actions.back();
     }
     return best ? *best : actions.back();  // DoneSplitting is last
 }
@@ -1318,10 +1339,21 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         for (const GameAction& a : actions) {
             if (a.kind != GameAction::Muster) continue;
             const Legion& l = s.legions[a.legion];
+            // muster_skip (E161, the user's rule): a legion of five or more takes no lone creature weaker than all it holds -
+            // it only fills a place (a Centaur into Angel, two Cyclops and two Gorgons in a Tower, 27 December game).
+            // (Weighing the muster against the place left open by muster_ahead did not decline that one.)
+            if (config_.muster_skip && l.height() >= 5 && l.creatures[a.value] == 0 && [&] {
+                    for (int c = 0; c < kCreatureCount; ++c)
+                        if (l.creatures[c] > 0 && worth(c, 0) <= worth(a.value, 0)) return false;
+                    return true;
+                }())
+                continue;
             const double score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
             if (!best || score > best_score) best_score = score, best = &a;
         }
-        muster_ahead(Counts{}, 0, 0, -1);  // the study's settings off again, for the planner's own use of muster_future
+        muster_ahead(Counts{}, 0, 0, -1);
+  // the study's settings off again, for the planner's own use of muster_future
+        if (config_.muster_skip && !best) return actions.back();
         if (best) return *best;
     }
     for (const GameAction& a : actions) {
@@ -1427,7 +1459,7 @@ GameAction MasterAi::choose(const GameState& actual) {
             // sees the points (12 of them 1.5 thousandths of standing, DESIGN 6.7), so the full points
             // instead of half look free, and they are not - they are the attacker's next Angel and its
             // Titan's power. Whether there is a chance is the battle player's to say, not the quick one's.
-            if (flee && config_.hopeless >= 0) {
+            if ((flee || config_.hopeless_any) && config_.hopeless >= 0) {
                 const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
                 const BattleEstimate e = estimate_battle(setup, 6, config_.seed, config_.flee_player);
                 const double whole = legion_value(s, s.attacker);

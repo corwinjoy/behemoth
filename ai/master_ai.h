@@ -105,6 +105,9 @@ struct MasterAiConfig {
     int split_three = 1;  // on from 17 December (E067 +2.0 +- 0.86, E068 +0.8 +- 0.61: level to slightly ahead; kept because a person splits so): three of a kind may be split off a full legion no enemy can reach, if the lookahead prefers it
     double split_sets = 8;  // on from 17 December at 8 (E063: level at 8 and 15, behind at 30 - kept for the splits a person makes, not for strength); > 0: the split rule's penalty for breaking a set that has not yet mustered what it is for, and its credit for sending away one that has
     int centre_rung = 0;    // on trial (E137): see choose_move
+    int split_each = 0;        // on trial (E161); 1: when the lookahead keeps the best seven whole, each other seven's split is put to it too (before, one declined split ended the splitting)
+    double split_doubt = 0;    // on trial (E161); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)
+    int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_stand = 0;  // on trial (E159); > 0: no split while an enemy within a roll beats the five left with over this chance but not the seven
     int split_holds = 1;    // on from 17 December (E062: +2.2 alone, +2.4 with split_sure, +- 0.86); > 0: players without lookahead do not split a full legion that has a weaker enemy within a roll
     int stake_sets = 1;        // on from 17 December (E058 +1.9, E061 +1.6 +- 0.61 over 12,000 games a line-up); > 0: a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
@@ -121,6 +124,7 @@ struct MasterAiConfig {
                                // (should_flee) flees, and only a stand is put to the lookahead. 2 won in self-play and gives up a
                                // sixth of the formula's expected loss (DESIGN 6.7), but stands in the test's hopeless defence, so for
                                // now only strong() (the GUI) has it
+    int hopeless_any = 0;      // on trial (E161); 1: the hopeless test below is made whatever the flee formula says (two Gargoyles stood against a Titan's five, 27 December game)
     double hopeless = 0;       // with flee_battle: a flee by the formula stands, unasked of the lookahead, if the defender wins at most
                                // this share of six battles played by flee_player (< 0: the lookahead always decides)
     double hopeless_dent = 0.25;  // on from 16 December (E039: 33.7 / 31.1); > 0: and then only if it also destroys less than this share of the attacker's worth -
@@ -181,7 +185,7 @@ struct MasterAiConfig {
     // for 2.25 times the time per game. The defaults stay cheap for self-play.
     static MasterAiConfig strong() {
         MasterAiConfig c;
-        c.rollouts = 128;  // DESIGN 6.4: +5 over 64 with every seat strong(); 256 no better
+        c.rollouts = 64;  // 28 December: 128 (DESIGN 6.4: +5 over 64) was too slow to play against once the reply search came in
         c.battle = BattleAiConfig::deep();
         c.battle.weights.reach_threat = 1;  // E080: +4.9 in games, +2% in battles
         c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5, c.battle.titan_back = 16;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
@@ -194,10 +198,11 @@ struct MasterAiConfig {
         c.policy_playouts = true;
         // The Titan's legion attacks only when the lookahead is sure of it (not yet measured in self-play).
         c.titan_doubt = 2;
-        // On here from 23 December at the user's word, ahead of its game trial: musters valued five turns ahead (E120).
-        c.muster_future = 5;
+        // (muster_future = 5 was on here from 23 December; off from 28 December: behind in its trial (E127), and it sent a
+        // legion in front of a seven for a muster five turns off. The muster itself is picked ahead by muster_pick.)
         c.titan_core = true;
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
+        c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3, c.muster_skip = 1;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
         c.lost_doubt = 3;  // 27 December, at the user's word (E160: +2.3 +- 2.1 on the usual seeds, a repeat on seed 9 running)
         c.centre_rung = 2, c.prey_doubt = 1, c.hold_doubt = 3;  // 25 December, at the user's word, to try in play; in trials all level (E137, E139, E140: hold_doubt 100 was 3 points behind, so 3)
         return c;

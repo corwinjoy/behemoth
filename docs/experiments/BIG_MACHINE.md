@@ -2109,6 +2109,26 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E161: four fixes from the 27 December game, one trial each (**first machine**, now; about 14 hours)
+
+Why: in a game played against the GUI's player a person saw (1) two Gargoyles stand against a Titan's five they
+could not scratch, (2) seven-high legions kept whole for two turns at a time, (3) a Tower creature mustered into
+a strong five where it only fills a place. Each fix is a setting, checked on that game's positions, and on in the
+GUI's player ahead of these trials. Against the default player. Pull and rebuild first (the Titan's seven also
+splits only if some roll takes the five left to a muster, from this build, on both sides).
+
+    tools/trial.sh E161-flee  "hopeless_any=1" 1000 ai+r+h
+    tools/trial.sh E161-each  "split_each=1" 1000 ai+r+h
+    tools/trial.sh E161-doubt "split_each=1,split_doubt=3" 1000 ai+r+h
+    tools/trial.sh E161-skip  "muster_skip=1" 1000 ai+r+h
+
+`hopeless_any`: the hopeless-defence test (no win in six battles and under a quarter of the attacker destroyed)
+is made whatever the flee formula says. `split_each`: when the lookahead keeps the best seven whole, each other
+seven's split is put to it too. `split_doubt=3`: keeping a seven whole must beat the split by three standard
+errors. `muster_skip`: a legion of five or more musters no lone creature weaker than all it holds.
+One table, with seconds a game and wins by seat, in `docs/experiments/E161-game-fixes.md`; push after each trial.
+No verdict.
+
 ### E160, repeat on other seeds (**first machine**, now)
 
 `lost_doubt=3` was +2.3 +- 2.1 on the usual seeds, where the first seat runs about 1.5 high (it was first in both
