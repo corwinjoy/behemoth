@@ -47,4 +47,25 @@ Every other group is under two of its errors. The three thin-Titan rows are larg
 
 ### Three players (`results/E156-audit-3p.log`)
 
-Recording 2,000 games (seed 77) since 06:41 UTC; added here when it ends.
+Run as written, build `6ce140c`, 06:41 to 08:53 UTC 27 December. `--extras` matched.
+
+Recording: 2,000 games in 7,885 s (3.9 s a game, 192 threads), mean length 73 player-turns; wins by seat
+32.0 / 32.6 / 32.5. The audit read 47,538 positions from 1,943 games (the count is the tool's).
+
+- Held-out log-loss of the built-in judge (`gen2.net`) on these positions: **0.8313**; knowing nothing: 0.9531.
+- The largest gaps (the judge's chance less the share won, in points; held-out positions):
+
+| Group | Positions | Judge's chance | Share won | Gap |
+|---|---|---|---|---|
+| Judge's chance 80 to 90 | 490 | 85.0 | 73.7 | +11.3 +- 5.0 |
+| Judge's chance 70 to 80 | 464 | 75.0 | 67.0 | +7.9 +- 5.2 |
+| Judge's chance 0 to 10 | 1,030 | 5.5 | 8.4 | -3.0 +- 2.1 |
+| Judge's chance 10 to 20 | 1,518 | 15.4 | 18.1 | -2.7 +- 2.6 |
+| Share of the creatures 0.9 to 1.1 | 4,896 | 35.1 | 33.8 | +1.3 +- 0.6 |
+| 7 or more legions | 1,870 | 63.5 | 67.0 | -3.5 +- 3.0 |
+| Share of the creatures under 0.6 | 1,274 | 14.2 | 10.5 | +3.6 +- 2.9 |
+
+  Over two of their errors: the 80 to 90 tenth (2.3) and the even share of creatures (2.2). The other
+  tenths from 20 to 70 and 90 to 100 are within 1.1 points or their error.
+- The thin Titan legion, which was -16 to -18 in two players, shows nothing here: height 2 +4.8 +- 5.1,
+  height 3 +1.8 +- 6.0, thin with 5 or more legions +1.7 +- 5.9 (265 positions).
