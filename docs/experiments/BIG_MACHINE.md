@@ -2109,6 +2109,17 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E159: the seven stays whole only when it alone can face the threat (**second machine**, after E158)
+
+Why: E129 held a seven whole against any strong enemy in reach and was behind at every value. A person's rule
+is narrower: a threat is a markdown on splitting, and it decides only when the enemy in reach would beat the
+five left but not the seven. `split_stand=T`: no split while an enemy within a roll of the seven beats the five
+with a chance over T and the seven with under 0.5. Against the default player. Pull and rebuild first.
+
+    tools/trial.sh E159-stand6 "split_stand=0.6" 1000 ai+r+h
+
+Table with seconds a game in `docs/experiments/E159-split-stand.md`. No verdict.
+
 ### E156, changed (27 December): stop the 60-hour loop; a two-hour indicator first (**second machine**, now)
 
 Sixty hours is too long with no sign that a refit can gain. **Stop the loop** (`tmux kill-session -t loop`); keep

@@ -1275,6 +1275,19 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             }
         if (score > best_score) best_score = score, best = &a;
     }
+    // split_stand (on trial, E159; narrower than E129's removed split_threat, which held against any strong enemy): the seven stays whole when an enemy within a roll of it would beat the five left
+    // (its chance over split_stand) but not the seven (under 0.5): then only the seven can face it. A threat the
+    // five can face, or one the seven cannot, is no reason to hold.
+    if (best && config_.split_stand > 0) {
+        const Legion& l = s.legions[best->legion];
+        Legion rest = l;
+        for (int k = 0; k < best->part_size; ++k) --rest.creatures[idx(static_cast<int>(best->part[idx(k)]))];
+        const Terrain here = kLands[idx(l.land)].terrain;
+        for (const Legion& e : s.legions)
+            if (e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0 &&
+                chance_to_beat(worth(s, e), worth(s, rest), here) > config_.split_stand && chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
+                return actions.back();
+    }
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
         std::vector<GameState> afters(2 + threes.size(), s);  // split, or done splitting, or three of a kind
         apply(afters[0], *best);
