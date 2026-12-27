@@ -25,3 +25,5 @@ woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur
 brush bottom A: cyclops titan troll troll troll warlock | D: centaur centaur centaur cyclops lion lion titan | summon=angel reinforce=cyclops,gargoyle
 # 24 December snapshot (18:02): the defender's Warlocks and Guardian left the Tower in round 2 and two Warlocks died to sixes. Holding through round 3 loses 1.44 creatures to the search's 1.69 (32 fights each): level.
 tower bottom A[107]: guardian ogre ogre ogre troll troll | D[30]: titan guardian ranger warlock warlock warlock | reinforce=warlock
+# From the user's game of 27 December (turn 31, Tundra 4000): the person held the two Warbears until the Giant came in round 4, brought the Titan forward at the end to save them, and won with Giant, Titan and a Warbear left. The game's player defending, 64 battles (28 December): Titan dead 55%, Warbears dead 89%, the Giant in 8%, defender wins 19%.
+tundra bottom A: angel cyclops cyclops cyclops ranger troll troll | D[40]: titan ranger ranger warbear warbear warlock | reinforce=giant
