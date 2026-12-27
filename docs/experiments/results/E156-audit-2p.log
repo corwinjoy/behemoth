@@ -1,0 +1,52 @@
+31056 positions, 282354 legions, 2550 games
+docs/experiments/results/E027-nets/gen2.net: held-out log-loss on these positions 0.5646
+knowing nothing: 0.6931
+audit: held-out games; gap = the judge's chance less the share won, in points; error by game
+audit the judge's chance (tenths):
+audit   0	432	4.8	5.1	-0.3	+- 2.3
+audit   1	348	15.3	16.4	-1.1	+- 4.2
+audit   2	505	25.4	26.9	-1.5	+- 3.9
+audit   3	733	35.3	34.5	+0.8	+- 3.2
+audit   4	1134	45.0	44.9	+0.1	+- 2.0
+audit   5	1134	55.0	55.1	-0.1	+- 2.0
+audit   6	733	64.7	65.5	-0.8	+- 3.2
+audit   7	505	74.6	73.1	+1.5	+- 3.9
+audit   8	348	84.7	83.6	+1.1	+- 4.2
+audit   9	432	95.2	94.9	+0.3	+- 2.3
+audit turn:
+audit   1-10	1634	50.0	50.0	-0.0	+- 0.0
+audit   11-20	1462	50.0	50.0	-0.0	+- 0.0
+audit   21-40	1998	50.0	50.0	-0.0	+- 0.0
+audit   41-80	944	50.0	50.0	-0.0	+- 0.0
+audit   81+	266	50.0	50.0	-0.0	+- 0.0
+audit players alive:
+audit   2	6304	50.0	50.0	-0.0	+- 0.0
+audit Titan legion's height:
+audit   1	17	31.3	64.7	-33.4	+- 26.6
+audit   2	86	49.9	67.4	-17.5	+- 8.9
+audit   3	89	43.5	59.6	-16.0	+- 7.2
+audit   4	501	47.9	48.9	-1.0	+- 2.9
+audit   5	1234	45.5	42.7	+2.8	+- 1.5
+audit   6	2263	50.5	51.2	-0.7	+- 0.9
+audit   7	2114	53.0	52.0	+1.0	+- 1.0
+audit legions:
+audit   1-2	1758	40.7	42.3	-1.6	+- 1.4
+audit   3-4	1714	42.8	40.5	+2.3	+- 1.4
+audit   5-6	1440	52.4	54.1	-1.7	+- 1.4
+audit   7+	1392	68.2	67.2	+1.0	+- 2.7
+audit legions in the Mountains or Tundra:
+audit   0	5449	49.2	49.4	-0.2	+- 0.4
+audit   1	794	54.3	52.8	+1.5	+- 2.5
+audit   2+	61	63.6	63.9	-0.4	+- 7.7
+audit share of the creatures (1 = even):
+audit   under 0.6	517	12.8	12.6	+0.2	+- 5.3
+audit   0.6-0.9	1196	29.4	32.2	-2.8	+- 3.3
+audit   0.9-1.1	2858	49.9	49.9	-0.0	+- 0.1
+audit   1.1-1.5	1370	71.8	70.0	+1.8	+- 3.1
+audit   over 1.5	363	89.2	87.1	+2.2	+- 6.1
+audit thin Titan legion (3 or fewer) and 5 or more legions:
+audit   no	6191	49.9	49.6	+0.3	+- 0.2
+audit   yes	113	54.7	72.6	-17.9	+- 9.3
+audit Titan legion of 6 or 7 and 3 or fewer legions:
+audit   no	4767	53.2	53.1	+0.1	+- 0.5
+audit   yes	1537	40.0	40.3	-0.3	+- 1.6
