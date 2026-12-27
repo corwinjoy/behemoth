@@ -937,6 +937,7 @@ int main(int argc, char** argv) {
     int at = -1;  // --explain: this many moves of the file's game record
     std::string explain;  // a position saved by the GUI's Snapshot button
     std::string muster_study;
+    bool study_fitted = false;  // --muster-study by the fitted battle values (E142)
     bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
     std::string mine;  // --mine DIR: each game stops at one movement phase of rounds 11 to 15, written there as a position
     std::string from, first_moves;  // --from: every game starts at this position; --first: after these moves of it ("a; b")
@@ -986,6 +987,7 @@ int main(int argc, char** argv) {
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
         else if (arg == "--muster-study") muster_study = next();
+        else if (arg == "--fitted") study_fitted = true;
         else if (arg == "--review") review = next();
         else if (arg == "--review-out") review_out = next();
         else if (arg == "--from") from = next();
@@ -1126,7 +1128,7 @@ int main(int argc, char** argv) {
         for (int m = -1; m < kCreatureCount; ++m) {
             if (m >= 0 && !(options & (1u << m))) continue;
             std::printf("%-10s", m < 0 ? "nothing" : kCreatures[static_cast<std::size_t>(m)].name);
-            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m));
+            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m, study_fitted));
             std::printf("\n");
         }
         return 0;

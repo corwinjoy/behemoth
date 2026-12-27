@@ -8,6 +8,7 @@
 
 #include "ai/battle_model.h"
 #include "ai/standing_net.h"
+#include "engine/names.h"
 #include "engine/state_text.h"
 #include "ai/standing_generated.inc"
 
@@ -20,8 +21,24 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 
 // What a creature is worth to have: flyers and rangestrikers fight above
 // their points (the same bonus the muster simulation uses).
+// For game_sim --muster-study --fitted alone: the battle values fitted from designed battles (E142), not power x skill.
+bool g_study_fitted = false;
+double fitted_value(int creature) {
+    static const std::array<double, kCreatureCount> table = [] {
+        std::array<double, kCreatureCount> t{};
+        const std::pair<const char*, double> fitted[] = {
+            {"Colossus", 48.3}, {"Archangel", 44.5}, {"Serpent", 34.2}, {"Giant", 32.6},   {"Hydra", 31.2},   {"Dragon", 27.6},  {"Angel", 25.4},  {"Unicorn", 23.5},
+            {"Warlock", 22.4},  {"Behemoth", 20.4},  {"Guardian", 20.1}, {"Griffon", 19.0}, {"Wyvern", 17.1},  {"Gorgon", 16.7},  {"Minotaur", 16.1}, {"Ranger", 15.8},
+            {"Warbear", 13.1},  {"Cyclops", 12.8},   {"Troll", 10.2},    {"Lion", 9.9},     {"Centaur", 8.4},  {"Gargoyle", 7.6}, {"Ogre", 6.1}};
+        for (const auto& [name, v] : fitted) t[idx(find_creature(name))] = v;
+        return t;
+    }();
+    return table[idx(creature)];
+}
+
 double worth(int creature, int titan_power) {
     const CreatureInfo& c = kCreatures[idx(creature)];
+    if (g_study_fitted && creature != static_cast<int>(C::Titan)) return fitted_value(creature);
     const int power = creature == static_cast<int>(C::Titan) ? titan_power : c.power;
     return power * c.skill * (1 + (c.flies ? 0.25 : 0) + (c.rangestrikes ? 0.25 : 0));
 }
@@ -1420,7 +1437,8 @@ GameAction MasterAi::choose(const GameState& actual) {
     return actions.front();
 }
 
-double muster_ahead(Counts legion, int land, int depth, int muster) {
+double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted) {
+    g_study_fitted = fitted;  // one valuation a process: the memo does not tell them apart
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
     shed_at_seven(legion);
