@@ -129,7 +129,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 **Open now (28 December, at the user's word):**
 
 - **First machine:** E164 is stopped (the user, 28 December). **E169 as cut down** (below), now: about ten hours.
-- **Second machine:** E166 and E168 (done), then **E167 as cut down** (below), then **E172**, then **E170**, then **E171** (below). About 13 hours in all at 750 thread-seconds a game. **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
+- **Second machine:** E166, E168 and E167 (done), then **E172**, and then nothing: **E170 and E171 have moved to the third machine** (28 December). Do not start them; if one is already running, finish it and say so here.
+- **Third machine (new, 28 December):** set up as under *Setting up* but on branch `selfplay` (`git checkout selfplay`), then **E171**, then **E170** (below). Write only those two experiments' files. If the second machine has noted here that it already started one, skip that one. **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
   write what it had reached into its file, and do not start E163 or E165.
 
 Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
@@ -150,7 +151,7 @@ In `docs/experiments/E172-block.md`: Red's share after each, the difference with
 Titan is dead within five turns after each (from the games' records, if the log gives it; else say it does not).
 No verdict.
 
-### E171: what seeing every legion is worth (**second machine**, after E170; games only, no rebuild needed)
+### E171: what seeing every legion is worth (**third machine**, first; moved from the second 28 December)
 
 Why (idea 35): the AI's guesses at what an unseen legion holds have never been measured. First the ceiling: a seat
 that sees every legion (`ai+r`) against seats that see what the rules show (`ai+r+h`). If seeing all is worth under
@@ -165,7 +166,7 @@ take the first seat's edge out:
 In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
 mean share in the same line-up, with its error. No verdict.
 
-### E170: the rollouts' players muster by the pick (**second machine**, after E167; pull and **rebuild**)
+### E170: the rollouts' players muster by the pick (**third machine**, after E171; moved from the second 28 December)
 
 Why (idea 33): the lookahead values a move by how its rollouts' players follow it, and those muster by the old rule
 (the strongest creature; a pair before a new kind). `muster_inner=1` gives them the real player's pick (E157: the
