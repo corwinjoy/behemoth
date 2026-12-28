@@ -9,9 +9,9 @@
 # a standard error of up to 1.6 points, a difference 2.2.
 name=$1; n=$2; shift 2
 out=docs/experiments/results/$name.log; : > "$out"
-G=${G:-build/release/game_sim}; D=tests/positions/flagged
+G=${G:-build/release/game_sim}; D=${D:-tests/positions/flagged}  # D: another directory with a playon.txt (game_sim --diverge writes one: the --x choice first, the default's second)
 grep -v '^#' $D/playon.txt | while IFS='|' read -r f ai alt; do
-  who=${ai%% *}
+  who=${ai%% *}; who=${who%:}
   seat=$(grep '^player' "$D/$f.behemoth" | grep -n "^player $who" | head -1 | cut -d: -f1)  # a snapshot lists the players twice
   seats=$(grep '^player' "$D/$f.behemoth" | cut -d' ' -f2 | sort -u | wc -l | awk '{ s = "ai+r+h"; for (i = 1; i < $1; i++) s = s ",ai+r+h"; print s }')
   share() { $G --players "$seats" --from "$D/$f.behemoth" --first "$1" --games "$n" --seed 7 "${@:2}" 2>&1 | grep ' wins ' | sed -n "${seat}p" | sed 's/.*wins *\([0-9.]*\)%.*/\1/'; }

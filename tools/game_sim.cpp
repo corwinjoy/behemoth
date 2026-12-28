@@ -49,6 +49,8 @@ struct Seat {
     std::string type;
     int ai_six = -1;  // the first-turn-6 plan drawn for a +o player
     std::unique_ptr<MasterAi> ai;
+    MasterAiConfig config, twin;  // --diverge: this seat's settings, and the same with --x; a fresh player of each is asked at every decision
+    std::shared_ptr<BattleEstimator> estimator;
     std::mt19937_64 rng;
     std::vector<MoveSample> samples;  // --record-moves
     std::vector<GameState> states;
@@ -140,6 +142,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_tree_random") return c.battle.tree_random = static_cast<int>(v), true;
     if (key == "battle_tree") return c.battle.tree = static_cast<int>(v), true;
     if (key == "battle_reach_threat") return c.battle.weights.reach_threat = v, true;
+    if (key == "battle_sunk") return c.battle.sunk = static_cast<int>(v), true;
     if (key == "battle_candidates") return c.battle.candidates = static_cast<int>(v), true;
     return false;
 }
@@ -945,6 +948,7 @@ int main(int argc, char** argv) {
     bool study_fitted = false;  // --muster-study by the fitted battle values (E142)
     bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
     std::string mine;  // --mine DIR: each game stops at one movement phase of rounds 11 to 15, written there as a position
+    std::string diverge;  // --diverge DIR: each game stops at the first masterboard decision the --x settings would make otherwise; the position and both choices go to DIR (for tools/flagged_playon.sh)
     std::string from, first_moves;  // --from: every game starts at this position; --first: after these moves of it ("a; b")
     std::string review, review_out;  // a saved game to go over turn by turn; where to write the turns that differ
     std::string dump_titan;  // directory: the position before each Titan attack after which its player was put out within a round
@@ -1015,6 +1019,7 @@ int main(int argc, char** argv) {
         else if (arg == "--review-out") review_out = next();
         else if (arg == "--from") from = next();
         else if (arg == "--mine") mine = next();
+        else if (arg == "--diverge") diverge = next();
         else if (arg == "--first") first_moves = next();
         else if (arg == "--show-turn") show_turn = true;
         else if (arg == "--at") at = std::atoi(next().c_str());
@@ -1221,7 +1226,8 @@ int main(int argc, char** argv) {
             for (int k = 0; k < n; ++k) {
                 Seat& seat = seats[static_cast<std::size_t>(k)];
                 seat.type = types[static_cast<std::size_t>((k + turn_about) % n)];
-                const bool x = seat.type.find("+x") != std::string::npos;
+                for (int twin = 0; twin < (diverge.empty() ? 1 : 2); ++twin) {
+                const bool x = twin || seat.type.find("+x") != std::string::npos;
                 MasterAiConfig config = x ? trial : base;
                 if (seat.type.find("+r") != std::string::npos) {
                     // --x horizon= / rollouts= set these for the +x players alone.
@@ -1243,9 +1249,12 @@ int main(int argc, char** argv) {
                     config.opening.mulligan = o_mulligans[draw() % o_mulligans.size()];
                     config.opening.six = seat.ai_six = o_six[draw() % o_six.size()];
                 }
-                seat.ai = std::make_unique<MasterAi>(config, seat.type.starts_with("model") ? (config.battle_model ? refit : model) : estimator);
+                (twin ? seat.twin : seat.config) = config;
+                seat.estimator = seat.type.starts_with("model") ? (config.battle_model ? refit : model) : estimator;
+                if (!twin) seat.ai = std::make_unique<MasterAi>(config, seat.estimator);
                 if (moves_file) seat.ai->move_samples = &seat.samples, seat.ai->move_states = &seat.states;
                 seat.rng.seed(config.seed);
+                }
             }
             bool any_hidden = false;
             for (const std::string& t : types) any_hidden |= t.find("+h") != std::string::npos;
@@ -1277,6 +1286,7 @@ int main(int argc, char** argv) {
             std::vector<First> first(static_cast<std::size_t>(n));
             int stood = 0;
             int shown = 0, recorded = 0;
+            long diverge_seen = -1;
             struct LifeSeen {
                 int owner = -1, titan = 0, ratio = 0, phase = 0;
             } life_seen[kMaxLegions];
@@ -1443,6 +1453,35 @@ int main(int argc, char** argv) {
                 if (flee_file && s.stage == Stage::Flee) flee_states.push_back(s);
                 GameAction a = seat.ai->choose(s);
                 const bool masterboard = s.stage != Stage::Battle && s.stage != Stage::Setup;
+                // --diverge. Two fresh players on one seed, so that only the settings can make them differ (a second player kept
+                // through the game drifts from the first: 5 differences in 16 games with the same settings), each playing the phase
+                // out, so that the same moves in another order are no difference.
+                // ponytail: the first difference of a game only, so early decisions are over-represented; start from mined positions if that matters.
+                if (const long phase = s.turn * 1000L + static_cast<long>(s.stage) * 10 + actor; !diverge.empty() && masterboard && phase != diverge_seen) {
+                    diverge_seen = phase;
+                    const auto play = [&](const MasterAiConfig& c) {
+                        // Its own battle estimates: what one player has already had estimated changes how the next one's rollouts resolve a battle.
+                        MasterAi ai(c, seat.type.starts_with("model") ? seat.estimator : std::make_shared<BattleEstimator>(playouts, hold_estimate));
+                        GameState end = s;
+                        std::string moves;
+                        std::vector<GameAction> legal;
+                        for (int k = 0; k < 60 && end.stage == s.stage && end.turn == s.turn && to_act(end) == actor; ++k) {
+                            const GameAction m = ai.choose(end);
+                            legal_actions(end, legal);
+                            const std::vector<std::string> lines = action_lines(end, legal);
+                            for (std::size_t i = 0; i < legal.size(); ++i)
+                                if (legal[i] == m) moves += (moves.empty() ? "" : "; ") + lines[i];
+                            apply(end, m);
+                        }
+                        return std::pair(to_text(end), moves);
+                    };
+                    if (const auto plain_end = play(seat.config), twin_end = play(seat.twin); plain_end.first != twin_end.first) {
+                        const std::lock_guard<std::mutex> lock(rows_mutex);
+                        if (std::FILE* f = std::fopen((diverge + "/g" + std::to_string(g) + ".behemoth").c_str(), "w")) std::fputs(to_text(s).c_str(), f), std::fclose(f);
+                        if (std::FILE* f = std::fopen((diverge + "/playon.txt").c_str(), "a")) std::fprintf(f, "g%ld|%s|%s\n", g, twin_end.second.c_str(), plain_end.second.c_str()), std::fclose(f);
+                        break;
+                    }
+                }
                 if (seat.type == "random" && masterboard) {
                     legal_actions(s, actions);
                     do a = actions[seat.rng() % actions.size()];

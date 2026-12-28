@@ -129,14 +129,60 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 **Open now (28 December, at the user's word):**
 
 - **First machine:** E161's last trial (`split_each=1,split_doubt=3`, 500 a line-up) to its end, then E164.
-- **Second machine:** nothing until the next block is pushed. **E159, E163 and E165 are withdrawn**: stop E159 if
-  it is running, write what it had reached into its file, and do not start E163 or E165.
+- **Second machine:** E166, then E167 (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
+  write what it had reached into its file, and do not start E163 or E165.
 
 Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
 their effect on whole games is under that. They will be measured instead from positions where the rule changes the
 decision, each played on both ways (`game_sim --diverge`, then `tools/flagged_playon.sh`); that block follows.
 
 Everything else below has run and is kept as the record of what was asked.
+
+### E167: rules measured where they change the decision (**second machine**, after E166; pull and **rebuild**)
+
+Why: a rule that changes a few decisions in a hundred is lost in a game trial. `game_sim --diverge DIR` plays games
+with the default player and, at each masterboard phase, has a fresh default player and a fresh player with the `--x`
+settings (same seed, each with its own battle estimates) play the phase out; where they end differently the game
+stops, the position goes to `DIR/gN.behemoth` and a line to `DIR/playon.txt` (the `--x` moves first, the default's
+second). `tools/flagged_playon.sh` then plays both on to the end of the game.
+
+**First the check, and stop if it fails.** With settings equal to the defaults nothing may differ. On the laptop an
+earlier version found differences (a kept second player drifting; move order; shared battle estimates), and the
+present one has not been run to the end there:
+
+    mkdir -p train/data/diverge/aa && build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "muster_pick=4" --diverge train/data/diverge/aa --games 200 --seed 3
+    wc -l train/data/diverge/aa/playon.txt     # must be 0 (no file counts as 0)
+
+If it is not 0, put the first five lines of that file into `docs/experiments/E167-diverge.md`, push, and go no
+further. If it is 0, the user's muster rules (the withdrawn E163), then the split rules:
+
+    for r in "muster_rule=1" "split_each=1,split_doubt=3,split_stand=0.6"; do
+      d=train/data/diverge/$(echo $r | tr -c 'a-z0-9\n' '_'); mkdir -p $d
+      build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$r" --diverge $d --games 400 --seed 3
+      D=$d tools/flagged_playon.sh E167-$(basename $d) 100
+    done
+
+In `docs/experiments/E167-diverge.md`, for each rule: how many of the 400 games differed and at what turn (the
+median), the mean difference with its standard error (the standard deviation of the per-position differences over
+the root of their number), how many positions are ahead and behind by more than 14 points (two standard errors of
+one position), and the five largest either way with their two lines. The first share is the rule's. No verdict.
+
+### E166: the defender writes its expected loss off its cheapest creatures (**second machine**, now; pull and **rebuild**; battles only)
+
+Why: in Marsh 140 the defender led with its Angel (dead in 21% of fights) because a Gargoyle's certain death costs
+more points than the Angel's risk. `--x-sunk 8`: before its first maneuver the defender fights eight quick playouts;
+if it wins them all, what it lost on average is written off its cheapest creatures (never the Titan), which then cost
+nothing more to lose. On the laptop (96 fights): Angel 4%, each Gargoyle 83%, Ranger 1%, each Troll 4%, every fight
+won. Where the battle is in doubt it does nothing (two suites came out identical to the plain defender at 8 fights a
+battle). What is wanted: over the suites, no fewer wins and no more Titans dead for the defender, and which
+creatures it loses.
+
+    tools/battle_suites.sh E166-sunk 100 "--x-sunk 8"
+
+Each suite runs twice at once (plain defender, `deep+x` defender); if that is too many processes, run them in turn.
+In `docs/experiments/E166-write-off.md`, per suite and arm: attacker wins, defender wins, time loss, the defender's
+Titan dead, creatures lost by each side, and the defender's dead by kind where the arms differ by more than two
+standard errors. No verdict.
 
 ### E165 (WITHDRAWN 28 December, see Open now): battle prices - an Angel worth more, the pair a tall legion would shed worth nothing or less (**second machine**, after E163)
 

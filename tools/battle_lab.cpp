@@ -621,6 +621,7 @@ int main(int argc, char** argv) {
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_defend = 0, base_tree = 0, base_tree_defend = 0;
     double x_tree_risk = 0;
+    int x_sunk = 0;
     bool x_tree_leaf = false, tree_all = false;
     long x_tree_random = 0;
     long x_titan_back = 0, x_titan_hexes = 1;
@@ -689,6 +690,7 @@ int main(int argc, char** argv) {
             base_tree = std::atoi(v.c_str()), base_tree_defend = std::atoi(v.substr(v.find(',') + 1).c_str());
         }
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
+        else if (arg == "--x-sunk") x_sunk = std::atoi(value().c_str());  // E166: the +x player writes its expected loss off its cheapest creatures, from this many playouts
         else if (arg == "--x-tree-leaf") x_tree_leaf = true;
         else if (arg == "--x-titan-back" && i + 1 < argc) x_titan_back = std::atol(argv[++i]);
         else if (arg == "--x-titan-hexes" && i + 1 < argc) x_titan_hexes = std::atol(argv[++i]);
@@ -788,6 +790,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
+        if (p.experiment) c.sunk = x_sunk;
         if (!p.experiment && base_tree > 0) c.tree = base_tree, c.tree_defend = base_tree_defend, c.tree_risk = 0.5;  // the game's own charge, whatever the +x player is given
         if (p.experiment) c.tree_leaf = x_tree_leaf, c.tree_random = static_cast<int>(x_tree_random), c.titan_back = static_cast<int>(x_titan_back), c.titan_hexes = static_cast<int>(x_titan_hexes);
         c.field = p.experiment ? field_x : field_base;

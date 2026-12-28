@@ -573,7 +573,7 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 
 // How a placement turns out for `me`: the rest of the battle played out
 // once, both sides playing one-ply with a shallow strike search.
-double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold) const {
+double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold, BattleState* end) const {
     BattleAiConfig quick;
     quick.seed = dice_seed;
     quick.weights = config_.weights;  // a trial's weights reach the playouts too: their players set g_weights as they choose
@@ -586,6 +586,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     std::mt19937_64 dice(dice_seed);
     BattleState s = placed;
     play_out(s, attacker, defender, dice);
+    if (end) *end = s;
     // wounds: a small credit for hits left on the enemy's survivors. They heal, and are worth nothing in themselves;
     // but placements that cannot change the result otherwise tie, and the tie went to whichever ran furthest from
     // harm: a last Cyclops with much at stake fled Gorgons into a corner and was shot there (16 December game).
@@ -710,6 +711,37 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
 
 std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     const Side me = start.active;
+    // The defender only: an attacker that wrote its loss off won less often (50.0 against 55.8, 36.5 against 41.7 over two suites) -
+    // the playouts flatter it, and it has a clock to beat.
+    if (config_.sunk > 0 && !sunk_done_ && start.round == 1 && me == Side::Defender) {
+        sunk_done_ = true;
+        Stakes k;
+        for (; k.count < start.unit_count; ++k.count) k.of[k.count] = worth(start, start.units[k.count], stakes_);
+        stakes_ = k;
+        double lost = 0;
+        for (int n = 0; n < config_.sunk; ++n) {
+            BattleState end;
+            playout(start, me, config_.seed + 7919 * static_cast<std::uint64_t>(n + 1), false, &end);
+            bool won = false;
+            for (int i = 0; i < end.unit_count; ++i) {
+                if (end.units[i].side != me && fighting(end.units[i])) won = false, i = end.unit_count;  // an enemy stands: not won
+                else if (i < start.unit_count && end.units[i].side == me && fighting(end.units[i])) won = true;
+            }
+            // Only a battle won in every playout: where it is in doubt the cheap creatures are what wins it
+            // (written off regardless, the side using this lost 15 points of the challenge battles).
+            if (!won) lost = -1e9;
+            for (int i = 0; i < start.unit_count; ++i)
+                if (start.units[i].side == me && !fighting(end.units[i])) lost += k.of[i] / config_.sunk;
+        }
+        std::vector<int> mine;
+        for (int i = 0; i < start.unit_count; ++i)
+            if (start.units[i].side == me && start.units[i].type != Creature::Titan) mine.push_back(i);
+        std::sort(mine.begin(), mine.end(), [&](int a, int b) { return k.of[a] < k.of[b]; });
+        for (int i : mine) {
+            const double off = std::clamp(lost, 0.0, k.of[i]);
+            stakes_.of[i] -= off, lost -= off;
+        }
+    }
     // A Titan defending its Tower takes the centre, the walled top that the fewest attackers can reach (the user's rule, 22 December).
     if (start.terrain == Terrain::Tower && me == Side::Defender && start.round == 1)
         for (int i = 0; i < start.unit_count; ++i) {

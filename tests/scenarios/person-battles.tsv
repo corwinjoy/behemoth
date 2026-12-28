@@ -112,3 +112,31 @@ Brush	1	295	450	1	-	Angel Cyclops Cyclops Gorgon Gorgon Gorgon	Angel Angel Range
 Jungle	1	564	295	2	Behemoth Cyclops Gargoyle	Warlock Warlock	Cyclops Cyclops Cyclops
 # move 1640, land 21  Red 21: Lion Minotaur Minotaur Ranger Titan Troll Warlock on Blue 21: Angel Titan Warlock Warlock: the person attacker, margin 99
 Desert	5	642	295	2	-	Lion Minotaur Minotaur Ranger Titan Troll Warlock	Angel Titan Warlock Warlock
+# The battles a person fought in the two games of 27 December (afternoon: Blue; evening: Green), added 28 December.
+# After each margin: what the game's players made of the same battle in the person's seat over 48 fights that day, and how many did as well.
+# move 414, land 4000  Red 4000: Angel Cyclops Cyclops Cyclops Ranger Troll Troll on Blue 4000: Ranger Ranger Titan Warbear Warbear Warlock: the person defender, margin 70; the AI -5, 2 of 48 as well
+Tundra	3	0	40	0	Giant Troll Warbear	Angel Cyclops Cyclops Cyclops Ranger Troll Troll	Ranger Ranger Titan Warbear Warbear Warlock
+# move 678, land 20  Green 20: Lion Lion Lion Ranger Ranger Ranger on Blue 20: Ranger Ranger Ranger: the person defender, margin -30; the AI -64, 1 of 48 as well
+Plains	5	42	166	0	Centaur Lion Ranger	Lion Lion Lion Ranger Ranger Ranger	Ranger Ranger Ranger
+# move 800, land 20  Blue 20: Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon on Green 20: Angel Lion Lion Ranger: the person attacker, margin 72; the AI 49, 5 of 48 as well
+Plains	1	166	163	1	Centaur Lion Ranger	Cyclops Cyclops Cyclops Gargoyle Gargoyle Gorgon Gorgon	Angel Lion Lion Ranger
+# move 1170, land 8  Green 8: Angel Gorgon Gorgon Ranger Ranger Ranger Troll on Blue 8: Angel Giant Giant Titan Warbear Warbear: the person defender, margin 112; the AI 30, 0 of 48 as well
+Marsh	1	219	251	1	-	Angel Gorgon Gorgon Ranger Ranger Ranger Troll	Angel Giant Giant Titan Warbear Warbear
+# move 178, land 127  Red 127: Ogre Ogre on Green 127: Angel Cyclops Cyclops Gargoyle Gargoyle Lion Lion: the person defender, margin 102; the AI 114, 48 of 48 as well
+Brush	5	0	30	1	Cyclops Gargoyle Gorgon	Ogre Ogre	Angel Cyclops Cyclops Gargoyle Gargoyle Lion Lion
+# move 379, land 132  Green 132: Angel Behemoth Cyclops Cyclops Cyclops Gorgon Lion on Red 132: Angel Gargoyle Gargoyle Troll Troll: the person attacker, margin 48; the AI 80, 45 of 48 as well
+Swamp	1	66	0	0	Troll	Angel Behemoth Cyclops Cyclops Cyclops Gorgon Lion	Angel Gargoyle Gargoyle Troll Troll
+# move 501, land 125  Green 125: Angel Angel Behemoth on Red 125: Cyclops Cyclops Cyclops: the person attacker, margin 72; the AI 50, 13 of 48 as well
+Jungle	1	162	0	0	Behemoth Cyclops Gargoyle	Angel Angel Behemoth	Cyclops Cyclops Cyclops
+# move 597, land 5000  Blue 5000: Angel Cyclops Ranger Ranger Ranger on Green 5000: Minotaur Minotaur Titan Warlock: the person defender, margin 48; the AI 20, 12 of 48 as well
+Mountains	3	0	216	0	Dragon Lion Minotaur	Angel Cyclops Ranger Ranger Ranger	Minotaur Minotaur Titan Warlock
+# move 653, land 29  Red 29: Centaur Centaur on Green 29: Angel Minotaur Minotaur Titan: the person defender, margin 92; the AI 87, 39 of 48 as well
+Plains	1	0	322	0	-	Centaur Centaur	Angel Minotaur Minotaur Titan
+# move 754, land 139  Blue 139: Cyclops Gargoyle Gargoyle on Green 139: Cyclops Gargoyle Gargoyle: the person defender, margin 30; the AI 3, 3 of 48 as well
+Desert	1	0	346	0	-	Cyclops Gargoyle Gargoyle	Cyclops Gargoyle Gargoyle
+# move 826, land 15  Blue 15: Lion Lion on Green 15: Centaur Centaur Centaur Lion Lion Ranger: the person defender, margin 82; the AI 70, 12 of 48 as well
+Plains	3	0	421	0	Centaur Lion Ranger	Lion Lion	Centaur Centaur Centaur Lion Lion Ranger
+# move 920, land 3000  Green 3000: Centaur Centaur Centaur Lion Lion Ranger Ranger on Blue 3000: Minotaur Ranger Titan Warlock Warlock: the person attacker, margin -1; the AI -19, 15 of 48 as well
+Mountains	3	451	0	1	Lion Minotaur	Centaur Centaur Centaur Lion Lion Ranger Ranger	Minotaur Ranger Titan Warlock Warlock
+# move 1017, land 27  Green 27: Angel Angel Behemoth Behemoth on Red 27: Cyclops Cyclops Lion Lion Titan Warlock: the person attacker, margin 48; the AI 20, 9 of 48 as well
+Marsh	1	607	0	2	-	Angel Angel Behemoth Behemoth	Cyclops Cyclops Lion Lion Titan Warlock

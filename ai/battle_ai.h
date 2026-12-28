@@ -88,6 +88,10 @@ struct BattleAiConfig {
     // maneuvers deep (the placement itself is the first), each side choosing from a small
     // portfolio of whole placements and every strike resolved by its expected hits.
     int tree = 0;
+    // On trial (E166, the user's idea, 28 December). > 0: before its first maneuver the player fights the battle through this many
+    // quick playouts, and what it expects to lose is written off its cheapest creatures (never the Titan): they cost nothing more
+    // to lose, so the loss is steered onto them. (Marsh 140: the defender led with its Angel, a Gargoyle's certain death costing more than the Angel's risk.)
+    int sunk = 0;
     int titan_back = 0;      // on trial (E115, E116): a defending Titan's opening is chosen by this many quick playouts on real dice, between the search's own and the Titan
     bool titan_back_attacker = true;  // E118: +2.2 +- 0.86 in games. The same choice for an attacking Titan as it enters (22 December snapshot: a 6-4 Titan sent to the front in round 1)
     int titan_hexes = 4;     // (E116: 4 hexes +1.7 in games, the Titan dying less than with 1 in all four battle sets) entered first on each of this many hexes farthest from where the attacker comes in (E111: the Titan's hex explains three quarters of how often it dies)
@@ -135,7 +139,7 @@ public:
     // For the battle about to be played. With stakes set, a finished battle
     // is valued by the stakes of the survivors and the points scored, not
     // by material_scorer.
-    void set_stakes(const Stakes& stakes) { stakes_ = stakes; }
+    void set_stakes(const Stakes& stakes) { stakes_ = stakes, sunk_done_ = false; }
 
     // The whole maneuver last planned by choose(), in order (for hints).
     const std::vector<Action>& maneuver() const { return maneuver_; }
@@ -162,7 +166,7 @@ private:
     };
     void one_ply_plans(const BattleState& start, const Style& style, int orderings, std::vector<Plan>& out);
     std::vector<Action> plan_maneuver(const BattleState& start);
-    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false) const;
+    double playout(const BattleState& placed, Side me, std::uint64_t dice_seed, bool hold = false, BattleState* end = nullptr) const;
     Action hold_step(const BattleState& state) const;
     Action choose_strike(const BattleState& state, int depth, bool fewest_first = false) const;
     Plan stand_plan(const BattleState& start) const;
@@ -174,6 +178,7 @@ private:
 
     BattleAiConfig config_;
     Stakes stakes_;
+    bool sunk_done_ = false;
     std::mt19937_64 rng_;
     // The rest of the maneuver planned at its start, and the state each step expects.
     std::vector<Action> plan_;
