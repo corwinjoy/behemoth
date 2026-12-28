@@ -38,3 +38,14 @@ The defender's dead by kind, of those that fought:
 The Giant in the Tundra is the defender's reinforcement (reinforced in 57.7%, 50.7% and 76.3% of fights).
 
 Log: `results/E168-titan-person.log`.
+
+## Reading (laptop, 28 December)
+
+**The person's placements are not what won these battles.** After the person's first two maneuvers the game's
+defender does no better than from its own (Tundra -5.4, land 8 +2.6, error 2.1), and after the first alone it does
+worse. The same day's replay of all 26 saved games agrees: of 698 maneuvers by a person, the 463 that differed from
+the search's, fought on 16 times each way, come out level in every group (attacker or defender, with or without the
+Titan, by round); the person's was 25 points of wins better in 31 and worse in 28. A "sealed corner" candidate for a
+defending Titan in rounds 2 and 3 (the hexes with fewest open sides) was tried on these two battles, 64 fights each:
+Tundra 41 to 44% won, land 8 25 to 17%; removed. What is left of the person's edge in battle is not in any single
+placement the AI then plays on from: a plan held over several rounds, or the dice of the day (land 8 was restarted once).

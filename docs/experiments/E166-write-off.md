@@ -56,3 +56,9 @@ Angels: titan-rush 84 and 84; sampled-titan 76 and 75; sampled 76 and 76. Over t
 did not move.
 
 Log: `results/E166-sunk.log`.
+
+## Verdict (28 December, at the user's word)
+
+**On for every player** (`BattleAiConfig::sunk = 8`): wins level, and the dead shift from dear creatures to cheap
+ones. Kept out of the quick players of playouts and of the battle estimates (a playout's player running its own
+playouts does not end).
