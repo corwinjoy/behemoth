@@ -39,3 +39,41 @@ position, or positions taken only after some turn would each shorten it.
 seat **30.7 +- 1.5**. Level, leaning the rule's way (+0.5 and +1.8, neither beyond two errors). It is the user's
 rule and it is not behind, so it is on for the GUI's player (`MasterAiConfig::strong()`); the trial player is
 unchanged.
+
+## The split rules (`split_each=1,split_doubt=3,split_stand=0.6`), as cut down
+
+Build `7017aa6`. `--diverge ... --games 400 --seed 3`: **398 of 400 games differed**, in 135 s; `game turn=` median
+12, from 8 to 50; 209 at Move, 189 at Split. Play-ons: `D=$d MAX=32 P=32 tools/flagged_playon.sh E167-split 30
+--threads 6` - the first 32 positions of `playon.txt` (turns 8 to 12; 18 at Move, 14 at Split), 30 games either
+way, 6,691 s.
+
+The first share is the rule's. At 30 games a share's error is about 8.5 points and one position's difference about
+12, so the block's line of 14 points (two standard errors at 100 games) is 1.2 standard errors here.
+
+- **Mean difference: -3.8 +- 1.6** (standard deviation of the 32 differences 9.0, over the root of 32).
+- Ahead by more than 14: 1. Behind by more than 14: 4. Exactly level: 6.
+- By stage: positions that differ at Split -2.6 +- 2.1 (14 positions); at Move -4.8 +- 2.3 (18 positions).
+- 18 of the 32 differ at the Move stage though the settings are split rules; in each the two lines differ in which
+  legions move or where (see the lines below). Not looked into here.
+
+The five furthest behind (position; turn, stage; the rule's share; the default's; difference; the rule's line, then the default's):
+
+| Position | Turn, stage | Rule | Default | Diff | Lines |
+|---|---|---|---|---|---|
+| `g43` | 10, Split | 16.7 | 33.3 | -16.6 | Red: Done splitting <br>**default:** Red 135 (Centaur Centaur Cyclops Gargoyle Gargoyle Lion Titan): Split off Gargoyle Gargoyle; Red: Done splitting |
+| `g26` | 9, Move | 16.7 | 33.3 | -16.6 | Green 102 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan): Move to 138; Green: Done moving <br>**default:** Green 102 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan): Move to 138; Green 12 (Angel Gargoyle Gargoyle Ogre Ogre Troll): Move to 108; Green: Done moving |
+| `g24` | 8, Move | 26.7 | 43.3 | -16.6 | Blue 4000 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 22; Blue: Done moving <br>**default:** Blue 15 (Centaur Centaur Gargoyle Lion Titan Warlock): Move to 3000; Blue 4000 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 22; Blue: Done moving |
+| `g33` | 10, Move | 26.7 | 43.3 | -16.6 | Red 142 (Gargoyle Ogre Ogre Titan Troll Troll): Move to 137; Red 127 (Gargoyle Gargoyle): Move to 122; Red: Done moving <br>**default:** Red 127 (Gargoyle Gargoyle): Move to 30; Red 142 (Gargoyle Ogre Ogre Titan Troll Troll): Move to 137; Red: Done moving |
+| `g39` | 9, Move | 33.3 | 46.7 | -13.4 | Green 2000 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 9; Green 10 (Centaur Centaur Gargoyle Gargoyle Titan Warlock): Move to 6; Green: Done moving <br>**default:** Green 10 (Centaur Centaur Gargoyle Gargoyle Titan Warlock): Move to 6; Green: Done moving |
+
+The five furthest ahead:
+
+| Position | Turn, stage | Rule | Default | Diff | Lines |
+|---|---|---|---|---|---|
+| `g1` | 9, Move | 40.0 | 23.3 | +16.7 | Green 6000 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 37; Green 29 (Centaur Centaur Gargoyle Lion Titan Warlock): Move to 31; Green: Done moving <br>**default:** Green 29 (Centaur Centaur Gargoyle Lion Titan Warlock): Move to 31; Green: Done moving |
+| `g173` | 10, Split | 30.0 | 20.0 | +10.0 | Red 124 (Centaur Centaur Gargoyle Gargoyle Lion Lion Titan): Split off Centaur Centaur; Red: Done splitting <br>**default:** Red 124 (Centaur Centaur Gargoyle Gargoyle Lion Lion Titan): Split off Centaur Centaur; Red 104 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Split off Gargoyle Gargoyle; Red: Done splitting |
+| `g65` | 9, Move | 46.7 | 36.7 | +10.0 | Green 600 (Centaur Centaur Gargoyle Titan Warlock): Teleport to 500; Green 6000 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 41; Green: Done moving <br>**default:** Green 600 (Centaur Centaur Gargoyle Titan Warlock): Teleport to 400; Green 6000 (Angel Gargoyle Ogre Ogre Troll Troll): Move to 41; Green: Done moving |
+| `g114` | 8, Move | 30.0 | 23.3 | +6.7 | Blue 20 (Angel Centaur Centaur Centaur Gargoyle Gargoyle): Move to 27; Blue: Done moving <br>**default:** Blue 20 (Angel Centaur Centaur Centaur Gargoyle Gargoyle): Move to 119; Blue: Done moving |
+| `g111` | 10, Split | 46.7 | 40.0 | +6.7 | Red 100 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Red: Done splitting <br>**default:** Red 1000 (Centaur Centaur Gargoyle Gargoyle Lion Lion Titan): Split off Centaur Centaur; Red 100 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Red: Done splitting |
+
+Log: `results/E167-split.log` (all 32 lines).
