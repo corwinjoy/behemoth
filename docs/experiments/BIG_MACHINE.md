@@ -129,7 +129,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 **Open now (28 December, at the user's word):**
 
 - **First machine:** E161's last trial (`split_each=1,split_doubt=3`, 500 a line-up) to its end, then E164.
-- **Second machine:** E166, then E167 (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
+- **Second machine:** E166, then E168 (ten minutes), then E167 (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
   write what it had reached into its file, and do not start E163 or E165.
 
 Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
@@ -137,6 +137,21 @@ their effect on whole games is under that. They will be measured instead from po
 decision, each played on both ways (`game_sim --diverge`, then `tools/flagged_playon.sh`); that block follows.
 
 Everything else below has run and is kept as the record of what was asked.
+
+### E168: two Titan defences a person won - is it the opening, the second maneuver, or luck? (**second machine**, after E166; pull and **rebuild**; battles only)
+
+Why: in the Tundra (Titan, two Rangers, two Warbears, Warlock against Angel, three Cyclops, Ranger, two Trolls) and
+in land 8 (Angel, two Giants, Titan, two Warbears against Angel, two Gorgons, three Rangers, Troll) a person won
+keeping the Titan; the game's players in that seat won 21 and 18 of 48. In land 8 the person packed the corner and
+in round 2 put the Titan in it behind both Giants. On the laptop, 48 fights: the game's defender 27% won and the
+Titan dead in 69%; after the person's first maneuver 19% and 79%; after the first two 38% and 54% - none of it
+beyond the noise at 48. Each battle three ways, the defender as the game has it:
+
+    tools/titan_person.sh E168-titan-person 1000
+
+In `docs/experiments/E168-titan-person.md`, per battle and arm: defender wins, attacker wins, time loss, the
+Titan dead, each with its standard error (50/sqrt(1000) = 1.6 points at most), and the defender's dead by kind.
+No verdict.
 
 ### E167: rules measured where they change the decision (**second machine**, after E166; pull and **rebuild**)
 
