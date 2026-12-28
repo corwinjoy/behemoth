@@ -2109,6 +2109,20 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E164: the split rules as the GUI's player now has them (**first machine**, after E161)
+
+Why: with `split_doubt=3` on in the GUI's player, a seven beside the enemy Titan shed two Rangers and attacked with
+five, and a Titan's seven split in reach of the legion that then killed it (27 December evening game). Two rules now
+hold a seven whole whatever the lookahead says: `split_strike=0.6` (an enemy within a roll that the seven would beat
+and the five would not, or that holds a Titan) and `split_stand=0.6` (an enemy within a roll that would beat the
+five but not the seven; at half that chance for the Titan's own seven). The whole set against the default player.
+Pull and rebuild first.
+
+    tools/trial.sh E164-splits "split_each=1,split_doubt=3,split_stand=0.6,split_strike=0.6" 1000 ai+r+h
+
+Table with seconds a game and wins by seat in `docs/experiments/E164-split-rules.md`, beside E161's `each` and
+`doubt` rows. No verdict.
+
 ### E163: the user's muster rules (**second machine**, after E159)
 
 Why: the user holds that the muster pick is wrong in two places. `muster_rule=1`: (1) a legion with two Cyclops

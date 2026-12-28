@@ -1,0 +1,11 @@
+# file under tests/positions|moves played (empty: the whole record)|--x for the GUI's player|what its choice must match (grep -E; a leading ! means must not)|why
+# A line that starts with ? is a known fault: reported, not failed on.
+# The holds are checked with the lookahead pushed hard toward splitting (split_doubt=100): the rule must hold the seven by itself.
+splits/game-1227-evening.behemoth|512|split_doubt=100|Done splitting|turn 32: a seven a roll from the enemy Titan stays seven to attack it (it shed two Rangers and lost with five)
+splits/game-1227-evening.behemoth|776|split_doubt=100|Done splitting|turn 38: the Titan's seven in reach of a strong six stays whole (it shed two Lions and the five was killed)
+splits/game-1227-evening.behemoth|511|split_doubt=100|split off Gargoyle Gargoyle from 100|turn 32: the Titan's seven with nothing near still sheds its Gargoyles
+splits/game-1227.behemoth|203||split off|turn 24: a seven with nothing to wait for splits (it sat two turns)
+splits/game-1227.behemoth|564|split_doubt=100|!from 101|turn 45: the seven in 101, a roll from a legion only seven would beat, stays whole (it attacked 41 with seven and the defender fled); the Titan's seven may split
+# E158: played on 1,000 games each way with the default player in every seat (differences +- 2.2 points of the mover's wins).
+flagged/2026-12-16T20-34-46.behemoth|||split off Centaur Centaur|E158: the Titan's seven in 6 shedding two Centaurs is 8.4 ahead of staying whole
+?flagged/2026-12-22T19-40-41.behemoth|||!attacks 21|E158: three Cyclops and a Ranger attacking 21 (a sure but costly win, the Angel summoned) is 8.7 behind moving to 116

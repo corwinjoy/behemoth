@@ -1291,25 +1291,38 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (score > best_score) best_score = score, best = &a;
         if (auto& mine = each[a.legion]; !mine.second || score > mine.first) mine = {score, &a};
     }
-    // split_stand (on trial, E159; narrower than E129's removed split_threat, which held against any strong enemy): the seven stays whole when an enemy within a roll of it would beat the five left
-    // (its chance over split_stand) but not the seven (under 0.5): then only the seven can face it. A threat the
-    // five can face, or one the seven cannot, is no reason to hold.
-    if (best && config_.split_stand > 0) {
-        const Legion& l = s.legions[best->legion];
+    // A seven kept whole for what only seven can do, whatever the lookahead makes of the split:
+    // split_stand (E159; narrower than E129's removed split_threat, which held against any strong enemy): an enemy within a
+    // roll of it would beat the five left (its chance over split_stand) but not the seven (under 0.5).
+    // split_strike (28 December, from the 27 December evening game): an enemy within a roll of the seven that the seven
+    // would beat (its chance over split_strike) and the five would not - or that holds a Titan, where the five's
+    // chance is not good enough. (There: a seven beside the enemy Titan shed two Rangers and attacked with five.)
+    const auto held = [&](const GameAction& a) {
+        const Legion& l = s.legions[a.legion];
         Legion rest = l;
-        for (int k = 0; k < best->part_size; ++k) --rest.creatures[idx(static_cast<int>(best->part[idx(k)]))];
+        for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         const Terrain here = kLands[idx(l.land)].terrain;
-        for (const Legion& e : s.legions)
-            if (e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0 &&
-                chance_to_beat(worth(s, e), worth(s, rest), here) > config_.split_stand && chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
-                return actions.back();
-    }
+        for (const Legion& e : s.legions) {
+            if (e.owner < 0 || e.owner == l.owner) continue;
+            // The Titan's own seven at half the chance: what is lost with it is the game (a Titan's five killed by a six that mustered a seventh).
+            if (config_.split_stand > 0 && reach(static_cast<int>(&e - s.legions), l.land) > 0 && chance_to_beat(worth(s, e), worth(s, rest), here) > config_.split_stand / (l.count(C::Titan) ? 2 : 1) &&
+                chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
+                return true;
+            const Terrain there = kLands[idx(e.land)].terrain;
+            if (config_.split_strike > 0 && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
+                (e.count(C::Titan) > 0 || chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike))
+                return true;
+        }
+        return false;
+    };
+    if (best && !(config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) && held(*best)) return actions.back();
     if (best && config_.split_judge > 0 && config_.rollouts > 0 && !config_.imagined) {
         std::vector<const GameAction*> order{best};
         if (config_.split_each)
             for (const auto& e : each)
                 if (e.second.second != best) order.push_back(e.second.second);
         for (const GameAction* split : order) {
+            if (held(*split)) continue;
             const std::size_t more = split == best ? threes.size() : 0;
             std::vector<GameState> afters(2 + more, s);  // split, or done splitting, or three of a kind
             apply(afters[0], *split);
