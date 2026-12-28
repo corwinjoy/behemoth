@@ -37,7 +37,7 @@ the cut-down of 16:07 UTC was not seen until then (no queue poll was running
 during the job). It mined `split_strike=0`'s 302 positions, which the
 cut-down run reuses, and played the first 8 on at 100 games either way, one
 after another: `results/E169-split_strike_0-first8-100games.log` (differences
-+1.0, +3.0, -3.0, +8.0, -7.0, +8.0, +6.0, +4.0; four of the eight are among
-the 32 above).
++1.0, +3.0, -3.0, +8.0, -7.0, +8.0, +6.0, +4.0; the same eight positions
+are the first eight of the 32 above).
 
 No verdict.
