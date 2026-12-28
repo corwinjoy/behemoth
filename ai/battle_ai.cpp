@@ -69,15 +69,6 @@ double material(const BattleState& s, Side me, const Stakes& k) {
         if (fighting(u)) total += sign * worth(s, u, k) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
         else total -= sign * W().kill_points * u.value();
     }
-    // reinforce (E162): the muster of round 4 is the defender's while the creatures that earn it live.
-    // ponytail: gone from round 4 on, taken or not; room for it on the field is not checked.
-    if (W().reinforce > 0 && !s.reinforced && s.round < 4) {
-        double best = 0;
-        const std::uint32_t may = reinforcements_now(s);
-        for (int c = 0; c < kCreatureCount; ++c)
-            if (may >> c & 1) best = std::max(best, static_cast<double>(info(static_cast<Creature>(c)).power * info(static_cast<Creature>(c)).skill));
-        total += (me == Side::Defender ? 1 : -1) * W().reinforce * best;
-    }
     return total;
 }
 
@@ -926,6 +917,11 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
                 actions.push_back({Action::DoneManeuver}), apply(s, actions.back());
                 plans.push_back({std::move(actions), s, 0});
             }
+        // The round-4 reinforcement is not passed up: where any placement brings it on, only those are weighed. (27 December game,
+        // Tundra: the best-rated placement left a Giant unmustered - the charge for risk falls on a creature once it is on the
+        // field and not on one left off; fought on 16 times, margin 36 against 69 with the Giant.)
+        if (const auto arrives = [&](const Plan& p) { return p.end.reinforced && !start.reinforced; }; std::any_of(plans.begin(), plans.end(), arrives))
+            std::erase_if(plans, [&](const Plan& p) { return !arrives(p); });
         if (config_.explore > 0 && uniform01(rng_) < config_.explore) return plans[rng_() % plans.size()].actions;
         if (audit) {
             const int deep = (me == Side::Defender && config_.tree_defend > 0 ? config_.tree_defend : config_.tree) - 1;
