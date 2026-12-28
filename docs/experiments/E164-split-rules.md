@@ -2,7 +2,7 @@
 
 ## Big run
 
-### First machine (28 Dec, 08:43 to 12:23 UTC; stopped)
+### First machine (28 Dec, 08:43 to 12:21 UTC; stopped)
 
 Stopped at the user's word during the third part of the second line-up; the
 trial is to be redone. Build 6110e13, 192
