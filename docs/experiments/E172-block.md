@@ -18,3 +18,9 @@ each run's wins line).
 
 Log: `results/E172-block.log`. E170 and E171, queued after this, moved to the third machine on 28 December and
 were not started here.
+
+## Reading (laptop, 28 December)
+
+Level: leaving the blocker beside the Titan is 1.5 +- 1.8 ahead of the lookahead's move. One position does not
+show a gain to credit, so the denial credit (idea 34) is not built on it. It waits for a position where blocking
+swings the game by more than two errors.
