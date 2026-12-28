@@ -69,6 +69,15 @@ double material(const BattleState& s, Side me, const Stakes& k) {
         if (fighting(u)) total += sign * worth(s, u, k) * health(u) * (u.side == Side::Attacker ? attacker_keeps : 1);
         else total -= sign * W().kill_points * u.value();
     }
+    // reinforce (E162): the muster of round 4 is the defender's while the creatures that earn it live.
+    // ponytail: gone from round 4 on, taken or not; room for it on the field is not checked.
+    if (W().reinforce > 0 && !s.reinforced && s.round < 4) {
+        double best = 0;
+        const std::uint32_t may = reinforcements_now(s);
+        for (int c = 0; c < kCreatureCount; ++c)
+            if (may >> c & 1) best = std::max(best, static_cast<double>(info(static_cast<Creature>(c)).power * info(static_cast<Creature>(c)).skill));
+        total += (me == Side::Defender ? 1 : -1) * W().reinforce * best;
+    }
     return total;
 }
 

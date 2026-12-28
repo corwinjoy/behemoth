@@ -2109,6 +2109,17 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E163: the user's muster rules (**second machine**, after E159)
+
+Why: the user holds that the muster pick is wrong in two places. `muster_rule=1`: (1) a legion with two Cyclops
+takes a Gorgon first, and a third Cyclops once it has one; (2) two Lions in the Plains or two Trolls in the Marsh
+take the Ranger, so a third Lion or Troll comes only where it is all there is to muster (Desert, Swamp). The rule
+goes before the pick, for every player that has the setting. Against the default player. Pull and rebuild first.
+
+    tools/trial.sh E163-rule "muster_rule=1" 1000 ai+r+h
+
+Table with seconds a game and wins by seat in `docs/experiments/E163-muster-rule.md`. No verdict.
+
 ### E161: four fixes from the 27 December game, one trial each (**first machine**, now; about 14 hours)
 
 Why: in a game played against the GUI's player a person saw (1) two Gargoyles stand against a Titan's five they

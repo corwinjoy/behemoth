@@ -1329,6 +1329,17 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
+    if (config_.muster_rule)  // E163
+        for (const GameAction& a : actions) {
+            if (a.kind != GameAction::Muster) continue;
+            const Legion& l = s.legions[a.legion];
+            const Terrain t = kLands[idx(l.land)].terrain;
+            const C c = static_cast<C>(a.value);
+            if ((c == C::Gorgon && l.count(C::Cyclops) >= 2 && !l.count(C::Gorgon)) ||
+                (c == C::Cyclops && l.count(C::Cyclops) == 2 && l.count(C::Gorgon) && !l.count(C::Behemoth)) ||
+                (c == C::Ranger && ((t == Terrain::Plains && l.count(C::Lion) >= 2) || (t == Terrain::Marsh && l.count(C::Troll) >= 2))))
+                return a;
+        }
     if (config_.muster_pick > 0 && config_.rollouts > 0 && !config_.imagined) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can
         // then expect to add in muster_pick - 1 more turns alone: the stock as it is, the discount by the legion's
