@@ -3,7 +3,7 @@
 The block is in `BIG_MACHINE.md`. Second machine, build `56bacdf`, ctest passed, started 27 December
 11:58 UTC. Run as written: `tools/flagged_playon.sh E158-playon 1000`. No verdict here.
 
-## Part-way (00:15 UTC 28 December): five of six positions
+## Results: all six positions (second machine, build `56bacdf`)
 
 Each share is the mover's wins over 1,000 games (seed 7) with the default player in every seat; a share
 has an error of up to 1.6 points and a difference 2.2. Seconds are from the time each line appeared, for
@@ -16,10 +16,11 @@ the position's two runs together.
 | `2026-12-10T22-38-41` | Green 134 (Angel Centaur Centaur Centaur Cyclops) attacks 130 | Move to 37 | 31.8 | 35.0 | -3.2 | 9,028 | 4.5 |
 | `2026-12-03T19-52-46` | Red 500 splits off Centaur Centaur | Done splitting | 30.7 | 30.2 | +0.5 | 11,079 | 5.5 |
 | `2026-12-16T20-34-46` | Green 6 (Titan's legion: Centaur Centaur Gargoyle Lion Lion Lion Titan) splits off Centaur Centaur | Done splitting | 38.6 | 30.2 | **+8.4** | 8,977 | 4.5 |
-| `2026-12-22T19-20-02` | Green 125 splits off Lion Lion | Done splitting | running | | | | |
+| `2026-12-22T19-20-02` | Green 125 (Angel Cyclops Cyclops Lion Lion Lion Ranger) splits off Lion Lion | Done splitting | 47.9 | 45.9 | +2.0 | 9,195 | 4.6 |
 
-Mean of the five so far: +0.36 (each +- 2.2, so the mean +- 1.0). The run has taken 11.9 hours for five
-positions; the last should end about 03:00 UTC.
+Mean over the six: +0.63 (each +- 2.2, so the mean +- 0.9). By kind: the three attacks +4.8, -8.7, -3.2
+(mean -2.4 +- 1.3); the three splits +0.5, +8.4, +2.0 (mean +3.6 +- 1.3). The run took 51,860 s (14.4 hours),
+11:58 UTC 27 December to 02:22 UTC 28 December.
 
 ## For the laptop: an engine bug the user found while reading this (not fixed here)
 
