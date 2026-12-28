@@ -1,0 +1,113 @@
+== titan-defence, defender plain
+2500 battles over 25 scenarios
+  attacker wins   23.04%   mean points 20.5
+  defender wins   68.28%   mean points 37.0
+  time loss        4.40%
+  defender reinforced 6.2%, mean last round 3.87, creatures lost: attacker 3.49 (worth 56.8), defender 3.32
+  attacker dead, of those that fought: Ang 75% Cen 95% Cyc 84% Gar 93% Gor 80% Gua 100% Lio 91% Ogr 98% Ran 97% Tit 4% Tro 77% Wlk 69%
+  defender dead, of those that fought: Cen 57% Cyc 30% Gar 56% Gia 22% Gua 25% Lio 47% Ogr 80% Ran 77% Tit 27% Wbr 84% Wlk 42%
+== titan-defence, defender x
+2500 battles over 25 scenarios
+  attacker wins   22.80%   mean points 20.3
+  defender wins   66.80%   mean points 36.4
+  time loss        5.04%
+  defender reinforced 4.8%, mean last round 3.98, creatures lost: attacker 3.49 (worth 56.9), defender 3.53
+  attacker dead, of those that fought: Ang 76% Cen 95% Cyc 84% Gar 93% Gor 82% Gua 100% Lio 92% Ogr 96% Ran 97% Tit 6% Tro 75% Wlk 59%
+  defender dead, of those that fought: Cen 61% Cyc 30% Gar 64% Gia 0% Gua 21% Lio 43% Ogr 86% Ran 89% Tit 28% Wbr 90% Wlk 43%
+== titan-rush, defender plain
+700 battles over 7 scenarios
+  attacker wins   23.57%   mean points 14.1
+  defender wins   60.71%   mean points 41.6
+  time loss        0.14%
+  defender reinforced 7.9%, mean last round 3.05, creatures lost: attacker 3.62 (worth 59.6), defender 1.72
+  attacker dead, of those that fought: Ang 61% Lio 74% Ran 97% Tro 98%
+  defender dead, of those that fought: Ang 84% Cyc 6% Gar 36% Gor 37% Lio 66% Ogr 92% Tit 39% Tro 82%
+== titan-rush, defender x
+700 battles over 7 scenarios
+  attacker wins   20.71%   mean points 12.6
+  defender wins   63.57%   mean points 43.0
+  time loss        0.00%
+  defender reinforced 6.9%, mean last round 3.10, creatures lost: attacker 3.65 (worth 60.2), defender 1.79
+  attacker dead, of those that fought: Ang 65% Lio 79% Ran 97% Tro 97%
+  defender dead, of those that fought: Ang 84% Cyc 5% Gar 44% Gor 44% Lio 68% Ogr 91% Tit 36% Tro 76%
+== battles, defender plain
+1500 battles over 15 scenarios
+  attacker wins   55.27%   mean points 56.4
+  defender wins   33.67%   mean points 29.1
+  time loss        3.87%
+  defender reinforced 5.3%, mean last round 4.25, creatures lost: attacker 4.21 (worth 71.7), defender 5.09
+  attacker dead, of those that fought: Ang 71% Arc 37% Beh 72% Cen 95% Col 48% Cyc 61% Dra 50% Gar 88% Gia 57% Gor 58% Gri 72% Lio 78% Min 56% Ogr 84% Ran 79% Ser 56% Tit 24% Tro 78% Uni 97% Wbr 83% Wyv 93%
+  defender dead, of those that fought: Ang 82% Cen 83% Col 92% Cyc 90% Gar 89% Gia 96% Gor 95% Gri 100% Gua 86% Hyd 98% Lio 91% Min 95% Ogr 65% Ran 89% Tit 42% Tro 91% Wbr 100% Wlk 82%
+== battles, defender x
+1500 battles over 15 scenarios
+  attacker wins   55.27%   mean points 56.4
+  defender wins   33.67%   mean points 29.1
+  time loss        3.87%
+  defender reinforced 5.3%, mean last round 4.25, creatures lost: attacker 4.21 (worth 71.7), defender 5.09
+  attacker dead, of those that fought: Ang 71% Arc 37% Beh 72% Cen 95% Col 48% Cyc 61% Dra 50% Gar 88% Gia 57% Gor 58% Gri 72% Lio 78% Min 56% Ogr 84% Ran 79% Ser 56% Tit 24% Tro 78% Uni 97% Wbr 83% Wyv 93%
+  defender dead, of those that fought: Ang 82% Cen 83% Col 92% Cyc 90% Gar 89% Gia 96% Gor 95% Gri 100% Gua 86% Hyd 98% Lio 91% Min 95% Ogr 65% Ran 89% Tit 42% Tro 91% Wbr 100% Wlk 82%
+== challenges, defender plain
+1200 battles over 12 scenarios
+  attacker wins   45.83%   mean points 43.8
+  defender wins   42.67%   mean points 44.9
+  time loss        3.33%
+  defender reinforced 2.9%, mean last round 4.58, creatures lost: attacker 5.60 (worth 89.8), defender 4.82
+  attacker dead, of those that fought: Ang 90% Cen 88% Cyc 54% Gar 92% Gia 89% Gor 86% Gri 90% Lio 83% Min 85% Ogr 79% Ran 85% Tro 84% Wbr 91%
+  defender dead, of those that fought: Beh 86% Cen 80% Cyc 89% Dra 65% Gar 91% Gia 73% Gor 68% Gri 74% Lio 91% Min 80% Ogr 90% Ran 89% Tit 64% Tro 84% Uni 78% Wbr 87% Wlk 57% Wyv 92%
+== challenges, defender x
+1200 battles over 12 scenarios
+  attacker wins   45.83%   mean points 43.8
+  defender wins   42.67%   mean points 44.9
+  time loss        3.33%
+  defender reinforced 2.9%, mean last round 4.58, creatures lost: attacker 5.60 (worth 89.8), defender 4.82
+  attacker dead, of those that fought: Ang 90% Cen 88% Cyc 54% Gar 92% Gia 89% Gor 86% Gri 90% Lio 83% Min 85% Ogr 79% Ran 85% Tro 84% Wbr 91%
+  defender dead, of those that fought: Beh 86% Cen 80% Cyc 89% Dra 65% Gar 91% Gia 73% Gor 68% Gri 74% Lio 91% Min 80% Ogr 90% Ran 89% Tit 64% Tro 84% Uni 78% Wbr 87% Wlk 57% Wyv 92%
+== outmatched, defender plain
+1000 battles over 10 scenarios
+  attacker wins   98.90%   mean points 49.0
+  defender wins    0.80%   mean points 0.7
+  time loss        0.10%
+  defender reinforced 6.8%, mean last round 2.94, creatures lost: attacker 1.85 (worth 29.3), defender 3.55
+  attacker dead, of those that fought: Ang 42% Beh 73% Cen 39% Cyc 25% Gar 62% Gor 52% Gri 20% Lio 21% Min 51% Ogr 43% Ran 26% Tit 0% Tro 37% Uni 50% Wbr 19% Wlk 24%
+  defender dead, of those that fought: Cen 100% Cyc 100% Gar 100% Lio 100% Min 96% Ogr 99% Tro 100% Wbr 100%
+== outmatched, defender x
+1000 battles over 10 scenarios
+  attacker wins   98.90%   mean points 49.0
+  defender wins    0.80%   mean points 0.7
+  time loss        0.10%
+  defender reinforced 6.8%, mean last round 2.94, creatures lost: attacker 1.85 (worth 29.3), defender 3.55
+  attacker dead, of those that fought: Ang 42% Beh 73% Cen 39% Cyc 25% Gar 62% Gor 52% Gri 20% Lio 21% Min 51% Ogr 43% Ran 26% Tit 0% Tro 37% Uni 50% Wbr 19% Wlk 24%
+  defender dead, of those that fought: Cen 100% Cyc 100% Gar 100% Lio 100% Min 96% Ogr 99% Tro 100% Wbr 100%
+== sampled-titan, defender plain
+2675 battles over 107 scenarios
+  attacker wins   43.66%   mean points 32.0
+  defender wins   41.08%   mean points 34.3
+  time loss        9.64%
+  defender reinforced 39.0%, mean last round 4.24, creatures lost: attacker 4.22 (worth 68.1), defender 3.93
+  attacker dead, of those that fought: Ang 69% Cen 83% Cyc 63% Gar 87% Gor 76% Gua 76% Lio 78% Min 76% Ogr 75% Ran 67% Tit 39% Tro 65% Wbr 65% Wlk 57% Wyv 86%
+  defender dead, of those that fought: Ang 76% Beh 35% Cen 75% Cyc 62% Gar 81% Gor 75% Gua 49% Lio 79% Min 31% Ogr 73% Ran 68% Tit 49% Tro 62% Uni 20% Wbr 72% Wlk 54% Wyv 78%
+== sampled-titan, defender x
+2675 battles over 107 scenarios
+  attacker wins   42.47%   mean points 30.5
+  defender wins   41.64%   mean points 34.9
+  time loss       10.36%
+  defender reinforced 39.6%, mean last round 4.27, creatures lost: attacker 4.25 (worth 68.5), defender 3.98
+  attacker dead, of those that fought: Ang 69% Cen 84% Cyc 64% Gar 88% Gor 74% Gua 73% Lio 79% Min 72% Ogr 75% Ran 66% Tit 39% Tro 65% Wbr 59% Wlk 58% Wyv 90%
+  defender dead, of those that fought: Ang 75% Beh 19% Cen 77% Cyc 61% Gar 83% Gor 72% Gua 46% Lio 79% Min 34% Ogr 74% Ran 78% Tit 47% Tro 63% Uni 36% Wbr 65% Wlk 53% Wyv 74%
+== sampled, defender plain
+7500 battles over 300 scenarios
+  attacker wins   46.91%   mean points 29.7
+  defender wins   43.73%   mean points 29.4
+  time loss        4.60%
+  defender reinforced 36.3%, mean last round 4.03, creatures lost: attacker 3.56 (worth 55.1), defender 3.51
+  attacker dead, of those that fought: Ang 56% Beh 38% Cen 81% Cyc 61% Gar 81% Gor 67% Gua 71% Lio 76% Min 80% Ogr 77% Ran 72% Tit 39% Tro 69% Wbr 79% Wlk 56% Wyv 92%
+  defender dead, of those that fought: Ang 76% Beh 26% Cen 75% Cyc 62% Gar 80% Gor 75% Gri 100% Gua 64% Lio 74% Min 43% Ogr 78% Ran 73% Tit 50% Tro 67% Uni 27% Wbr 76% Wlk 52% Wyv 58%
+== sampled, defender x
+7500 battles over 300 scenarios
+  attacker wins   47.28%   mean points 30.0
+  defender wins   43.48%   mean points 29.4
+  time loss        4.83%
+  defender reinforced 36.2%, mean last round 4.01, creatures lost: attacker 3.55 (worth 55.0), defender 3.60
+  attacker dead, of those that fought: Ang 57% Beh 52% Cen 80% Cyc 62% Gar 82% Gor 66% Gua 72% Lio 74% Min 83% Ogr 76% Ran 71% Tit 38% Tro 70% Wbr 78% Wlk 55% Wyv 94%
+  defender dead, of those that fought: Ang 76% Beh 15% Cen 80% Cyc 62% Gar 85% Gor 73% Gri 93% Gua 65% Lio 76% Min 41% Ogr 79% Ran 78% Tit 48% Tro 68% Uni 15% Wbr 66% Wlk 49% Wyv 66%
+# second machine, build e6b4621
