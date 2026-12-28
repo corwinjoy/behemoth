@@ -32,3 +32,10 @@ finished, so there is no play-on result for this rule; it gets the game trial `E
 Nothing else is chained behind it: the split rules, E172, E170 and E171 are held until this is cut down or
 reordered. A sample of the positions (the parts finish a position at a time, so any prefix is one), fewer games a
 position, or positions taken only after some turn would each shorten it.
+
+## `muster_rule=1` as a game trial (laptop's reading, 28 December)
+
+`results/E167-muster-rule.log`, 1,000 games a line-up, even 32.5: the lone +x seat **33.0 +- 1.5**, the lone plain
+seat **30.7 +- 1.5**. Level, leaning the rule's way (+0.5 and +1.8, neither beyond two errors). It is the user's
+rule and it is not behind, so it is on for the GUI's player (`MasterAiConfig::strong()`); the trial player is
+unchanged.

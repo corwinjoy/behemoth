@@ -208,7 +208,8 @@ struct MasterAiConfig {
         // legion in front of a seven for a muster five turns off. The muster itself is picked ahead by muster_pick.)
         c.titan_core = true;
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
-        c.split_stand = 0.6, c.split_strike = 0.6, c.split_rolls = 2, c.split_prize = 20;  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
+        c.split_stand = 0.6, c.split_strike = 0.6, c.split_rolls = 2, c.split_prize = 20;
+        c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
         c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3, c.muster_skip = 1;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
         c.lost_doubt = 3;  // 27 December, at the user's word (E160: +2.3 +- 2.1 on the usual seeds, a repeat on seed 9 running)
         c.centre_rung = 2, c.prey_doubt = 1, c.hold_doubt = 3;  // 25 December, at the user's word, to try in play; in trials all level (E137, E139, E140: hold_doubt 100 was 3 points behind, so 3)
