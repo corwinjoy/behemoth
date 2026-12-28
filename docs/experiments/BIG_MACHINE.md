@@ -128,8 +128,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
-- **First machine:** E164 is stopped (the user, 28 December). **E169** (below), now.
-- **Second machine:** E166 (done), then E168, then E167, then **E172** (short), then **E170**, then **E171** (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
+- **First machine:** E164 is stopped (the user, 28 December). **E169 as cut down** (below), now: about ten hours.
+- **Second machine:** E166 and E168 (done), then **E167 as cut down** (below), then **E172**, then **E170**, then **E171** (below). About 13 hours in all at 750 thread-seconds a game. **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
   write what it had reached into its file, and do not start E163 or E165.
 
 Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
@@ -174,7 +174,10 @@ player's move, split, attack or muster:
 
     d=train/data/diverge/muster_inner; mkdir -p $d
     build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "muster_inner=1" --diverge $d --games 400 --seed 3
-    D=$d tools/flagged_playon.sh E170-muster-inner 100
+    D=$d MAX=32 P=32 tools/flagged_playon.sh E170-muster-inner 30 --threads 6
+
+**Cut down 28 December** (was 100 games on every position). If it differs in nearly every game in the opening turns,
+as `muster_rule` did, skip the play-on and run `tools/trial.sh E170-muster-inner "muster_inner=1" 1000 ai+r+h` instead.
 
 Also seconds a game with and without it over 200 games (`--players ai+r+h+x,ai+r+h+x,ai+r+h+x --x "muster_inner=1"`
 against `--x "muster_pick=4"`). In `docs/experiments/E170-muster-inner.md`: E167's figures for it, the kinds of
@@ -190,13 +193,20 @@ rolls that reach it / 6 x the seven's chance x the legion's points is at least t
 seven always at one; default 1). The method is E167's: mine the positions where a setting changes the split from
 the default player's, play both on. **If E167's check on the second machine failed, do not start; say so in the file.**
 
-    for r in "split_strike=0" "split_prize=20" "split_prize=40" \
-             "split_stand=0.6" "split_stand=0.6,split_rolls=2" "split_stand=0.6,split_rolls=3" \
-             "split_each=1,split_doubt=1" "split_each=1,split_doubt=3"; do
+**Cut down 28 December (E167's timing note: a game costs about 750 thread-seconds, so 100 games a position one
+position after another is days). Pull (no rebuild: only the script changed), stop the play-ons as they stand, keep
+whatever positions are mined, and run this instead: five settings, the first 32 positions of each, 30 games either
+way, 32 positions at once. About two hours a setting.**
+
+    for r in "split_strike=0" "split_prize=20" "split_stand=0.6" "split_stand=0.6,split_rolls=2" "split_each=1,split_doubt=3"; do
       d=train/data/diverge/$(echo $r | tr -c 'a-z0-9\n' '_'); mkdir -p $d
-      build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$r" --diverge $d --games 400 --seed 3
-      D=$d tools/flagged_playon.sh E169-$(basename $d) 100
+      [ -s $d/playon.txt ] || build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$r" --diverge $d --games 400 --seed 3
+      D=$d MAX=32 P=32 tools/flagged_playon.sh E169-$(basename $d) 30 --threads 6
     done
+
+One position's difference now has a standard error of about 12 points, the mean over 32 about 2; give the mean with
+the standard error from the positions' spread. Push the file after each setting. If a setting differs in nearly
+every game in its first turns, say so and skip its play-on: that is a game trial, not a position test.
 
 The default player has `split_strike=0.6` and no stand rule, so: `split_strike=0` shows what holding to strike is
 worth (the sign is reversed: the default is the one that holds); `split_prize=20` and `40` show the positions where
@@ -240,11 +250,17 @@ present one has not been run to the end there:
 If it is not 0, put the first five lines of that file into `docs/experiments/E167-diverge.md`, push, and go no
 further. If it is 0, the user's muster rules (the withdrawn E163), then the split rules:
 
-    for r in "muster_rule=1" "split_each=1,split_doubt=3,split_stand=0.6"; do
-      d=train/data/diverge/$(echo $r | tr -c 'a-z0-9\n' '_'); mkdir -p $d
-      build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$r" --diverge $d --games 400 --seed 3
-      D=$d tools/flagged_playon.sh E167-$(basename $d) 100
-    done
+**Cut down 28 December after the timing note (thank you). Pull (no rebuild: only the script changed) and stop the
+`muster_rule` play-ons.** `muster_rule=1` differs in 395 of 400 games in the opening turns, so playing its positions
+on is a game trial at a worse price; it gets the game trial. The split rule keeps the position test, cut to the
+first 32 positions, 30 games either way, 32 at once (about two hours):
+
+    tools/trial.sh E167-muster-rule "muster_rule=1" 1000 ai+r+h
+    r="split_each=1,split_doubt=3,split_stand=0.6"; d=train/data/diverge/$(echo $r | tr -c 'a-z0-9\n' '_'); mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$r" --diverge $d --games 400 --seed 3
+    D=$d MAX=32 P=32 tools/flagged_playon.sh E167-split 30 --threads 6
+
+(as first written: both rules mined and every position played on 100 times)
 
 In `docs/experiments/E167-diverge.md`, for each rule: how many of the 400 games differed and at what turn (the
 median), the mean difference with its standard error (the standard deviation of the per-position differences over
