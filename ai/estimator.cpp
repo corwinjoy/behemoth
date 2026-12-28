@@ -12,6 +12,7 @@ BattleEstimate estimate_battle(const BattleSetup& setup, int playouts, std::uint
                                int threads) {
     if (held_out) *held_out = false;
     BattleAiConfig quick;
+    quick.sunk = 0;  // the write-off is for the battle really fought, not these quick ones
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
     BattleEstimate e = estimate_battle(setup, playouts, seed, quick, samples, nullptr, threads);

@@ -128,8 +128,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
-- **First machine:** E161's last trial (`split_each=1,split_doubt=3`, 500 a line-up) to its end, then E164.
-- **Second machine:** E166, then E168 (ten minutes), then E167 (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
+- **First machine:** E164 is stopped (the user, 28 December). **E169** (below), now.
+- **Second machine:** E166 (done), then E168, then E167, then **E170**, then **E171** (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
   write what it had reached into its file, and do not start E163 or E165.
 
 Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
@@ -137,6 +137,63 @@ their effect on whole games is under that. They will be measured instead from po
 decision, each played on both ways (`game_sim --diverge`, then `tools/flagged_playon.sh`); that block follows.
 
 Everything else below has run and is kept as the record of what was asked.
+
+### E171: what seeing every legion is worth (**second machine**, after E170; games only, no rebuild needed)
+
+Why (idea 35): the AI's guesses at what an unseen legion holds have never been measured. First the ceiling: a seat
+that sees every legion (`ai+r`) against seats that see what the rules show (`ai+r+h`). If seeing all is worth under
+two points there is nothing to gain from better guesses and the idea closes; if more, the guesses are compared with
+the truth next. This is a difference in every decision, so a game trial can show it. Open first and open last, to
+take the first seat's edge out:
+
+    for p in ai+r,ai+r+h,ai+r+h ai+r+h,ai+r+h,ai+r ai+r+h,ai+r,ai+r ai+r,ai+r,ai+r+h; do
+      build/release/game_sim --players $p --games 1000 --seed 3 2>&1 | tail -3 | sed "s/^/$p  /"
+    done | tee docs/experiments/results/E171-open.log
+
+In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
+mean share in the same line-up, with its error. No verdict.
+
+### E170: the rollouts' players muster by the pick (**second machine**, after E167; pull and **rebuild**)
+
+Why (idea 33): the lookahead values a move by how its rollouts' players follow it, and those muster by the old rule
+(the strongest creature; a pair before a new kind). `muster_inner=1` gives them the real player's pick (E157: the
+fitted value and what the legion can then add in three more turns). Measured E167's way, where it changes the real
+player's move, split, attack or muster:
+
+    d=train/data/diverge/muster_inner; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "muster_inner=1" --diverge $d --games 400 --seed 3
+    D=$d tools/flagged_playon.sh E170-muster-inner 100
+
+Also seconds a game with and without it over 200 games (`--players ai+r+h+x,ai+r+h+x,ai+r+h+x --x "muster_inner=1"`
+against `--x "muster_pick=4"`). In `docs/experiments/E170-muster-inner.md`: E167's figures for it, the kinds of
+decision that changed (move, split, attack, muster) with the mean difference for each kind, and the two times. No verdict.
+
+### E169: the split hold rules, their thresholds tuned from positions (**first machine**, now; pull and **rebuild**)
+
+Why: E164 (the split rules in a game trial) was stopped as inconclusive, and E161 put `split_each=1,split_doubt=3`
+at -4.4 +- 3.0. The user's rule: keep a seven whole to attack only for a big enough gain, and to defend only against
+a real risk. Two thresholds now say how big: `split_prize` (a seven holds to strike a legion without a Titan only if
+rolls that reach it / 6 x the seven's chance x the legion's points is at least this; default 0) and `split_rolls`
+(a seven holds to stand only against an enemy that reaches it on at least this many rolls of six; the Titan's own
+seven always at one; default 1). The method is E167's: mine the positions where a setting changes the split from
+the default player's, play both on. **If E167's check on the second machine failed, do not start; say so in the file.**
+
+    for r in "split_strike=0" "split_prize=20" "split_prize=40" \
+             "split_stand=0.6" "split_stand=0.6,split_rolls=2" "split_stand=0.6,split_rolls=3" \
+             "split_each=1,split_doubt=1" "split_each=1,split_doubt=3"; do
+      d=train/data/diverge/$(echo $r | tr -c 'a-z0-9\n' '_'); mkdir -p $d
+      build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$r" --diverge $d --games 400 --seed 3
+      D=$d tools/flagged_playon.sh E169-$(basename $d) 100
+    done
+
+The default player has `split_strike=0.6` and no stand rule, so: `split_strike=0` shows what holding to strike is
+worth (the sign is reversed: the default is the one that holds); `split_prize=20` and `40` show the positions where
+the prize is under the threshold; the three `split_stand` runs show holding to stand at one, two and three rolls;
+the last two show the split as the move in hand at a margin of one and of three standard errors.
+
+In `docs/experiments/E169-split-thresholds.md`, a table with one row a setting: games of the 400 that differed, the
+median turn, the mean difference with its standard error, positions ahead and behind by more than 14 points, and
+(count x mean) as the setting's whole effect. Push after each setting. No verdict.
 
 ### E168: two Titan defences a person won - is it the opening, the second maneuver, or luck? (**second machine**, after E166; pull and **rebuild**; battles only)
 
@@ -201,6 +258,10 @@ standard errors. No verdict.
 
 ### E165 (WITHDRAWN 28 December, see Open now): battle prices - an Angel worth more, the pair a tall legion would shed worth nothing or less (**second machine**, after E163)
 
+**Why withdrawn (28 December, at the user's word):** a game trial cannot resolve what a battle price changes, and the
+battle AI's own write-off of its expected loss (E166, now on) does the same work from inside the battle. The price
+factors stay trial settings; they are screened on the battle sets, not in games.
+
 Why: in Marsh 140 (Cyclops and two Gargoyles into Angel, two Gargoyles, Ranger, two Trolls) the defender led with its
 Angel and lost it in 21% of 96 fights, a Gargoyle in 17%. By points that is the cheaper line (21% of 24 against a
 Gargoyle's 12), so the prices are what is wrong (the user, 28 December: the Gargoyles have mustered and are next to
@@ -217,6 +278,10 @@ Table with seconds a game and wins by seat in `docs/experiments/E165-battle-pric
 
 ### E164: the split rules as the GUI's player now has them (**first machine**, after E161)
 
+**Stopped 28 December by the user** at 31.9 +- 1.5 for the lone seat and 33.8 +- 2.1 for the plain seat after 500 of the
+second line-up: inconclusive, and more games would not decide it. The hold rules are reworked (`split_rolls`,
+`split_prize`) and measured from positions in **E169**.
+
 Why: with `split_doubt=3` on in the GUI's player, a seven beside the enemy Titan shed two Rangers and attacked with
 five, and a Titan's seven split in reach of the legion that then killed it (27 December evening game). Two rules now
 hold a seven whole whatever the lookahead says: `split_strike=0.6` (an enemy within a roll that the seven would beat
@@ -230,6 +295,11 @@ Table with seconds a game and wins by seat in `docs/experiments/E164-split-rules
 `doubt` rows. No verdict.
 
 ### E163 (WITHDRAWN 28 December, see Open now): the user's muster rules (**second machine**, after E159)
+
+**Why withdrawn (28 December, at the user's word):** not because the rule was judged wrong - it was never played. A game
+trial of 1,000 a line-up resolves 2.1 points, and this rule changes the muster in a few decisions a game, each worth
+well under that over a whole game; the trial could only have come back "level". It is measured instead from
+positions where the rule changes the pick, each played on both ways: **E167, `muster_rule=1`**.
 
 Why: the user holds that the muster pick is wrong in two places. `muster_rule=1`: (1) a legion with two Cyclops
 takes a Gorgon first, and a third Cyclops once it has one; (2) two Lions in the Plains or two Trolls in the Marsh
@@ -283,6 +353,9 @@ picks its muster four turns ahead, E157). Pull and rebuild first.
 Table with seconds a game in `docs/experiments/E160-lost-attack.md`. No verdict.
 
 ### E159 (WITHDRAWN 28 December, see Open now): the seven stays whole only when it alone can face the threat (**second machine**, after E158)
+
+**Why withdrawn (28 December, at the user's word):** stopped at 34.0 +- 1.5 over 1,000 for the lone seat - inside the noise,
+as a game trial of a rule that fires a few times a game was bound to be. The rule is measured from positions in E167 and E169.
 
 Why: E129 held a seven whole against any strong enemy in reach and was behind at every value. A person's rule
 is narrower: a threat is a markdown on splitting, and it decides only when the enemy in reach would beat the

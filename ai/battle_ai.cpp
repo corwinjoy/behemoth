@@ -579,6 +579,7 @@ double BattleAi::playout(const BattleState& placed, Side me, std::uint64_t dice_
     quick.weights = config_.weights;  // a trial's weights reach the playouts too: their players set g_weights as they choose
     quick.strike_depth = 0;
     quick.maneuver_orderings = 2;
+    quick.sunk = 0;  // the write-off is the real player's: a playout's player that ran its own playouts would never end
     BattleAiConfig held = quick;
     held.hold = hold;  // the side whose plan this is stands where the plan put it
     BattleAi attacker(me == Side::Attacker ? held : quick), defender(me == Side::Defender ? held : quick);
@@ -760,6 +761,8 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
         }
     // A defending Titan's opening (E111-E116): the search's own, or the Titan entered first on one of the hexes farthest from
     // where the attacker comes in and the rest placed by the search - whichever does best over quick playouts on the same real dice.
+    // (The same choice in rounds 2 and 3 among the hexes with fewest open sides - a person's sealed corner - was tried on the two
+    // Titan defences a person won, 64 fights each, 28 December: Tundra 41 -> 44% won, land 8 25 -> 17%; removed.)
     if (config_.titan_back > 0 && start.round == 1 && (me == Side::Defender || config_.titan_back_attacker))
         for (int i = 0; i < start.unit_count; ++i) {
             if (start.units[i].side != me || start.units[i].type != Creature::Titan || start.units[i].hex >= 0) continue;

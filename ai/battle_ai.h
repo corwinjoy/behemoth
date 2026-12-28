@@ -91,7 +91,7 @@ struct BattleAiConfig {
     // On trial (E166, the user's idea, 28 December). > 0: before its first maneuver the player fights the battle through this many
     // quick playouts, and what it expects to lose is written off its cheapest creatures (never the Titan): they cost nothing more
     // to lose, so the loss is steered onto them. (Marsh 140: the defender led with its Angel, a Gargoyle's certain death costing more than the Angel's risk.)
-    int sunk = 0;
+    int sunk = 8;            // on at the user's word, 28 December (E166: wins level over seven suites, losses shift from dear creatures to cheap). A defender that wins all of this many quick playouts writes its mean loss off its cheapest creatures
     int titan_back = 0;      // on trial (E115, E116): a defending Titan's opening is chosen by this many quick playouts on real dice, between the search's own and the Titan
     bool titan_back_attacker = true;  // E118: +2.2 +- 0.86 in games. The same choice for an attacking Titan as it enters (22 December snapshot: a 6-4 Titan sent to the front in round 1)
     int titan_hexes = 4;     // (E116: 4 hexes +1.7 in games, the Titan dying less than with 1 in all four battle sets) entered first on each of this many hexes farthest from where the attacker comes in (E111: the Titan's hex explains three quarters of how often it dies)

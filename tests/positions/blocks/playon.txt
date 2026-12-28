@@ -1,0 +1,2 @@
+# file | the AI's suggestion | the person's choice. For D=tests/positions/blocks tools/flagged_playon.sh (E172).
+2026-12-23T20-28-31|Red 40 (Cyclops Gargoyle Gargoyle): Move to 140|Red: Done moving

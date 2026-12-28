@@ -421,3 +421,23 @@ Titan legion). Two of the eight were forced (a legion just split with one land t
 - **The lookahead scores the person's Titan-kill attacks as large losses** (-691 for the Tower 200
   attack that won the game; AI against AI the attacking Titan dies 62%). Not acted on.
 - **Splits were not compared** in these four games.
+
+## A step back (28 December): what no patch so far reaches
+
+**33. The lookahead values plans by how a weak player would follow them.** Its rollouts are played by players with no
+lookahead, so building the Titan's legion, a blocker left in place and a seven held to strike all score low; the muster
+pick, the centre credit and the hold rules are hand-written substitutes. To try: give the rollouts' players the rules
+that are trusted (the hold rules, the muster plan) - they are cheap, where stronger inner players (E149-E153) were not.
+
+**34. Denial.** Nothing credits standing on a land an enemy legion needs on its likely rolls (ideas 6, 31), covering the
+rolls an enemy Titan could escape by (`hunt` takes the Titan to stand still), or keeping an enemy from its Angel
+(ideas 5, 9, 13). To try: a credit by rolls denied, tuned from the positions where a person blocked.
+
+**35. Hidden legions.** How good are the AI's guesses at what an unseen legion holds? Never measured. To do: compare
+them with the truth in recorded games; a split choice changed between "sees all" and "sees what was shown" (27 December).
+
+**36. Styles.** Every trial is the AI against itself. Two or three scripted opponents (one that turtles, one that
+rushes Titans, one that blocks) as standing test partners would show weaknesses a mirror does not.
+
+**37. Every confirmed swing becomes a case.** `tests/positions/cases.txt` has seven; the positions mined in E158, E167
+and E169 with a swing beyond two standard errors go in as they are confirmed.

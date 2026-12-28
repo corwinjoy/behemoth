@@ -391,6 +391,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             std::mt19937_64 rng(stream(1 + s.legions[s.attacker].land));
             if (s.turn == played_turn_ && (played_land_ < 0 || s.legions[s.attacker].land == played_land_)) {
                 BattleAiConfig quick;  // as the estimate's (ai/estimator.cpp)
+                quick.sunk = 0;  // the write-off is for the battle really fought, not these quick ones
                 quick.strike_depth = 0;
                 quick.maneuver_orderings = 2;
                 // The quick defender stands back and waits where the estimate found that the better way for it.
@@ -1309,12 +1310,17 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         for (const Legion& e : s.legions) {
             if (e.owner < 0 || e.owner == l.owner) continue;
             // The Titan's own seven at half the chance: what is lost with it is the game (a Titan's five killed by a six that mustered a seventh).
-            if (config_.split_stand > 0 && reach(static_cast<int>(&e - s.legions), l.land) > 0 && chance_to_beat(worth(s, e), worth(s, rest), here) > config_.split_stand / (l.count(C::Titan) ? 2 : 1) &&
+            // split_rolls, split_prize (E169, on trial; the user, 28 December): stand only against a real risk - the enemy comes on
+            // at least split_rolls rolls of six (one, for the Titan's own seven); strike only for a real gain - a Titan, or
+            // (rolls that reach it / 6) x (the seven's chance) x (its points) of at least split_prize.
+            const int ei = static_cast<int>(&e - s.legions);
+            if (config_.split_stand > 0 && reach(ei, l.land) >= (l.count(C::Titan) ? 1 : config_.split_rolls) && chance_to_beat(worth(s, e), worth(s, rest), here) > config_.split_stand / (l.count(C::Titan) ? 2 : 1) &&
                 chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
                 return true;
             const Terrain there = kLands[idx(e.land)].terrain;
             if (config_.split_strike > 0 && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
-                (e.count(C::Titan) > 0 || chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike))
+                (e.count(C::Titan) > 0 || (chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike &&
+                                           reach(a.legion, e.land) / 6.0 * chance_to_beat(worth(s, l), worth(s, e), there) * legion_value(s, ei) >= config_.split_prize)))
                 return true;
         }
         return false;
@@ -1357,7 +1363,8 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 (c == C::Ranger && ((t == Terrain::Plains && l.count(C::Lion) >= 2) || (t == Terrain::Marsh && l.count(C::Troll) >= 2))))
                 return a;
         }
-    if (config_.muster_pick > 0 && config_.rollouts > 0 && !config_.imagined) {
+    // muster_inner (E170, on trial; idea 33): the rollouts' players pick the same way, so the lookahead values a legion by the musters a planner would make.
+    if (config_.muster_pick > 0 && (config_.imagined ? config_.muster_inner > 0 : config_.rollouts > 0)) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can
         // then expect to add in muster_pick - 1 more turns alone: the stock as it is, the discount by the legion's
         // strength against the strongest enemy legion (E154). The rollouts' players keep the rule below.
