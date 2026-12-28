@@ -126,15 +126,19 @@ first: **the default player has changed** (`ground_ends=1`, `ground=0.3`,
 **Order of this file (28 December):** the blocks below are newest first, by experiment number. Nothing in them
 was changed by the sorting. Which machine runs a block, and after what, is in its heading as before.
 
-**Open now:**
+**Open now (28 December, at the user's word):**
 
-- **First machine:** E161's last trial (`split_each=1,split_doubt=3`, 500 a line-up; the others stopped at the
-  user's word), then E164.
-- **Second machine:** E159, then E163, then E165.
+- **First machine:** E161's last trial (`split_each=1,split_doubt=3`, 500 a line-up) to its end, then E164.
+- **Second machine:** nothing until the next block is pushed. **E159, E163 and E165 are withdrawn**: stop E159 if
+  it is running, write what it had reached into its file, and do not start E163 or E165.
+
+Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
+their effect on whole games is under that. They will be measured instead from positions where the rule changes the
+decision, each played on both ways (`game_sim --diverge`, then `tools/flagged_playon.sh`); that block follows.
 
 Everything else below has run and is kept as the record of what was asked.
 
-### E165: battle prices - an Angel worth more, the pair a tall legion would shed worth nothing or less (**second machine**, after E163)
+### E165 (WITHDRAWN 28 December, see Open now): battle prices - an Angel worth more, the pair a tall legion would shed worth nothing or less (**second machine**, after E163)
 
 Why: in Marsh 140 (Cyclops and two Gargoyles into Angel, two Gargoyles, Ranger, two Trolls) the defender led with its
 Angel and lost it in 21% of 96 fights, a Gargoyle in 17%. By points that is the cheaper line (21% of 24 against a
@@ -164,7 +168,7 @@ Pull and rebuild first.
 Table with seconds a game and wins by seat in `docs/experiments/E164-split-rules.md`, beside E161's `each` and
 `doubt` rows. No verdict.
 
-### E163: the user's muster rules (**second machine**, after E159)
+### E163 (WITHDRAWN 28 December, see Open now): the user's muster rules (**second machine**, after E159)
 
 Why: the user holds that the muster pick is wrong in two places. `muster_rule=1`: (1) a legion with two Cyclops
 takes a Gorgon first, and a third Cyclops once it has one; (2) two Lions in the Plains or two Trolls in the Marsh
@@ -217,7 +221,7 @@ picks its muster four turns ahead, E157). Pull and rebuild first.
 
 Table with seconds a game in `docs/experiments/E160-lost-attack.md`. No verdict.
 
-### E159: the seven stays whole only when it alone can face the threat (**second machine**, after E158)
+### E159 (WITHDRAWN 28 December, see Open now): the seven stays whole only when it alone can face the threat (**second machine**, after E158)
 
 Why: E129 held a seven whole against any strong enemy in reach and was behind at every value. A person's rule
 is narrower: a threat is a markdown on splitting, and it decides only when the enemy in reach would beat the
