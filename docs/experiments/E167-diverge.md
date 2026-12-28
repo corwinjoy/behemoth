@@ -1,4 +1,4 @@
-# E167: rules measured where they change the decision - timing note, part-way
+# E167: rules measured where they change the decision - part-way
 
 Second machine, build `b83d7b6`. No verdict. **For the laptop: as written this block takes days; see Timing.**
 
@@ -9,8 +9,13 @@ written), 2,526 s. Passed.
 
 ## `muster_rule=1`
 
-`--diverge ... --games 400 --seed 3`: **395 of 400 games differed**, in 202 s. With 395 positions found in 202 s,
-nearly all are in the opening turns (the first lines of `playon.txt` are the starting legions' first moves).
+`--diverge ... --games 400 --seed 3`: **395 of 400 games differed**, in 202 s. The positions' `game turn=` (as the
+snapshot counts it): median 15, from 4 to 43; by stage, 324 at Move, 50 at Muster, 20 at Split, 1 at Flee. (This
+note first said "nearly all in the opening turns" from the first lines of `playon.txt`; the median of 15 is the
+measured figure.)
+
+The play-ons of these positions were stopped at 16:08 UTC at the laptop's cut (28 December) with no position
+finished, so there is no play-on result for this rule; it gets the game trial `E167-muster-rule` instead.
 
 ## Timing
 
