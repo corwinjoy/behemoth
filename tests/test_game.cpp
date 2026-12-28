@@ -272,7 +272,7 @@ TEST_CASE("conceding: full points, an angel per hundred, and the Titan's concess
     check_invariants(s);
 }
 
-TEST_CASE("conceding: a defender the attacker concedes to may still reinforce") {
+TEST_CASE("conceding: an attacker that concedes before the battle leaves the defender no reinforcement (rule 14.2)") {
     GameState s = started(3);
     clear_board(s);
     place(s, 0, 1, {C::Titan});
@@ -289,8 +289,8 @@ TEST_CASE("conceding: a defender the attacker concedes to may still reinforce") 
     apply(s, {GameAction::Fight});
     CHECK(s.stage == Stage::AttackerConcede);
     apply(s, {GameAction::Concede});
-    CHECK(s.stage == Stage::Reinforce);
-    CHECK(to_act(s) == 1);
+    CHECK(s.stage != Stage::Reinforce);
+    CHECK(s.legions[d].height() == 2);
     check_invariants(s);
 }
 
