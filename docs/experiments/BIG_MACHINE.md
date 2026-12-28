@@ -129,7 +129,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 **Open now (28 December, at the user's word):**
 
 - **First machine:** E164 is stopped (the user, 28 December). **E169** (below), now.
-- **Second machine:** E166 (done), then E168, then E167, then **E170**, then **E171** (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
+- **Second machine:** E166 (done), then E168, then E167, then **E172** (short), then **E170**, then **E171** (below). **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
   write what it had reached into its file, and do not start E163 or E165.
 
 Why: a game trial of 1,000 a line-up resolves 2.1 points, and these rules change a few decisions in a hundred, so
@@ -137,6 +137,18 @@ their effect on whole games is under that. They will be measured instead from po
 decision, each played on both ways (`game_sim --diverge`, then `tools/flagged_playon.sh`); that block follows.
 
 Everything else below has run and is kept as the record of what was asked.
+
+### E172: a blocker left beside an enemy Titan (**second machine**, after E167 and before E170; pull, no rebuild needed beyond E170's)
+
+Why (idea 34): 23 December game, turn 22. Red's Cyclops and two Gargoyles stand in 40 beside Green's Titan (two
+Angels and the Titan, in 38), Red's Titan's six a land away. The lookahead moves the three to 140; the person left
+them to shut the Titan's way out. Played on both ways, the default player in every seat:
+
+    D=tests/positions/blocks tools/flagged_playon.sh E172-block 1000
+
+In `docs/experiments/E172-block.md`: Red's share after each, the difference with its error, and how often Green's
+Titan is dead within five turns after each (from the games' records, if the log gives it; else say it does not).
+No verdict.
 
 ### E171: what seeing every legion is worth (**second machine**, after E170; games only, no rebuild needed)
 
