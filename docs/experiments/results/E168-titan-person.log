@@ -1,0 +1,37 @@
+== tundra, defender: own
+  attacker wins   45.40%   mean points 48.4
+  defender wins   33.20%   mean points 41.8
+  time loss       14.00%
+  defender reinforced 57.7%, mean last round 5.31, creatures lost: attacker 5.81 (worth 105.0), defender 5.20
+  defender dead, of those that fought: Gia 16% Ran 86% Tit 53% Wbr 83% Wlk 98%
+== tundra, defender: r1
+  attacker wins   45.30%   mean points 48.7
+  defender wins   32.20%   mean points 40.6
+  time loss       14.80%
+  defender reinforced 50.7%, mean last round 5.47, creatures lost: attacker 5.87 (worth 106.2), defender 5.28
+  defender dead, of those that fought: Gia 17% Ran 94% Tit 53% Wbr 87% Wlk 81%
+== tundra, defender: r12
+  attacker wins   52.60%   mean points 58.6
+  defender wins   27.80%   mean points 35.0
+  time loss       12.30%
+  defender reinforced 76.3%, mean last round 5.29, creatures lost: attacker 5.61 (worth 101.6), defender 5.58
+  defender dead, of those that fought: Gia 8% Ran 99% Tit 60% Wbr 84% Wlk 93%
+== land8, defender: own
+  attacker wins   55.20%   mean points 71.5
+  defender wins   28.40%   mean points 40.8
+  time loss        5.40%
+  defender reinforced 0.0%, mean last round 4.37, creatures lost: attacker 6.53 (worth 120.9), defender 4.92
+  defender dead, of those that fought: Ang 83% Gia 81% Tit 66% Wbr 90%
+== land8, defender: r1
+  attacker wins   71.70%   mean points 73.7
+  defender wins   18.90%   mean points 27.9
+  time loss        2.60%
+  defender reinforced 0.0%, mean last round 3.42, creatures lost: attacker 5.81 (worth 106.8), defender 4.38
+  defender dead, of those that fought: Ang 98% Gia 32% Tit 78% Wbr 98%
+== land8, defender: r12
+  attacker wins   49.40%   mean points 63.2
+  defender wins   31.00%   mean points 45.9
+  time loss        4.90%
+  defender reinforced 0.0%, mean last round 4.07, creatures lost: attacker 6.90 (worth 127.5), defender 4.90
+  defender dead, of those that fought: Ang 99% Gia 64% Tit 64% Wbr 100%
+# second machine, build b83d7b6
