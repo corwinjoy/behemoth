@@ -1,0 +1,43 @@
+# E169 — the split hold rules, their thresholds tuned from positions
+
+## Big run
+
+### First machine (28 Dec; as cut down)
+
+Binary b677be0 (not rebuilt for the cut-down run, as the block says), 192
+threads. Method as E167: `game_sim --players ai+r+h,ai+r+h,ai+r+h --x SETTING
+--diverge DIR --games 400 --seed 3`, then `D=DIR MAX=32 P=32
+tools/flagged_playon.sh NAME 30 --threads 6`: the first 32 positions of
+`playon.txt`, 30 games either way. The first share is the setting's, the
+second the default player's. At 30 games one position's difference has a
+standard error of about 12 points, so the block's line of 14 points is 1.2
+standard errors of one position.
+
+**E167's check, run here** (the second machine had not reached it when this
+block was started): `--x "muster_pick=4" --diverge train/data/diverge/aa
+--games 200 --seed 3` gave 0 lines in `playon.txt`, 2,344 s. Passed.
+
+| setting | games of 400 that differed | median turn (all; the 32 played) | mean difference ± s.e. (32 positions) | ahead by > 14 | behind by > 14 | count x mean |
+|---|---|---|---|---|---|---|
+| `split_strike=0` | 302 | 20 (10 to 95); 11 (10 to 14) | +3.3 ± 2.2 | 6 | 4 | +1,009 |
+| `split_prize=20` | playing | | | | | |
+| `split_stand=0.6` | | | | | | |
+| `split_stand=0.6,split_rolls=2` | | | | | | |
+| `split_each=1,split_doubt=3` | | | | | | |
+
+`split_strike=0`: the sign is as measured, the setting's share less the
+default's; the default is the one that holds to strike. All 302 positions
+differ at the Split stage. The 32 played are the first in `playon.txt` and
+are early ones (turns 10 to 14, against a median of 20 for all 302). Six of
+the 32 were exactly level. Furthest ahead: g130 +26.7, g26 +23.3, g25 +23.3;
+furthest behind: g94 -20.0, g126 -16.7, g190 -16.6. Play-on 6,294 s.
+
+**The block as first written was run here from 12:53 to 21:30 UTC**, because
+the cut-down of 16:07 UTC was not seen until then (no queue poll was running
+during the job). It mined `split_strike=0`'s 302 positions, which the
+cut-down run reuses, and played the first 8 on at 100 games either way, one
+after another: `results/E169-split_strike_0-first8-100games.log` (differences
++1.0, +3.0, -3.0, +8.0, -7.0, +8.0, +6.0, +4.0; four of the eight are among
+the 32 above).
+
+No verdict.
