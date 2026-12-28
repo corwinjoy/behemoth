@@ -159,6 +159,7 @@ struct MasterAiConfig {
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
                                // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
+    double stake_angel = 1, stake_shed = 1;  // on trial (E165): an Angel's battle stake times this; the two cheapest creatures' of a legion of six or more, times this (may be below 0)
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
     const NetWeights* net_weights = nullptr;  // which network judges: nullptr, the built-in one

@@ -653,6 +653,10 @@ Stakes MasterAi::stakes(const GameState& s) const {
     for (int i = 0; i < k.count; ++i) {
         const Unit& u = s.battle.units[i];
         k.of[i] = u.type == C::Titan ? u.value() + config_.titan_stake : std::max(config_.stake_mix * change[i] * values / changes + (1 - config_.stake_mix) * u.value(), 0.2 * u.value());
+        // On trial (E165, the user's reading of Marsh 140, 28 December). An Angel is worth more than its points; the two a
+        // tall legion would split off next have done their work, and their dying in its place even frees the room to muster.
+        if (u.type == C::Angel || u.type == C::Archangel) k.of[i] *= config_.stake_angel;
+        if (sheds(s.battle.units, s.battle_units, i)) k.of[i] *= config_.stake_shed;
     }
     return k;
 }

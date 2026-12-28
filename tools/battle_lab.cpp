@@ -416,6 +416,8 @@ void play(const BattleSetup& setup, Table& table) {
     print_result(s);
 }
 
+double worth_scale[kCreatureCount];  // --worth angel=3,gargoyle=0.5: with --game-stakes, these creatures' worth times that (what a game's judge might say of them)
+double shed_scale = 1;  // --shed X: with --game-stakes, the two cheapest creatures of a side of six or more are worth X times as much (as MasterAi::stakes' stake_shed)
 double game_stakes = 0;  // --game-stakes: in --batch, a Titan is worth its points + this to both players, as in a game (E110); 0: the lab's 1,000
 
 void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table) {
@@ -431,7 +433,9 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
         layout_rng.seed(static_cast<std::uint64_t>(d_layout));
         if (game_stakes > 0) {
             Stakes k;
-            for (; k.count < s.unit_count; ++k.count) k.of[k.count] = s.units[k.count].value() + (s.units[k.count].type == Creature::Titan ? game_stakes : 0);
+            for (; k.count < s.unit_count; ++k.count) k.of[k.count] = s.units[k.count].value() * worth_scale[static_cast<int>(s.units[k.count].type)] + (s.units[k.count].type == Creature::Titan ? game_stakes : 0);
+            for (int u = 0; u < s.unit_count; ++u)
+                if (sheds(s.units, s.unit_count, u)) k.of[u] *= shed_scale;
             table.attacker_ai.set_stakes(k), table.defender_ai.set_stakes(k);
         }
         while (s.phase != Phase::Over) {
@@ -599,6 +603,7 @@ void record(const std::vector<BattleSetup>& setups, long count, const BattleAiCo
 }  // namespace
 
 int main(int argc, char** argv) {
+    std::fill(std::begin(worth_scale), std::end(worth_scale), 1.0);
     Spec attacker{Player::Deep, false}, defender{Player::Deep, false};
     bool comparing = false;
     std::string setups_path;
@@ -695,6 +700,12 @@ int main(int argc, char** argv) {
         else if (arg == "--explore") explore = std::atof(value().c_str());
         else if (arg == "--titan-stake") titan_stake = std::atof(value().c_str());
         else if (arg == "--game-stakes") game_stakes = std::atof(value().c_str());
+        else if (arg == "--shed") shed_scale = std::atof(value().c_str());
+        else if (arg == "--worth") {
+            std::stringstream list(value());
+            for (std::string item; std::getline(list, item, ',');)
+                if (const auto eq = item.find('='); eq != std::string::npos && find_creature(item.substr(0, eq)) >= 0) worth_scale[find_creature(item.substr(0, eq))] = std::atof(item.c_str() + eq + 1);
+        }
         else if (arg == "--d-layout") d_layout = std::atol(value().c_str());
         else if (arg == "--field-check") field_check = value();
         else if (arg == "--stakes") {

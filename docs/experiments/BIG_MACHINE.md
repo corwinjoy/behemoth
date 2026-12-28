@@ -2109,6 +2109,22 @@ One line a position in `docs/experiments/results/E158-playon.log` (the mover's s
 and the mean. Push the log part-way if it takes over three hours. Table with seconds a game in
 `docs/experiments/E158-flagged-playon.md`. No verdict.
 
+### E165: battle prices - an Angel worth more, the pair a tall legion would shed worth nothing or less (**second machine**, after E163)
+
+Why: in Marsh 140 (Cyclops and two Gargoyles into Angel, two Gargoyles, Ranger, two Trolls) the defender led with its
+Angel and lost it in 21% of 96 fights, a Gargoyle in 17%. By points that is the cheaper line (21% of 24 against a
+Gargoyle's 12), so the prices are what is wrong (the user, 28 December: the Gargoyles have mustered and are next to
+be split off; the Angel is worth more than 24). `stake_angel` scales an Angel's battle stake; `stake_shed` that of
+the two cheapest creatures of a legion of six or more. In the lab (`battle_lab --worth angel=3 --shed X`), Marsh 140:
+shed 0 - Angel 1%, Gargoyle 47%, Ranger 7%, Troll 15%; shed -0.5 - Angel 2%, Gargoyle 78%, Ranger 1%, Troll 5%; the
+defender wins every fight throughout. Over titan-defence, battles, challenges and outmatched (8 fights a battle) wins
+and Titan deaths are within noise of the current prices. Pull and rebuild first.
+
+    tools/trial.sh E165-shed0 "stake_angel=3,stake_shed=0" 1000 ai+r+h
+    tools/trial.sh E165-shedneg "stake_angel=3,stake_shed=-0.5" 1000 ai+r+h
+
+Table with seconds a game and wins by seat in `docs/experiments/E165-battle-prices.md`. No verdict.
+
 ### E164: the split rules as the GUI's player now has them (**first machine**, after E161)
 
 Why: with `split_doubt=3` on in the GUI's player, a seven beside the enemy Titan shed two Rangers and attacked with

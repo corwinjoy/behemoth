@@ -39,6 +39,19 @@ struct Stakes {
 };
 
 // The evaluation's hand-set weights (ai/battle_ai.cpp says what each is).
+// Whether unit u is one of the two cheapest of a side of six or more (never the Titan): what its legion would split off next.
+// ponytail: by power x skill, not the split chooser's own pair.
+inline bool sheds(const Unit* units, int count, int u) {
+    if (units[u].type == Creature::Titan) return false;
+    int side = 0, cheaper = 0;
+    for (int i = 0; i < count; ++i) {
+        if (units[i].side != units[u].side) continue;
+        ++side;
+        cheaper += i != u && units[i].type != Creature::Titan && (units[i].value() < units[u].value() || (units[i].value() == units[u].value() && i < u));
+    }
+    return side >= 6 && cheaper < 2;
+}
+
 struct BattleWeights {
     double healthy = 0;  // was 0.6: +4.4 open, +2.8 hidden in games (DESIGN.md 6.2)
     double kill_points = 0.5;
