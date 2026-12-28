@@ -634,7 +634,7 @@ void apply(GameState& s, const GameAction& a) {
         const int loser = by_attacker ? s.attacker : s.defender;
         const int points = legion_value(s, loser);
         destroy_legion(s, loser);
-        settle(s, by_attacker ? s.defender : s.attacker, points, !by_attacker, false);
+        settle(s, by_attacker ? s.defender : s.attacker, points, !by_attacker, by_attacker);  // rule 14.2: a defender conceded to may still reinforce
         break;
     }
     case GameAction::Battle:

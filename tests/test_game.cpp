@@ -272,6 +272,28 @@ TEST_CASE("conceding: full points, an angel per hundred, and the Titan's concess
     check_invariants(s);
 }
 
+TEST_CASE("conceding: a defender the attacker concedes to may still reinforce") {
+    GameState s = started(3);
+    clear_board(s);
+    place(s, 0, 1, {C::Titan});
+    place(s, 1, 2, {C::Titan});
+    place(s, 2, 125, {C::Titan});
+    const int a = place(s, 0, 121, {C::Gargoyle});
+    const int d = place(s, 1, 140, {C::Ogre, C::Ogre});  // Marsh: two Ogres muster a Troll
+    s.legions[a].land = s.legions[d].land;
+    s.legions[a].moved = true;
+    s.legions[a].entry_side = 3;
+    s.stage = Stage::PickEngagement;
+    apply(s, first(s, GameAction::Engage));
+    CHECK(s.stage == Stage::Flee);
+    apply(s, {GameAction::Fight});
+    CHECK(s.stage == Stage::AttackerConcede);
+    apply(s, {GameAction::Concede});
+    CHECK(s.stage == Stage::Reinforce);
+    CHECK(to_act(s) == 1);
+    check_invariants(s);
+}
+
 TEST_CASE("a battle inside the game: survivors, points and the summoned angel are booked") {
     GameState s = started(2);
     clear_board(s);
