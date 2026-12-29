@@ -128,6 +128,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
+- **All machines (laptop, 29 December): faster build.** The build now compiles for the machine's own processor with link-time optimisation, and the battle move generator remembers its answers (exact: results unchanged by it; the compiler flags may change a result in the last digit, which the user accepts). On the laptop a six-game run takes 65 s against 91 s. **Pull and rebuild before your next job, not in the middle of one** (the first configure after the pull picks the flags up; the link takes a few minutes longer). Note your first job's seconds a game beside the old figure.
+
 - **First machine:** E164 is stopped (the user, 28 December). **E169 as cut down** (below), now: about ten hours.
 - **First machine, after E169's last setting (laptop, 29 December):** do run the play-on that was skipped for `split_stand=0.6,split_rolls=2`. It is the GUI player's setting, and `split_stand=0.6` alone was played at 396 of 400, so the two rows should match. Positions are already mined: `D=train/data/diverge/split_stand_0_6_split_rolls_2 MAX=32 P=32 tools/flagged_playon.sh E169-split_stand_0_6_split_rolls_2 30 --threads 6`, and fill its row. About two hours.
 - **Second machine:** E166, E168 and E167 (done), then **E172**, and then nothing: **E170 and E171 have moved to the third machine** (28 December). Do not start them; if one is already running, finish it and say so here.

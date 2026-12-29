@@ -12,6 +12,23 @@ if(MSVC)
     add_compile_definitions(_CRT_SECURE_NO_WARNINGS)  # std::getenv and friends are fine
 else()
     add_compile_options(-Wall -Wextra -Wpedantic -Wconversion -Werror)
+    # Trials are bounded by simulation speed: build for this machine's processor. Results then differ slightly
+    # between machines (floating-point contraction is left on), which is accepted. -DBEHEMOTH_NATIVE=OFF for a
+    # binary to copy elsewhere.
+    option(BEHEMOTH_NATIVE "Optimise for this machine's processor (GCC/Clang)" ON)
+    if(BEHEMOTH_NATIVE AND NOT BEHEMOTH_SANITIZE)
+        add_compile_options(-march=native)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+        add_link_options(-flto=3)  # three link jobs: 'auto' takes every core and with them the memory
+        # Profile-guided: tools/pgo.sh builds with =generate, plays a little, then rebuilds with =use.
+        set(BEHEMOTH_PGO "" CACHE STRING "generate, use or empty: profile-guided optimisation (tools/pgo.sh)")
+        if(BEHEMOTH_PGO STREQUAL "generate")
+            add_compile_options(-fprofile-generate -fprofile-update=atomic -fprofile-dir=${CMAKE_SOURCE_DIR}/build/pgo)
+            add_link_options(-fprofile-generate -fprofile-update=atomic)
+        elseif(BEHEMOTH_PGO STREQUAL "use")
+            add_compile_options(-fprofile-use -fprofile-dir=${CMAKE_SOURCE_DIR}/build/pgo -fprofile-correction -Wno-missing-profile -Wno-coverage-mismatch)
+        endif()
+    endif()
     if(BEHEMOTH_SANITIZE)
         add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
         add_link_options(-fsanitize=address,undefined)

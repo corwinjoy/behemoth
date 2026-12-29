@@ -400,6 +400,22 @@ std::uint32_t reachable(const BattleState& s, int unit) {
     const CreatureInfo& c = ci(u);
     std::uint32_t mask = 0;
     if (!u.alive || u.moved || in_contact(s, unit, false)) return 0;
+    // The rest depends only on the land, the creature's type, where it stands (or enters from) and which hexes are
+    // occupied, and the battle AI asks the same question many times over: remember the answers. The whole key is
+    // kept, so a hit is exact.
+    // ponytail: direct-mapped and a thread's own, a newer answer overwrites; make it two-way if misses show in a profile
+    std::uint64_t key = 1;  // never 0, the empty slot
+    for (int h = 0; h < kBattleHexCount; ++h) key = key << 1 | (s.occupant[h] >= 0);
+    key = key << 5 | static_cast<std::uint64_t>(u.hex + 1);
+    key = key << 8 | static_cast<std::uint64_t>(u.type);
+    key = key << 8 | static_cast<std::uint64_t>(s.terrain);
+    key = key << 3 | (u.hex >= 0 ? 0u : static_cast<std::uint64_t>(s.entry_side(u.side)));
+    key = key << 1 | (u.hex < 0 && s.terrain == Terrain::Tower && u.side == Side::Defender && s.round == 1);
+    struct Slot { std::uint64_t key; std::uint32_t mask; };
+    thread_local Slot cache[1 << 14];
+    Slot& slot = cache[key * 0x9E3779B97F4A7C15ull >> 50];
+    if (slot.key == key) return slot.mask;
+    slot.key = key;
     std::int8_t left[kBattleHexCount] = {};  // 0: nothing gained by arriving with no movement left
     if (u.hex >= 0) {
         for (int k = 0; k < 6; ++k)
@@ -412,7 +428,7 @@ std::uint32_t reachable(const BattleState& s, int unit) {
         for (int h : kEntryHexes[static_cast<std::size_t>(s.entry_side(u.side))])
             if (h >= 0) explore(s, c, h, -1, c.skill, mask, left);
     }
-    return mask;
+    return slot.mask = mask;
 }
 
 bool can_rangestrike(const BattleState& s, int striker, int target) {
