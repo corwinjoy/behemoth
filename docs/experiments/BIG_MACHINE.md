@@ -130,6 +130,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 - **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
+- **Third machine, 29 December, at the user's word: E177** (below), about ten hours. Pull and rebuild first.
 - **Third machine, now (laptop, 29 December 08:05 UTC): E174's table 7** (blocks and gifts in the centre) was added to the block after you had finished tables 1 to 6. Please add it to `tools/routes_tables.py` and to `E174-routes.md`. Your finding that the centre is entered only from lands 1, 8, 15, 22, 29 and 36 and left r-1 lands past the entry land makes "the land ahead" exact: use it. About an hour.
 - **Third machine (idle), 29 December, at the user's word: E174** (below): an analysis of the saved games, most of it yours to write as a Python tool.
 - **Second machine (free after E170), 29 December, at the user's word: E173** (below), about four hours. Pull and rebuild first.
@@ -174,6 +175,40 @@ take the first seat's edge out:
 
 In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
 mean share in the same line-up, with its error. No verdict.
+
+### E177: toward the centre - `route_entry`, `seven_ground`, `centre_rung`, apart and together (**third machine**, 29 December)
+
+What and why: `docs/experiments/E177-centre-route.md`. **Pull and rebuild first**; the build must have `route_entry`
+(`game_sim --x route_entry=0.5 --games 1 --rollouts 8` must not complain of an unknown setting).
+
+**1. Mine each (about 10 minutes each):**
+
+    P3=ai+r+h,ai+r+h,ai+r+h
+    for x in "route_entry=0.5" "seven_ground=1" "centre_rung=2" "route_entry=0.5,seven_ground=1,centre_rung=2"; do
+      d=train/data/diverge/E177-$(echo $x | tr ',=' '__'); mkdir -p $d
+      build/release/game_sim --players $P3 --x "$x" --diverge $d --games 400 --seed 3
+    done
+
+Report for each: games of 400 that differed, by stage, and the median turn.
+
+**2. Game trials, 1,000 games a line-up, usual seeds** (four trials, 8,000 games: about 7 hours at 1,200 games an hour):
+
+    tools/trial.sh E177-route "route_entry=0.5" 1000 ai+r+h
+    tools/trial.sh E177-seven "seven_ground=1" 1000 ai+r+h
+    tools/trial.sh E177-rung "centre_rung=2" 1000 ai+r+h
+    tools/trial.sh E177-all "route_entry=0.5,seven_ground=1,centre_rung=2" 1000 ai+r+h
+
+Run the three together **first**, then the parts. For any whose lone `+x` seat less the lone plain seat is +2.0 or more,
+run it again at 2,000 a line-up with `--seed 9` (name it `...-s9`), after all four.
+
+**3. Position test of the three together** (about 2 hours), after the trials:
+
+    D=train/data/diverge/E177-route_entry_0.5_seven_ground_1_centre_rung_2 MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E177-all-playon 30 --threads 6
+
+In `docs/experiments/E177-centre-route.md` under Results: the mining table; for each trial the wins by seat in both
+line-ups, the margin with its error, seconds a game beside the plain player's (the credit should cost nothing
+measurable: say if it does); the play-on's mean with its error from the positions' spread and the positions ahead and
+behind by more than 14. Push after each trial. No verdict.
 
 ### E176: the Titan-core rule with the shed pair at half value, against the plain player (**second machine**, after E173)
 

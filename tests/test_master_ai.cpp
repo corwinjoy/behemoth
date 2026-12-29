@@ -248,3 +248,17 @@ TEST_CASE("muster_third: a third Cyclops before a Gorgon, unless a strong enemy 
     CHECK(muster("legion Red 30: Titan Troll Troll\n", true) == static_cast<int>(Creature::Gorgon));
     CHECK(muster("legion Red 30: Centaur\n", true) == static_cast<int>(Creature::Cyclops));
 }
+
+TEST_CASE("entry_near: 1 on the six lands the centre is entered from, less everywhere else") {
+    int entries = 0;
+    for (int i = 0; i < static_cast<int>(kLandCount); ++i) {
+        const double v = entry_near(i);
+        CHECK(v > 0);
+        CHECK(v <= 1);
+        if (v < 1) continue;
+        ++entries;
+        CHECK(kLands[static_cast<std::size_t>(i)].label % 7 == 1);
+        CHECK(kLands[static_cast<std::size_t>(i)].label <= 36);
+    }
+    CHECK(entries == 6);
+}

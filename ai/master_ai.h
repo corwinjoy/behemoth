@@ -68,6 +68,10 @@ Opening opening_policy(int players, int tower, std::mt19937_64& rng);
 // Centaurs, Gargoyles, Ogres that start with the Titan; the Angel has the rest.
 inline constexpr int kOpeningSplits[7][3] = {{2, 1, 0}, {2, 0, 1}, {1, 2, 0}, {0, 2, 1}, {1, 0, 2}, {0, 1, 2}, {1, 1, 1}};
 
+// The chance, discounted 0.8 a turn, of reaching a land the centre is entered from (labels 1, 8, 15, 22, 29, 36),
+// moving as well as each roll allows on an empty board; 1 on those lands. `land` is an index into kLands.
+double entry_near(int land);
+
 struct MasterAiConfig {
     BattleAiConfig battle = [] { auto c = BattleAiConfig::light(); c.weights.reach_threat = 1; c.tree = 4; c.tree_defend = 6; c.tree_risk = 0.5; c.titan_back = 16; return c; }();  // E115: a defending Titan's opening by 16 playouts, Titan dead -4 to -7 points in battles, games +0.8 +- 0.86 (level; on at the user's word) //  // E090: the defender 6 deep, +2.9  // E080: +4.9 in games; E084: the tree search 4 deep, +10.2 over 4 playouts; E086: the kill-risk charge, +3.2
     std::uint64_t seed = 1;
@@ -104,6 +108,8 @@ struct MasterAiConfig {
     double stake_mix = 0.5;  // on from 17 December at 0.5 (E069 +2.6, E074 +3.2 +- 0.61 over 12,000 games a line-up; 0.25 level with it, 0.75 +1.2): the share of a creature's battle stake that is the judge's, the rest its points (none of it, plain_battle, was behind)
     int split_three = 1;  // on from 17 December (E067 +2.0 +- 0.86, E068 +0.8 +- 0.61: level to slightly ahead; kept because a person splits so): three of a kind may be split off a full legion no enemy can reach, if the lookahead prefers it
     double split_sets = 8;  // on from 17 December at 8 (E063: level at 8 and 15, behind at 30 - kept for the splits a person makes, not for strength); > 0: the split rule's penalty for breaking a set that has not yet mustered what it is for, and its credit for sending away one that has
+    double route_entry = 0;  // on trial (E177, from E174: a person's legions with the pair enter the centre 39% of the time, the AI's 19%, for want of standing where it is entered from); > 0: a legion that would muster a Warbear, Minotaur or better in the centre is credited this share of that creature's worth times entry_near() of the land it stands on
+    int seven_ground = 0;    // on trial (E177, from E174: a person's sevens sit two turns of three 6% of the time, the AI's 38%); 1: a full legion's land is valued for the five it will be after its split, where before it was worth nothing to a seven
     int centre_rung = 0;    // on trial (E137): see choose_move
     int split_each = 0;        // on trial (E161); 1: when the lookahead keeps the best seven whole, each other seven's split is put to it too (before, one declined split ended the splitting)
     double split_doubt = 0;    // on trial (E161); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)

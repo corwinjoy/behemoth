@@ -1,0 +1,30 @@
+# E177: toward the centre - the route credit, the seven's land, the centre trip
+
+From E174 (30 saved games): a person's legions holding the pair (two Trolls, two Lions, or a centre creature) enter the
+centre 39% of the time, the AI's 19%; offered the way in, the two enter about as often (53% and 46%), so the gap is in
+reaching the six lands the centre is entered from (1, 8, 15, 22, 29, 36). And a person's sevens sit two turns of three
+6% of the time, the AI's 38%.
+
+Three settings, one change each, all off by default:
+
+| Setting | What it does |
+|---|---|
+| `route_entry=0.5` | A legion that would muster a Warbear, Minotaur or better in the centre is credited that share of the creature's worth times `entry_near(land)`: the chance, discounted 0.8 a turn, of reaching an entry land from where it stands (1 on the entry lands). In the land value, so the lookahead's own players follow it too. |
+| `seven_ground=1` | A full legion's land is valued for the five it will be after its split. Before, a land was worth nothing to a seven. |
+| `centre_rung=2` | Existing (E137, -1.0, level alone): a legion the roll lets into a free Tundra or Mountains to muster there goes. Here because the AI enters with two Trolls on 34% of chances, a person on 54%. |
+
+Shown to act (laptop, 6 games at 8 rollouts, seed 3): `route_entry=0.5` differs in 6 of 6, `seven_ground=1` in 5 of 6,
+`route_entry=0` in none.
+
+## What result would mean what
+
+- Each alone and the three together, as game trials if the mining says so (300 or more of 400 differ, median turn 15
+  or under), else as position tests.
+- Ahead by two errors over both seed sets: adopt. Level: delete, unless the three together are ahead (then the parts
+  are kept as one). Behind: delete, and the route goes back to the tables of E174 for a better rule.
+- A position test here understates a route: the play-on's players have the setting off. If the game trial is level
+  and the position test level, the next step is the play-on with the setting on in every seat (`--base-x`).
+
+## Results
+
+(the third machine fills this in)

@@ -124,6 +124,31 @@ double muster_future(const Counts& c, int land, int depth) {
 }
 
 // The best creature the legion could muster on `terrain`, or -1.
+// ponytail: no legions in the way, and a fixed 0.8 a turn; make the discount the legion's survival if this is kept.
+double near_entry(int land) {
+    static const auto table = [] {
+        std::array<double, kLandCount> v{};
+        const LandMask none;
+        const auto centre = [](std::size_t i) { return kLands[i].terrain == Terrain::Tundra || kLands[i].terrain == Terrain::Mountains; };
+        for (int pass = 0; pass < 60; ++pass)
+            for (std::size_t i = 0; i < kLandCount; ++i) {
+                double sum = 0;
+                bool entry = false;
+                for (int roll = 1; roll <= 6; ++roll) {
+                    LandMask ends, fights;
+                    normal_moves(static_cast<int>(i), roll, none, ends, fights);
+                    double best = v[i];  // it may stay
+                    for (std::size_t j = 0; j < kLandCount; ++j)
+                        if (ends[j]) best = std::max(best, v[j]), entry |= roll == 1 && centre(j) && !centre(i);
+                    sum += best;
+                }
+                v[i] = entry ? 1 : 0.8 * sum / 6;
+            }
+        return v;
+    }();
+    return table[idx(land)];
+}
+
 int best_recruit(const GameState& s, const Legion& l, Terrain terrain) {
     if (l.height() >= kMaxLegion) return -1;
     const std::uint32_t options = muster_options(l.creatures, terrain, s.stock);
@@ -303,6 +328,8 @@ void play_battle(GameState& s, std::mt19937_64& rng, BattleAiConfig config, bool
 }
 
 }  // namespace
+
+double entry_near(int land) { return near_entry(land); }
 
 // How far up the muster trees a legion is: for every step of every tree,
 // the worth of the creature it leads to, times the share of the creatures
@@ -1033,7 +1060,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         }
     // What each of my legions is worth, and the best it could muster on each terrain, when first asked.
     double my_worth[kMaxLegions];
-    std::int8_t recruits[kMaxLegions][kTerrainCount];
+    std::int8_t recruits[kMaxLegions][kTerrainCount], shed_recruits[kMaxLegions][kTerrainCount];
     bool known[kMaxLegions] = {};
     // With two players left (decisive): my standing now, asked for once and only if a Titan may die.
     int alive = 0;
@@ -1094,6 +1121,18 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         known[legion] = true;
         my_worth[legion] = worth(s, s.legions[legion]);
         std::fill(recruits[legion], recruits[legion] + kTerrainCount, std::int8_t{-2});
+        std::fill(shed_recruits[legion], shed_recruits[legion] + kTerrainCount, std::int8_t{-2});
+    };
+    // seven_ground: a full legion as the five its split will leave (its two cheapest gone), for what it could muster.
+    const auto as_split = [&](int legion) {
+        Legion five = s.legions[legion];
+        if (config_.seven_ground > 0) shed_at_seven(five.creatures);
+        return five;
+    };
+    const auto next_recruit = [&](int legion, Terrain t) {
+        std::int8_t& r = shed_recruits[legion][static_cast<int>(t)];
+        if (r == -2) r = static_cast<std::int8_t>(best_recruit(s, as_split(legion), t));
+        return static_cast<int>(r);
     };
     // Ground (E006): what standing in `land` is worth for next turn's muster - the best recruit the
     // legion could move to on each roll from there, averaged. `taller`: it musters this turn first.
@@ -1112,13 +1151,24 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             }
             ways *= config_.mobility / 6;
         }
+        // route_entry (E177): toward the lands the centre is entered from, for a legion with something to muster there.
+        // ponytail: the legion as it is now, not as this turn's muster leaves it.
+        if (config_.route_entry > 0) {
+            int best = -1;
+            for (const Terrain t : {Terrain::Tundra, Terrain::Mountains}) {
+                const int r = next_recruit(legion, t);
+                if (r >= 0 && r != static_cast<int>(C::Troll) && r != static_cast<int>(C::Lion) && (best < 0 || worth(r, 0) > worth(best, 0))) best = r;
+            }
+            if (best >= 0) ways += config_.route_entry * worth(best, 0) * near_entry(land);
+        }
         if (config_.muster_future > 0) {  // E120: the same over several turns, for the legion as this turn's muster leaves it
             Counts c = l.creatures;
             if (taller) ++c[idx(recruit)];
             shed_at_seven(c);
             return config_.ground * muster_future(c, land, config_.muster_future) + ways;
         }
-        if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
+        const bool full = l.height() >= kMaxLegion && config_.seven_ground > 0;  // valued as the five it will be
+        if (config_.ground <= 0 || (l.height() + taller >= kMaxLegion && !full)) return ways;
         const LandMask* in = entered(land);
         double sum = 0;
         for (int roll = 0; roll < 6; ++roll) {
@@ -1126,8 +1176,13 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             for (std::size_t i = 0; i < kLandCount; ++i) {
                 if (!in[roll][i] || foes[i]) continue;
                 const Terrain t = kLands[i].terrain;
-                std::int8_t& r = recruits[legion][static_cast<int>(t)];
-                if (r == -2) r = static_cast<std::int8_t>(best_recruit(s, l, t));
+                int r;
+                if (full) r = next_recruit(legion, t);
+                else {
+                    std::int8_t& known_r = recruits[legion][static_cast<int>(t)];
+                    if (known_r == -2) known_r = static_cast<std::int8_t>(best_recruit(s, l, t));
+                    r = known_r;
+                }
                 if (r >= 0) best = std::max(best, worth(r, 0));
             }
             sum += best;
