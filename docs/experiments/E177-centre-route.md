@@ -44,6 +44,19 @@ in as many games but later (median 16 to 19). The trials run as queued.
 
 ### Game trials
 
+Wins by seat are means of the four 250-game parts (seeds 1 to 4); the margin is the lone `+x` seat less the lone
+plain seat, its error sqrt(2) x 47/sqrt(1000) = 2.1. Seconds are wall time on 192 threads in 250-game parts, which
+leave most cores idle at the end of each part (see the timing note); no plain-player reference was run in the same
+shape, so they say nothing about the settings' cost.
+
+| Trial | Line-up | Seat 1 | Seat 2 | Seat 3 | Draws | Seconds |
+|---|---|---|---|---|---|---|
+| all three | `+x`, plain, plain | **32.4** | 32.9 | 31.9 | 2.8 | 10,897 |
+| all three | `+x`, `+x`, plain | 32.5 | 30.8 | **33.0** | 3.7 | 11,630 |
+
+All three together: lone `+x` 32.4 less lone plain 33.0 = **-0.6 +- 2.1**. Log: `results/E177-all.log`. Below +2.0,
+so no seed 9 rerun is due for it.
+
 (running: the three together first)
 
 **Timing note (10:50 UTC).** The first 250-game part took 2,384 s: about 380 games an hour, not the 1,200 the
