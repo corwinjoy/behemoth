@@ -31,3 +31,10 @@ The block asks for seconds a game beside the plain player's. It holds no run of 
 there is none of the same shape on this build to set beside these; the nearest is the mixed line-ups above (one `+x`
 seat 4.3 s a game, two 4.6 s, in parts of 500 games). The seed 9 run plays each line-up as one part of 2,000 games
 (3.6 and 3.5 s a game), so the two runs' times differ by the part size and not by the seeds.
+
+## Verdict (laptop, 29 December)
+
+**Level: +0.7 ± 1.05 over both seed sets** (+0.2 ± 1.5 on the usual seeds, +1.2 ± 1.5 on seed 9; 2,000 games a
+line-up each). The Titan-core rule with the shed pair at half value neither pays nor costs among these players. It
+stays as it is: on in the GUI's player at the user's word (`MasterAiConfig::strong()`), off for the trial player.
+Not to be rerun in this form.
