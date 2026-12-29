@@ -1,0 +1,47 @@
+# E185: a growth credit - the single-legion muster problem as a potential in the lookahead
+
+The user, 29 December: "Why is our masterboard algorithm so bad at long term planning? We keep trying to add ad-hoc
+rules for mustering and legion movement. But, really, a better long term planner under uncertainty should be able to
+get there?"
+
+The diagnosis (OVERVIEW section 8): the lookahead plays a few turns with myopic players and asks a judge trained on
+this AI's own games, so a plan whose later steps this AI does not make has no value at its first step; and the
+earlier long-term values (`muster_future`, `hunt`, `route_entry`) sat in the move ranking, which does not steer the
+real player (E183).
+
+The method: most long-term planning on the masterboard is one legion's - where to go and what to muster, under dice.
+`muster_ahead` already solves that by recursion over (land, contents, turns left): each turn the legion sees the
+roll, stays or moves and musters what serves it best from there on, with the fitted creature values, the caretaker's
+stock, the shedding at seven and a discount by the legion's chance of living (E154). `growth_credit` puts it into the
+lookahead's comparison (`MasterAi::costly`) as a potential: a move that is not an attack is credited
+`growth_credit` x (value of moving there and mustering the best creature - value of staying) / the mover's total
+worth. `growth_depth` (4) is the turns looked ahead. It is the general form of `route_credit`, `jungle_rung`,
+`centre_rung` and `cyclops_third`.
+
+## Check on the saved games (`game_sim --review-centre`, the person's seats' positions, 30 games)
+
+| Player at the person's positions | Took the best creature on offer (of 1,833) | When it was a high creature (of 400) | Approach to the centre a turn (Troll or Lion pair) | At an entry land, stays or goes in (of 146) |
+|---|---|---|---|---|
+| The person | 1,530 | 347 | +0.051 ± 0.006 | 123 |
+| Default | 1,349 | 281 | +0.037 ± 0.005 | 100 |
+| `route_credit=0.03` | 1,332 | 282 | +0.052 ± 0.005 | 110 |
+| `growth_credit=0.25` | 1,409 | 303 | +0.039 ± 0.005 | 100 |
+| `growth_credit=1` | 1,469 | 320 | +0.039 ± 0.005 | 98 |
+
+A high creature: Behemoth, Serpent, Warbear, Minotaur, Giant, Dragon, Colossus, Griffon, Wyvern, Hydra, Unicorn.
+
+- New: offered a high creature, the default declines it 30% of the time, the person 13%.
+- The growth credit closes most of that (70% to 80%) and does not give the approach: at four turns the centre's
+  later rungs are out of sight. The route credit gives the approach and not the taking.
+- Depth 8 is not affordable as written (one saved game: over 47 minutes against 86 s at depth 6; the table is
+  cleared at 400,000 entries and thrashes). Depth 6 and growth with route: see below.
+
+Inert at 0 (`--diverge`, no lines); `growth_credit=0.5` changes 6 of 6 quick games. No slower in a three-game timing.
+
+## Test
+
+Changes moves in most games from the opening: a game trial, two seed sets.
+
+(queue block written once the depth-6 review is in)
+
+## Results

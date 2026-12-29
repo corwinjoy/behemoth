@@ -107,3 +107,10 @@ Furthest behind at `costly=0.2`: g49 (turn 13) -23.3, g62 (turn 5) -23.3, g180 (
 | Neither attacks | 298 | 30 | -4.3 ± 2.0 |
 
 Both play-ons ran in full with no failures; the chain ended at 21:48 UTC on 29 December.
+
+## Verdict (30 December)
+
+Level at 0.1 (+1.0 ± 1.9 over 48 positions), behind at 0.2 (-3.2 ± 1.6; 2 ahead, 6 behind). Part A had already shown
+the judge prices the position after a costly win correctly. No charge pays: the `costly` setting is deleted. The
+per-candidate charge it introduced in the lookahead's comparison stays, as the carrier of `route_credit` (E183),
+`hunt_credit` (E184) and `growth_credit` (E185).
