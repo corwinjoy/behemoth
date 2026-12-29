@@ -1,0 +1,9 @@
+start 12-29 11:44:17 head 58ad87e
+strike_turns=2: diverge 137 s, 396 positions
+E179-strike-turns: play-on 8017 s, done 14:00:11
+E180 A: 2000 games 10663 s, done 16:57:54
+costly=0.1: diverge 265 s, 393 positions
+E180-costly-0.1: play-on 8777 s, done 19:28:36
+costly=0.2: diverge 163 s, 398 positions
+E180-costly-0.2: play-on 8250 s, done 21:48:49
+all done 12-29 21:48:49

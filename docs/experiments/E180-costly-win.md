@@ -76,7 +76,7 @@ Binary built at 58ad87e, mined on seed 3 as the block gives, 48 positions drawn 
 | Test | Differed (of 400) | Stage of the difference | Median turn, all / the 48 | Mean difference | Ahead / behind by more than 14 | Time |
 |---|---|---|---|---|---|---|
 | `costly=0.1` against the default | 393 | 369 Move, 23 Split, 1 Flee (the 48: 45 Move, 3 Split) | 17 (3 to 63) / 16 (4 to 63) | +1.0 ± 1.9 | 8 / 5 | mining 265 s, play-on 8,777 s |
-| `costly=0.2` against the default | (running) | | | | | |
+| `costly=0.2` against the default | 398 | 382 Move, 16 Split (the 48: 46 Move, 2 Split) | 14 (3 to 45) / 15 (5 to 35) | -3.2 ± 1.6 | 2 / 6 | mining 163 s, play-on 8,250 s |
 
 Furthest behind at `costly=0.1`: g238 (turn 4) -33.4, g395 (turn 17) -23.3, g160 (turn 9) -20.0. Furthest ahead: g363
 (turn 6) +23.3, g360 (turn 5) +23.3, g172 (turn 27) +20.0. One position's difference is about ± 12.
@@ -92,3 +92,18 @@ Which side attacks at the first difference, counted from the two choice lines in
 | Both attack, the default more | 4 | 0 | |
 | Both attack, the setting more | 1 | 0 | |
 | Neither attacks | 284 | 31 | +1.5 ± 2.0 |
+
+Furthest behind at `costly=0.2`: g49 (turn 13) -23.3, g62 (turn 5) -23.3, g180 (turn 23) -20.0. Furthest ahead: g7
+(turn 24) +30.0, g72 (turn 14) +23.3, g176 (turn 19) +13.3. Seven of its 48 positions are games also played at
+`costly=0.1` (the draw is from each setting's own list).
+
+| `costly=0.2` | All 398 | Of the 48 played | Mean difference over those played |
+|---|---|---|---|
+| The default attacks, the setting does not | 45 | 7 | 0.0 ± 2.7 |
+| The setting attacks, the default does not | 4 | 2 | -15.0 ± 5.0 |
+| Both attack, the same number of attacks | 43 | 9 | +0.7 ± 3.9 |
+| Both attack, the default more | 7 | 0 | |
+| Both attack, the setting more | 1 | 0 | |
+| Neither attacks | 298 | 30 | -4.3 ± 2.0 |
+
+Both play-ons ran in full with no failures; the chain ended at 21:48 UTC on 29 December.
