@@ -45,3 +45,9 @@ in as many games but later (median 16 to 19). The trials run as queued.
 ### Game trials
 
 (running: the three together first)
+
+**Timing note (10:50 UTC).** The first 250-game part took 2,384 s: about 380 games an hour, not the 1,200 the
+queue assumed. `trial.sh` plays 250-game parts, and 250 games on 192 threads run as one full wave and a second of 58,
+so most cores sit idle for the second half of each part. At this rate a 1,000-game trial (both line-ups) takes about
+5.3 hours and the four about 21; the seed 9 reruns and the play-on would come on top. Running on unless the laptop
+cuts it down. So far: the three together, lone `+x` seat 37.2 +- 3.0 after 250 games.
