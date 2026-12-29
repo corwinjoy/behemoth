@@ -145,3 +145,25 @@ that an enemy legion of 0.8 of its worth can reach in two moves; the lookahead d
 that day (turn 34: three Lions sent to 1000 beside a six in 1, where the lookahead preferred 5000; now a case in
 `tests/positions/cases.txt`). A Jungle test begun before this change ran the unguarded rule: say which build each
 test ran on.
+
+Second machine. Each test: mined from 400 games (seed 3), 48 positions drawn with `SPREAD=1`, 30 games either way.
+A difference is the mover's share of wins after the setting's line less after the other's, in points. No verdict.
+
+| Test | Build | Differed (of 400) | Stage | Median turn, all / the 48 | Mean difference | Ahead / behind by more than 14 | Time |
+|---|---|---|---|---|---|---|---|
+| `jungle_rung=2` against the default | `d7ba25f` | 370 | Move 322, Split 45, Flee 3 | 30 / 27.5 | **+1.3 +- 1.3** | 5 / 0 | mine 733 s, play-on 5,707 s |
+| `keeper_doubt=2` against the default | `d7ba25f` | 275 | Move 246, Split 27, Flee 2 | 37 / 34 | **+1.6 +- 1.7** | 6 / 4 | mine 1,107 s, play-on 6,051 s |
+| `cyclops_third=1` on `jungle_rung=2` | `b2d408f` | running | | | | | |
+
+By stage among the 48: Jungle at Move +1.3 +- 1.4 (44), at Split +0.9 +- 4.8 (4); keeper at Move +2.5 +- 1.8 (42),
+at Split -4.4 +- 4.8 (6). Turns of the 48: Jungle 19 to 54, keeper 15 to 79.
+
+**Jungle: how many differing first moves were a move into a Jungle.** Of the 322 positions that differ at Move, the
+setting's line has a move into a Jungle (lands 5, 12, 19, 26, 33, 40, 104, 114, 125, 135) that the default's line
+lacks in **29**; the default's line has one the setting's lacks in 19; in 7 more both lines have one, to different
+Jungles or by different legions. So in 267 of the 322 neither line's differing moves enter a Jungle. Of the 48
+played, 4 are among the 29. (Counted from `playon.txt` by comparing the two lines' `Move to` entries; a move that
+ends beside a Jungle, to enter it next turn, is not counted.)
+
+No Serpent test was run: the change to `cyclops_third` arrived during the Jungle play-on, and the run was switched
+before the third step began. Logs: `results/E182-jungle.log`, `results/E182-keeper.log`.
