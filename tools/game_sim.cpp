@@ -979,6 +979,7 @@ int main(int argc, char** argv) {
     const NetWeights* base_net = nullptr;   // --net-base FILE: the network the others judge by, in place of the built-in
     const FieldNet *field_x = nullptr, *field_base = nullptr;  // --field-net, --field-net-base
     MasterAiConfig trial;  // what the +x players use
+    MasterAiConfig style;  // what the +s players use (--style-x): a scripted opponent, idea 36
     MasterAiConfig base;   // what the others use: the default, or with --strong (given before any --x) the GUI's
     int rollouts = 64, horizon = 1, candidates = 12;  // 64 from 27 December (E150, E151: +4.4 +- 0.94 over 16)
     for (int i = 1; i < argc; ++i) {
@@ -1080,10 +1081,10 @@ int main(int argc, char** argv) {
         }
         else if (arg == "--rollouts") rollouts = std::atoi(next().c_str());
         else if (arg == "--horizon") horizon = std::atoi(next().c_str());
-        else if (arg == "--strong") base = trial = MasterAiConfig::strong(), g_trial_strong = true;  // rollouts and horizon still from the flags
+        else if (arg == "--strong") base = trial = style = MasterAiConfig::strong(), g_trial_strong = true;  // rollouts and horizon still from the flags
         else if (arg == "--candidates") candidates = std::atoi(next().c_str());
-        else if (arg == "--x" || arg == "--base-x") {  // weights for the +x players: points=0.7,caution=1.5; --base-x: for the others (E109)
-            MasterAiConfig& to = arg == "--x" ? trial : base;
+        else if (arg == "--x" || arg == "--base-x" || arg == "--style-x") {  // weights for the +x players: points=0.7,caution=1.5; --base-x: for the others (E109)
+            MasterAiConfig& to = arg == "--x" ? trial : arg == "--style-x" ? style : base;
             std::stringstream list(next());
             for (std::string item; std::getline(list, item, ',');) {
                 const std::size_t eq = item.find('=');
@@ -1228,7 +1229,7 @@ int main(int argc, char** argv) {
                 seat.type = types[static_cast<std::size_t>((k + turn_about) % n)];
                 for (int twin = 0; twin < (diverge.empty() ? 1 : 2); ++twin) {
                 const bool x = twin || seat.type.find("+x") != std::string::npos;
-                MasterAiConfig config = x ? trial : base;
+                MasterAiConfig config = x ? trial : seat.type.find("+s") != std::string::npos ? style : base;
                 if (seat.type.find("+r") != std::string::npos) {
                     // --x horizon= / rollouts= set these for the +x players alone.
                     config.rollouts = x && trial.rollouts != base.rollouts ? trial.rollouts : rollouts;
