@@ -20,7 +20,7 @@ block was started): `--x "muster_pick=4" --diverge train/data/diverge/aa
 | setting | games of 400 that differed | median turn (all; the 32 played) | mean difference ± s.e. (32 positions) | ahead by > 14 | behind by > 14 | count x mean |
 |---|---|---|---|---|---|---|
 | `split_strike=0` | 302 | 20 (10 to 95); 11 (10 to 14) | +3.3 ± 2.2 | 6 | 4 | +1,009 |
-| `split_prize=20` | playing | | | | | |
+| `split_prize=20` | 115 | 29 (10 to 104); 14 (10 to 32) | +3.1 ± 1.7 | 4 | 2 | +360 |
 | `split_stand=0.6` | | | | | | |
 | `split_stand=0.6,split_rolls=2` | | | | | | |
 | `split_each=1,split_doubt=3` | | | | | | |
@@ -31,6 +31,11 @@ differ at the Split stage. The 32 played are the first in `playon.txt` and
 are early ones (turns 10 to 14, against a median of 20 for all 302). Six of
 the 32 were exactly level. Furthest ahead: g130 +26.7, g26 +23.3, g25 +23.3;
 furthest behind: g94 -20.0, g126 -16.7, g190 -16.6. Play-on 6,294 s.
+
+`split_prize=20`: all 115 positions differ at the Split stage; seven of the
+32 played were exactly level. Furthest ahead: g164 +23.4, g107 +20.0, g42
++16.7; furthest behind: g170 -23.4, g190 -16.6, g58 -13.3. Mining 2,137 s,
+play-on 6,234 s.
 
 **The block as first written was run here from 12:53 to 21:30 UTC**, because
 the cut-down of 16:07 UTC was not seen until then (no queue poll was running
