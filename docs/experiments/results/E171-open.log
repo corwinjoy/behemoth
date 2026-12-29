@@ -4,3 +4,9 @@ ai+r,ai+r+h,ai+r+h    draws 3.0%, unfinished after 600 turns 0.0%
 ai+r+h,ai+r+h,ai+r    ai+r     put out in its Titan's own attack  10.1%, within a round after one   9.5% (of games)
 ai+r+h,ai+r+h,ai+r    whole-turn decisions 66778; changes per decision: one legion's move 0.53, a legion held 0.37, two legions' moves 0.00
 ai+r+h,ai+r+h,ai+r    draws 3.9%, unfinished after 600 turns 0.0%
+ai+r+h,ai+r,ai+r    ai+r     put out in its Titan's own attack   9.2%, within a round after one  10.4% (of games)
+ai+r+h,ai+r,ai+r    whole-turn decisions 68083; changes per decision: one legion's move 0.53, a legion held 0.38, two legions' moves 0.00
+ai+r+h,ai+r,ai+r    draws 2.7%, unfinished after 600 turns 0.0%
+ai+r,ai+r,ai+r+h    ai+r+h   put out in its Titan's own attack  10.5%, within a round after one  10.1% (of games)
+ai+r,ai+r,ai+r+h    whole-turn decisions 66905; changes per decision: one legion's move 0.53, a legion held 0.38, two legions' moves 0.00
+ai+r,ai+r,ai+r+h    draws 3.0%, unfinished after 600 turns 0.0%
