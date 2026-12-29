@@ -202,8 +202,8 @@ came from it): reuse it where it helps.
 The question: what plan does each legion follow over several turns, the person's against the AI's. The user's
 description of the two plans, to test the data against and to refine:
 
-- **Centre cycle.** A legion that holds, or is building, the pair that musters a Warbear (two Trolls... as the muster
-  tree in `engine/` has it) or a Minotaur goes to a land from which the centre can be entered, and enters when the
+- **Centre cycle.** A legion that holds, or is building, the pair that musters a Warbear (two Trolls, in the Tundra) or a Minotaur (two Lions, in the
+  Mountains; check both against the muster tree in `engine/`) goes to a land from which the centre can be entered, and enters when the
   roll allows. Coming out: on a 1 it simply goes out; other rolls that let it circle back in are fine; it avoids
   being funnelled to the outer ring, except by a roll to a Woods or Hills that lets it muster a centre creature again
   or a Unicorn.
