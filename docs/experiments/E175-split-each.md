@@ -18,7 +18,7 @@ each played on 30 games either way. One position's difference is about
 | of them, from turn 20 | 30 | | +2.1 ± 1.9 | 5 | 0 |
 
 Five of the 48 were exactly level (three before turn 20, two from it).
-Furthest ahead: g34 +20.0 (turn 13), g345 +20.0 (turn 13), g383 +20.0 (turn 47);
+Furthest ahead: five positions at +20.0 (g34 and g345 at turn 13, g12 at 14, g121 at 24, g383 at 47);
 furthest behind: g366 -26.7 (turn 11), g302 -13.4 (turn 36), g188 -13.4
 (turn 40).
 
