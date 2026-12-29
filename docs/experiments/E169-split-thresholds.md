@@ -22,8 +22,8 @@ block was started): `--x "muster_pick=4" --diverge train/data/diverge/aa
 | `split_strike=0` | 302 | 20 (10 to 95); 11 (10 to 14) | +3.3 ± 2.2 | 6 | 4 | +1,009 |
 | `split_prize=20` | 115 | 29 (10 to 104); 14 (10 to 32) | +3.1 ± 1.7 | 4 | 2 | +360 |
 | `split_stand=0.6` | 396 | 13 (8 to 65); 10 (8 to 12) | -5.9 ± 1.9 | 1 | 6 | -2,348 |
-| `split_stand=0.6,split_rolls=2` | 394 | 13 (8 to 65) | play-on skipped | | | |
-| `split_each=1,split_doubt=3` | | | | | | |
+| `split_stand=0.6,split_rolls=2` | 394 | 13 (8 to 65) | playing (asked for by the laptop, 29 Dec) | | | |
+| `split_each=1,split_doubt=3` | 381 | 24 (10 to 95) | to be played | | | |
 
 `split_strike=0`: the sign is as measured, the setting's share less the
 default's; the default is the one that holds to strike. All 302 positions
