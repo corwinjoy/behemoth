@@ -56,5 +56,3 @@ Titan (Green has 114 points); Red's Titan legion in 138, Cyclops Ranger Titan Tr
   in 69% of games with the blocker in place (77% without it), and where it attacked the blocker it destroyed it
   without loss every time.
 - So the play-on above compares the two moves without the attack the person's move was preparing.
-
-The user's reading (29 December): the trap was not tested, since the AI did not go in for the kill.
