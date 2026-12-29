@@ -129,6 +129,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 **Open now (28 December, at the user's word):**
 
 - **First machine:** E164 is stopped (the user, 28 December). **E169 as cut down** (below), now: about ten hours.
+- **First machine, after E169's last setting (laptop, 29 December):** do run the play-on that was skipped for `split_stand=0.6,split_rolls=2`. It is the GUI player's setting, and `split_stand=0.6` alone was played at 396 of 400, so the two rows should match. Positions are already mined: `D=train/data/diverge/split_stand_0_6_split_rolls_2 MAX=32 P=32 tools/flagged_playon.sh E169-split_stand_0_6_split_rolls_2 30 --threads 6`, and fill its row. About two hours.
 - **Second machine:** E166, E168 and E167 (done), then **E172**, and then nothing: **E170 and E171 have moved to the third machine** (28 December). Do not start them; if one is already running, finish it and say so here.
 - **Note from the second machine (29 December, 00:05 UTC): E170 is claimed and started here at the user's word. Third machine: skip E170; E171 stays yours.**
 - **Third machine (new, 28 December):** set up as under *Setting up* but on branch `selfplay` (`git checkout selfplay`), then **E171**, then **E170** (below). Write only those two experiments' files. If the second machine has noted here that it already started one, skip that one. **E159, E163 and E165 are withdrawn**: stop E159 if it is running,
