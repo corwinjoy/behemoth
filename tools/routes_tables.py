@@ -518,7 +518,7 @@ def table5(rows):
 
 def table6():
     out = ['## 6. Where the AI differs most', '']
-    out.append('Every share in tables 1 to 5 that was set beside the other side\'s, ranked by the difference over its '
+    out.append('Every share in tables 1 to 5 and 7 that was set beside the other side\'s, ranked by the difference over its '
                'standard error (both sides at least 20 cases); the five largest. The error treats each legion-turn as '
                'independent, which it is not (the same legion and the same game recur): read it as a ranking, not a test.')
     out.append('')
@@ -549,6 +549,212 @@ def report(replays, games):
                'the mover in a movement phase): %d the person\'s, %d the AI\'s.' % (
                    len(games), seats['person'], seats['AI'], sum(r['side'] == 'person' for r in rows), sum(r['side'] == 'AI' for r in rows)))
     out.append('')
-    for part in (table1(rows, legions), table2(rows), table3(rows, legions), table4(rows), table5(rows), table6()):
+    for part in (table1(rows, legions), table2(rows), table3(rows, legions), table4(rows), table5(rows), table7(replays), table6()):
         out += part
     print('\n'.join(out))
+
+
+# --- table 7: blocks and gifts in the centre ------------------------------------------------------------------------
+
+ENTRY = {}  # entry land label -> the centre land directly ahead of it
+for _l in R.TERRAIN:
+    if R.ring(_l) == 'outer':
+        _p = [p for p in R.paths(R.INDEX[_l], 1) if R.ring(R.LANDS[p[0]]['label']) == 'centre']
+        if _p: ENTRY[_l] = R.LANDS[_p[0][0]]['label']
+
+
+def value(c): return sum(n * R.points(x) for x, n in c.items())  # a Titan counted at power 6
+
+
+def strength(enemy_c, own_c):
+    e, o = value(enemy_c), value(own_c)
+    if e > 1.5 * o: return 'enemy stronger (over 1.5x)'
+    if e * 1.5 < o: return 'enemy weaker (under 2/3)'
+    return 'about even'
+
+
+def reaches(frm, to, blockers):
+    """Whether a normal move from land `frm` on some roll passes through or stops on land `to` (lands in
+    `blockers`, labels, stop a path)."""
+    enemy = {R.INDEX[b] for b in blockers}
+    return any(R.INDEX[to] in R.lands_entered(R.INDEX[frm], roll, enemy) for roll in range(1, 7))
+
+
+def table7(replays):
+    out = ['## 7. Blocks and gifts in the centre', '']
+    out.append('The centre is a ring of six lands. A legion enters it only from the outer lands %s, and its first step is '
+               'always onto the centre land directly ahead (%s); a longer roll carries it on round the ring one way or the '
+               'other. So for a legion on an entry land "the land ahead" is that one centre land, and "further on" is '
+               'a centre land on the path of this roll beyond it. A legion leaves the centre in one step, to the outer '
+               'land r-1 past the entry land. Legion strength is power x skill summed (a Titan at power 6).' % (
+                   ', '.join(str(l) for l in sorted(ENTRY)), ', '.join('%d: %d' % kv for kv in sorted(ENTRY.items()))))
+    out.append('')
+
+    # (a)
+    did_names = ('entered', 'attacked in the centre', 'went another way', 'attacked elsewhere', 'stayed')
+    tab = {s: collections.defaultdict(collections.Counter) for s in SIDES}
+    strong = {s: collections.defaultdict(collections.Counter) for s in SIDES}
+    exits = {s: collections.Counter() for s in SIDES}
+    for rp in replays:
+        for ph in rp.phases:
+            side = 'person' if ph['human'] else 'AI'
+            enemies = {land: c for uid, owner, land, c in ph['all'] if owner != ph['player']}
+            for uid, land, c, ht in ph['legions']:
+                to, kind = ph['went'].get(uid, (land, 'stay'))
+                if R.ring(land) == 'centre':
+                    ex = [l for l in moves_on_all(ph, land, ph['roll'], uid)]
+                    held = [l for l in ex if l in enemies]
+                    exits[side][('exit held' if held else 'exit free', 'went out' if kind != 'stay' else 'stayed')] += 1
+                    continue
+                if land not in ENTRY: continue
+                cps = [[R.LANDS[d]['label'] for d in p] for p in R.paths(R.INDEX[land], ph['roll'])]
+                cps = [p for p in cps if R.ring(p[0]) == 'centre']
+                ahead = ENTRY[land]
+                blocked = [any(l in enemies for l in p) for p in cps]
+                if ahead in enemies: status = 'directly ahead held'
+                elif cps and all(blocked): status = 'held further on, both ways'
+                elif any(blocked): status = 'held further on, one way'
+                else: status = 'free'
+                if kind == 'stay': did = 'stayed'
+                elif R.ring(to) == 'centre': did = 'attacked in the centre' if kind == 'attack' else 'entered'
+                else: did = 'attacked elsewhere' if kind == 'attack' else 'went another way'
+                groups = ['all', 'with the pair' if pair_class(c) in QUALIFIES else 'without', 'Titan' if c['Titan'] else 'no Titan']
+                for gname in groups: tab[side][(gname, status)][did] += 1
+                if status == 'directly ahead held':
+                    e = enemies[ahead]
+                    strong[side][strength(e, c)][did] += 1
+                    strong[side]['enemy holds a Titan' if e['Titan'] else 'enemy without a Titan'][did] += 1
+    out.append('**(a) The way in held.** Legions of the mover standing on an entry land, by what this turn\'s roll found '
+               'on its paths into the centre, and what the legion did. Counts of legion-turns.')
+    out.append('')
+    statuses = ('free', 'held further on, one way', 'held further on, both ways', 'directly ahead held')
+    for side in SIDES:
+        body = []
+        for gname in ('all', 'with the pair', 'without', 'Titan', 'no Titan'):
+            for st in statuses:
+                t = tab[side][(gname, st)]
+                n = sum(t.values())
+                if n: body.append([gname, st, n] + ['%d (%s)' % (t[d], pct(t[d], n)) for d in did_names])
+        out.append('*%s*' % ('The person' if side == 'person' else 'The AI'))
+        out.append('')
+        out.append(table(['Legion', 'Paths in', 'Legion-turns'] + list(did_names), body))
+        out.append('')
+    for gname in ('with the pair', 'Titan'):
+        for st in ('free', 'directly ahead held'):
+            pa, pb = tab['person'][(gname, st)]['entered'], sum(tab['person'][(gname, st)].values())
+            aa, ab = tab['AI'][(gname, st)]['entered'], sum(tab['AI'][(gname, st)].values())
+            note_diff('Table 7a: on an entry land, %s, way in %s: entered' % (gname, st), pa, pb, aa, ab)
+    out.append('When the land directly ahead was held: by the blocker\'s strength against the legion, and whether the '
+               'blocker held a Titan.')
+    out.append('')
+    body = []
+    for side in SIDES:
+        for k in ('enemy stronger (over 1.5x)', 'about even', 'enemy weaker (under 2/3)', 'enemy holds a Titan', 'enemy without a Titan'):
+            t = strong[side][k]
+            n = sum(t.values())
+            if n: body.append([side, k, n] + ['%d' % t[d] for d in did_names])
+    out.append(table(['Side', 'Blocker', 'Legion-turns'] + list(did_names), body))
+    out.append('')
+    out.append('Legions in the centre: whether the land the roll led out to was held by an enemy, and whether the legion '
+               'went out (attacking it, if held) or stayed.')
+    out.append('')
+    body = []
+    for side in SIDES:
+        for k in (('exit free', 'went out'), ('exit free', 'stayed'), ('exit held', 'went out'), ('exit held', 'stayed')):
+            body.append([side, k[0], k[1], exits[side][k]])
+    out.append(table(['Side', 'Land out', 'Did', 'Legion-turns'], body))
+    out.append('')
+
+    # (b)
+    tb = {s: collections.Counter() for s in SIDES}
+    hb = {s: collections.Counter() for s in SIDES}
+    for rp in replays:
+        for ph in rp.phases:
+            side = 'person' if ph['human'] else 'AI'
+            after = {}
+            for uid, owner, land, c in ph['all']:
+                after[uid] = (owner, ph['went'].get(uid, (land, None))[0], c)
+            for uid, land, c, ht in ph['legions']:
+                if uid not in ph['went']: continue
+                to = ph['went'][uid][0]
+                where = 'centre land' if R.ring(to) == 'centre' else 'entry land' if to in ENTRY else None
+                if where is None: continue
+                threat = False
+                for euid, (owner, eland, ec) in after.items():
+                    if owner == ph['player'] or pair_class(ec) not in QUALIFIES: continue
+                    others = {l for u, (o, l, _) in after.items() if u != euid and l != to}
+                    if reaches(eland, to, others): threat = True
+                    if threat: break
+                tb[side][(where, threat)] += 1
+                if threat: hb[side][(where, hbucket(ht))] += 1
+    out.append('**(b) Stepping into the way of an enemy with the pair.** Moves that end on a centre land or an entry '
+               'land; of them, those onto a land that an enemy legion holding the pair (two Trolls, two Lions or a centre '
+               'creature) could reach on some roll next turn, with the other legions where they stood after the move; and '
+               'the height of the legions that did so.')
+    out.append('')
+    body = []
+    for side in SIDES:
+        for where in ('centre land', 'entry land'):
+            n = tb[side][(where, True)] + tb[side][(where, False)]
+            body.append([side, where, n, cell(tb[side][(where, True)], n)] + [hb[side][(where, h)] for h in ('1-3', '4-5', '6', '7')])
+    out.append(table(['Side', 'Onto', 'Moves', 'In reach of an enemy with the pair', 'Height 1-3', '4-5', '6', '7'], body))
+    out.append('')
+    for where in ('centre land', 'entry land'):
+        note_diff('Table 7b: moves onto a %s in reach of an enemy with the pair' % where, tb['person'][(where, True)],
+                  tb['person'][(where, True)] + tb['person'][(where, False)], tb['AI'][(where, True)], tb['AI'][(where, True)] + tb['AI'][(where, False)])
+
+    # (c)
+    exposed = {s: collections.Counter() for s in SIDES}
+    musters = {s: collections.Counter() for s in SIDES}
+    leave = {s: collections.Counter() for s in SIDES}
+    for rp in replays:
+        humans = rp.g['humans']
+        for ph in rp.phases:
+            # an enemy turn: the mover's legions against small legions of others in the centre
+            for uid, owner, land, c in ph['all']:
+                if owner == ph['player'] or R.ring(land) != 'centre' or sum(c.values()) > 3: continue
+                side = 'person' if owner in humans else 'AI'
+                can = [mu for mu, l0, mc, mh in ph['legions'] if ph['options'].get(mu, {}).get(land) == 'attack']
+                if not can: continue
+                hit = [mu for mu in can if ph['went'].get(mu, (None, None)) == (land, 'attack')]
+                exposed[side]['reachable'] += 1
+                if hit:
+                    exposed[side]['attacked'] += 1
+                    musters[side][ph['mustered'].get(hit[0]) or 'nothing'] += 1
+            # the owner's own turn: does it move such a legion out first?
+            side = 'person' if ph['human'] else 'AI'
+            for uid, land, c, ht in ph['legions']:
+                if R.ring(land) != 'centre' or ht > 3: continue
+                others = {l for u, o, l, _ in ph['all'] if l != land}
+                threat = any(reaches(l, land, others - {l}) for u, o, l, ec in ph['all'] if o != ph['player'])
+                leave[side][(threat, uid in ph['went'])] += 1
+    out.append('**(c) A small legion left in the centre.** Legions of three or fewer standing on a centre land at the start '
+               'of an enemy\'s turn in which one of that enemy\'s legions could attack it on the roll it got; how often it '
+               'was attacked, and what the attacker mustered after. Sides are the small legion\'s owner.')
+    out.append('')
+    body = []
+    for side in SIDES:
+        body.append([side, exposed[side]['reachable'], cell(exposed[side]['attacked'], exposed[side]['reachable']),
+                     ', '.join('%s %d' % kv for kv in musters[side].most_common()) or '-'])
+    out.append(table(['Small legion\'s side', 'Could be attacked', 'Attacked', 'Attacker mustered'], body))
+    out.append('')
+    out.append('On the owner\'s own turn: small legions (three or fewer) in the centre, by whether an enemy legion could '
+               'reach them on some roll next turn (the other legions as they stood), and whether the owner moved them.')
+    out.append('')
+    body = []
+    for side in SIDES:
+        for threat in (True, False):
+            n = leave[side][(threat, True)] + leave[side][(threat, False)]
+            body.append([side, 'in reach of an enemy' if threat else 'out of reach', n, cell(leave[side][(threat, True)], n)])
+    out.append(table(['Side', 'Small legion', 'Legion-turns', 'Moved'], body))
+    out.append('')
+    note_diff('Table 7c: small legions in the centre in reach of an enemy, moved by the owner', leave['person'][(True, True)],
+              leave['person'][(True, True)] + leave['person'][(True, False)], leave['AI'][(True, True)], leave['AI'][(True, True)] + leave['AI'][(True, False)])
+    return out
+
+
+def moves_on_all(ph, land, roll, uid):
+    """Lands a normal move from `land` on `roll` ends on or stops at (an enemy), the phase's legions as blockers."""
+    occ = {l for u, o, l, c in ph['all'] if o != ph['player']}
+    ends, eng = R.legion_moves(R.INDEX[land], roll, {R.INDEX[l] for l in occ}, set())
+    return {R.LANDS[d]['label'] for d in ends | eng}

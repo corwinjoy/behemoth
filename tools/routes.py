@@ -119,6 +119,17 @@ def legion_moves(frm, roll, enemy, closed):
     return ends, eng
 
 
+def lands_entered(frm, roll, enemy):
+    """Port of masterboard.cpp lands_entered: every land a move of exactly `roll` passes through or stops on (a path
+    stops at a land in `enemy`)."""
+    out = set()
+    for p in paths(frm, roll):
+        for n in p:
+            out.add(n)
+            if n in enemy: break
+    return out
+
+
 def tower_reach(tower):
     seen = {tower}
     frontier = {tower}
@@ -357,7 +368,8 @@ class Replay:
         ph = dict(player=mover, human=mover in self.g['humans'], turn=self.turns[mover], roll=roll, line=i,
                   legions=[(l.uid, l.land, collections.Counter(l.c), l.height()) for l in self.legions if l.owner == mover],
                   options={}, went={}, mustered={}, score=self.score[mover], stock=collections.Counter(self.stock),
-                  occupied={l.land: l.owner for l in self.legions})
+                  occupied={l.land: l.owner for l in self.legions},
+                  all=[(l.uid, l.owner, l.land, collections.Counter(l.c)) for l in self.legions])
         for l in self.legions:
             if l.owner == mover: ph['options'][l.uid] = self.moves_for(l, roll)
         self.phases.append(ph)

@@ -66,6 +66,21 @@ Counts are the person's unless the AI is named; they are taken from the tables b
   the inner (the AI 36% and 58%). Neither side keeps them circling the outer ring.
 - **Hold.** Outside the centre, legions under 7 high stayed on 5% of the turns whose roll reached a free land
   offering better than their own land, and on 31% of the others. The AI: 11% and 33%.
+- **Blocks and gifts (table 7, small counts).** The user's reading was that a blocker directly ahead is worth
+  most, above all against a Titan's legion, one nearby less, and that a weak legion left in the centre is a gift.
+  - **Directly ahead.** The centre land directly ahead of an entry land is on every path in, so a legion there
+    shuts the way in to anything but an attack. That land was held in 10 of the person's legion-turns on an entry
+    land and 34 of the AI's. The person attacked it in 6 of 10. The AI attacked it in 6 of 34, went another way in
+    15 and stayed in 13.
+  - **Against a Titan's legion.** The AI's Titan legions met a held land ahead 10 times: they stayed 7 times and
+    went another way 3 times. The person's met one twice and attacked both times.
+  - **Held further on.** When the land ahead was free but the path beyond was held one way round, legions with
+    the pair still entered: the person 8 of 16, the AI 2 of 9. When it was held both ways none entered (0 of 9 and
+    0 of 10); some attacked, the rest stayed or went elsewhere. Free, they entered 107 of 217 and 42 of 89.
+  - **Gifts.** A legion of three or fewer stood in the centre where an enemy could attack it on that enemy's roll
+    18 times in all. The person's were attacked 2 of 8 times, the AI's 7 of 10. The attackers mustered afterwards:
+    nothing 6, Minotaur 2, Warbear 1. On their own turn, owners moved such legions when an enemy could reach them
+    in 9 of 22 turns (the person) and 11 of 20 (the AI). Out of reach, they moved them in 29 of 71 and 10 of 25.
 
 ## Tables
 
@@ -361,9 +376,118 @@ Legion-turns of legions under 7 high, outside the centre and not in a Tower. "Ow
 | offers Minotaur | 12 / 36 (33%) | 10 / 40 (25%) |
 | offers Warbear | 11 / 37 (30%) | 16 / 34 (47%) |
 
+## 7. Blocks and gifts in the centre
+
+The centre is a ring of six lands. A legion enters it only from the outer lands 1, 8, 15, 22, 29, 36, and its first step is always onto the centre land directly ahead (1: 1000, 8: 2000, 15: 3000, 22: 4000, 29: 5000, 36: 6000); a longer roll carries it on round the ring one way or the other. So for a legion on an entry land "the land ahead" is that one centre land, and "further on" is a centre land on the path of this roll beyond it. A legion leaves the centre in one step, to the outer land r-1 past the entry land. Legion strength is power x skill summed (a Titan at power 6).
+
+**(a) The way in held.** Legions of the mover standing on an entry land, by what this turn's roll found on its paths into the centre, and what the legion did. Counts of legion-turns.
+
+*The person*
+
+| Legion | Paths in | Legion-turns | entered | attacked in the centre | went another way | attacked elsewhere | stayed |
+|---|---|---|---|---|---|---|---|
+| all | free | 342 | 143 (42%) | 0 (0%) | 86 (25%) | 5 (1%) | 108 (32%) |
+| all | held further on, one way | 18 | 8 (44%) | 3 (17%) | 1 (6%) | 0 (0%) | 6 (33%) |
+| all | held further on, both ways | 14 | 0 (0%) | 3 (21%) | 4 (29%) | 0 (0%) | 7 (50%) |
+| all | directly ahead held | 10 | 0 (0%) | 6 (60%) | 3 (30%) | 1 (10%) | 0 (0%) |
+| with the pair | free | 217 | 107 (49%) | 0 (0%) | 29 (13%) | 4 (2%) | 77 (35%) |
+| with the pair | held further on, one way | 16 | 8 (50%) | 3 (19%) | 0 (0%) | 0 (0%) | 5 (31%) |
+| with the pair | held further on, both ways | 9 | 0 (0%) | 2 (22%) | 2 (22%) | 0 (0%) | 5 (56%) |
+| with the pair | directly ahead held | 8 | 0 (0%) | 5 (62%) | 2 (25%) | 1 (12%) | 0 (0%) |
+| without | free | 125 | 36 (29%) | 0 (0%) | 57 (46%) | 1 (1%) | 31 (25%) |
+| without | held further on, one way | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 0 (0%) | 1 (50%) |
+| without | held further on, both ways | 5 | 0 (0%) | 1 (20%) | 2 (40%) | 0 (0%) | 2 (40%) |
+| without | directly ahead held | 2 | 0 (0%) | 1 (50%) | 1 (50%) | 0 (0%) | 0 (0%) |
+| Titan | free | 89 | 40 (45%) | 0 (0%) | 18 (20%) | 1 (1%) | 30 (34%) |
+| Titan | held further on, one way | 7 | 6 (86%) | 0 (0%) | 0 (0%) | 0 (0%) | 1 (14%) |
+| Titan | held further on, both ways | 6 | 0 (0%) | 1 (17%) | 1 (17%) | 0 (0%) | 4 (67%) |
+| Titan | directly ahead held | 2 | 0 (0%) | 2 (100%) | 0 (0%) | 0 (0%) | 0 (0%) |
+| no Titan | free | 253 | 103 (41%) | 0 (0%) | 68 (27%) | 4 (2%) | 78 (31%) |
+| no Titan | held further on, one way | 11 | 2 (18%) | 3 (27%) | 1 (9%) | 0 (0%) | 5 (45%) |
+| no Titan | held further on, both ways | 8 | 0 (0%) | 2 (25%) | 3 (38%) | 0 (0%) | 3 (38%) |
+| no Titan | directly ahead held | 8 | 0 (0%) | 4 (50%) | 3 (38%) | 1 (12%) | 0 (0%) |
+
+*The AI*
+
+| Legion | Paths in | Legion-turns | entered | attacked in the centre | went another way | attacked elsewhere | stayed |
+|---|---|---|---|---|---|---|---|
+| all | free | 195 | 72 (37%) | 0 (0%) | 66 (34%) | 4 (2%) | 53 (27%) |
+| all | held further on, one way | 29 | 6 (21%) | 5 (17%) | 8 (28%) | 0 (0%) | 10 (34%) |
+| all | held further on, both ways | 20 | 0 (0%) | 4 (20%) | 5 (25%) | 2 (10%) | 9 (45%) |
+| all | directly ahead held | 34 | 0 (0%) | 6 (18%) | 15 (44%) | 0 (0%) | 13 (38%) |
+| with the pair | free | 89 | 42 (47%) | 0 (0%) | 21 (24%) | 4 (4%) | 22 (25%) |
+| with the pair | held further on, one way | 9 | 2 (22%) | 2 (22%) | 1 (11%) | 0 (0%) | 4 (44%) |
+| with the pair | held further on, both ways | 10 | 0 (0%) | 0 (0%) | 2 (20%) | 2 (20%) | 6 (60%) |
+| with the pair | directly ahead held | 10 | 0 (0%) | 3 (30%) | 4 (40%) | 0 (0%) | 3 (30%) |
+| without | free | 106 | 30 (28%) | 0 (0%) | 45 (42%) | 0 (0%) | 31 (29%) |
+| without | held further on, one way | 20 | 4 (20%) | 3 (15%) | 7 (35%) | 0 (0%) | 6 (30%) |
+| without | held further on, both ways | 10 | 0 (0%) | 4 (40%) | 3 (30%) | 0 (0%) | 3 (30%) |
+| without | directly ahead held | 24 | 0 (0%) | 3 (12%) | 11 (46%) | 0 (0%) | 10 (42%) |
+| Titan | free | 41 | 17 (41%) | 0 (0%) | 16 (39%) | 0 (0%) | 8 (20%) |
+| Titan | held further on, one way | 2 | 0 (0%) | 1 (50%) | 1 (50%) | 0 (0%) | 0 (0%) |
+| Titan | held further on, both ways | 2 | 0 (0%) | 0 (0%) | 1 (50%) | 0 (0%) | 1 (50%) |
+| Titan | directly ahead held | 10 | 0 (0%) | 0 (0%) | 3 (30%) | 0 (0%) | 7 (70%) |
+| no Titan | free | 154 | 55 (36%) | 0 (0%) | 50 (32%) | 4 (3%) | 45 (29%) |
+| no Titan | held further on, one way | 27 | 6 (22%) | 4 (15%) | 7 (26%) | 0 (0%) | 10 (37%) |
+| no Titan | held further on, both ways | 18 | 0 (0%) | 4 (22%) | 4 (22%) | 2 (11%) | 8 (44%) |
+| no Titan | directly ahead held | 24 | 0 (0%) | 6 (25%) | 12 (50%) | 0 (0%) | 6 (25%) |
+
+When the land directly ahead was held: by the blocker's strength against the legion, and whether the blocker held a Titan.
+
+| Side | Blocker | Legion-turns | entered | attacked in the centre | went another way | attacked elsewhere | stayed |
+|---|---|---|---|---|---|---|---|
+| person | enemy stronger (over 1.5x) | 1 | 0 | 0 | 1 | 0 | 0 |
+| person | about even | 5 | 0 | 2 | 2 | 1 | 0 |
+| person | enemy weaker (under 2/3) | 4 | 0 | 4 | 0 | 0 | 0 |
+| person | enemy holds a Titan | 1 | 0 | 1 | 0 | 0 | 0 |
+| person | enemy without a Titan | 9 | 0 | 5 | 3 | 1 | 0 |
+| AI | enemy stronger (over 1.5x) | 10 | 0 | 0 | 7 | 0 | 3 |
+| AI | about even | 20 | 0 | 4 | 7 | 0 | 9 |
+| AI | enemy weaker (under 2/3) | 4 | 0 | 2 | 1 | 0 | 1 |
+| AI | enemy holds a Titan | 10 | 0 | 2 | 6 | 0 | 2 |
+| AI | enemy without a Titan | 24 | 0 | 4 | 9 | 0 | 11 |
+
+Legions in the centre: whether the land the roll led out to was held by an enemy, and whether the legion went out (attacking it, if held) or stayed.
+
+| Side | Land out | Did | Legion-turns |
+|---|---|---|---|
+| person | exit free | went out | 147 |
+| person | exit free | stayed | 77 |
+| person | exit held | went out | 15 |
+| person | exit held | stayed | 55 |
+| AI | exit free | went out | 72 |
+| AI | exit free | stayed | 33 |
+| AI | exit held | went out | 7 |
+| AI | exit held | stayed | 25 |
+
+**(b) Stepping into the way of an enemy with the pair.** Moves that end on a centre land or an entry land; of them, those onto a land that an enemy legion holding the pair (two Trolls, two Lions or a centre creature) could reach on some roll next turn, with the other legions where they stood after the move; and the height of the legions that did so.
+
+| Side | Onto | Moves | In reach of an enemy with the pair | Height 1-3 | 4-5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| person | centre land | 165 | 21 / 165 (13%) | 6 | 12 | 3 | 0 |
+| person | entry land | 254 | 31 / 254 (12%) | 5 | 14 | 11 | 1 |
+| AI | centre land | 94 | 24 / 94 (26%) | 6 | 8 | 8 | 2 |
+| AI | entry land | 217 | 39 / 217 (18%) | 10 | 10 | 14 | 5 |
+
+**(c) A small legion left in the centre.** Legions of three or fewer standing on a centre land at the start of an enemy's turn in which one of that enemy's legions could attack it on the roll it got; how often it was attacked, and what the attacker mustered after. Sides are the small legion's owner.
+
+| Small legion's side | Could be attacked | Attacked | Attacker mustered |
+|---|---|---|---|
+| person | 8 | 2 / 8 (25%) | nothing 1, Minotaur 1 |
+| AI | 10 | 7 / 10 (70%) | nothing 5, Minotaur 1, Warbear 1 |
+
+On the owner's own turn: small legions (three or fewer) in the centre, by whether an enemy legion could reach them on some roll next turn (the other legions as they stood), and whether the owner moved them.
+
+| Side | Small legion | Legion-turns | Moved |
+|---|---|---|---|
+| person | in reach of an enemy | 22 | 9 / 22 (41%) |
+| person | out of reach | 71 | 29 / 71 (41%) |
+| AI | in reach of an enemy | 20 | 11 / 20 (55%) |
+| AI | out of reach | 25 | 10 / 25 (40%) |
+
 ## 6. Where the AI differs most
 
-Every share in tables 1 to 5 that was set beside the other side's, ranked by the difference over its standard error (both sides at least 20 cases); the five largest. The error treats each legion-turn as independent, which it is not (the same legion and the same game recur): read it as a ranking, not a test.
+Every share in tables 1 to 5 and 7 that was set beside the other side's, ranked by the difference over its standard error (both sides at least 20 cases); the five largest. The error treats each legion-turn as independent, which it is not (the same legion and the same game recur): read it as a ranking, not a test.
 
 |  | Share | Person | AI | Person less AI, points |
 |---|---|---|---|---|
@@ -388,9 +512,11 @@ All the compared shares, by the same ranking:
 | Table 1: stretches starting with pair: TT that are "stayed" | 10 / 116 (9%) | 39 / 201 (19%) | -11 +- 4 |
 | Table 1: stretches starting with pair: higher that are "stayed" | 18 / 213 (8%) | 19 / 90 (21%) | -13 +- 5 |
 | Table 1: stretches starting with pair: LL that are "centre" | 42 / 159 (26%) | 26 / 169 (15%) | +11 +- 4 |
+| Table 7b: moves onto a centre land in reach of an enemy with the pair | 21 / 165 (13%) | 24 / 94 (26%) | -13 +- 5 |
 | Table 5: stayed when 2 of six rolls would muster better | 101 / 424 (24%) | 147 / 472 (31%) | -7 +- 3 |
 | Table 3: mustered the second Lion when on offer | 74 / 101 (73%) | 82 / 139 (59%) | +14 +- 6 |
 | Table 1: stretches starting with pair: none that are "centre" | 35 / 537 (7%) | 35 / 839 (4%) | +2 +- 1 |
+| Table 7b: moves onto a entry land in reach of an enemy with the pair | 31 / 254 (12%) | 39 / 217 (18%) | -6 +- 3 |
 | Table 5: stayed when 0 of six rolls would muster better | 346 / 1281 (27%) | 523 / 1757 (30%) | -3 +- 2 |
 | Table 4: Jungle legions' moves that end on the outer ring | 186 / 571 (33%) | 300 / 822 (36%) | -4 +- 3 |
 | Table 1: stretches starting with height 7 that are "centre" | 5 / 34 (15%) | 5 / 93 (5%) | +9 +- 7 |
@@ -398,10 +524,13 @@ All the compared shares, by the same ranking:
 | Table 2: with the pair, entered the centre when the roll let it | 119 / 226 (53%) | 47 / 103 (46%) | +7 +- 6 |
 | Table 5: stayed when this roll does not | 706 / 2284 (31%) | 960 / 2970 (32%) | -1 +- 1 |
 | Table 2: with no Troll or Lion, entered the centre when the roll let it | 12 / 81 (15%) | 11 / 112 (10%) | +5 +- 5 |
+| Table 7c: small legions in the centre in reach of an enemy, moved by the owner | 9 / 22 (41%) | 11 / 20 (55%) | -14 +- 15 |
 | Table 1: stretches starting with height 7 that are "outer" | 7 / 34 (21%) | 13 / 93 (14%) | +7 +- 8 |
 | Table 3: mustered the second Troll when on offer | 64 / 93 (69%) | 95 / 146 (65%) | +4 +- 6 |
 | Table 2: in the centre, went out (any roll) | 162 / 294 (55%) | 79 / 137 (58%) | -3 +- 5 |
 | Table 1: stretches starting with pair: TT that are "outer" | 15 / 116 (13%) | 29 / 201 (14%) | -1 +- 4 |
+| Table 7a: on an entry land, Titan, way in free: entered | 40 / 89 (45%) | 17 / 41 (41%) | +3 +- 9 |
+| Table 7a: on an entry land, with the pair, way in free: entered | 107 / 217 (49%) | 42 / 89 (47%) | +2 +- 6 |
 | Table 1: stretches starting with pair: higher that are "outer" | 29 / 213 (14%) | 11 / 90 (12%) | +1 +- 4 |
 | Table 2: in the centre, went out on a 4 | 29 / 62 (47%) | 9 / 21 (43%) | +4 +- 13 |
 | Table 1: stretches starting with pair: none that are "outer" | 69 / 537 (13%) | 112 / 839 (13%) | -1 +- 2 |
