@@ -1393,9 +1393,8 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
                 return true;
             const Terrain there = kLands[idx(e.land)].terrain;
-            // strike_turns (E179): 2 also counts an enemy two of the seven's moves away, as if one roll in six reached it.
             // ponytail: the enemy is taken to stay where it is for both turns.
-            const int rolls = reach(a.legion, e.land) > 0 ? reach(a.legion, e.land) : config_.strike_turns > 1 && within_two(s, l, e.land);
+            const int rolls = reach(a.legion, e.land);
             if (config_.split_strike > 0 && rolls > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
                 (e.count(C::Titan) > 0 || (chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike &&
                                            rolls / 6.0 * chance_to_beat(worth(s, l), worth(s, e), there) * legion_value(s, ei) >= config_.split_prize)))

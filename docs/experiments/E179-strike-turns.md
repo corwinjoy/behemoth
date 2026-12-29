@@ -31,3 +31,15 @@ the present rule, 79 attacked on the turn of the hold and 13 on their
 owner's next turn.
 
 No verdict.
+
+## Verdict (laptop, 29 December)
+
+**Behind or level: deleted.** -1.8 ± 1.8 over 48 spread positions, 10 behind and 2 ahead by more than 14. Holding a
+seven for an enemy two moves away is not worth the delayed split as this AI continues it. `strike_turns` is removed
+from the code.
+
+With E173 (never holding +2.7 ± 1.7) and E178 (79 of 384 held sevens attack on the turn of the hold, 85 of the 91
+attacks made are won, 237 of 328 split a turn later), the one-roll hold is a bet of a turn's delay on about a
+one-in-five chance of a strong attack. It stays on at the prize threshold of 20 (E169: +3.1 ± 1.7 against no
+threshold) at the user's word; the candidate against it is not two errors. Not to be rerun without follow-through
+that changes how often the attack is open.
