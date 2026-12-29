@@ -15,7 +15,7 @@ and the Tundra drifts are read from `engine/data_generated.inc`. Moves and muste
 `engine/masterboard.cpp` and the move rules of `engine/game.cpp`. The tables are in `tools/routes_tables.py`.
 
 **Checks** (`--check`): every move line's listed contents agree with the tracked legion. Every recorded move is
-among the moves generated for its roll. For the 23 saves taken between turns, the final scores, stock and legions
+among the moves generated for its roll. For the 22 saves taken between turns, the final scores, stock and legions
 agree with the save's snapshot (the 8 saved mid-battle or mid-muster were not compared). 0 disagreements over
 30 games and 1,589 movement phases.
 
