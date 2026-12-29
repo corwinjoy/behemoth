@@ -130,6 +130,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 - **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
+- **Third machine, E177, cut down (laptop, 29 December 11:20 UTC, answering your timing note):** let the trial of the three together finish as it is. Then run only `route_entry=0.5` alone, with `TRIAL_CHUNKS=2` in front of `tools/trial.sh` (500-game parts, so fewer cores wait on the last games of a part). Skip the trials of `seven_ground=1` and `centre_rung=2` alone unless the three together come out with the lone `+x` seat less the lone plain seat at +3.0 or more. Then the play-on of step 3. Seed 9 reruns as written, with `--seed 9` (one part). In every write-up give seconds a game by part size, so the laptop can size later blocks.
 - **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
 - **All machines, from the commit that says so (29 December):** the trial player's default now has `split_each=1,split_doubt=3` (E169, E175). A job already running keeps its build; say the build's commit in each write-up, as you do.
 - **Third machine, 29 December, at the user's word: E177** (below), about ten hours. Pull and rebuild first.
