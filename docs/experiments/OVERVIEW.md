@@ -257,6 +257,20 @@ had −4.4 ± 3.0; the position tests are the stronger evidence. Its cost in tim
 
 ## 8. Remaining high-impact items
 
+**Read this first (29 December, E183).** A term in the move ranking (the ground term, `rank_moves`) does not steer the
+real player: the lookahead decides among the ranked candidates by its rollouts and the judge. `route_entry` at 16
+times its weight moved legions toward the centre +0.045 a turn against the default's +0.037 and a person's +0.051; a
+credit of 0.03 in the lookahead's own comparison (`route_credit`, the per-candidate charge of `best_position`) gave
++0.052. Any rule meant to change where the real player goes belongs in that comparison or in an override
+(`centre_rung`), and must be shown to change the behaviour on saved positions (`--review-centre`) before a game
+trial. Rules tested only through the ranking (E120's steering, E177) were not tested.
+
+**State on 29 December.** Item 4: the two-turn hold is behind (E179, -1.8 ± 1.8) and deleted; the one-roll hold stays,
+not shown to pay (E173, E178). Item 2: the judge is calibrated after costly wins (E180 part A), so a charge is not
+expected to pay. Item 1: E183 (routes to the centre) and E182 (the Jungle line, centre legions that muster instead of
+attacking; from the theme tables of `tools/themes.py`) are running. Item 5: styles as weight sets, E181. Item 6: the
+reach and ground loops, a further 22% (579 s to 449 s for six games).
+
 Ordered by what the record says is most likely to pay.
 
 1. **Follow-through for plans.** Give the lookahead's players, and the mover's own later turns, the
