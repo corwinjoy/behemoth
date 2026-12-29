@@ -57,6 +57,10 @@ shape, so they say nothing about the settings' cost.
 All three together: lone `+x` 32.4 less lone plain 33.0 = **-0.6 +- 2.1**. Log: `results/E177-all.log`. Below +2.0,
 so no seed 9 rerun is due for it.
 
+So far (20:16 UTC): `route_entry=0.5`, first line-up done (1,000 games, 11,987 s): lone `+x` seat 35.2 +- 1.5.
+Second line-up after 250 games: lone plain seat 28.4 +- 3.0. The remaining two trials will run with
+`TRIAL_CHUNKS=2` (seeds 1 and 2, 500 games each), as CLAUDE.md now asks.
+
 (running: the three together first)
 
 **Timing note (10:50 UTC).** The first 250-game part took 2,384 s: about 380 games an hour, not the 1,200 the
