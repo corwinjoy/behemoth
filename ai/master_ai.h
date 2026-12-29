@@ -221,6 +221,7 @@ struct MasterAiConfig {
         c.titan_core = true, c.core_shed = 0.5;  // the shed pair at half value: at the user's word, 29 December (E173: +1.4 +- 1.4 against free over 48 positions, level)
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
         // split_stand off, 29 December: E169 -5.9 +- 1.9 alone, -7.4 +- 2.2 with split_rolls=2
+        c.cyclops_third = true;  // 29 December, at the user's word, ahead of E182: the third Cyclops before the Gorgon, as in their own games (27 to 16)
         c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
         c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3, c.muster_skip = 1;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
         c.lost_doubt = 3;  // 27 December, at the user's word (E160: +2.3 +- 2.1 on the usual seeds, a repeat on seed 9 running)

@@ -933,7 +933,8 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
     // centre_rung (E137, from a person's play: 93% of such trips taken in 20 saved games, the AI's seats 60%): a legion
     // the roll lets into a Tundra or the Mountains free of enemies, to muster a Warbear, Minotaur, Giant, Dragon or
     // Colossus there, goes. 1: players without lookahead (the rollouts' players); 2: every player.
-    // ponytail: no look at who stands near the land; add the within_two test of muster_third if it walks into attacks.
+    // Not onto a land an enemy legion of 0.8 of its worth can reach in two moves (29 December game: three Lions sent to 1000
+    // beside a six in 1, a free attack and muster for it, where the lookahead itself preferred 5000): the lookahead decides then.
     // jungle_rung (E182): the same for a Jungle where it musters a Behemoth or Serpent.
     const bool centre_go = config_.centre_rung > 0 && (config_.rollouts == 0 || config_.centre_rung > 1);
     const bool jungle_go = config_.jungle_rung > 0 && (config_.rollouts == 0 || config_.jungle_rung > 1);
@@ -944,7 +945,8 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
             const Terrain t = kLands[idx(a.land)].terrain;
             const bool centre = centre_go && (t == Terrain::Tundra || t == Terrain::Mountains);
             if (a.kind != GameAction::Move || !(centre || (jungle_go && t == Terrain::Jungle))) continue;
-            if (std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != s.mover && e.land == a.land; })) continue;
+            const Legion& l = s.legions[a.legion];
+            if (std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != s.mover && (e.land == a.land || (worth(s, e) >= 0.8 * worth(s, l) && within_two(s, e, a.land))); })) continue;
             const int r = best_recruit(s, s.legions[a.legion], t);
             if (r < 0 || (centre ? r == static_cast<int>(C::Troll) || r == static_cast<int>(C::Lion) : r != static_cast<int>(C::Behemoth) && r != static_cast<int>(C::Serpent))) continue;
             if (!go || worth(r, 0) > worth(got, 0)) go = &a, got = r;

@@ -139,3 +139,9 @@ trip, so the third Cyclops led to a Behemoth only by chance; hence the test on t
 ## Results
 
 (the machine fills this in)
+
+**Changed 29 December, about 20:15 UTC (laptop):** `centre_rung` and `jungle_rung` no longer send a legion onto a land
+that an enemy legion of 0.8 of its worth can reach in two moves; the lookahead decides there. From the user's game of
+that day (turn 34: three Lions sent to 1000 beside a six in 1, where the lookahead preferred 5000; now a case in
+`tests/positions/cases.txt`). A Jungle test begun before this change ran the unguarded rule: say which build each
+test ran on.
