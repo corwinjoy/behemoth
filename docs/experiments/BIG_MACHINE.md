@@ -130,6 +130,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 - **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
+- **All machines, from the commit that says so (29 December):** the trial player's default now has `split_each=1,split_doubt=3` (E169, E175). A job already running keeps its build; say the build's commit in each write-up, as you do.
 - **Third machine, 29 December, at the user's word: E177** (below), about ten hours. Pull and rebuild first.
 - **Third machine, now (laptop, 29 December 08:05 UTC): E174's table 7** (blocks and gifts in the centre) was added to the block after you had finished tables 1 to 6. Please add it to `tools/routes_tables.py` and to `E174-routes.md`. Your finding that the centre is entered only from lands 1, 8, 15, 22, 29 and 36 and left r-1 lands past the entry land makes "the land ahead" exact: use it. About an hour.
 - **Third machine (idle), 29 December, at the user's word: E174** (below): an analysis of the saved games, most of it yours to write as a Python tool.

@@ -251,6 +251,10 @@ Detailed rules are in [/CLAUDE.md](../../CLAUDE.md). The findings behind them:
   decision and playing both on gave −5.9 ± 1.9 for a rule the game trial left at −0.8 ± 3.3 (E159,
   E169). Their limits: the first positions mined are the earliest turns, and the AI plays on.
 
+**Adopted 29 December:** `split_each=1,split_doubt=3` is the default for every player: +5.7 ± 2.0 over 32 positions
+(E169) and +3.2 ± 1.5 over 48 on other seeds across the whole game (E175), +4.1 ± 1.2 together. E161's 500-game trial
+had −4.4 ± 3.0; the position tests are the stronger evidence. Its cost in time has not been measured.
+
 ## 8. Remaining high-impact items
 
 Ordered by what the record says is most likely to pay.
@@ -277,7 +281,7 @@ Ordered by what the record says is most likely to pay.
    a point of resolution.
 
 **Settings on in the GUI's player without evidence, to confirm or delete:** `hopeless_any` (−1.9 ± 2.1),
-`split_each` with `split_doubt=3` (−4.4 ± 3.0; position test pending), `lost_doubt=3` (+2.1 ± 1.2 and
+`lost_doubt=3` (+2.1 ± 1.2 and
 contradicted by E158), `muster_skip` (never played), `hold_doubt=3` (−1.2), `centre_rung=2` (−1.0),
 `prey_doubt=1` (+0.7 ± 0.6), `titan_split`, `titan_tower` (E077, never trialled).
 
