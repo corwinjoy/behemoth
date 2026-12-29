@@ -42,6 +42,18 @@ Inert at 0 (`--diverge`, no lines); `growth_credit=0.5` changes 6 of 6 quick gam
 
 Changes moves in most games from the opening: a game trial, two seed sets.
 
-(queue block written once the depth-6 review is in)
+| `growth_credit=1,growth_depth=6` | 1,461 | 317 | +0.040 ± 0.005 | 100 |
+| `growth_credit=1,route_credit=0.03` | 1,451 | 312 | +0.046 ± 0.005 | 102 |
+
+Depth 6 changes nothing; the two credits together give most of both behaviours. So the trial is `growth_credit=1`
+on two seed sets, then with `route_credit=0.03` on the usual seeds (read beside E183's route credit alone):
+
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1 "growth_credit=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1-s9 "growth_credit=1" 1000 ai+r+h --seed 9
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1r "growth_credit=1,route_credit=0.03" 1000 ai+r+h
+
+About 2.5 hours each. Ahead by two errors over the two seed sets: confirm at twice the games, then delete
+`jungle_rung`, `centre_rung` and the muster rules it replaces if they add nothing on top. Level: the taking of high
+creatures does not pay among these players; delete. Behind: delete.
 
 ## Results

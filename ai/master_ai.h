@@ -180,9 +180,9 @@ struct MasterAiConfig {
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     double growth_credit = 0;  // on trial (E185): see MasterAi::costly; the share of a win credited for each share of the mover's worth a move adds to the legion's expected musters
+    int growth_depth = 4;      // turns the growth credit looks ahead
     double hunt_credit = 0;   // on trial (E184): see MasterAi::costly; in shares of a win for each point of prey brought within a roll
     double route_credit = 0;  // on trial (E183): see MasterAi::costly; in shares of a win for each unit of entry_near gained
-    double costly = 0;         // on trial (E180; the flagged attack on 21, E160: a 95% win the lookahead puts 30 thousandths ahead and play-ons 8.7 points behind); > 0: in the lookahead an attack is charged this times (the worth it is expected to lose in the battles it wins) / (the worth of all the mover's legions), in standing
     double lost_doubt = 0;     // on trial (E160); > 0: an attack the battle estimate gives under one chance in ten must beat the best move that is not such an attack by this many standard errors
     double hold_doubt = 0;     // on trial (E140); > 0: the same for a whole turn that differs by a legion staying where it is
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by

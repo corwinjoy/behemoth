@@ -479,7 +479,7 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     return alive >= 3 ? kind : 0;
 }
 
-// costly (E180): what an attack is charged in the lookahead for the worth it loses when it wins.
+// The per-candidate charge of the lookahead's comparison. E180's charge for a costly win was level at 0.1 and behind at 0.2: deleted.
 // ponytail: the estimate's mean worth left counts lost battles as nothing left, so wins x worth - left is the loss in wins only roughly.
 double MasterAi::costly(const GameState& s, const GameAction& a) const {
     if (s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
@@ -499,14 +499,14 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
     // the legion alone on the board, the dice, the stock, the discount by its chance of living, four turns) as a potential.
     // A move is credited what moving there and mustering the best creature is worth by that, less what staying is worth,
     // as a share of the mover's worth. One table for the centre's line, the Jungle's, a third Cyclops with room for a Behemoth.
-    // ponytail: four turns; other legions only as the strongest enemy's worth in the discount; no credit for an attack.
+    // ponytail: growth_depth turns (4); other legions only as the strongest enemy's worth in the discount; no credit for an attack.
     if (config_.growth_credit > 0 && enemy_at(s, a.land, s.mover) < 0) {
         const Legion& l = s.legions[a.legion];
         double enemy = 1, all = 0;
         for (int e = 0; e < kMaxLegions; ++e)
             if (s.legions[e].owner >= 0 && s.legions[e].owner != s.mover) enemy = std::max(enemy, static_cast<double>(legion_value(s, e)));
             else if (s.legions[e].owner == s.mover) all += legion_value(s, e);
-        const int depth = 4;
+        const int depth = config_.growth_depth;
         const std::uint32_t options = l.height() < kMaxLegion ? muster_options(l.creatures, kLands[idx(a.land)].terrain, s.stock) : 0;
         double go = muster_ahead(l.creatures, a.land, depth - 1, -1, true, 1, &s.stock, enemy);
         for (int m = 0; m < kCreatureCount; ++m)
@@ -541,14 +541,7 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
         };
         credit += config_.hunt_credit * (prize(a.land) - prize(l.land));
     }
-    if (config_.costly <= 0 || !estimator_) return -credit;
-    const int enemy = enemy_at(s, a.land, s.mover);
-    if (enemy < 0) return -credit;
-    const BattleEstimate e = (*estimator_)(battle_setup(s, a.legion, enemy, static_cast<EntrySide>(a.value)));
-    double all = 0;
-    for (int i = 0; i < kMaxLegions; ++i)
-        if (s.legions[i].owner == s.mover) all += legion_value(s, i);
-    return (all > 0 ? config_.costly * std::max(0.0, e.attacker_wins * legion_value(s, a.legion) - e.attacker_left) / all : 0) - credit;
+    return -credit;
 }
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {

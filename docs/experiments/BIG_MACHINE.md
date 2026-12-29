@@ -134,7 +134,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **Third machine, after the E177 trial now running: E183** (a route credit inside the lookahead; E177's play-on and seed 9 reruns are withdrawn; about 10 hours; below).
 - **Second machine, after E176: E182** (legion themes: three position tests, about 6.5 hours; below).
 - **First machine, after E180: E184** (a hunt credit inside the lookahead; about 5 hours; below), **then E181**.
-- First machine, after E184: E181 (scripted opponent styles, two game trials, about 5 hours; below).
+- **First machine, after E184: E185** (a growth credit inside the lookahead; about 8 hours; below), then E181 (scripted opponent styles, two game trials, about 5 hours; below).
 - **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
 - **All machines, from the commit that says so (29 December):** the trial player's default now has `split_each=1,split_doubt=3` (E169, E175). A job already running keeps its build; say the build's commit in each write-up, as you do.
 - **Third machine, 29 December, at the user's word: E177** (below), about ten hours. Pull and rebuild first.
@@ -214,6 +214,18 @@ Why: `docs/experiments/E179-strike-turns.md`.
 
 Report as E173's table: games that differed and at which stage, median turn of all and of the 48, the mean with its
 error from the positions' spread, positions ahead and behind by more than 14. No verdict.
+
+### E185: a growth credit inside the lookahead (**first machine**, after E184 and before E181; about 8 hours)
+
+Read `docs/experiments/E185-growth-credit.md`. Pull and rebuild (the build must know `growth_credit`), then:
+
+    d=train/data/diverge/E185; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "growth_credit=1" --diverge $d --games 400 --seed 3   # count, stage, median turn
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1 "growth_credit=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1-s9 "growth_credit=1" 1000 ai+r+h --seed 9
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1r "growth_credit=1,route_credit=0.03" 1000 ai+r+h
+
+Record both line-ups by seat for each trial and seconds a game beside E184's. No verdict.
 
 ### E184: a hunt credit inside the lookahead (**first machine**, after E180 and before E181; about 5 hours)
 
