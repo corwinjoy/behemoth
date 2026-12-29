@@ -27,4 +27,21 @@ Shown to act (laptop, 6 games at 8 rollouts, seed 3): `route_entry=0.5` differs 
 
 ## Results
 
-(the third machine fills this in)
+Third machine, 29 December, build 99732e3 (faster build), 192 threads.
+
+### Mining (400 games, seed 3, all seats `ai+r+h`)
+
+| Setting | Games that differed | Split | Move | Flee | Median turn (range) | Seconds |
+|---|---|---|---|---|---|---|
+| `route_entry=0.5` | 396 | 40 | 355 | 1 | 16 (4 to 46) | 245 |
+| `seven_ground=1` | 380 | 37 | 341 | 2 | 19 (8 to 74) | 504 |
+| `centre_rung=2` | 382 | 55 | 326 | 1 | 19 (4 to 68) | 565 |
+| all three | 396 | 36 | 357 | 3 | 13 (4 to 40) | 206 |
+
+Counts are the positions saved (`g*.behemoth`); the turn is the save's `game turn=`. By the CLAUDE.md rule
+(300 or more differ, median 15 or under) only the three together is clearly a game trial; the three alone differ
+in as many games but later (median 16 to 19). The trials run as queued.
+
+### Game trials
+
+(running: the three together first)
