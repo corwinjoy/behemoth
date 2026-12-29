@@ -1453,7 +1453,17 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         for (const GameAction& a : actions)
             if (a.kind == GameAction::Muster && a.value == static_cast<int>(C::Cyclops)) {
                 const Legion& l = s.legions[a.legion];
-                if (l.count(C::Cyclops) == 2 && !l.count(C::Gorgon) && !l.count(C::Behemoth)) return a;
+                // Not with another legion of the player's already on the line (two or more Cyclops, or a Behemoth): there the
+                // person took the Cyclops 16 times and the Gorgon 15; with none, 11 and 3.
+                // Nor in a legion that will not carry the line (the user, 29 December): two or more rangestrikers make it an
+                // attack legion of Rangers and Gorgons that sheds its Cyclops; and three Cyclops and a Behemoth need four of the
+                // seven places, so no more than three others worth keeping (all but Gargoyles, Centaurs and Ogres).
+                int keep = 0;
+                for (int c = 0; c < kCreatureCount; ++c)
+                    if (c != static_cast<int>(C::Cyclops) && c != static_cast<int>(C::Gargoyle) && c != static_cast<int>(C::Centaur) && c != static_cast<int>(C::Ogre)) keep += l.creatures[idx(c)];
+                if (l.count(C::Cyclops) == 2 && !l.count(C::Gorgon) && !l.count(C::Behemoth) && keep <= 3 && l.count(C::Ranger) + l.count(C::Warlock) < 2 &&
+                    std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& o) { return &o != &l && o.owner == l.owner && (o.count(C::Cyclops) >= 2 || o.count(C::Behemoth)); }))
+                    return a;
             }
     if (config_.muster_rule)  // E163
         for (const GameAction& a : actions) {
