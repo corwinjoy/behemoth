@@ -265,6 +265,11 @@ Ordered by what the record says is most likely to pay.
 3. **Battle defence over several rounds.** The person's battle edge is defending (E107). Options not
    yet tried: a held formation as a multi-round plan rather than a placement; `tree_leaf` in games.
 4. **A two-turn horizon for the hold-to-strike rule**, or dropping the hold altogether, after E173.
+   **Blocking comes back here** (the user, 29 December). E172 found a blocker beside an enemy Titan level
+   (-1.5 +- 1.8) because the AI never made the attack the block prepared (0 of 192 games) and the
+   blocked Titan walked away in 69%. Once legions follow routes, a block has something to deny: the
+   lands a route needs on its likely rolls. Revisit the denial credit (idea 34) then, tested with the
+   routes on in every seat.
 5. **Scripted opponents** (turtle, Titan-rusher, blocker) as standing test partners, so a rule that
    only pays against a person's style can be measured at all.
 6. **Speed.** Compiler flags, the reach cache and move tables took a six-game run from 91 s to 64 s
