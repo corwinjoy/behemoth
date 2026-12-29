@@ -59,6 +59,9 @@ game trial.** Otherwise it is a position test.
   default changes. Several such runs halved or vanished (E056, E068, E076, E092).
 - **Confirm a large change the other way round** (the old behaviour as `+x`) and with two and four
   players.
+- **Part size on the big machines.** `trial.sh` plays a trial in four parts, and each part waits on its last games
+  with most cores idle: 250-game parts ran at 380 games an hour on 192 threads (E177), 2,000-game parts at about 900
+  (E160). For a trial of 1,000 games a line-up put `TRIAL_CHUNKS=2` (or 1) in front; size queue blocks from that.
 - **Run a reference beside any timing comparison.** Seconds a game compare only between runs of the
   same shape on the same build; one straggler game can hold a part for 20 minutes.
 
