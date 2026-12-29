@@ -24,4 +24,51 @@ in some positions: a position test at 0.1 and 0.2.
 
 ## Results
 
-(the first machine fills this in)
+First machine, 29 December. Build 58ad87e (the faster build), tests pass.
+
+### A. Measurement
+
+`game_sim --players ai+r+h,ai+r+h,ai+r+h --games 2000 --seed 21
+--record-attacks train/data/E180-attacks.tsv`, as queued; 14:00 to 16:58 UTC
+(10,663 s: the parallel play was over by about 15:30 and the last game ran
+on one thread until 16:58). Wins by seat 28.1 / 36.0 / 32.4, draws 3.5%,
+mean length 70 player-turns.
+
+The file holds who won the game (`won_game`). It holds the 1,930 games with
+a winner; the 70 drawn games are not written. 36,676 attacks, 22,668 of
+them fought, 16,069 fought and won; 133,557 turns without an attack.
+
+For attacks fought and won, by the share of the legion's worth kept
+(`value_after / value`): the mean of the judge's standing after, and the
+share of those players who won the game. Beside each, the turns without an
+attack whose standing is within 0.05 of the bucket's mean.
+
+| Worth kept | Attacks | Judge after | Won the game | Turns in the band | Judge | Won the game |
+|---|---|---|---|---|---|---|
+| **All legions** | | | | | | |
+| under 0.4 | 520 | 47.7 | 46.7 ± 2.2 | 12,514 | 47.1 | 46.8 ± 0.4 |
+| 0.4 to 0.6 | 1,651 | 51.7 | 51.5 ± 1.2 | 9,973 | 51.3 | 51.0 ± 0.5 |
+| 0.6 to 0.8 | 2,877 | 51.3 | 50.3 ± 0.9 | 10,193 | 50.9 | 50.4 ± 0.5 |
+| 0.8 and over | 11,021 | 52.6 | 52.3 ± 0.5 | 9,611 | 52.3 | 51.7 ± 0.5 |
+| **The legion did not hold the Titan** | | | | | | |
+| under 0.4 | 500 | 48.6 | 47.6 ± 2.2 | 11,844 | 48.1 | 48.0 ± 0.5 |
+| 0.4 to 0.6 | 1,405 | 55.0 | 54.2 ± 1.3 | 8,747 | 54.7 | 54.6 ± 0.5 |
+| 0.6 to 0.8 | 2,080 | 54.2 | 53.2 ± 1.1 | 9,043 | 53.9 | 53.7 ± 0.5 |
+| 0.8 and over | 6,233 | 53.5 | 54.0 ± 0.6 | 9,281 | 53.1 | 52.9 ± 0.5 |
+| **The legion held the Titan** | | | | | | |
+| under 0.4 | 20 | 24.9 | 25.0 ± 9.7 | 23,465 | 25.4 | 25.3 ± 0.3 |
+| 0.4 to 0.6 | 246 | 32.6 | 35.8 ± 3.1 | 32,323 | 32.7 | 32.4 ± 0.3 |
+| 0.6 to 0.8 | 797 | 43.6 | 42.7 ± 1.8 | 16,821 | 42.9 | 42.7 ± 0.4 |
+| 0.8 and over | 4,788 | 51.5 | 50.0 ± 0.7 | 10,085 | 51.1 | 50.7 ± 0.5 |
+
+All figures in points of a hundred. The errors are binomial on the count
+of rows; rows of one game are not independent, so they are somewhat too
+small. An attack that ended the game counts with a standing of 100 and a
+win. The largest gap between the judge and the outcome after a won attack
+is the Titan's legion keeping 0.8 or more (51.5 against 50.0 ± 0.7); the
+gaps in the costly buckets (under 0.6) are within their errors, on 20 to
+1,651 attacks each.
+
+### B. Position tests
+
+(running; rows to follow)
