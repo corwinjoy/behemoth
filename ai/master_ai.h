@@ -207,7 +207,7 @@ struct MasterAiConfig {
         c.titan_doubt = 2;
         // (muster_future = 5 was on here from 23 December; off from 28 December: behind in its trial (E127), and it sent a
         // legion in front of a seven for a muster five turns off. The muster itself is picked ahead by muster_pick.)
-        c.titan_core = true;
+        c.titan_core = true, c.core_shed = 0.5;  // the shed pair at half value: at the user's word, 29 December (E173: +1.4 +- 1.4 against free over 48 positions, level)
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
         // split_stand off, 29 December: E169 -5.9 +- 1.9 alone, -7.4 +- 2.2 with split_rolls=2
         c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
