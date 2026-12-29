@@ -480,7 +480,6 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
 }
 
 // The per-candidate charge of the lookahead's comparison. E180's charge for a costly win was level at 0.1 and behind at 0.2: deleted.
-// ponytail: the estimate's mean worth left counts lost battles as nothing left, so wins x worth - left is the loss in wins only roughly.
 double MasterAi::costly(const GameState& s, const GameAction& a) const {
     if (s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
     // route_credit (E183): a credit (a negative charge) in the lookahead's comparison for a move that brings a legion with a
