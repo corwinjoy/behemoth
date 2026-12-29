@@ -3,10 +3,15 @@
 Third machine (192 threads), branch `selfplay` at `12704e8` (no AI change since), the four line-ups of the queue,
 1,000 games each, seed 3. No verdict.
 
-**So far (29 December, 01:30 UTC):** line-up 1 of 4 done. `ai+r,ai+r+h,ai+r+h`: the open seat wins 34.6, the
-hidden seats 31.6 and 30.8 (draws 3.0); open less the hidden mean **+3.4 +- 2.2**. A line-up takes about 6,400 s
-here (8.5 thread-minutes a game), so the four take about 7 hours, more than the 4.3 estimated from 750
-thread-seconds a game; started before that was known and left running.
+**So far (29 December, 03:25 UTC):** line-ups 1 and 2 of 4 done (6,371 s and 6,644 s).
+
+| Line-up | Seat 1 | Seat 2 | Seat 3 | Draws | Open less hidden mean |
+|---|---|---|---|---|---|
+| `ai+r,ai+r+h,ai+r+h` | **34.6** | 31.6 | 30.8 | 3.0 | +3.4 +- 2.2 |
+| `ai+r+h,ai+r+h,ai+r` | 30.8 | 35.5 | **29.8** | 3.9 | -3.3 +- 2.2 |
+
+The lone open seat over both: 32.2 against the hidden seats' 32.2, **+0.0 +- 1.6**. The four take about 7 hours,
+more than the 4.3 estimated from 750 thread-seconds a game; started before that was known and left running.
 
 Log: `results/E171-open.log` (the last three lines of each line-up, as the queue's command keeps them; the wins
 lines are kept on the machine and copied in below when done).
