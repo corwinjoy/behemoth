@@ -130,6 +130,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 - **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
+- **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
 - **All machines, from the commit that says so (29 December):** the trial player's default now has `split_each=1,split_doubt=3` (E169, E175). A job already running keeps its build; say the build's commit in each write-up, as you do.
 - **Third machine, 29 December, at the user's word: E177** (below), about ten hours. Pull and rebuild first.
 - **Third machine, now (laptop, 29 December 08:05 UTC): E174's table 7** (blocks and gifts in the centre) was added to the block after you had finished tables 1 to 6. Please add it to `tools/routes_tables.py` and to `E174-routes.md`. Your finding that the centre is entered only from lands 1, 8, 15, 22, 29 and 36 and left r-1 lands past the entry land makes "the land ahead" exact: use it. About an hour.
@@ -176,6 +177,66 @@ take the first seat's edge out:
 
 In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
 mean share in the same line-up, with its error. No verdict.
+
+### E178: does a seven held to strike make the attack? (**first machine**, 29 December; a count, about an hour)
+
+Why: `docs/experiments/E178-held-follow.md`. **Pull and rebuild first.**
+
+    d=train/data/diverge/E178-strike0; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "split_strike=0" --diverge $d --games 400 --seed 3
+
+Each line of `$d/playon.txt` is `position|the --x player's choice|the default's choice`. Take the positions where the
+default's choice keeps the seven whole (no `Split off` for the legion the `--x` choice splits), 48 of them drawn as
+`tools/flagged_playon.sh` draws with `SPREAD=1`. From each, play 8 games with the default's choice forced
+(`--from $d/POSITION.behemoth --first "THE DEFAULT'S CHOICE" --games 8 --seed 7 --verbose`, all seats `ai+r+h`) and
+follow the held seven through its owner's next two turns. The tool is yours to write (Python under `tools/`); if
+`--verbose` does not print what is needed, say what is missing and use `--record-moves` or `--record-attacks` if they do.
+
+Count, over the 384 games, for the turn of the hold and the next turn of that player:
+(a) the seven attacked an enemy legion; (b) of those, one holding a Titan; (c) it won the battle; (d) it split on
+the next turn without having attacked; (e) it stayed whole and did not attack; (f) it was attacked first. If the
+output shows the roll and which enemy legions the roll let it reach, also: of the turns where some attack was
+open to it, how many it took. In `docs/experiments/E178-held-follow.md`: the counts, the tool's command, what could
+not be had. No verdict.
+
+### E179: hold-to-strike two turns ahead, `strike_turns=2` (**first machine**, after E178; about 2.5 hours)
+
+Why: `docs/experiments/E179-strike-turns.md`.
+
+    d=train/data/diverge/E179-strike_turns_2; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "strike_turns=2" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E179-strike-turns 30 --threads 6
+
+Report as E173's table: games that differed and at which stage, median turn of all and of the 48, the mean with its
+error from the positions' spread, positions ahead and behind by more than 14. No verdict.
+
+### E180: the position after a costly win (**first machine**, after E179; about 7 hours)
+
+Why: `docs/experiments/E180-costly-win.md`.
+
+**A. Measurement (about 1.5 hours):**
+
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --games 2000 --seed 21 --record-attacks train/data/E180-attacks.tsv
+
+The file's columns are written by `tools/game_sim.cpp` (search `record_attacks`; E102 and E108 read the same file).
+For rows of kind A where a battle was fought and won: bucket by the share of the legion's worth kept
+(`value_after / value`: under 0.4, 0.4 to 0.6, 0.6 to 0.8, over 0.8), and apart by whether the legion held the
+Titan. For each bucket: the count, the mean of the judge's standing after (`after`), and the share of those players
+who went on to win the game, with its standard error. Beside them, the same two numbers for kind T rows (turns
+without an attack) in bands of `after` matched to each bucket's mean, so the judge's general calibration is seen
+next to it. If the file does not hold who won the game, say so and report what it does hold.
+
+**B. Position tests (about 2.5 hours each):**
+
+    for v in 0.1 0.2; do
+      d=train/data/diverge/E180-costly_$v; mkdir -p $d
+      build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "costly=$v" --diverge $d --games 400 --seed 3
+      D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E180-costly-$v 30 --threads 6
+    done
+
+If fewer than 48 games differ for a value, play all that do. Report as E173's table, plus how many of the differing
+positions have the default attacking and the setting not, and the reverse. In `docs/experiments/E180-costly-win.md`.
+Push after each part. No verdict.
 
 ### E177: toward the centre - `route_entry`, `seven_ground`, `centre_rung`, apart and together (**third machine**, 29 December)
 

@@ -477,6 +477,19 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     return alive >= 3 ? kind : 0;
 }
 
+// costly (E180): what an attack is charged in the lookahead for the worth it loses when it wins.
+// ponytail: the estimate's mean worth left counts lost battles as nothing left, so wins x worth - left is the loss in wins only roughly.
+double MasterAi::costly(const GameState& s, const GameAction& a) const {
+    if (config_.costly <= 0 || !estimator_ || s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
+    const int enemy = enemy_at(s, a.land, s.mover);
+    if (enemy < 0) return 0;
+    const BattleEstimate e = (*estimator_)(battle_setup(s, a.legion, enemy, static_cast<EntrySide>(a.value)));
+    double all = 0;
+    for (int i = 0; i < kMaxLegions; ++i)
+        if (s.legions[i].owner == s.mover) all += legion_value(s, i);
+    return all > 0 ? config_.costly * std::max(0.0, e.attacker_wins * legion_value(s, a.legion) - e.attacker_left) / all : 0;
+}
+
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {
     if (candidates.size() == 1) return candidates.front();
     std::vector<GameState> afters(candidates.size(), s);
@@ -484,8 +497,9 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
     const bool attacks = s.stage == Stage::Move && config_.attack_battle > 0;
     if (attacks) played_turn_ = s.turn, played_land_ = -1, played_by_ = config_.attack_battle;
     std::vector<char> wary;
-    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a));  // 0, 1 or 2
-    const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr, &wary);
+    std::vector<double> charge;
+    for (const GameAction& a : candidates) wary.push_back(titan_attack(s, a)), charge.push_back(costly(s, a));  // 0, 1 or 2
+    const std::size_t best = best_position(afters, to_act(s), s.stage == Stage::Move ? move_log : nullptr, &wary, &charge);
     if (attacks) played_turn_ = -1;
     return candidates[best];
 }
@@ -493,7 +507,7 @@ GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameA
 // Which of the positions `me` could bring about is best, by rollouts.
 // `wary` marks the positions that come of the Titan's own legion attacking (titan_doubt): the
 // first of the others is then what the rest are measured against, and those must beat it surely.
-std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains, const std::vector<char>* wary) {
+std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains, const std::vector<char>* wary, const std::vector<double>* charge) {
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
@@ -573,13 +587,15 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             continue;
         }
         const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : config_.prey_doubt;
+        const double paid = charge ? (*charge)[first] - (*charge)[c] : 0;  // costly: each side of the comparison less its charge
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
         const int ran = run(afters[c], other, [&](int k) {
             const auto [mean, error] = gain(k);
-            return config_.race > 0 && mean + config_.race * error < best_gain;
+            return config_.race > 0 && mean + paid + config_.race * error < best_gain;
         });
-        const auto [mean, error] = gain(ran);
+        const auto [raw, error] = gain(ran);
+        const double mean = raw + paid;
         if (gains) gains->push_back({static_cast<float>(mean), static_cast<float>(error)});
         if (ran == n && mean - doubt * error > best_gain) best_gain = mean - doubt * error, best = c;
     }
@@ -743,11 +759,13 @@ bool MasterAi::complete_turn(const GameState& s, const std::vector<GameAction>& 
     out.end = s;
     out.actions.clear();
     out.wary = false;
+    out.charge = 0;
     std::vector<GameAction> actions;
     std::vector<std::pair<double, GameAction>> ranked;
     const int me = s.mover;
     const auto make = [&](const GameAction& a) {
         out.wary = std::max(out.wary, titan_attack(out.end, a));
+        out.charge += costly(out.end, a);
         out.actions.push_back(a);
         apply(out.end, a);
     };
@@ -875,9 +893,10 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
         if (finalists.empty()) break;
         std::vector<GameState> last{afters[0]};
         std::vector<char> wary{turns[0].wary};
+        std::vector<double> charge{turns[0].charge};
         // hold_doubt (E140): a turn that differs by a legion staying put (kind 2) must beat the turn in hand by more.
-        for (std::size_t c : finalists) last.push_back(afters[c]), wary.push_back(turns[c].wary ? turns[c].wary : config_.hold_doubt > 0 && turns[c].kind == 2 ? 4 : 0);
-        const std::size_t won = best_position(last, me, nullptr, &wary);
+        for (std::size_t c : finalists) last.push_back(afters[c]), charge.push_back(turns[c].charge), wary.push_back(turns[c].wary ? turns[c].wary : config_.hold_doubt > 0 && turns[c].kind == 2 ? 4 : 0);
+        const std::size_t won = best_position(last, me, nullptr, &wary, &charge);
         if (won == 0) break;
         chosen = turns[finalists[won - 1]];
         made = how[finalists[won - 1]];
@@ -1374,9 +1393,12 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
                 return true;
             const Terrain there = kLands[idx(e.land)].terrain;
-            if (config_.split_strike > 0 && reach(a.legion, e.land) > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
+            // strike_turns (E179): 2 also counts an enemy two of the seven's moves away, as if one roll in six reached it.
+            // ponytail: the enemy is taken to stay where it is for both turns.
+            const int rolls = reach(a.legion, e.land) > 0 ? reach(a.legion, e.land) : config_.strike_turns > 1 && within_two(s, l, e.land);
+            if (config_.split_strike > 0 && rolls > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
                 (e.count(C::Titan) > 0 || (chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike &&
-                                           reach(a.legion, e.land) / 6.0 * chance_to_beat(worth(s, l), worth(s, e), there) * legion_value(s, ei) >= config_.split_prize)))
+                                           rolls / 6.0 * chance_to_beat(worth(s, l), worth(s, e), there) * legion_value(s, ei) >= config_.split_prize)))
                 return true;
         }
         return false;

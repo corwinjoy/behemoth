@@ -176,6 +176,8 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
+    double costly = 0;         // on trial (E180; the flagged attack on 21, E160: a 95% win the lookahead puts 30 thousandths ahead and play-ons 8.7 points behind); > 0: in the lookahead an attack is charged this times (the worth it is expected to lose in the battles it wins) / (the worth of all the mover's legions), in standing
+    int strike_turns = 1;      // on trial (E179; two splits before an attack a turn later, 28 December games); 2: split_strike also holds a seven for an enemy it could reach in two of its moves
     double lost_doubt = 0;     // on trial (E160); > 0: an attack the battle estimate gives under one chance in ten must beat the best move that is not such an attack by this many standard errors
     double hold_doubt = 0;     // on trial (E140); > 0: the same for a whole turn that differs by a legion staying where it is
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
@@ -289,6 +291,7 @@ private:
         std::vector<GameAction> actions;
         GameState end;
         int kind = 0;       // 0 the planner's, 1 one legion's move forced, 2 a legion held, 3 two moves forced
+        double charge = 0;  // costly
         char wary = 0;  // 1: the Titan's own legion attacks in it (titan_doubt); 2: it leaves a threatened Tower (titan_tower)
     };
     bool complete_turn(const GameState& s, const std::vector<GameAction>& forced, std::uint32_t held, Turn& out);
@@ -307,8 +310,9 @@ private:
     double judge(const GameState& s, int player) const;
     GameAction best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates);
     // `gains`, if given, gets each position's mean gain over the first and its standard error.
-    std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr, const std::vector<char>* wary = nullptr);
+    std::size_t best_position(const std::vector<GameState>& afters, int me, std::vector<MoveRecord>* gains = nullptr, const std::vector<char>* wary = nullptr, const std::vector<double>* charge = nullptr);
     char titan_attack(const GameState& s, const GameAction& a) const;
+    double costly(const GameState& s, const GameAction& a) const;
     // Plays on until after player-turn `last`; the mover's standing then.
     double rollout(GameState s, int me, std::uint64_t seed, int last);
     Stakes stakes(const GameState& s) const;
