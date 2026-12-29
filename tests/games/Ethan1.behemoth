@@ -2132,7 +2132,7 @@ dice: Roll 4
 [color=#3f74d1]Blue[/color]: Move to 4 (from 1000: Angel Minotaur Minotaur Titan)
 [color=#3f74d1]Blue[/color]: Resolve the engagement in 9
 [color=#d64545]Red[/color]: Stand and fight
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-12T16-11-46.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-12T16-11-46.png, .behemoth[/color]
 [color=#3f74d1]Blue[/color]: Fight
 [color=#d64545]Red[/color]: Fight
 [color=#3f74d1]Blue[/color]: Minotaur on E3 strikes Cyclops on E2: 5 dice, 2+
@@ -2180,7 +2180,7 @@ dice: Roll 5
 [color=#3f74d1]Blue[/color]: Move to 2 (from 101: Troll Troll Troll)
 [color=#3f74d1]Blue[/color]: Move to 141 (from 4: Angel Minotaur Minotaur Titan Unicorn)
 [color=#3f74d1]Blue[/color]: Move to 18 (from 9: Dragon Dragon Minotaur Minotaur Ogre Troll)
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-12T16-18-49.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-12T16-18-49.png, .behemoth[/color]
 [color=#3f74d1]Blue[/color]: Muster a Ranger in 41, showing 1 Ranger
 [color=#3f74d1]Blue[/color]: Muster a Ranger in 138, showing 1 Ranger
 [color=#3f74d1]Blue[/color]: Muster an Unicorn in 18, showing 2 Minotaur
@@ -2220,7 +2220,7 @@ dice: Roll 3
 [color=#d64545]Red[/color]: Move to 106 (from 200: 6 creatures)
 [color=#d64545]Red[/color]: Move to 6 (from 103: 4 creatures)
 [color=#d64545]Red[/color]: Resolve the engagement in 127
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-12T16-23-38.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-12T16-23-38.png, .behemoth[/color]
 [color=#3f74d1]Blue[/color]: Stand and fight
 [color=#d64545]Red[/color]: Fight
 [color=#3f74d1]Blue[/color]: Fight
@@ -2549,7 +2549,7 @@ dice: 6 hits
 dice: 3 hits
 [color=#3f74d1]Blue[/color]: Ranger on F1 strikes Angel on F2: 4 dice, 4+
 dice: 3 hits
-[color=#9cf]Game saved: /home/corwin/src/behemoth/saves/Ethan1.behemoth[/color]
+[color=#9cf]Game saved: saves/Ethan1.behemoth[/color]
 [color=#3f74d1]Blue[/color]: Ranger on C3 strikes Titan on D4: 4 dice, 4+
 dice: 2 hits
 [color=#3f74d1]Blue[/color]: Ranger on D3 strikes Titan on D4: 4 dice, 4+

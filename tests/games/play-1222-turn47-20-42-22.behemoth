@@ -1377,7 +1377,7 @@ dice: Roll 2
 [color=#3f74d1]Blue[/color]: Muster a Centaur in 16, showing 1 Centaur
 [color=#3fa35a]Green[/color]: Split off Gargoyle Gargoyle (from 129: Angel Cyclops Gargoyle Gargoyle Lion Lion Ranger)
 dice: Roll 1
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-22T19-05-52.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-22T19-05-52.png, .behemoth[/color]
 [color=#3fa35a]Green[/color]: Move to 31 (from 500: Gargoyle Gargoyle Titan Troll Troll Warlock)
 [color=#3fa35a]Green[/color]: Move to 128 (from 129: Angel Cyclops Lion Lion Ranger)
 [color=#3fa35a]Green[/color]: Move to 500 (from 129: Gargoyle Gargoyle)
@@ -1422,7 +1422,7 @@ dice: Roll 2
 [color=#d64545]Red[/color]: Muster a Ranger in 101, showing 2 Lion
 [color=#d64545]Red[/color]: Muster a Cyclops in 5, showing 1 Cyclops
 [color=#d64545]Red[/color]: Muster a Gargoyle in 40, showing 1 Gargoyle
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-22T19-13-04.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-22T19-13-04.png, .behemoth[/color]
 dice: Roll 4
 [color=#3f74d1]Blue[/color]: Move to 24 (from 20: 7 creatures)
 [color=#3f74d1]Blue[/color]: Move to 101, attacking from the left (from 102: 7 creatures)
@@ -1485,7 +1485,7 @@ dice: 3 hits
 [color=#d64545]Red[/color]: Gorgon on D1 strikes Angel on E1: 6 dice, 5+
 dice: 2 hits
 [color=#3f74d1]Blue[/color]: Take an Angel
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-22T19-20-02.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-22T19-20-02.png, .behemoth[/color]
 dice: Roll 6
 [color=#3fa35a]Green[/color]: Move to 121, attacking from the right (from 125: Angel Cyclops Cyclops Lion Lion Lion Ranger)
 [color=#3fa35a]Green[/color]: Move to 31 (from 127: Cyclops Gargoyle Gargoyle Gargoyle)
@@ -1526,7 +1526,7 @@ dice: 1 hit
 [color=#3fa35a]Green[/color]: Summon the Angel from 121
 [color=#3fa35a]Green[/color]: Warlock on F1 strikes Titan on F4: 2 dice, 4+
 dice: 2 hits
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-22T19-27-41.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-22T19-27-41.png, .behemoth[/color]
 [color=#3fa35a]Green[/color]: Troll on D4 strikes Centaur on E4: 8 dice, 6+
 dice: 3 hits
 [color=#3f74d1]Blue[/color]: Centaur on E4 strikes Troll on D4: 3 dice, 2+
@@ -1620,7 +1620,7 @@ dice: Roll 4
 [color=#3fa35a]Green[/color]: Move to 34 (from 500: Cyclops Cyclops Gargoyle Gargoyle Gargoyle Guardian)
 [color=#3fa35a]Green[/color]: Move to 33 (from 35: Gargoyle Gargoyle)
 [color=#3fa35a]Green[/color]: Move to 3000 (from 36: Centaur Centaur Lion Lion)
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-22T19-40-41.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-22T19-40-41.png, .behemoth[/color]
 [color=#3fa35a]Green[/color]: Move to 41 (from 37: Minotaur Ogre Ogre Ogre Troll)
 [color=#3fa35a]Green[/color]: Move to 116 (from 120: Cyclops Cyclops Cyclops Ranger)
 [color=#3fa35a]Green[/color]: Move to 21, attacking from below (from 120: Lion Lion Lion)

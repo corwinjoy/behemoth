@@ -1456,7 +1456,7 @@ dice: Roll 1
 [color=#3f74d1]Blue[/color]: Muster a Ranger in 1, showing 1 Ranger
 [color=#3f74d1]Blue[/color]: Muster a Minotaur in 4, showing 1 Minotaur
 [color=#3f74d1]Blue[/color]: Muster a Cyclops in 137, showing 1 Cyclops
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-13T22-16-44.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-13T22-16-44.png, .behemoth[/color]
 [color=#3f74d1]Blue[/color]: Muster an Ogre in 500
 [color=#3f74d1]Blue[/color]: Muster a Gargoyle in 100
 dice: Roll 1
@@ -1552,12 +1552,12 @@ dice: 0 hits
 [color=#d64545]Red[/color]: Muster a Troll in 132, showing 1 Troll
 [color=#d64545]Red[/color]: Muster a Troll in 117, showing 1 Troll
 [color=#3f74d1]Blue[/color]: Split off Cyclops Cyclops (from 130: Cyclops Cyclops Cyclops Gorgon Lion Lion Titan)
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-13T22-21-42.png, .behemoth[/color]
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-13T22-21-47.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-13T22-21-42.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-13T22-21-47.png, .behemoth[/color]
 dice: Roll 2
 [color=#3f74d1]Blue[/color]: Move to 1000, attacking from below (from 1: Ranger Ranger Ranger Ranger Troll Troll Troll)
 [color=#3f74d1]Blue[/color]: Move to 102 (from 4: Angel Gorgon Minotaur Minotaur Ogre Troll)
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-13T22-24-43.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-13T22-24-43.png, .behemoth[/color]
 [color=#3f74d1]Blue[/color]: Move to 135 (from 137: Cyclops Cyclops Gargoyle Gargoyle)
 [color=#3f74d1]Blue[/color]: Move to 128 (from 130: Cyclops Gorgon Lion Lion Titan)
 [color=#3f74d1]Blue[/color]: Move to 32 (from 500: Ogre Ogre Ogre Troll)

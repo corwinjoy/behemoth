@@ -444,8 +444,8 @@ dice: Roll 6
 [color=#3f74d1]Blue[/color]: Move to 7 (from 101: 2 creatures)
 [color=#3fa35a]Green[/color]: Split off Centaur Centaur (from 10: Centaur Centaur Centaur Gargoyle Gargoyle Lion Titan)
 dice: Roll 5
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-19T15-22-28.png, .behemoth[/color]
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-19T15-22-31.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-19T15-22-28.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-19T15-22-31.png, .behemoth[/color]
 [color=#3fa35a]Green[/color]: Move to 105 (from 10: Centaur Gargoyle Gargoyle Lion Titan)
 (taken back)
 [color=#3fa35a]Green[/color]: Move to 105 (from 10: Centaur Centaur)
@@ -468,7 +468,7 @@ dice: 2 hits
 dice: 1 hit
 [color=#3f74d1]Blue[/color]: Centaur on E5 strikes Titan on D5: 3 dice, 4+
 dice: 2 hits
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-19T15-30-00.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-19T15-30-00.png, .behemoth[/color]
 [color=#3fa35a]Green[/color]: Muster a Lion in 7, showing 1 Lion
 [color=#3fa35a]Green[/color]: Muster a Lion in 105, showing 2 Centaur
 dice: Roll 4

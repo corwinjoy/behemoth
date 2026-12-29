@@ -1449,7 +1449,7 @@ dice: 6 hits
 [color=#3fa35a]Green[/color]: Take an Angel
 [color=#3fa35a]Green[/color]: Muster a Gargoyle in 12, showing 1 Gargoyle
 dice: Roll 2
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-23T20-20-48.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-23T20-20-48.png, .behemoth[/color]
 [color=#d64545]Red[/color]: Move to 6000 (from 1: Gargoyle Ogre Ogre Titan Troll Troll)
 [color=#d64545]Red[/color]: Muster a Warbear in 6000, showing 2 Troll
 dice: Roll 5
@@ -1515,8 +1515,8 @@ dice: Roll 6
 dice: Roll 2
 [color=#d64545]Red[/color]: Move to 37 (from 6000: Ogre Ogre Troll Troll)
 [color=#d64545]Red[/color]: Move to 138 (from 140: Cyclops Ranger Titan Troll Troll Warbear)
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-23T20-26-51.png, .behemoth[/color]
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-23T20-28-31.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-23T20-26-51.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-23T20-28-31.png, .behemoth[/color]
 [color=#d64545]Red[/color]: Muster a Ranger in 138, showing 1 Ranger
 [color=#d64545]Red[/color]: Muster an Ogre in 37, showing 1 Ogre
 dice: Roll 3

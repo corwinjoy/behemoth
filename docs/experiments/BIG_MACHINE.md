@@ -128,6 +128,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
+- **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
+- **Third machine (idle), 29 December, at the user's word: E174** (below): an analysis of the saved games, most of it yours to write as a Python tool.
 - **Second machine (free after E170), 29 December, at the user's word: E173** (below), about four hours. Pull and rebuild first.
 - **All machines (laptop, 29 December): faster build.** The build now compiles for the machine's own processor with link-time optimisation, and the battle move generator remembers its answers (exact: results unchanged by it; the compiler flags may change a result in the last digit, which the user accepts). On the laptop a six-game run takes 65 s against 91 s. **Pull and rebuild before your next job, not in the middle of one** (the first configure after the pull picks the flags up; the link takes a few minutes longer). Note your first job's seconds a game beside the old figure.
 
@@ -170,6 +172,65 @@ take the first seat's edge out:
 
 In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
 mean share in the same line-up, with its error. No verdict.
+
+### E175: each split judged by the lookahead with a margin (`split_each=1,split_doubt=3`), again, across the whole game (**first machine**, 29 December)
+
+E169 had it at +5.7 +- 2.0 over 32 positions, all from turns 10 to 16; a 500-game trial (E161) had it at -4.4 +- 3.0.
+Again on fresh games (seed 5), 48 positions drawn from the whole list, on the faster build (**pull and rebuild
+first**). The default it is set against now has `split_prize=20`.
+
+    d=train/data/diverge/split_each_doubt_s5; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "split_each=1,split_doubt=3" --diverge $d --games 400 --seed 5
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E175-split-each 30 --threads 6
+
+In `docs/experiments/E175-split-each.md`: games of the 400 that differed and at which stage, the median turn of all
+and of the 48 played, the mean difference with its standard error, positions ahead and behind by more than 14, and the
+mean separately for positions before and from turn 20. Play it whatever the count that differed. No verdict.
+
+### E174: how a person routes legions, from the saved games (**third machine**, 29 December)
+
+Not a trial: a measurement, and the tool for it is yours to write (Python under `tools/`, reading the saved games in
+`tests/games/*.behemoth`; no change under `ai/`, `engine/`, `gui/` or `tools/*.cpp`). 32 games are committed there;
+use every one that loads, one file a game (several files are the same game saved at different turns: keep the longest;
+they share their first 60 moves). The person's seats are on the `humans` line of each file. A save's `moves` section
+lists every move with the legion's contents (`Red 41 (Gargoyle Ogre Ogre Titan Troll): Move to 142`), the rolls and
+the musters. Land labels: 1 to 42 the outer ring, 101 to 142 the inner ring, 100 to 600 the Towers, 1000 to 6000 the
+centre (Tundra and Mountains); terrain and the arrows between lands are in `engine/` (`kLands`).
+`game_sim --review-centre FILE` already prints, for each offer of a centre creature, what was taken (E137's tables
+came from it): reuse it where it helps.
+
+The question: what plan does each legion follow over several turns, the person's against the AI's. The user's
+description of the two plans, to test the data against and to refine:
+
+- **Centre cycle.** A legion that holds, or is building, the pair that musters a Warbear (two Trolls... as the muster
+  tree in `engine/` has it) or a Minotaur goes to a land from which the centre can be entered, and enters when the
+  roll allows. Coming out: on a 1 it simply goes out; other rolls that let it circle back in are fine; it avoids
+  being funnelled to the outer ring, except by a roll to a Woods or Hills that lets it muster a centre creature again
+  or a Unicorn.
+- **Outer circle.** A strong Jungle legion (Cyclops, Behemoths, toward Serpents) just circles the outer ring.
+- **Hold.** A legion stays where most rolls muster its next creature, and moves only on those rolls.
+
+Tables wanted, each for the person's legions and for the AI's, with counts (not only percentages):
+
+1. **Which legions take which route.** Classify each legion-stretch after the fact (entered the centre and came
+   back; stayed on the outer ring for N turns; stayed put) by what it held when the stretch began: the pair it had or
+   lacked, its height, whether it held the Titan. What share of legions with the qualifying pair ever enter the
+   centre, and after how many turns.
+2. **Rolls taken and declined.** For a legion that could enter the centre on this roll: did it. For a legion in the
+   centre: by roll, where it went (stayed in, out to the inner ring, out to the outer ring, and the terrain it landed
+   on), and what it mustered there. Check the user's rule above against this table and say where the data differ.
+3. **Building the pair.** How often each side musters the second Troll, Lion (or whatever the tree needs) when it is
+   on offer against something else, and how many turns a legion with one of the pair takes to get the second.
+4. **Outer circle.** For legions with two or more Cyclops or a Behemoth: the share of their moves that stay on the
+   outer ring, the lands they stop on, and what they muster.
+5. **Staying.** The share of legion-turns with no move, by what the legion could muster where it stood and on how
+   many of the six rolls a move would have mustered something better.
+6. **Where the AI differs most**: the five largest differences between the two sides in tables 1 to 5, with the
+   counts behind each.
+
+Write `docs/experiments/E174-routes.md` with the tables, the tool's command line, and any place the save format or
+the data would not give what a table asks for (say so; do not guess). Commit the tool. Push the tables as each is
+done. No verdict and no rules: the laptop writes the route logic from these.
 
 ### E173: the shed pair at half value, and never holding to strike against the prize threshold (**second machine**, 29 December)
 

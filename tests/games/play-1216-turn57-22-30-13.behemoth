@@ -1777,7 +1777,7 @@ dice: Roll 2
 [color=#3f74d1]Blue[/color]: Move to 124 (from 126: 5 creatures)
 [color=#3fa35a]Green[/color]: Split off Centaur Centaur (from 6: Centaur Centaur Gargoyle Lion Lion Lion Titan)
 (taken back)
-[color=#9cf]Snapshot saved: /home/corwin/src/behemoth/snapshots/2026-12-16T20-34-46.png, .behemoth[/color]
+[color=#9cf]Snapshot saved: snapshots/2026-12-16T20-34-46.png, .behemoth[/color]
 [color=#3fa35a]Green[/color]: Split off Centaur Centaur (from 6: Centaur Centaur Gargoyle Lion Lion Lion Titan)
 [color=#3fa35a]Green[/color]: Split off Gargoyle Gargoyle (from 136: Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll)
 dice: Roll 4
@@ -1930,7 +1930,7 @@ dice: 2 hits
 dice: 2 hits
 [color=#3fa35a]Green[/color]: Ranger on E2 strikes Cyclops on B3: 2 dice, 3+
 dice: 2 hits
-[color=#9cf]Game saved: /home/corwin/src/behemoth/saves/turn 23 2026-12-16T20-55-21.behemoth[/color]
+[color=#9cf]Game saved: saves/turn 23 2026-12-16T20-55-21.behemoth[/color]
 [color=#3fa35a]Green[/color]: Take an Angel
 [color=#3f74d1]Blue[/color]: Muster a Cyclops in 24, showing 2 Gargoyle
 [color=#3f74d1]Blue[/color]: Muster a Cyclops in 104, showing 2 Gargoyle
