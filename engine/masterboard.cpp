@@ -1,14 +1,23 @@
 #include "engine/masterboard.h"
 
+#include <vector>
+
 namespace bh {
 namespace {
 
 const Land& land(int i) { return kLands[static_cast<std::size_t>(i)]; }
 
+// Every path a roll can take from a land, worked out once: the lands in order and, for each, the side of its
+// battleland an attacker arriving that way comes in on. A path that runs out of arrows early is kept as far as it goes.
+struct Path {
+    std::uint8_t n = 0, land[6], side[6];
+};
+using Paths = std::array<std::array<std::vector<Path>, 7>, kLandCount>;
+
 // `came_from` is the land just left (-1 on the first step).
-void walk(int at, int came_from, int steps, const LandMask& enemy, const LandMask& closed, Moves& out) {
+void trace(int at, int came_from, int steps, Path p, std::vector<Path>& out) {
     const Land& l = land(at);
-    bool has_block = false;
+    bool has_block = false, led_on = false;
     for (Gate g : l.exit) has_block |= g == Gate::Block;
     for (std::size_t k = 0; k < 6; ++k) {
         const Gate g = l.exit[k];
@@ -22,46 +31,37 @@ void walk(int at, int came_from, int steps, const LandMask& enemy, const LandMas
             if (l.neighbor[k] == came_from) continue;
         }
         const int next = l.neighbor[k];
-        const auto n = static_cast<std::size_t>(next);
-        if (closed[n]) continue;
-        if (enemy[n]) {
-            // The battleland is oriented by the side the land's label is on.
-            const int side = land(next).terrain == Terrain::Tower ? 3 : (6 + static_cast<int>(k + 3) % 6 - land(next).label_side) % 6;
-            out.engagements.set(n);
-            out.sides[n] = static_cast<std::uint8_t>(out.sides[n] | (1u << side));
-        } else if (steps == 1) {
-            out.ends.set(n);
-        } else {
-            walk(next, at, steps - 1, enemy, closed, out);
-        }
+        Path q = p;
+        q.land[q.n] = static_cast<std::uint8_t>(next);
+        // The battleland is oriented by the side the land's label is on.
+        q.side[q.n++] = static_cast<std::uint8_t>(
+            land(next).terrain == Terrain::Tower ? 3 : (6 + static_cast<int>(k + 3) % 6 - land(next).label_side) % 6);
+        led_on = true;
+        if (steps == 1) out.push_back(q);
+        else trace(next, at, steps - 1, q, out);
     }
+    if (!led_on && p.n > 0) out.push_back(p);
 }
 
-// walk() keeping every land entered.
-void enter(int at, int came_from, int steps, const LandMask& enemy, LandMask& out) {
-    const Land& l = land(at);
-    bool has_block = false;
-    for (Gate g : l.exit) has_block |= g == Gate::Block;
-    for (std::size_t k = 0; k < 6; ++k) {
-        const Gate g = l.exit[k];
-        if (g == Gate::None) continue;
-        if (came_from < 0) {
-            if (has_block && g != Gate::Block) continue;
-        } else {
-            if (g != Gate::Arrow && g != Gate::Arrows) continue;
-            if (l.neighbor[k] == came_from) continue;
-        }
-        const int next = l.neighbor[k];
-        out.set(static_cast<std::size_t>(next));
-        if (!enemy[static_cast<std::size_t>(next)] && steps > 1) enter(next, at, steps - 1, enemy, out);
-    }
+const std::vector<Path>& paths(int from, int roll) {
+    static const Paths all = [] {
+        Paths a;
+        for (int f = 0; f < kLandCount; ++f)
+            for (int r = 1; r <= 6; ++r) trace(f, -1, r, {}, a[static_cast<std::size_t>(f)][static_cast<std::size_t>(r)]);
+        return a;
+    }();
+    return all[static_cast<std::size_t>(from)][static_cast<std::size_t>(roll)];
 }
 
 }  // namespace
 
 LandMask lands_entered(int from, int roll, const LandMask& enemy) {
     LandMask out;
-    enter(from, -1, roll, enemy, out);
+    for (const Path& p : paths(from, roll))
+        for (int i = 0; i < p.n; ++i) {
+            out.set(p.land[i]);
+            if (enemy[p.land[i]]) break;
+        }
     return out;
 }
 
@@ -73,7 +73,17 @@ int find_land(int label) {
 
 Moves legion_moves(int from, int roll, const LandMask& enemy, const LandMask& closed) {
     Moves out;
-    walk(from, -1, roll, enemy, closed, out);
+    for (const Path& p : paths(from, roll))
+        for (int i = 0; i < p.n; ++i) {
+            const std::size_t n = p.land[i];
+            if (closed[n]) break;
+            if (enemy[n]) {
+                out.engagements.set(n);
+                out.sides[n] = static_cast<std::uint8_t>(out.sides[n] | (1u << p.side[i]));
+                break;
+            }
+            if (i + 1 == roll) out.ends.set(n);
+        }
     return out;
 }
 
