@@ -22,7 +22,7 @@ block was started): `--x "muster_pick=4" --diverge train/data/diverge/aa
 | `split_strike=0` | 302 | 20 (10 to 95); 11 (10 to 14) | +3.3 ± 2.2 | 6 | 4 | +1,009 |
 | `split_prize=20` | 115 | 29 (10 to 104); 14 (10 to 32) | +3.1 ± 1.7 | 4 | 2 | +360 |
 | `split_stand=0.6` | 396 | 13 (8 to 65); 10 (8 to 12) | -5.9 ± 1.9 | 1 | 6 | -2,348 |
-| `split_stand=0.6,split_rolls=2` | | | | | | |
+| `split_stand=0.6,split_rolls=2` | 394 | 13 (8 to 65) | play-on skipped | | | |
 | `split_each=1,split_doubt=3` | | | | | | |
 
 `split_strike=0`: the sign is as measured, the setting's share less the
@@ -44,6 +44,13 @@ given. Of the 396, 244 differ at the Move stage, 151 at Split, 1 at Flee;
 of the 32 played, 19 at Move and 13 at Split. Six of the 32 were exactly
 level. Furthest ahead: g1 +16.7, g173 +10.0, g114 +6.7; furthest behind:
 g64 -30.0, g33 -20.0, g43 -20.0. Mining 215 s, play-on 6,639 s.
+
+`split_stand=0.6,split_rolls=2`: differs in nearly every game too (394 of
+400, median turn 13; 242 at Move, 151 at Split, 1 at Flee), so its play-on
+was skipped as the block says (stopped two minutes in, 03:33 UTC 29 Dec).
+Its `playon.txt` has the same line as `split_stand=0.6`'s in 368 games and
+a different one in 26: the two settings first part from the default at the
+same place in most games.
 
 **The block as first written was run here from 12:53 to 21:30 UTC**, because
 the cut-down of 16:07 UTC was not seen until then (no queue poll was running
