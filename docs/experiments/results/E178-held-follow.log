@@ -1,0 +1,409 @@
+320 positions differ; in 315 the default keeps whole a legion the --x choice splits
+g360 7 height1_7 turn1 whole0 whole1
+g360 8 height1_7 split1 turn1 whole0
+g360 9 height1_7 split1 turn1 whole0
+g360 10 height1_7 split1 turn1 whole0
+g360 11 height1_7 split1 turn1 whole0
+g360 12 height1_7 split1 turn1 whole0
+g360 13 height1_7 split1 turn1 whole0
+g360 14 height1_7 split1 turn1 whole0
+g196 7 height1_7 split1 turn1 whole0
+g196 8 height1_7 split1 turn1 whole0
+g196 9 height1_7 turn1 whole0 whole1
+g196 10 height1_7 turn1 whole0 whole1
+g196 11 height1_7 turn1 whole0 whole1
+g196 12 height1_7 split1 turn1 whole0
+g196 13 height1_7 turn1 whole0 whole1
+g196 14 height1_7 split1 turn1 whole0
+g266 7 height1_7 split1 turn1 whole0
+g266 8 height1_7 split1 turn1 whole0
+g266 9 height1_7 split1 turn1 whole0
+g266 10 height1_7 split1 turn1 whole0
+g266 11 height1_7 turn1 whole0 whole1
+g266 12 height1_7 split1 turn1 whole0
+g266 13 height1_7 split1 turn1 whole0
+g266 14 height1_7 split1 turn1 whole0
+g204 7 height1_7 split1 turn1 whole0
+g204 8 height1_7 turn1 whole0 whole1
+g204 9 height1_7 turn1 whole0 whole1
+g204 10 height1_7 split1 turn1 whole0
+g204 11 height1_7 turn1 whole0 whole1
+g204 12 height1_7 split1 turn1 whole0
+g204 13 height1_7 turn1 whole0 whole1
+g204 14 height1_7 split1 turn1 whole0
+g368 7 height1_7 turn1 whole0 whole1
+g368 8 height1_7 split1 turn1 whole0
+g368 9 height1_7 turn1 whole0 whole1
+g368 10 height1_7 turn1 whole0 whole1
+g368 11 height1_7 turn1 whole0 whole1
+g368 12 height1_7 turn1 whole0 whole1
+g368 13 height1_7 turn1 whole0 whole1
+g368 14 height1_7 turn1 whole0 whole1
+g19 7 attacked0 height1_4 titan0 turn1 whole1 won0
+g19 8 attacked0 height1_7 split1 titan0 turn1 won0
+g19 9 attacked0 height1_7 split1 titan0 turn1 won0
+g19 10 attacked0 height1_1 titan0 turn1 whole1 won0
+g19 11 attacked0 height1_3 titan0 turn1 whole1 won0
+g19 12 attacked0 height1_6 titan0 turn1 whole1 won0
+g19 13 attacked1 height1_7 titan1 turn1 whole0 won1
+g19 14 attacked0 height1_6 titan0 turn1 whole1 won0
+g390 7 height1_7 split1 turn1 whole0
+g390 8 height1_7 split1 turn1 whole0
+g390 9 height1_7 turn1 whole0 whole1
+g390 10 height1_7 split1 turn1 whole0
+g390 11 height1_7 split1 turn1 whole0
+g390 12 height1_7 turn1 whole0 whole1
+g390 13 height1_7 turn1 whole0 whole1
+g390 14 height1_7 turn1 whole0 whole1
+g243 7 height1_7 turn1 whole0 whole1
+g243 8 height1_7 split1 turn1 whole0
+g243 9 whole0
+g243 10 attacked_first height1_5 turn1 whole0 whole1
+g243 11 height1_7 split1 turn1 whole0
+g243 12 height1_7 split1 turn1 whole0
+g243 13 height1_7 turn1 whole0 whole1
+g243 14 height1_7 split1 turn1 whole0
+g107 7 height1_7 split1 turn1 whole0
+g107 8 height1_7 split1 turn1 whole0
+g107 9 height1_7 split1 turn1 whole0
+g107 10 height1_7 split1 turn1 whole0
+g107 11 height1_7 split1 turn1 whole0
+g107 12 height1_7 split1 turn1 whole0
+g107 13 height1_7 split1 turn1 whole0
+g107 14 height1_7 turn1 whole0 whole1
+g341 7 attacked0 height1_7 split1 titan0 turn1 won0
+g341 8 height1_7 split1 turn1 whole0
+g341 9 height1_7 split1 turn1 whole0
+g341 10 height1_7 split1 turn1 whole0
+g341 11 height1_7 split1 turn1 whole0
+g341 12 height1_7 split1 turn1 whole0
+g341 13 height1_7 split1 turn1 whole0
+g341 14 height1_7 split1 turn1 whole0
+g110 7 height1_7 split1 turn1 whole0
+g110 8 height1_7 split1 turn1 whole0
+g110 9 attacked_first height1_3 turn1 whole0 whole1
+g110 10 height1_7 turn1 whole0 whole1
+g110 11 height1_7 split1 turn1 whole0
+g110 12 height1_7 split1 turn1 whole0
+g110 13 height1_7 split1 turn1 whole0
+g110 14 height1_7 split1 turn1 whole0
+g394 7 height1_7 split1 turn1 whole0
+g394 8 height1_7 split1 turn1 whole0
+g394 9 height1_7 turn1 whole0 whole1
+g394 10 height1_7 split1 turn1 whole0
+g394 11 height1_7 split1 turn1 whole0
+g394 12 height1_7 split1 turn1 whole0
+g394 13 height1_7 split1 turn1 whole0
+g394 14 height1_7 split1 turn1 whole0
+g366 7 attacked0 height1_7 split1 turn1 won0
+g366 8 height1_7 turn1 whole0 whole1
+g366 9 height1_7 turn1 whole0 whole1
+g366 10 attacked0
+g366 11 attacked0 height1_7 split1 turn1 won0
+g366 12 angel_lent1 attacked0 height1_7 turn1 whole1 won0
+g366 13 height1_7 split1 turn1 whole0
+g366 14 attacked1 height1_7 turn1 whole0 won1
+g211 7 height1_7 split1 turn1 whole0
+g211 8 height1_7 split1 turn1 whole0
+g211 9 height1_7 split1 turn1 whole0
+g211 10 height1_7 split1 turn1 whole0
+g211 11 height1_7 split1 turn1 whole0
+g211 12 height1_7 split1 turn1 whole0
+g211 13 height1_7 split1 turn1 whole0
+g211 14 height1_7 split1 turn1 whole0
+g56 7 height1_7 split1 turn1 whole0
+g56 8 height1_7 split1 turn1 whole0
+g56 9 height1_7 split1 turn1 whole0
+g56 10 attacked_first height1_7 split1 turn1 whole0
+g56 11 height1_7 split1 turn1 whole0
+g56 12 attacked_first height1_7 turn1 whole0 whole1
+g56 13 height1_7 split1 turn1 whole0
+g56 14 attacked_first height1_7 split1 turn1 whole0
+g84 7 attacked0 attacked_first lost_defending won0
+g84 8 attacked0 height1_4 turn1 whole1 won0
+g84 9 attacked0 attacked_first lost_defending won0
+g84 10 attacked0 attacked_first lost_defending won0
+g84 11 attacked0 attacked_first lost_defending won0
+g84 12 attacked0 attacked_first lost_defending won0
+g84 13 attacked0 attacked_first lost_defending won0
+g84 14 attacked0 attacked_first lost_defending won0
+g318 7 height1_7 split1 turn1 whole0
+g318 8 height1_7 split1 turn1 whole0
+g318 9 height1_7 split1 turn1 whole0
+g318 10 height1_7 split1 turn1 whole0
+g318 11 height1_7 split1 turn1 whole0
+g318 12 height1_7 split1 turn1 whole0
+g318 13 height1_7 split1 turn1 whole0
+g318 14 height1_7 split1 turn1 whole0
+g213 7 height1_7 turn1 whole0 whole1
+g213 8 height1_7 split1 turn1 whole0
+g213 9 height1_7 split1 turn1 whole0
+g213 10 height1_7 split1 turn1 whole0
+g213 11 height1_7 split1 turn1 whole0
+g213 12 height1_7 split1 turn1 whole0
+g213 13 height1_7 turn1 whole0 whole1
+g213 14 height1_7 split1 turn1 whole0
+g302 7 attacked0 height1_3 titan0 turn1 whole1 won0
+g302 8 attacked0 height1_3 titan0 turn1 whole1 won0
+g302 9 height1_7 split1 turn1 whole0
+g302 10 attacked0 height1_5 titan0 turn1 whole1 won0
+g302 11 attacked0 height1_2 titan0 turn1 whole1 won0
+g302 12 attacked0 height1_4 titan0 turn1 whole1 won0
+g302 13 height1_7 split1 turn1 whole0
+g302 14 attacked0 height1_4 titan0 turn1 whole1 won0
+g219 7 attacked0
+g219 8 attacked1 height1_7 turn1 whole0
+g219 9 height1_7 split1 turn1 whole0
+g219 10 height1_7 turn1 whole0 whole1
+g219 11 angel_lent0 height1_7 split1 turn1 whole0
+g219 12 angel_lent0 height1_7 split1 turn1 whole0
+g219 13 height1_7 split1 turn1 whole0
+g219 14 height1_7 turn1 whole0 whole1
+g40 7 attacked0 height1_7 titan0 turn1 whole1 won0
+g40 8 attacked0 height1_4 titan0 turn1 whole1 won0
+g40 9 height1_7 turn1 whole0 whole1
+g40 10 attacked0 attacked1 height1_5 titan0 turn1 won0 won1
+g40 11 attacked0 height1_6 titan0 turn1 whole1 won0
+g40 12 attacked0 height1_5 titan0 turn1 whole1 won0
+g40 13 height1_7 split1 turn1 whole0
+g40 14 attacked0 height1_6 titan0 turn1 whole1 won0
+g116 7 attacked0 height1_5 titan0 turn1 whole1 won0
+g116 8 height1_7 split1 turn1 whole0
+g116 9 height1_7 split1 turn1 whole0
+g116 10 height1_7 split1 turn1 whole0
+g116 11 height1_7 split1 turn1 whole0
+g116 12 height1_7 split1 turn1 whole0
+g116 13 height1_7 split1 turn1 whole0
+g116 14 height1_7 split1 turn1 whole0
+g130 7 height1_7 split1 turn1 whole0
+g130 8 height1_7 split1 turn1 whole0
+g130 9 height1_7 split1 turn1 whole0
+g130 10 height1_7 turn1 whole0 whole1
+g130 11 height1_7 split1 turn1 whole0
+g130 12 height1_7 split1 turn1 whole0
+g130 13 height1_7 turn1 whole0 whole1
+g130 14 height1_7 split1 turn1 whole0
+g298 7 attacked0 no_result1 titan0 won0
+g298 8 height1_7 split1 turn1 whole0
+g298 9 height1_7 split1 turn1 whole0
+g298 10 height1_7 split1 turn1 whole0
+g298 11 height1_7 split1 turn1 whole0
+g298 12 attacked1 height1_7 titan1 turn1 whole0 won1
+g298 13 height1_7 split1 turn1 whole0
+g298 14 height1_7 split1 turn1 whole0
+g109 7 height1_7 split1 turn1 whole0
+g109 8 height1_7 turn1 whole0 whole1
+g109 9 height1_7 turn1 whole0 whole1
+g109 10 height1_7 turn1 whole0 whole1
+g109 11 height1_7 turn1 whole0 whole1
+g109 12 height1_7 split1 turn1 whole0
+g109 13 height1_7 split1 turn1 whole0
+g109 14 height1_7 split1 turn1 whole0
+g241 7 height1_7 turn1 whole0 whole1
+g241 8 height1_7 split1 turn1 whole0
+g241 9 height1_7 turn1 whole0 whole1
+g241 10 height1_7 turn1 whole0 whole1
+g241 11 height1_7 split1 turn1 whole0
+g241 12 height1_7 split1 turn1 whole0
+g241 13 height1_7 turn1 whole0 whole1
+g241 14 height1_7 turn1 whole0 whole1
+g236 7 height1_7 split1 turn1 whole0
+g236 8 height1_7 split1 turn1 whole0
+g236 9 height1_7 split1 turn1 whole0
+g236 10 attacked_first height1_2 turn1 whole0 whole1
+g236 11 height1_7 split1 turn1 whole0
+g236 12 height1_7 turn1 whole0 whole1
+g236 13 height1_7 split1 turn1 whole0
+g236 14 height1_7 split1 turn1 whole0
+g382 7 attacked0 height1_4 turn1 whole1 won0
+g382 8 attacked0
+g382 9 attacked0 height1_4 turn1 whole1 won0
+g382 10 attacked0 height1_2 turn1 whole1 won0
+g382 11 attacked0 height1_4 turn1 whole1 won0
+g382 12 attacked0 height1_2 turn1 whole1 won0
+g382 13 height1_7 split1 turn1 whole0
+g382 14 attacked0
+g197 7 attacked0 height1_6 titan0 turn1 whole1 won0
+g197 8 attacked0 height1_4 titan0 turn1 whole1 won0
+g197 9 height1_7 turn1 whole0 whole1
+g197 10 attacked0 titan0 won0
+g197 11 attacked0 titan0
+g197 12 attacked0 height1_7 split1 titan0 turn1 won0
+g197 13 attacked1 height1_7 titan1 turn1 whole0 won1
+g197 14 attacked0 height1_7 titan0 turn1 whole1 won0
+g212 7 angel_lent0 attacked1 height1_7 titan1 turn1 whole0 won1
+g212 8 attacked0 height1_7 turn1 whole1 won0
+g212 9 attacked0 height1_7 split1 turn1 won0
+g212 10 attacked0 height1_7 split1 turn1 won0
+g212 11 attacked0 height1_7 split1 turn1 won0
+g212 12 attacked0 height1_7 split1 turn1 won0
+g212 13 height1_7 split1 turn1 whole0
+g212 14 attacked0 height1_7 split1 turn1 won0
+g253 7 height1_7 split1 turn1 whole0
+g253 8 height1_7 split1 turn1 whole0
+g253 9 height1_7 split1 turn1 whole0
+g253 10 height1_7 turn1 whole0 whole1
+g253 11 height1_7 split1 turn1 whole0
+g253 12 height1_7 split1 turn1 whole0
+g253 13 height1_7 split1 turn1 whole0
+g253 14 height1_7 split1 turn1 whole0
+g210 7 height1_7 split1 turn1 whole0
+g210 8 height1_7 turn1 whole0 whole1
+g210 9 height1_7 split1 turn1 whole0
+g210 10 attacked1 height1_7 titan1 turn1 whole0 won1
+g210 11 height1_7 turn1 whole0 whole1
+g210 12 height1_7 turn1 whole0 whole1
+g210 13 height1_7 split1 turn1 whole0
+g210 14 height1_7 turn1 whole0 whole1
+g294 7 height1_7 split1 turn1 whole0
+g294 8 height1_7 turn1 whole0 whole1
+g294 9 height1_7 turn1 whole0 whole1
+g294 10 height1_7 split1 turn1 whole0
+g294 11 height1_7 split1 turn1 whole0
+g294 12 attacked1 height1_7 turn1 whole0 won1
+g294 13 height1_7 turn1 whole0 whole1
+g294 14 height1_7 turn1 whole0 whole1
+g232 7 height1_7 split1 turn1 whole0
+g232 8 height1_7 split1 turn1 whole0
+g232 9 height1_7 split1 turn1 whole0
+g232 10 height1_7 split1 turn1 whole0
+g232 11 height1_7 split1 turn1 whole0
+g232 12 height1_7 split1 turn1 whole0
+g232 13 height1_7 split1 turn1 whole0
+g232 14 height1_7 split1 turn1 whole0
+g134 7 height1_7 turn1 whole0 whole1
+g134 8 attacked0 attacked_first lost_defending titan0 won0
+g134 9 height1_7 split1 turn1 whole0
+g134 10 height1_7 split1 turn1 whole0
+g134 11 height1_7 split1 turn1 whole0
+g134 12 height1_7 split1 turn1 whole0
+g134 13 height1_7 turn1 whole0 whole1
+g134 14 height1_7 split1 turn1 whole0
+g202 7 attacked0 height1_7 split1 turn1 won0
+g202 8 attacked0 height1_7 split1 turn1 won0
+g202 9 height1_7 split1 turn1 whole0
+g202 10 height1_7 split1 turn1 whole0
+g202 11 attacked0 height1_7 split1 turn1 won0
+g202 12 attacked0 height1_7 split1 turn1 won0
+g202 13 height1_7 turn1 whole0 whole1
+g202 14 attacked0 height1_7 split1 turn1 won0
+g206 7 height1_7 split1 turn1 whole0
+g206 8 height1_7 split1 turn1 whole0
+g206 9 height1_7 split1 turn1 whole0
+g206 10 height1_7 split1 turn1 whole0
+g206 11 height1_7 split1 turn1 whole0
+g206 12 height1_7 split1 turn1 whole0
+g206 13 height1_7 split1 turn1 whole0
+g206 14 height1_7 turn1 whole0 whole1
+g267 7 height1_7 split1 turn1 whole0
+g267 8 height1_7 split1 turn1 whole0
+g267 9 height1_7 split1 turn1 whole0
+g267 10 height1_7 split1 turn1 whole0
+g267 11 height1_7 split1 turn1 whole0
+g267 12 height1_7 split1 turn1 whole0
+g267 13 height1_7 split1 turn1 whole0
+g267 14 height1_7 split1 turn1 whole0
+g159 7 attacked1 height1_7 turn1 whole0 won1
+g159 8 height1_7 split1 turn1 whole0
+g159 9 height1_7 split1 turn1 whole0
+g159 10 height1_7 split1 turn1 whole0
+g159 11 height1_7 split1 turn1 whole0
+g159 12 height1_7 split1 turn1 whole0
+g159 13 height1_7 split1 turn1 whole0
+g159 14 height1_7 split1 turn1 whole0
+g338 7 attacked0 height1_6 titan0 turn1 whole1 won0
+g338 8 height1_7 split1 turn1 whole0
+g338 9 height1_7 turn1 whole0 whole1
+g338 10 height1_7 split1 turn1 whole0
+g338 11 height1_7 turn1 whole0 whole1
+g338 12 height1_7 split1 turn1 whole0
+g338 13 height1_7 split1 turn1 whole0
+g338 14 height1_7 split1 turn1 whole0
+g167 7 height1_7 turn1 whole0 whole1
+g167 8 height1_7 split1 turn1 whole0
+g167 9 height1_7 split1 turn1 whole0
+g167 10 height1_7 split1 turn1 whole0
+g167 11 height1_7 split1 turn1 whole0
+g167 12 height1_7 split1 turn1 whole0
+g167 13 height1_7 split1 turn1 whole0
+g167 14 height1_7 split1 turn1 whole0
+g256 7 attacked0 height1_7 split1 turn1 won0
+g256 8 attacked0 height1_7 split1 turn1 won0
+g256 9 attacked0 height1_7 split1 turn1 won0
+g256 10 attacked0 height1_7 split1 turn1 won0
+g256 11 attacked0 height1_7 split1 turn1 won0
+g256 12 height1_7 split1 turn1 whole0
+g256 13 height1_7 split1 turn1 whole0
+g256 14 attacked0 height1_7 split1 turn1 won0
+g80 7 height1_7 turn1 whole0 whole1
+g80 8 height1_7 turn1 whole0 whole1
+g80 9 height1_7 turn1 whole0 whole1
+g80 10 height1_7 split1 turn1 whole0
+g80 11 height1_7 turn1 whole0 whole1
+g80 12 height1_7 split1 turn1 whole0
+g80 13 height1_7 split1 turn1 whole0
+g80 14 height1_7 turn1 whole0 whole1
+g367 7 attacked0 height1_7 split1 turn1 won0
+g367 8 attacked0 height1_4 titan0 turn1 whole1 won0
+g367 9 height1_7 turn1 whole0 whole1
+g367 10 height1_7 split1 turn1 whole0
+g367 11 height1_7 turn1 whole0 whole1
+g367 12 height1_7 split1 turn1 whole0
+g367 13 height1_7 split1 turn1 whole0
+g367 14 attacked1 height1_7 turn1 whole0 won1
+g334 7 height1_7 split1 turn1 whole0
+g334 8 height1_7 split1 turn1 whole0
+g334 9 height1_7 split1 turn1 whole0
+g334 10 height1_7 split1 turn1 whole0
+g334 11 height1_7 split1 turn1 whole0
+g334 12 height1_7 turn1 whole0 whole1
+g334 13 height1_7 split1 turn1 whole0
+g334 14 height1_7 turn1 whole0 whole1
+g227 7 attacked0 height1_3 turn1 whole1 won0
+g227 8 height1_7 split1 turn1 whole0
+g227 9 height1_7 split1 turn1 whole0
+g227 10 attacked0 height1_4 turn1 whole1 won0
+g227 11 attacked1 height1_7 turn1 whole0 won1
+g227 12 attacked1 height1_7 turn1 whole0 won1
+g227 13 height1_7 split1 turn1 whole0
+g227 14 attacked0 height1_6 turn1 whole1 won0
+g171 7 attacked0 titan0
+g171 8 attacked0 height1_4 titan0 turn1 whole1 won0
+g171 9 attacked0 height1_3 titan0 turn1 whole1 won0
+g171 10 attacked0 height1_2 titan0 turn1 whole1 won0
+g171 11 attacked0 height1_2 titan0 turn1 whole1 won0
+g171 12 attacked0 height1_5 titan0 turn1 whole1 won0
+g171 13 height1_7 split1 turn1 whole0
+g171 14 angel_lent1 attacked0 height1_4 titan0 turn1 whole1 won0
+g397 7 height1_7 split1 turn1 whole0
+g397 8 height1_7 split1 turn1 whole0
+g397 9 height1_7 split1 turn1 whole0
+g397 10 height1_7 split1 turn1 whole0
+g397 11 height1_7 split1 turn1 whole0
+g397 12 height1_7 turn1 whole0 whole1
+g397 13 height1_7 turn1 whole0 whole1
+g397 14 height1_7 turn1 whole0 whole1
+
+48 positions, 384 games; heights of the held legions: {7: 48}
+angel_lent0      3
+angel_lent1      2
+attacked0        79
+attacked1        13
+attacked_first   14
+height1_1        1
+height1_2        6
+height1_3        6
+height1_4        13
+height1_5        6
+height1_6        7
+height1_7        328
+lost_defending   8
+no_result1       1
+split1           237
+titan0           38
+titan1           5
+turn1            367
+whole0           305
+whole1           117
+won0             73
+won1             12
