@@ -128,6 +128,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
+- **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
 - **Third machine (idle), 29 December, at the user's word: E174** (below): an analysis of the saved games, most of it yours to write as a Python tool.
 - **Second machine (free after E170), 29 December, at the user's word: E173** (below), about four hours. Pull and rebuild first.
@@ -172,6 +173,20 @@ take the first seat's edge out:
 
 In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
 mean share in the same line-up, with its error. No verdict.
+
+### E176: the Titan-core rule with the shed pair at half value, against the plain player (**second machine**, after E173)
+
+The GUI's player has `titan_core=1,core_shed=0.5`; the trial player has neither. E130 had `titan_core=1` alone at
++0.3 +- 0.86; E173 had half against free at +1.4 +- 1.4, and found the setting changes play in 383 of 400 games, so
+this is a game trial. **Pull and rebuild first** (the build must be at or after `acaeabd`, which added `core_shed`).
+2,000 games a line-up on the usual seeds and again on seed 9: about nine hours in all at 920 games an hour.
+
+    tools/trial.sh E176-titan-core "titan_core=1,core_shed=0.5" 2000 ai+r+h
+    tools/trial.sh E176-titan-core-s9 "titan_core=1,core_shed=0.5" 2000 ai+r+h --seed 9
+
+In `docs/experiments/E176-titan-core.md`: for each run the wins by seat in both line-ups, the lone `+x` seat less the
+lone plain seat with its error, and the two runs together; seconds a game beside the plain player's. Push after each
+run. If the first line-up of the first run stops as behind, say so and still play the seed 9 run. No verdict.
 
 ### E175: each split judged by the lookahead with a margin (`split_each=1,split_doubt=3`), again, across the whole game (**first machine**, 29 December)
 
