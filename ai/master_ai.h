@@ -112,7 +112,7 @@ struct MasterAiConfig {
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
     double muster_inner = 0;   // on trial (E170): see choose_muster
     double split_rolls = 1;      // on trial (E169): see choose_split
-    double split_prize = 0;    // on trial (E169)
+    double split_prize = 20;   // on for every player from 29 December (E169: +3.1 +- 1.7 over 32 positions against no minimum)
     double split_stand = 0;  // on trial (E159); > 0: no split while an enemy within a roll beats the five left with over this chance but not the seven
     int split_holds = 1;    // on from 17 December (E062: +2.2 alone, +2.4 with split_sure, +- 0.86); > 0: players without lookahead do not split a full legion that has a weaker enemy within a roll
     int stake_sets = 1;        // on from 17 December (E058 +1.9, E061 +1.6 +- 0.61 over 12,000 games a line-up); > 0: a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
@@ -120,6 +120,7 @@ struct MasterAiConfig {
                                // onto an enemy Titan's legion it would beat
     double enemy_loss = 0.5;   // worth of value destroyed in an enemy legion
     double prey_doubt = 0;     // on trial (E128); > 0, with three or more players in: an attack on a legion holding a Titan must beat the best move that is not an attack by this many standard errors
+    double core_shed = 0;      // on trial (E173): with titan_core, the share of the creatures beyond its best five that still counts (0: they die free)
     bool titan_core = false;   // on trial (E130, a person's scoring): damage to a Titan's legion counts only past the creatures beyond its best five (it sheds two at seven anyway) (core_loss() in master_ai.cpp); E130: +0.3 +- 0.86 so, level; kept off as an option at the person's design
     double titan_dent = 2;     // on from 14 December; > 0 (E014): should_flee counts value destroyed in an attacker that holds a Titan this much more - a thinned Titan legion is one to catch later
     double caution = 0.595;    // weight of exposure to enemy attack. 0.7 was tuned by self-play; cut 15% at the user's word, 23 December (E117: level in games, +0.8 +- 0.86)
@@ -208,7 +209,7 @@ struct MasterAiConfig {
         // legion in front of a seven for a muster five turns off. The muster itself is picked ahead by muster_pick.)
         c.titan_core = true;
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
-        c.split_strike = 0.6, c.split_prize = 20;  // split_stand off, 29 December: E169 -5.9 +- 1.9 alone, -7.4 +- 2.2 with split_rolls=2
+        // split_stand off, 29 December: E169 -5.9 +- 1.9 alone, -7.4 +- 2.2 with split_rolls=2
         c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
         c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3, c.muster_skip = 1;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
         c.lost_doubt = 3;  // 27 December, at the user's word (E160: +2.3 +- 2.1 on the usual seeds, a repeat on seed 9 running)

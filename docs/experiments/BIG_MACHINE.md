@@ -128,6 +128,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
+- **Second machine (free after E170), 29 December, at the user's word: E173** (below), about four hours. Pull and rebuild first.
 - **All machines (laptop, 29 December): faster build.** The build now compiles for the machine's own processor with link-time optimisation, and the battle move generator remembers its answers (exact: results unchanged by it; the compiler flags may change a result in the last digit, which the user accepts). On the laptop a six-game run takes 65 s against 91 s. **Pull and rebuild before your next job, not in the middle of one** (the first configure after the pull picks the flags up; the link takes a few minutes longer). Note your first job's seconds a game beside the old figure.
 
 - **First machine:** E164 is stopped (the user, 28 December). **E169 as cut down** (below), now: about ten hours.
@@ -169,6 +170,33 @@ take the first seat's edge out:
 
 In `docs/experiments/E171-open.md`: each line-up's wins by seat, and the open seat's share less the hidden seats'
 mean share in the same line-up, with its error. No verdict.
+
+### E173: the shed pair at half value, and never holding to strike against the prize threshold (**second machine**, 29 December)
+
+Two mini tests by E167's method, on the faster build (**pull and rebuild first**; note the seconds a game beside the
+old figure). What changed in the player: `split_prize=20` is now every player's default (E169), and a new setting
+`core_shed` (with `titan_core`: the share of a Titan seven's two cheapest creatures that still counts when they die;
+0 is the old "they die free").
+
+1. **Half against free**, both sides with the Titan-core rule on (it is on in the GUI's player, off in the trial
+   player): mine with `--base-x`, and play on with every player on the rule.
+2. **Never hold to strike** against the new default (hold for a prize of 20 or more).
+
+Positions are drawn from the whole mined list (`SPREAD=1`: the list is in turn order, and E169's first 32 were all
+turns 8 to 14), 48 of them, 30 games either way, 32 at once.
+
+    P3=ai+r+h,ai+r+h,ai+r+h
+    d=train/data/diverge/core_shed_half; mkdir -p $d
+    build/release/game_sim --players $P3 --base-x "titan_core=1" --x "titan_core=1,core_shed=0.5" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E173-core-shed 30 --threads 6 --base-x "titan_core=1"
+    d=train/data/diverge/strike_0_v_prize; mkdir -p $d
+    build/release/game_sim --players $P3 --x "split_strike=0" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E173-strike 30 --threads 6
+
+In `docs/experiments/E173-shed-strike.md`, one row a test: games of the 400 that differed and at which stage, the
+median turn of all and of the 48 played, the mean difference with its standard error from the positions' spread,
+positions ahead and behind by more than 14. Push after each test. Play both whatever the count that differed. No
+verdict.
 
 ### E170: the rollouts' players muster by the pick (**third machine**, after E171; moved from the second 28 December)
 

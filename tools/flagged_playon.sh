@@ -23,7 +23,7 @@ while IFS='|' read -r f ai alt; do
   echo "$f ; suggested $a ; alternative $b ; diff $(echo "$a $b" | awk '{ printf "%+.1f", $1 - $2 }') ; $ai  |  $alt" > $tmp/$(printf %05d $i)
   ) &
   [ $(jobs -rp | wc -l) -ge $P ] && wait -n
-done < <(grep -v '^#' $D/playon.txt | head -$MAX)
+done < <(grep -v '^#' $D/playon.txt | if [ -n "$SPREAD" ]; then shuf --random-source="$0"; else cat; fi | head -$MAX)  # SPREAD=1: MAX drawn from the whole list (it is in turn order), the same draw every run
 wait; cat $tmp/* > "$out"
 awk -F';' '{ split($4, d, " "); k++; t += d[2] } END { printf "mean over %d positions: the suggestion ahead of the alternative by %+.2f points\n", k, t / k }' "$out" >> "$out"
 cat "$out"
