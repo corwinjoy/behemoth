@@ -1,5 +1,7 @@
 # Experiments
 
+**The files of E001 to E159 were removed on 29 December 2026** at the user's word; [OVERVIEW.md](OVERVIEW.md) summarises them. They are in git history: `git show ac3ae15:docs/experiments/E084-tree.md`, or `git ls-tree --name-only ac3ae15 docs/experiments/` for the list. Their raw logs are still in `results/`. Links to those files below and in other documents no longer open.
+
 Where trials of the AI are planned and recorded, so that nothing is tried
 twice and the next thing to try is always written down.
 
