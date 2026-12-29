@@ -8,3 +8,4 @@ split_stand=0.6,split_rolls=2: 394 positions, play-on skipped (differs in nearly
 split_each=1,split_doubt=3: diverge 502 s, 381 positions, play-on skipped (differs in nearly every game)
 done 03:42:11
 split_stand=0.6,split_rolls=2: play-on (asked for 29 Dec) 6619 s
+split_each=1,split_doubt=3: play-on 6284 s

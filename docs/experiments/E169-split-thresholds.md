@@ -23,7 +23,7 @@ block was started): `--x "muster_pick=4" --diverge train/data/diverge/aa
 | `split_prize=20` | 115 | 29 (10 to 104); 14 (10 to 32) | +3.1 ± 1.7 | 4 | 2 | +360 |
 | `split_stand=0.6` | 396 | 13 (8 to 65); 10 (8 to 12) | -5.9 ± 1.9 | 1 | 6 | -2,348 |
 | `split_stand=0.6,split_rolls=2` | 394 | 13 (8 to 65); 10 (8 to 12) | -7.4 ± 2.2 | 1 | 8 | -2,912 |
-| `split_each=1,split_doubt=3` | 381 | 24 (10 to 95) | to be played | | | |
+| `split_each=1,split_doubt=3` | 381 | 24 (10 to 95); 12 (10 to 16) | +5.7 ± 2.0 | 6 | 1 | +2,187 |
 
 `split_strike=0`: the sign is as measured, the setting's share less the
 default's; the default is the one that holds to strike. All 302 positions
@@ -56,6 +56,16 @@ g64 -30.0, g33 -23.3. Its `playon.txt` has the same line as
 `split_stand=0.6`'s in 368 games and a different one in 26: the two
 settings first part from the default at the same place in most games, so
 the two rows are largely the same positions played again.
+
+`split_each=1,split_doubt=3`: differs in 381 of 400 games, every one at
+the Split stage, median turn 24 (10 to 95). The first machine's script
+skipped its play-on on the count alone (380 or more); that was not what
+the block says (it differs late, not "in its first turns"), so the play-on
+was run after the one above (05:33 to 07:18 UTC 29 Dec, 6,284 s, same
+binary). The 32 played are the first 32 of the list, turns 10 to 16. Two
+were exactly level. Furthest ahead: g97 +30.0, g122 +23.4, g41 +20.0;
+furthest behind: g26 -16.6, g16 -13.3, g52 -13.3. Beside it: E161's game
+trial of the same setting, 500 games a line-up, was -4.4 ± 3.0.
 
 **The block as first written was run here from 12:53 to 21:30 UTC**, because
 the cut-down of 16:07 UTC was not seen until then (no queue poll was running

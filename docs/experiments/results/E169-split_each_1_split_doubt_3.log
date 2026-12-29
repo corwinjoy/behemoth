@@ -1,0 +1,33 @@
+g83 ; suggested 40.0 ; alternative 43.3 ; diff -3.3 ; Blue 125 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Split off Gargoyle Gargoyle; Blue: Done splitting  |  Blue: Done splitting
+g153 ; suggested 36.7 ; alternative 43.3 ; diff -6.6 ; Red 38 (Gargoyle Gargoyle Ogre Ogre Titan Troll Troll): Split off Ogre Ogre; Red 34 (Angel Centaur Centaur Centaur Gargoyle Gargoyle Lion): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red 38 (Gargoyle Gargoyle Ogre Ogre Titan Troll Troll): Split off Ogre Ogre; Red: Done splitting
+g77 ; suggested 13.3 ; alternative 6.7 ; diff +6.6 ; Red 127 (Centaur Centaur Cyclops Cyclops Gargoyle Gargoyle Titan): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red: Done splitting
+g33 ; suggested 20.0 ; alternative 23.3 ; diff -3.3 ; Blue 121 (Angel Gargoyle Ogre Ogre Troll Troll Troll): Split off Ogre Ogre; Blue: Done splitting  |  Blue: Done splitting
+g19 ; suggested 56.7 ; alternative 60.0 ; diff -3.3 ; Red 134 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan Warlock): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red: Done splitting
+g26 ; suggested 26.7 ; alternative 43.3 ; diff -16.6 ; Red 40 (Cyclops Gargoyle Gargoyle Ogre Ogre Titan Troll): Split off Gargoyle Gargoyle; Red 500 (Angel Centaur Centaur Centaur Gargoyle Lion Lion): Split off Lion Lion; Red: Done splitting  |  Red: Done splitting
+g16 ; suggested 6.7 ; alternative 20.0 ; diff -13.3 ; Blue 123 (Gargoyle Gargoyle Ogre Ogre Titan Troll Troll): Split off Ogre Ogre; Blue: Done splitting  |  Blue: Done splitting
+g115 ; suggested 40.0 ; alternative 30.0 ; diff +10.0 ; Red 40 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Red: Done splitting  |  Red: Done splitting
+g119 ; suggested 36.7 ; alternative 46.7 ; diff -10.0 ; Green 141 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Green 33 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan Warlock): Split off Gargoyle Gargoyle; Green: Done splitting  |  Green 141 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Green: Done splitting
+g109 ; suggested 40.0 ; alternative 30.0 ; diff +10.0 ; Green 200 (Centaur Centaur Gargoyle Gargoyle Lion Titan Warlock): Split off Centaur Centaur; Green: Done splitting  |  Green: Done splitting
+g176 ; suggested 30.0 ; alternative 20.0 ; diff +10.0 ; Blue 31 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Split off Gargoyle Gargoyle; Blue: Done splitting  |  Blue: Done splitting
+g130 ; suggested 33.3 ; alternative 13.3 ; diff +20.0 ; Red 113 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red: Done splitting
+g122 ; suggested 46.7 ; alternative 23.3 ; diff +23.4 ; Green 131 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Green: Done splitting  |  Green: Done splitting
+g183 ; suggested 46.7 ; alternative 26.7 ; diff +20.0 ; Green 136 (Angel Cyclops Gargoyle Gargoyle Ogre Ogre Troll): Split off Gargoyle Gargoyle; Green: Done splitting  |  Green: Done splitting
+g20 ; suggested 46.7 ; alternative 40.0 ; diff +6.7 ; Blue 106 (Angel Centaur Centaur Gargoyle Gargoyle Lion Lion): Split off Centaur Centaur; Blue: Done splitting  |  Blue: Done splitting
+g67 ; suggested 53.3 ; alternative 43.3 ; diff +10.0 ; Green 37 (Angel Gargoyle Ogre Ogre Ogre Troll Troll): Split off Troll Troll; Green: Done splitting  |  Green: Done splitting
+g52 ; suggested 26.7 ; alternative 40.0 ; diff -13.3 ; Red 38 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan Warlock): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red: Done splitting
+g120 ; suggested 33.3 ; alternative 23.3 ; diff +10.0 ; Green 38 (Centaur Centaur Gargoyle Gargoyle Lion Titan Warlock): Split off Centaur Centaur; Green: Done splitting  |  Green: Done splitting
+g123 ; suggested 36.7 ; alternative 26.7 ; diff +10.0 ; Blue 104 (Centaur Centaur Gargoyle Gargoyle Lion Titan Warlock): Split off Centaur Centaur; Blue: Done splitting  |  Blue: Done splitting
+g100 ; suggested 10.0 ; alternative 10.0 ; diff +0.0 ; Green 40 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Green: Done splitting  |  Green: Done splitting
+g4 ; suggested 36.7 ; alternative 36.7 ; diff +0.0 ; Red 38 (Centaur Centaur Cyclops Gargoyle Gargoyle Titan Warlock): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red: Done splitting
+g204 ; suggested 26.7 ; alternative 30.0 ; diff -3.3 ; Green 101 (Angel Centaur Centaur Centaur Cyclops Gargoyle Gargoyle): Split off Gargoyle Gargoyle; Green: Done splitting  |  Green: Done splitting
+g118 ; suggested 26.7 ; alternative 16.7 ; diff +10.0 ; Blue 10 (Angel Centaur Centaur Gargoyle Gargoyle Lion Lion): Split off Centaur Centaur; Blue: Done splitting  |  Blue: Done splitting
+g90 ; suggested 20.0 ; alternative 26.7 ; diff -6.7 ; Red 21 (Centaur Centaur Gargoyle Lion Lion Titan Warlock): Split off Centaur Centaur; Red: Done splitting  |  Red: Done splitting
+g18 ; suggested 26.7 ; alternative 23.3 ; diff +3.4 ; Blue 106 (Angel Gargoyle Gargoyle Ogre Ogre Troll Troll): Split off Ogre Ogre; Blue: Done splitting  |  Blue: Done splitting
+g97 ; suggested 53.3 ; alternative 23.3 ; diff +30.0 ; Green 3 (Centaur Centaur Cyclops Gargoyle Gargoyle Lion Titan): Split off Gargoyle Gargoyle; Green: Done splitting  |  Green: Done splitting
+g161 ; suggested 26.7 ; alternative 16.7 ; diff +10.0 ; Green 10 (Centaur Centaur Gargoyle Gargoyle Lion Titan Warlock): Split off Centaur Centaur; Green: Done splitting  |  Green: Done splitting
+g94 ; suggested 33.3 ; alternative 23.3 ; diff +10.0 ; Green 35 (Centaur Centaur Gargoyle Gargoyle Lion Lion Titan): Split off Centaur Centaur; Green: Done splitting  |  Green: Done splitting
+g106 ; suggested 40.0 ; alternative 26.7 ; diff +13.3 ; Red 31 (Centaur Centaur Cyclops Cyclops Cyclops Titan Warlock): Split off Cyclops Cyclops; Red: Done splitting  |  Red: Done splitting
+g41 ; suggested 53.3 ; alternative 33.3 ; diff +20.0 ; Blue 17 (Angel Cyclops Cyclops Gargoyle Gargoyle Ogre Ogre): Split off Gargoyle Gargoyle; Blue: Done splitting  |  Blue: Done splitting
+g87 ; suggested 30.0 ; alternative 13.3 ; diff +16.7 ; Red 17 (Cyclops Gargoyle Gargoyle Ogre Ogre Titan Warlock): Split off Gargoyle Gargoyle; Red: Done splitting  |  Red: Done splitting
+g201 ; suggested 26.7 ; alternative 13.3 ; diff +13.4 ; Blue 141 (Centaur Centaur Cyclops Cyclops Gargoyle Gargoyle Titan): Split off Gargoyle Gargoyle; Blue: Done splitting  |  Blue: Done splitting
+mean over 32 positions: the suggestion ahead of the alternative by +5.74 points
