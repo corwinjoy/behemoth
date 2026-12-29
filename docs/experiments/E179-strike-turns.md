@@ -11,4 +11,23 @@ for the prize. Shown to act on the laptop (see the commit). A rule that fires in
 
 ## Results
 
-(the first machine fills this in)
+First machine, 29 December, 11:44 to 14:00 UTC. Build 58ad87e (the faster
+build), tests pass. Run as queued: mined on seed 3, 48 positions drawn from
+the whole list (`SPREAD=1`), 30 games either way.
+
+| Test | Differed (of 400) | Stage of the difference | Median turn, all / the 48 | Mean difference | Ahead / behind by more than 14 | Time |
+|---|---|---|---|---|---|---|
+| `strike_turns=2` against the default | 396 | 215 Move, 181 Split (the 48: 25 Move, 23 Split) | 11 (6 to 42) / 11 (8 to 32) | -1.8 ± 1.8 | 2 / 10 | mining 137 s, play-on 8,017 s |
+
+Four of the 48 were exactly level. Furthest ahead: g185 +26.7 (turn 12),
+g265 +26.7 (turn 10), g55 +13.4 (turn 16); furthest behind: g100 -30.0
+(turn 13), g245 -23.4 (turn 10), g303 -20.0 (turn 11). One position's
+difference is about ±12 points at 30 games; the error is from the
+positions' spread.
+
+It differs in nearly every game and early (median turn 11), more often at
+the Move stage than at Split. E178 (same build): of 384 sevens held under
+the present rule, 79 attacked on the turn of the hold and 13 on their
+owner's next turn.
+
+No verdict.
