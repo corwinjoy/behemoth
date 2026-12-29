@@ -10,6 +10,8 @@ twice and the next thing to try is always written down.
 | `results/` | The raw result lines of every trial (`tools/trial.sh` appends them) |
 | [BIG_MACHINE.md](BIG_MACHINE.md) | Instructions and the queue for the number-crunching machine |
 | this file | How to run and record one; the ledger of everything tried |
+| [OVERVIEW.md](OVERVIEW.md) | 29 December: everything tried, what worked and why, against the strategy guides, the gaps a person still shows, what is left |
+| [/CLAUDE.md](../../CLAUDE.md) | Which kind of test to use for which change, and how to read it |
 
 Background: [../AI.md](../AI.md) (how the AI works),
 [../MASTERBOARD_RESEARCH.md](../MASTERBOARD_RESEARCH.md) (literature),
