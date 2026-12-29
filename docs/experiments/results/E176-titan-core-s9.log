@@ -1,0 +1,14 @@
+# 2026-12-29T15:00:58+00:00  bee5f95  192 threads
+== --x titan_core=1,core_shed=0.5  ai+r+h+x,ai+r+h,ai+r+h  2000 games  --seed 9
+2000 games, 7113 s, mean length 71 player-turns, 6127178 battle line-ups estimated
+  ai+r+h+x wins  33.1%   put out  66.8% (at player-turn 60 on average), first out  33.6%
+  ai+r+h   wins  31.9%   put out  68.1% (at player-turn 59 on average), first out  33.9%
+  ai+r+h   wins  32.0%   put out  68.0% (at player-turn 60 on average), first out  32.5%
+  whole-turn decisions 136589; changes per decision: one legion's move 0.52, a legion held 0.37, two legions' moves 0.00
+== --x titan_core=1,core_shed=0.5  ai+r+h+x,ai+r+h+x,ai+r+h  2000 games  --seed 9
+2000 games, 7040 s, mean length 71 player-turns, 6047042 battle line-ups estimated
+  ai+r+h+x wins  34.2%   put out  65.8% (at player-turn 60 on average), first out  32.5%
+  ai+r+h+x wins  31.1%   put out  69.0% (at player-turn 58 on average), first out  33.9%
+  ai+r+h   wins  31.9%   put out  68.2% (at player-turn 60 on average), first out  33.6%
+  whole-turn decisions 136128; changes per decision: one legion's move 0.52, a legion held 0.37, two legions' moves 0.00
+# second machine, build bee5f95, 14172 s
