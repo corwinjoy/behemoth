@@ -1,0 +1,10 @@
+# 2026-12-28T12:53:24 build b677be0
+check: 0 lines in aa/playon.txt, 2344 s
+# 2026-12-28T21:30:24 cut-down run, binary b677be0, script from f055577
+split_strike=0: diverge 0 s, 302 positions, play-on 6294 s
+split_prize=20: diverge 2137 s, 115 positions, play-on 6234 s
+split_stand=0.6: diverge 215 s, 396 positions, play-on 6639 s
+split_stand=0.6,split_rolls=2: 394 positions, play-on skipped (differs in nearly every game), stopped 03:33:49
+split_each=1,split_doubt=3: diverge 502 s, 381 positions, play-on skipped (differs in nearly every game)
+done 03:42:11
+split_stand=0.6,split_rolls=2: play-on (asked for 29 Dec) 6619 s
