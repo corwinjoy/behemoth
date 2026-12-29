@@ -473,6 +473,14 @@ TEST_CASE("a game record plays over to the same position") {
         apply(again, a);
     }
     CHECK(to_text(again) == to_text(s));
+    // A game loaded and saved again: the lines as read carry their numbers and must not get a second one; a file
+    // written that way before the fix ("1. 1. Red: ...") reads back as the same moves.
+    CHECK(record_text(start, read, false) == record_text(start, moves, false));
+    std::string doubled = "record\n" + start + "moves\n";
+    for (std::size_t i = 0; i < read.size(); ++i) doubled += std::to_string(i + 1) + ". " + read[i] + "\n";
+    std::vector<std::string> mended;
+    REQUIRE(read_record(doubled + "end record\n", start_read, mended, seen));
+    CHECK(mended == read);
     REQUIRE(from_text(file, end) == "");  // the record is passed over when the position is read
     CHECK(to_text(end) == to_text(s));
 }

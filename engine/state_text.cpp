@@ -146,9 +146,20 @@ bool find_action(const GameState& s, std::string_view line, GameAction& out) {
     return false;
 }
 
+// A record line without its number, or numbers: a game loaded and saved again was written "1. 1. Red: ..." (the loaded
+// lines kept their numbers and got new ones), which nothing could read back (29 December).
+static std::string_view unnumbered(std::string_view line) {
+    for (;;) {
+        std::size_t d = 0;
+        while (d < line.size() && std::isdigit(static_cast<unsigned char>(line[d]))) ++d;
+        if (d == 0 || d + 1 >= line.size() || line[d] != '.' || line[d + 1] != ' ') return line;
+        line.remove_prefix(d + 2);
+    }
+}
+
 std::string record_text(const std::string& start, const std::vector<std::string>& moves, bool seen) {
     std::string text = std::string("record") + (seen ? " seen" : "") + "\n" + start + "moves\n";
-    for (std::size_t i = 0; i < moves.size(); ++i) text += std::to_string(i + 1) + ". " + moves[i] + "\n";
+    for (std::size_t i = 0; i < moves.size(); ++i) text += std::to_string(i + 1) + ". " + std::string(unnumbered(moves[i])) + "\n";
     return text + "end record\n";
 }
 
@@ -163,7 +174,8 @@ bool read_record(std::string_view text, std::string& start, std::vector<std::str
         else if (part == 1 && line == "moves") part = 2;
         else if (part == 1) start += line + "\n";
         else if (part == 2 && line == "end record") return true;
-        else if (part == 2 && !line.empty() && line[0] != '#') moves.push_back(line);
+        else if (part == 2 && !line.empty() && line[0] != '#')
+            moves.push_back(unnumbered(line).size() == line.size() ? line : std::to_string(moves.size() + 1) + ". " + std::string(unnumbered(line)));
     }
     return false;
 }
