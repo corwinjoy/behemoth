@@ -190,7 +190,7 @@ struct Reach {
             const LandMask foes = occupied(s, l.owner);
             for (int roll = 1; roll <= 6; ++roll) {
                 const LandMask in = lands_entered(l.land, roll, foes);
-                for (int i = 0; i < kLandCount; ++i) rolls[e][i] = static_cast<std::uint8_t>(rolls[e][i] + in[idx(i)]);
+                for (std::size_t i = in._Find_first(); i < kLandCount; i = in._Find_next(i)) ++rolls[e][i];  // set bits only: 8% of a game otherwise
             }
         }
         return rolls[e][land];
@@ -1192,8 +1192,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         double sum = 0;
         for (int roll = 0; roll < 6; ++roll) {
             double best = 0;
-            for (std::size_t i = 0; i < kLandCount; ++i) {
-                if (!in[roll][i] || foes[i]) continue;
+            const LandMask open = in[roll] & ~foes;
+            for (std::size_t i = open._Find_first(); i < kLandCount; i = open._Find_next(i)) {
                 const Terrain t = kLands[i].terrain;
                 int r;
                 if (full) r = next_recruit(legion, t);
@@ -1393,7 +1393,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
                 chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
                 return true;
             const Terrain there = kLands[idx(e.land)].terrain;
-            // ponytail: the enemy is taken to stay where it is for both turns.
             const int rolls = reach(a.legion, e.land);
             if (config_.split_strike > 0 && rolls > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
                 (e.count(C::Titan) > 0 || (chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike &&
