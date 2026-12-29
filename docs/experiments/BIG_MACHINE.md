@@ -225,6 +225,15 @@ Tables wanted, each for the person's legions and for the AI's, with counts (not 
    outer ring, the lands they stop on, and what they muster.
 5. **Staying.** The share of legion-turns with no move, by what the legion could muster where it stood and on how
    many of the six rolls a move would have mustered something better.
+7. **Blocks and gifts in the centre** (added 29 December; if you have started, do it last). (a) How often a legion
+   that could have entered or moved on within the centre found the land ahead on its path held by an enemy legion, how
+   strong that enemy was against it, and what it did (attacked, went another way, stayed). (b) How often each side
+   moves a legion onto a centre land, or the land before one, that an enemy legion with the qualifying pair could
+   reach next turn, and its height. (c) How often a legion of three or fewer stands in the Tundra or Mountains at the
+   start of an enemy turn in which an enemy legion can reach it, how often it is attacked there, and what the attacker
+   musters afterwards; and how often each side moves such a legion out first. The user's reading to check: a blocker
+   directly ahead of a legion going through the centre is worth most, above all against a Titan's legion; one nearby
+   less; and a weak legion left in the centre is a gift that helps the enemy muster.
 6. **Where the AI differs most**: the five largest differences between the two sides in tables 1 to 5, with the
    counts behind each.
 

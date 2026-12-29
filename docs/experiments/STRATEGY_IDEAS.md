@@ -441,3 +441,20 @@ rushes Titans, one that blocks) as standing test partners would show weaknesses 
 
 **37. Every confirmed swing becomes a case.** `tests/positions/cases.txt` has seven; the positions mined in E158, E167
 and E169 with a swing beyond two standard errors go in as they are confirmed.
+
+## Blocking in the centre (the user, 29 December; to build after the routes of E174)
+
+**38. Blocks and gifts on the way through the centre.** A legion's route through the centre gives a blocker something
+definite to deny. Three cases, in the user's order of worth:
+
+- **In front of it.** A legion comes in through the Mountains but wants the Tundra (or the other way round). A blocking
+  legion standing in the Mountains land ahead of it is "quite useful", above all against a Titan's legion.
+- **Nearby.** A blocker near that path is also useful, less so.
+- **The converse: do not leave a gift.** Get a weak legion out of the inner lands where it would help the enemy muster:
+  a Titan's legion coming in that wants the Tundra finds a weak legion of ours there, takes it cheaply, and musters
+  where it lands. The same count as idea 12 (`feeds`, level in E017), now with the enemy's route known.
+
+To build: a credit for the rolls taken from an enemy legion's route (idea 34), larger on the land directly ahead and
+for a Titan's legion, and a charge for a weak legion standing on a land an enemy route musters on. Test with routes on
+in every seat. E172's level result was a block with no route behind it.
+
