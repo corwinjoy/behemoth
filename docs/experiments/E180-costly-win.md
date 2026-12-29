@@ -71,4 +71,24 @@ gaps in the costly buckets (under 0.6) are within their errors, on 20 to
 
 ### B. Position tests
 
-(running; rows to follow)
+Binary built at 58ad87e, mined on seed 3 as the block gives, 48 positions drawn with `SPREAD=1`, 30 games either way.
+
+| Test | Differed (of 400) | Stage of the difference | Median turn, all / the 48 | Mean difference | Ahead / behind by more than 14 | Time |
+|---|---|---|---|---|---|---|
+| `costly=0.1` against the default | 393 | 369 Move, 23 Split, 1 Flee (the 48: 45 Move, 3 Split) | 17 (3 to 63) / 16 (4 to 63) | +1.0 ± 1.9 | 8 / 5 | mining 265 s, play-on 8,777 s |
+| `costly=0.2` against the default | (running) | | | | | |
+
+Furthest behind at `costly=0.1`: g238 (turn 4) -33.4, g395 (turn 17) -23.3, g160 (turn 9) -20.0. Furthest ahead: g363
+(turn 6) +23.3, g360 (turn 5) +23.3, g172 (turn 27) +20.0. One position's difference is about ± 12.
+
+Which side attacks at the first difference, counted from the two choice lines in `playon.txt` (a move marked
+"attacking from"):
+
+| `costly=0.1` | All 393 | Of the 48 played | Mean difference over those played |
+|---|---|---|---|
+| The default attacks, the setting does not | 38 | 5 | +7.3 ± 6.3 |
+| The setting attacks, the default does not | 7 | 1 | -33.4 (g238) |
+| Both attack, the same number of attacks | 59 | 11 | -0.3 ± 4.2 |
+| Both attack, the default more | 4 | 0 | |
+| Both attack, the setting more | 1 | 0 | |
+| Neither attacks | 284 | 31 | +1.5 ± 2.0 |
