@@ -21,7 +21,7 @@ block was started): `--x "muster_pick=4" --diverge train/data/diverge/aa
 |---|---|---|---|---|---|---|
 | `split_strike=0` | 302 | 20 (10 to 95); 11 (10 to 14) | +3.3 ± 2.2 | 6 | 4 | +1,009 |
 | `split_prize=20` | 115 | 29 (10 to 104); 14 (10 to 32) | +3.1 ± 1.7 | 4 | 2 | +360 |
-| `split_stand=0.6` | | | | | | |
+| `split_stand=0.6` | 396 | 13 (8 to 65); 10 (8 to 12) | -5.9 ± 1.9 | 1 | 6 | -2,348 |
 | `split_stand=0.6,split_rolls=2` | | | | | | |
 | `split_each=1,split_doubt=3` | | | | | | |
 
@@ -36,6 +36,14 @@ furthest behind: g94 -20.0, g126 -16.7, g190 -16.6. Play-on 6,294 s.
 32 played were exactly level. Furthest ahead: g164 +23.4, g107 +20.0, g42
 +16.7; furthest behind: g170 -23.4, g190 -16.6, g58 -13.3. Mining 2,137 s,
 play-on 6,234 s.
+
+`split_stand=0.6`: it differs in nearly every game (396 of 400) and early
+(median turn 13), which the block says makes it a game trial and not a
+position test; its play-on had run before this was read, so the figure is
+given. Of the 396, 244 differ at the Move stage, 151 at Split, 1 at Flee;
+of the 32 played, 19 at Move and 13 at Split. Six of the 32 were exactly
+level. Furthest ahead: g1 +16.7, g173 +10.0, g114 +6.7; furthest behind:
+g64 -30.0, g33 -20.0, g43 -20.0. Mining 215 s, play-on 6,639 s.
 
 **The block as first written was run here from 12:53 to 21:30 UTC**, because
 the cut-down of 16:07 UTC was not seen until then (no queue poll was running
