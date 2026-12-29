@@ -1447,6 +1447,12 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
+    if (config_.cyclops_third)  // E182: before the Gorgon, as a person does
+        for (const GameAction& a : actions)
+            if (a.kind == GameAction::Muster && a.value == static_cast<int>(C::Cyclops)) {
+                const Legion& l = s.legions[a.legion];
+                if (l.count(C::Cyclops) == 2 && !l.count(C::Gorgon) && !l.count(C::Behemoth)) return a;
+            }
     if (config_.muster_rule)  // E163
         for (const GameAction& a : actions) {
             if (a.kind != GameAction::Muster) continue;
@@ -1458,12 +1464,6 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 (c == C::Ranger && ((t == Terrain::Plains && l.count(C::Lion) >= 2) || (t == Terrain::Marsh && l.count(C::Troll) >= 2))))
                 return a;
         }
-    if (config_.serpent_third)  // E182
-        for (const GameAction& a : actions)
-            if (a.kind == GameAction::Muster && a.value == static_cast<int>(C::Cyclops)) {
-                const Legion& l = s.legions[a.legion];
-                if (l.height() <= 5 && l.count(C::Behemoth) == 1 && l.count(C::Cyclops) == 2) return a;
-            }
     // muster_inner (E170, on trial; idea 33): the rollouts' players pick the same way, so the lookahead values a legion by the musters a planner would make.
     if (config_.muster_pick > 0 && (config_.imagined ? config_.muster_inner > 0 : config_.rollouts > 0)) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can

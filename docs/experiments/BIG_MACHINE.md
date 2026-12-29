@@ -224,9 +224,9 @@ section in order. Record both line-ups by seat for each trial, the mining run's 
 if the trial logs show musters by creature, how many Warbears, Minotaurs, Giants and Dragons the `+x` and the plain
 seats mustered. No verdict.
 
-### E182: legion themes - the Jungle trip, the third Cyclops toward a Serpent, an attack margin for centre legions (**second machine**, after E176; about 6.5 hours)
+### E182: legion themes - the Jungle trip, the third Cyclops before a Gorgon, an attack margin for centre legions (**second machine**, after E176; about 6.5 hours)
 
-Read `docs/experiments/E182-themes.md`. Pull and rebuild first: the build must know `jungle_rung`, `serpent_third` and
+Read `docs/experiments/E182-themes.md`. Pull and rebuild first: the build must know `jungle_rung`, `cyclops_third` and
 `keeper_doubt` (and is about 20% faster since `de43cac`). Three position tests, in this order; each is a mining run
 (about 10 minutes) and a play-on of 48 spread positions, 30 games either way (about 2 hours):
 
@@ -239,14 +239,17 @@ Read `docs/experiments/E182-themes.md`. Pull and rebuild first: the build must k
     build/release/game_sim --players $P --x "keeper_doubt=2" --diverge $d --games 400 --seed 3
     D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E182-keeper 30 --threads 6
 
-    d=train/data/diverge/E182-serpent; mkdir -p $d
-    build/release/game_sim --players $P --x "jungle_rung=2,serpent_third=1" --base-x "jungle_rung=2" --diverge $d --games 400 --seed 3
-    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E182-serpent 30 --threads 6 --base-x "jungle_rung=2"
+**Changed 29 December, 19:40 UTC (the user): the third test is no longer `serpent_third` (deleted from the code).** It is
+`cyclops_third`: pull and rebuild before it.
 
-If the Serpent mining finds fewer than 16 positions, record the count and skip its play-on. For each test record, in
-the file's Results: games of 400 that differed and at which stage, the median turn (all, and the positions played),
-the mean difference with its standard error, and how many positions were ahead or behind by more than 14. For the
-Jungle test also say, from the mined list, how many of the differing first moves were a move into a Jungle. No verdict.
+    d=train/data/diverge/E182-cyclops; mkdir -p $d
+    build/release/game_sim --players $P --x "jungle_rung=2,cyclops_third=1" --base-x "jungle_rung=2" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E182-cyclops 30 --threads 6 --base-x "jungle_rung=2"
+
+If a Serpent test was already run, record it as it is and run this one after it. For each test record, in the file's
+Results: games of 400 that differed and at which stage, the median turn (all, and the positions played), the mean
+difference with its standard error, and how many positions were ahead or behind by more than 14. For the Jungle test
+also say, from the mined list, how many of the differing first moves were a move into a Jungle. No verdict.
 
 ### E181: scripted opponent styles (**first machine**, after E180; about 5 hours)
 

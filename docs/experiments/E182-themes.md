@@ -99,11 +99,11 @@ What the tables show:
 | Setting | Rule |
 |---|---|
 | `jungle_rung=2` | As `centre_rung`: a legion the roll lets into a Jungle free of enemies, to muster a Behemoth or Serpent there, goes |
-| `serpent_third=1` | A legion of five or fewer with one Behemoth and two Cyclops musters the third Cyclops (a second Behemoth, then the Serpent) |
+| `cyclops_third=1` | The real player, with two Cyclops and no Gorgon or Behemoth, musters the third Cyclops before a Gorgon (see below) |
 | `keeper_doubt=2` | An attack by a legion holding a Warbear, Minotaur, Giant, Dragon or Colossus (not the Titan's) must beat the best move that is not an attack by two standard errors |
 
 Each fires in some positions, so each is a position test (CLAUDE.md): mine 400 games for where it changes the decision,
-then play 48 spread positions on, 30 games either way. `serpent_third` is mined on top of `jungle_rung=2` on both
+then play 48 spread positions on, 30 games either way. `cyclops_third` is mined on top of `jungle_rung=2` on both
 sides (`--base-x`), since without the trip the third Cyclops leads nowhere.
 
 What the result means: ahead by two errors over the 48, adopt (then one game trial on seed 9 for cost elsewhere);
@@ -111,6 +111,30 @@ level, delete, and keep the tables as the finding; behind, delete. The Jungle tr
 arrival), so the play-on's limit (no follow-through) does not excuse a level result here. `keeper_doubt` withholds
 attacks, and withheld attacks have tested level or behind in every form so far (E128, E160, OVERVIEW 4.3): a level
 result is the expected one.
+
+### The Cyclops line, muster by muster (the user, 29 December: "look through our games and see what we do")
+
+Moves that ended on a Brush or Jungle with room to muster and two or more of the line on offer, 30 games:
+
+| Legion holds | Person took | AI took |
+|---|---|---|
+| Brush: two Cyclops, no Gorgon, no Behemoth | **Cyclops 27, Gorgon 16** | **Gorgon 90, Cyclops 5** |
+| Brush: two Cyclops, one Gorgon | Gorgon 6, Cyclops 2 | Gorgon 30, Cyclops 3 |
+| Brush: three Cyclops (any Gorgons, any Behemoths) | Gorgon 54, Cyclops 1 | Gorgon 50 |
+| Jungle: three Cyclops | Behemoth 32 | Behemoth 22 |
+| Jungle: two Behemoths | Serpent 12 | Serpent 1 |
+
+The one decision that differs is the first row. Split: with no other legion of theirs on the line (two or more
+Cyclops, or a Behemoth) the person took the Cyclops 11 times to 3, with one already 16 to 15; in the Titan's legion 5
+to 1; an enemy could roll onto the land in only 2 of the 43. Once a legion has three Cyclops both sides take Gorgons
+in the Brush and the Behemoth and Serpent in the Jungle whenever offered. So the AI does not climb to the Serpent
+because it seldom holds three Cyclops (`muster_rule=1`, the GUI's since 27 December, takes the Gorgon first; so does
+the trial player's `muster_pick`), not because it declines the Behemoth. A first rule, `serpent_third` (a third
+Cyclops for a legion with a Behemoth), was withdrawn the same day at the user's word and deleted: with a Behemoth and
+two Cyclops both sides take the Gorgon or the Behemoth.
+
+A third Cyclops first has been level in games twice (E016; E127, only when nothing threatens). Neither had the Jungle
+trip, so the third Cyclops led to a Behemoth only by chance; hence the test on top of `jungle_rung=2`.
 
 ## Results
 
