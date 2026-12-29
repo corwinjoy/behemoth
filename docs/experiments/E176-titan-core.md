@@ -12,16 +12,22 @@ line-up; shares in %, each +- 1.05; a margin +- 1.5.
 
 Lone `+x` seat 31.7, lone plain seat 31.5: **+0.2 +- 1.5**. The first line-up did not stop as behind.
 
-## Seed 9
+## Seed 9 (`results/E176-titan-core-s9.log`, 14,172 s)
 
-Running (started 15:01 UTC, 29 December).
+| Line-up | Seat 1 | Seat 2 | Seat 3 | Seconds a game |
+|---|---|---|---|---|
+| `+x`, plain, plain | **33.1** | 31.9 | 32.0 | 3.6 |
+| `+x`, `+x`, plain | 34.2 | 31.1 | **31.9** | 3.5 |
+
+Lone `+x` seat 33.1, lone plain seat 31.9: **+1.2 +- 1.5**.
 
 ## Both runs together
 
-To come.
+Lone `+x` seat 32.4, lone plain seat 31.7, 4,000 games each: **+0.7 +- 1.05** (0.7 standard errors).
 
 ## Time
 
 The block asks for seconds a game beside the plain player's. It holds no run of the plain player in every seat, so
 there is none of the same shape on this build to set beside these; the nearest is the mixed line-ups above (one `+x`
-seat 4.3 s a game, two 4.6 s, in parts of 500 games).
+seat 4.3 s a game, two 4.6 s, in parts of 500 games). The seed 9 run plays each line-up as one part of 2,000 games
+(3.6 and 3.5 s a game), so the two runs' times differ by the part size and not by the seeds.
