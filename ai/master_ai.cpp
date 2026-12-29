@@ -495,6 +495,52 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
         const auto near = [](int land) { const Terrain t = kLands[idx(land)].terrain; return t == Terrain::Tundra || t == Terrain::Mountains ? 1.0 : entry_near(land); };
         if (best >= 0) credit = config_.route_credit * (near(a.land) - near(l.land));
     }
+    // growth_credit (E185): the general form of route_credit - the single-legion muster problem solved ahead (muster_ahead:
+    // the legion alone on the board, the dice, the stock, the discount by its chance of living, four turns) as a potential.
+    // A move is credited what moving there and mustering the best creature is worth by that, less what staying is worth,
+    // as a share of the mover's worth. One table for the centre's line, the Jungle's, a third Cyclops with room for a Behemoth.
+    // ponytail: four turns; other legions only as the strongest enemy's worth in the discount; no credit for an attack.
+    if (config_.growth_credit > 0 && enemy_at(s, a.land, s.mover) < 0) {
+        const Legion& l = s.legions[a.legion];
+        double enemy = 1, all = 0;
+        for (int e = 0; e < kMaxLegions; ++e)
+            if (s.legions[e].owner >= 0 && s.legions[e].owner != s.mover) enemy = std::max(enemy, static_cast<double>(legion_value(s, e)));
+            else if (s.legions[e].owner == s.mover) all += legion_value(s, e);
+        const int depth = 4;
+        const std::uint32_t options = l.height() < kMaxLegion ? muster_options(l.creatures, kLands[idx(a.land)].terrain, s.stock) : 0;
+        double go = muster_ahead(l.creatures, a.land, depth - 1, -1, true, 1, &s.stock, enemy);
+        for (int m = 0; m < kCreatureCount; ++m)
+            if (options & (1u << m)) go = std::max(go, muster_ahead(l.creatures, a.land, depth, m, true, 1, &s.stock, enemy));
+        const double stay = muster_ahead(l.creatures, l.land, depth - 1, -1, true, 1, &s.stock, enemy);
+        muster_ahead(Counts{}, 0, 0, -1);  // the study's settings off again
+        if (all > 0) credit += config_.growth_credit * (go - stay) / all;
+    }
+    // hunt_credit (E184; the user's game of 29 December, turn 9: the Titan's seven moved up beside a legion it then killed):
+    // the same for a move that brings a legion nearer prey - for each enemy legion it is favoured to beat (chance over 0.6),
+    // the rolls of six that reach it x that chance x its points, from the land moved to less from the land left; in shares of a
+    // win a point. The planner's hunt and prospect only rank, like route_entry. An attack itself is not credited.
+    // ponytail: the prey is taken to stay where it is, and the legion as it is now (no muster on the way).
+    if (config_.hunt_credit > 0 && enemy_at(s, a.land, s.mover) < 0) {
+        const Legion& l = s.legions[a.legion];
+        const LandMask foes = occupied(s, s.mover);
+        const double mine = worth(s, l);
+        const auto prize = [&](int land) {
+            LandMask in[6];
+            for (int roll = 1; roll <= 6; ++roll) in[roll - 1] = lands_entered(land, roll, foes);
+            double sum = 0;
+            for (int e = 0; e < kMaxLegions; ++e) {
+                const Legion& t = s.legions[e];
+                if (t.owner < 0 || t.owner == s.mover) continue;
+                const double win = chance_to_beat(mine, worth(s, t), kLands[idx(t.land)].terrain);
+                if (win <= 0.6) continue;
+                int rolls = 0;
+                for (const LandMask& m : in) rolls += m[idx(t.land)];
+                sum += rolls / 6.0 * win * legion_value(s, e);
+            }
+            return sum;
+        };
+        credit += config_.hunt_credit * (prize(a.land) - prize(l.land));
+    }
     if (config_.costly <= 0 || !estimator_) return -credit;
     const int enemy = enemy_at(s, a.land, s.mover);
     if (enemy < 0) return -credit;
