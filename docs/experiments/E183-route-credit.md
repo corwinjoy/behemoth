@@ -1,0 +1,52 @@
+# E183: a route credit inside the lookahead's comparison
+
+E177's `route_entry` puts the route to the centre into the ground term, which only ranks moves before the lookahead.
+The saved-game review (`game_sim --review-centre`, the new "R" rows: for each legion with two Trolls or two Lions
+outside the centre, `entry_near` of the land it stood on and of the land it ended on, as played and as the player
+given plays the same position) shows it does not steer, at any weight:
+
+| Player, at the positions of the person's seats | Nearer the entry lands per turn (865 legion-turns) | On an entry land: stays or goes in (of 146) |
+|---|---|---|
+| As the person played | +0.051 ± 0.006 | 123 |
+| Default | +0.037 ± 0.005 | 100 |
+| `route_entry=0.5` | +0.035 | 107 |
+| `route_entry=0.5,seven_ground=1,centre_rung=2` (E177's bundle) | +0.042 | 113 |
+| `route_entry=2` | +0.041 | 105 |
+| `route_entry=8` | +0.045 | 112 |
+| **`route_credit=0.03`** | **+0.052** | 110 |
+| **`route_credit=0.1`** | **+0.058** | 117 |
+
+(Errors ± 0.005 on each; the rows share positions, so differences between them are tighter than that. At the AI
+seats' positions, 1,180 legion-turns: default +0.026, `route_entry=8` +0.038, `route_credit=0.03` +0.046, `0.1` +0.057.)
+
+`route_credit` (off by default; `MasterAi::costly`): in the lookahead's comparison of candidates, a move by a legion
+that could muster a Warbear, Minotaur or higher in the centre is credited `route_credit` x (the gain in `entry_near`),
+in shares of a win. It reuses the per-candidate charge of E180. 0.03 reproduces the person's approach rate.
+
+So E177's level result (-0.6 ± 2.1 for the bundle) says nothing about routes: the switch did not make legions take
+them. This experiment asks the question E177 meant to: **does steering legions to the centre at a person's rate win
+games?**
+
+## Test
+
+It changes moves from the opening on, and its point is the turns after the approach, which a play-on by the default
+player would not make. So a game trial, the setting on throughout for the `+x` seats:
+
+    d=train/data/diverge/E183; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "route_credit=0.03" --diverge $d --games 400 --seed 3   # count, stage, median turn
+    TRIAL_CHUNKS=2 tools/trial.sh E183-c03 "route_credit=0.03" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E183-c10 "route_credit=0.1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E183-c03-s9 "route_credit=0.03" 1000 ai+r+h --seed 9
+    TRIAL_CHUNKS=2 tools/trial.sh E183-c10-s9 "route_credit=0.1" 1000 ai+r+h --seed 9
+
+About 2.5 hours a trial (2,000 games at about 800 an hour), 10 hours in all.
+
+What the result means: 1,000 games a line-up sees four points on one seed set, three on the two combined. Ahead by
+two errors on the combination: confirm at twice the games, then adopt. Level: the approach by itself does not pay
+among these players; before deleting, record how often the `+x` seats' legions muster a Warbear, Minotaur, Giant or
+Dragon against the plain seats' (if the log shows it), since level with more centre creatures and level without them
+are different findings. Behind: delete.
+
+## Results
+
+(the third machine fills this in)

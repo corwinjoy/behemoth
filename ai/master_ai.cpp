@@ -482,14 +482,27 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
 // costly (E180): what an attack is charged in the lookahead for the worth it loses when it wins.
 // ponytail: the estimate's mean worth left counts lost battles as nothing left, so wins x worth - left is the loss in wins only roughly.
 double MasterAi::costly(const GameState& s, const GameAction& a) const {
-    if (config_.costly <= 0 || !estimator_ || s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
+    if (s.stage != Stage::Move || a.kind != GameAction::Move) return 0;
+    // route_credit (E183): a credit (a negative charge) in the lookahead's comparison for a move that brings a legion with a
+    // centre creature to muster nearer the lands the centre is entered from. The ground term's route_entry only ranks: at 16
+    // times its weight the search still moved such legions +0.045 nearer a turn where a person moves them +0.051 (default +0.037).
+    double credit = 0;
+    if (config_.route_credit > 0 && s.legions[a.legion].height() < kMaxLegion) {
+        const Legion& l = s.legions[a.legion];
+        int best = -1;
+        for (const Terrain t : {Terrain::Tundra, Terrain::Mountains})
+            if (const int r = best_recruit(s, l, t); r >= 0 && r != static_cast<int>(C::Troll) && r != static_cast<int>(C::Lion) && (best < 0 || worth(r, 0) > worth(best, 0))) best = r;
+        const auto near = [](int land) { const Terrain t = kLands[idx(land)].terrain; return t == Terrain::Tundra || t == Terrain::Mountains ? 1.0 : entry_near(land); };
+        if (best >= 0) credit = config_.route_credit * (near(a.land) - near(l.land));
+    }
+    if (config_.costly <= 0 || !estimator_) return -credit;
     const int enemy = enemy_at(s, a.land, s.mover);
-    if (enemy < 0) return 0;
+    if (enemy < 0) return -credit;
     const BattleEstimate e = (*estimator_)(battle_setup(s, a.legion, enemy, static_cast<EntrySide>(a.value)));
     double all = 0;
     for (int i = 0; i < kMaxLegions; ++i)
         if (s.legions[i].owner == s.mover) all += legion_value(s, i);
-    return all > 0 ? config_.costly * std::max(0.0, e.attacker_wins * legion_value(s, a.legion) - e.attacker_left) / all : 0;
+    return (all > 0 ? config_.costly * std::max(0.0, e.attacker_wins * legion_value(s, a.legion) - e.attacker_left) / all : 0) - credit;
 }
 
 GameAction MasterAi::best_by_rollout(const GameState& s, const std::vector<GameAction>& candidates) {

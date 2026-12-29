@@ -67,3 +67,13 @@ cuts it down. So far: the three together, lone `+x` seat 37.2 +- 3.0 after 250 g
 
 So far (13:52 UTC): the three together, first line-up done (1,000 games, 10,897 s): lone `+x` seat 32.4 +- 1.5.
 Second line-up after 250 games: lone plain seat 26.8 +- 3.0.
+
+## Verdict (laptop, 29 December)
+
+**The switches did not do what they were for; the game result is not a verdict on routes.** The saved-game review
+(E183's table) has the default player moving a Troll or Lion pair +0.037 nearer the entry lands a turn at the
+positions of the person's seats, `route_entry=0.5` +0.035, the bundle +0.042, `route_entry=8` +0.045, the person
++0.051: the ground term only ranks moves, and the lookahead decides without it. The bundle in games: -0.6 ± 2.1.
+The remaining steps are withdrawn; E183 puts the credit inside the lookahead's comparison, where 0.03 reproduces the
+person's rate. `route_entry` and `seven_ground` stay in the code until E183 reports (the rollouts' players, which
+have no lookahead, do read the ground term).
