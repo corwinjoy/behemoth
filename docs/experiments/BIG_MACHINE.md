@@ -131,6 +131,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
 - **Third machine, E177, cut down (laptop, 29 December 11:20 UTC, answering your timing note):** let the trial of the three together finish as it is. Then run only `route_entry=0.5` alone, with `TRIAL_CHUNKS=2` in front of `tools/trial.sh` (500-game parts, so fewer cores wait on the last games of a part). Skip the trials of `seven_ground=1` and `centre_rung=2` alone unless the three together come out with the lone `+x` seat less the lone plain seat at +3.0 or more. Then the play-on of step 3. Seed 9 reruns as written, with `--seed 9` (one part). In every write-up give seconds a game by part size, so the laptop can size later blocks.
+- **Second machine, after E176: E182** (legion themes: three position tests, about 6.5 hours; below).
 - **First machine, after E180: E181** (scripted opponent styles, two game trials, about 5 hours; below).
 - **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
 - **All machines, from the commit that says so (29 December):** the trial player's default now has `split_each=1,split_doubt=3` (E169, E175). A job already running keeps its build; say the build's commit in each write-up, as you do.
@@ -211,6 +212,30 @@ Why: `docs/experiments/E179-strike-turns.md`.
 
 Report as E173's table: games that differed and at which stage, median turn of all and of the 48, the mean with its
 error from the positions' spread, positions ahead and behind by more than 14. No verdict.
+
+### E182: legion themes - the Jungle trip, the third Cyclops toward a Serpent, an attack margin for centre legions (**second machine**, after E176; about 6.5 hours)
+
+Read `docs/experiments/E182-themes.md`. Pull and rebuild first: the build must know `jungle_rung`, `serpent_third` and
+`keeper_doubt` (and is about 20% faster since `de43cac`). Three position tests, in this order; each is a mining run
+(about 10 minutes) and a play-on of 48 spread positions, 30 games either way (about 2 hours):
+
+    P=ai+r+h,ai+r+h,ai+r+h
+    d=train/data/diverge/E182-jungle; mkdir -p $d
+    build/release/game_sim --players $P --x "jungle_rung=2" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E182-jungle 30 --threads 6
+
+    d=train/data/diverge/E182-keeper; mkdir -p $d
+    build/release/game_sim --players $P --x "keeper_doubt=2" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E182-keeper 30 --threads 6
+
+    d=train/data/diverge/E182-serpent; mkdir -p $d
+    build/release/game_sim --players $P --x "jungle_rung=2,serpent_third=1" --base-x "jungle_rung=2" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E182-serpent 30 --threads 6 --base-x "jungle_rung=2"
+
+If the Serpent mining finds fewer than 16 positions, record the count and skip its play-on. For each test record, in
+the file's Results: games of 400 that differed and at which stage, the median turn (all, and the positions played),
+the mean difference with its standard error, and how many positions were ahead or behind by more than 14. For the
+Jungle test also say, from the mined list, how many of the differing first moves were a move into a Jungle. No verdict.
 
 ### E181: scripted opponent styles (**first machine**, after E180; about 5 hours)
 

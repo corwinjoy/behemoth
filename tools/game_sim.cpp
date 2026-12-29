@@ -110,16 +110,16 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
-        {"core_shed", &M::core_shed}, {"costly", &M::costly}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"split_stand", &M::split_stand}, {"split_rolls", &M::split_rolls}, {"muster_inner", &M::muster_inner}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
+        {"core_shed", &M::core_shed}, {"costly", &M::costly}, {"keeper_doubt", &M::keeper_doubt}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"split_stand", &M::split_stand}, {"split_rolls", &M::split_rolls}, {"muster_inner", &M::muster_inner}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"seven_ground", &M::seven_ground}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"seven_ground", &M::seven_ground}, {"jungle_rung", &M::jungle_rung}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"serpent_third", &M::serpent_third}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;
@@ -525,6 +525,16 @@ int review_centre(const std::string& path, const std::shared_ptr<BattleEstimator
                     const int took = to == g.land ? -1 : recruit(kLands[to].terrain);
                     std::printf("%s %s turn %d height %d %s offer %s took %s %s at %d\n", row, who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other", info(static_cast<C>(offer)).name,
                                 took < 0 ? "nothing" : info(static_cast<C>(took)).name, to == g.land ? "stayed" : enemy_at(before, to, before.mover) >= 0 ? "attacked" : "moved", at);
+                }
+                // "R" (29 December): a legion with two Trolls or two Lions outside the centre - how near an entry land it stood
+                // (entry_near), and how near it ended as played and as the player given plays it; 1 also for a centre land.
+                const bool centre_now = kLands[g.land].terrain == Terrain::Tundra || kLands[g.land].terrain == Terrain::Mountains;
+                if (!centre_now && g.height() < 7 && (g.creatures[static_cast<std::size_t>(C::Troll)] >= 2 || g.creatures[static_cast<std::size_t>(C::Lion)] >= 2)) {
+                    const auto near = [&](const GameState& end) {
+                        const int to = end.legions[l].owner == g.owner ? end.legions[l].land : g.land;
+                        return kLands[to].terrain == Terrain::Tundra || kLands[to].terrain == Terrain::Mountains ? 1.0 : entry_near(to);
+                    };
+                    std::printf("R %s turn %d %s near %.3f played %.3f now %.3f\n", who, before.players[before.mover].turns, titan ? "titan" : "other", entry_near(g.land), near(r), near(today));
                 }
                 if (pair >= 0)
                     std::printf("P %s turn %d %s pair %s reach %s\n", who, before.players[before.mover].turns, titan ? "titan" : "other", info(line[pair]).name,

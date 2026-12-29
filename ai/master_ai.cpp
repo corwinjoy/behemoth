@@ -470,6 +470,8 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     // prey_doubt (E128): an attack on a legion that holds a Titan - picking a creature or two off it and losing is not worth it.
     const bool prey = attack && s.legions[enemy_at(s, a.land, s.mover)].count(Creature::Titan) > 0;
     const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : prey && config_.prey_doubt > 0 ? 3 : 0;
+    // keeper_doubt (E182): a legion on the centre's line is for mustering.
+    if (!kind && attack && !titan && config_.keeper_doubt > 0 && (l.count(C::Warbear) || l.count(C::Minotaur) || l.count(C::Giant) || l.count(C::Dragon) || l.count(C::Colossus))) return 8;
     // lost_doubt (E160): an attack the estimate calls lost outright, made for what it kills on the way down.
     if (!kind) return attack && config_.lost_doubt > 0 && estimator_ && (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < 0.1 ? 5 : 0;
     int alive = 0;
@@ -586,7 +588,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : config_.prey_doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : (*wary)[c] == 8 ? config_.keeper_doubt : config_.prey_doubt;
         const double paid = charge ? (*charge)[first] - (*charge)[c] : 0;  // costly: each side of the comparison less its charge
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
@@ -919,15 +921,19 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
     // the roll lets into a Tundra or the Mountains free of enemies, to muster a Warbear, Minotaur, Giant, Dragon or
     // Colossus there, goes. 1: players without lookahead (the rollouts' players); 2: every player.
     // ponytail: no look at who stands near the land; add the within_two test of muster_third if it walks into attacks.
-    if (config_.centre_rung > 0 && (config_.rollouts == 0 || config_.centre_rung > 1)) {
+    // jungle_rung (E182): the same for a Jungle where it musters a Behemoth or Serpent.
+    const bool centre_go = config_.centre_rung > 0 && (config_.rollouts == 0 || config_.centre_rung > 1);
+    const bool jungle_go = config_.jungle_rung > 0 && (config_.rollouts == 0 || config_.jungle_rung > 1);
+    if (centre_go || jungle_go) {
         const GameAction* go = nullptr;
         int got = -1;
         for (const GameAction& a : actions) {
             const Terrain t = kLands[idx(a.land)].terrain;
-            if (a.kind != GameAction::Move || (t != Terrain::Tundra && t != Terrain::Mountains)) continue;
+            const bool centre = centre_go && (t == Terrain::Tundra || t == Terrain::Mountains);
+            if (a.kind != GameAction::Move || !(centre || (jungle_go && t == Terrain::Jungle))) continue;
             if (std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != s.mover && e.land == a.land; })) continue;
             const int r = best_recruit(s, s.legions[a.legion], t);
-            if (r < 0 || r == static_cast<int>(C::Troll) || r == static_cast<int>(C::Lion)) continue;
+            if (r < 0 || (centre ? r == static_cast<int>(C::Troll) || r == static_cast<int>(C::Lion) : r != static_cast<int>(C::Behemoth) && r != static_cast<int>(C::Serpent))) continue;
             if (!go || worth(r, 0) > worth(got, 0)) go = &a, got = r;
         }
         if (go) return *go;
@@ -1439,6 +1445,12 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 (c == C::Ranger && ((t == Terrain::Plains && l.count(C::Lion) >= 2) || (t == Terrain::Marsh && l.count(C::Troll) >= 2))))
                 return a;
         }
+    if (config_.serpent_third)  // E182
+        for (const GameAction& a : actions)
+            if (a.kind == GameAction::Muster && a.value == static_cast<int>(C::Cyclops)) {
+                const Legion& l = s.legions[a.legion];
+                if (l.height() <= 5 && l.count(C::Behemoth) == 1 && l.count(C::Cyclops) == 2) return a;
+            }
     // muster_inner (E170, on trial; idea 33): the rollouts' players pick the same way, so the lookahead values a legion by the musters a planner would make.
     if (config_.muster_pick > 0 && (config_.imagined ? config_.muster_inner > 0 : config_.rollouts > 0)) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can

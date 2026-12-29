@@ -1,0 +1,117 @@
+# E182: legion themes - what a person's legions of each kind do, and three rules from it
+
+The user, 29 December: legions fall into themes by what they hold (headed for the centre, "stomp" legions of Rangers
+or Gorgons, legions waiting on a Hydra, Behemoth legions on the Jungle line), and a plan should follow the theme.
+This file first measures the themes in the saved games, then tests three rules where the person and the AI differ.
+
+Looked up first: E016, E124, E126, E127, E157, E167 (which creature to muster: all level or behind in games), E137
+(`centre_rung`, a trip to the centre when the roll offers the next creature: level), E174 (routes to the centre). None
+covers the Jungle line or which legions attack.
+
+## Part 1: the themes in the saved games
+
+`python3 tools/themes.py tests/games/*.behemoth` (the replay of `tools/routes.py`; one row per legion per movement
+phase of its owner). The AI seats in these games are the GUI's player of that day.
+
+30 games, 8884 legion-phases.
+
+### 1. By theme
+
+| Theme | Side | Legion-phases | Titan in it | Stayed | Attacked | Mustered | Mustered what | Ended on | Ring it ended on |
+|---|---|---|---|---|---|---|---|---|---|
+| centre | person | 762 | 35% | 26% | 5% | 39% | Ranger 20%, Unicorn 20%, Minotaur 13% | Plains 19%, Marsh 18%, Brush 15% | outer 58%, inner 22%, centre 17%, tower 3% |
+| centre | AI | 352 | 21% | 30% | 12% | 42% | Ranger 29%, Cyclops 13%, Troll 12% | Marsh 22%, Brush 21%, Plains 17% | outer 47%, inner 42%, centre 8%, tower 3% |
+| stomp | person | 276 | 1% | 23% | 9% | 41% | Ranger 27%, Troll 16%, Lion 15% | Plains 22%, Marsh 20%, Brush 19% | outer 51%, inner 38%, tower 6%, centre 5% |
+| stomp | AI | 508 | 23% | 27% | 13% | 37% | Ranger 35%, Gorgon 18%, Guardian 14% | Brush 23%, Plains 21%, Marsh 19% | outer 44%, inner 40%, tower 13%, centre 3% |
+| hydra | person | 373 | 16% | 26% | 5% | 42% | Ranger 36%, Griffon 12%, Wyvern 11% | Plains 23%, Brush 20%, Marsh 17% | outer 55%, inner 35%, centre 7%, tower 2% |
+| hydra | AI | 291 | 10% | 27% | 7% | 41% | Ranger 42%, Wyvern 13%, Griffon 9% | Brush 25%, Marsh 21%, Plains 16% | inner 49%, outer 46%, tower 4%, centre 1% |
+| jungle | person | 265 | 20% | 21% | 9% | 39% | Gorgon 42%, Serpent 19%, Behemoth 12% | Brush 31%, Plains 20%, Jungle 17% | inner 69%, outer 26%, tower 5%, centre 0% |
+| jungle | AI | 89 | 34% | 30% | 11% | 28% | Gorgon 76%, Behemoth 8%, Guardian 4% | Brush 40%, Plains 19%, Marsh 18% | inner 67%, outer 25%, tower 7%, centre 1% |
+| pair | person | 574 | 23% | 26% | 6% | 50% | Ranger 28%, Lion 20%, Cyclops 13% | Brush 21%, Plains 19%, Marsh 18% | outer 46%, inner 39%, centre 12%, tower 3% |
+| pair | AI | 992 | 23% | 29% | 6% | 48% | Ranger 41%, Cyclops 12%, Troll 12% | Brush 21%, Plains 21%, Marsh 20% | outer 45%, inner 44%, centre 6%, tower 6% |
+| cyclops | person | 357 | 6% | 23% | 5% | 50% | Gorgon 35%, Cyclops 26%, Behemoth 19% | Brush 34%, Jungle 20%, Plains 18% | inner 61%, outer 32%, tower 7% |
+| cyclops | AI | 755 | 18% | 26% | 8% | 42% | Gorgon 52%, Cyclops 22%, Behemoth 7% | Brush 33%, Jungle 17%, Marsh 15% | inner 58%, outer 36%, tower 5%, centre 0% |
+| early | person | 1196 | 13% | 29% | 3% | 43% | Troll 23%, Cyclops 22%, Lion 22% | Plains 22%, Marsh 20%, Brush 18% | outer 49%, inner 42%, centre 5%, tower 4% |
+| early | AI | 2094 | 27% | 32% | 3% | 43% | Cyclops 27%, Troll 20%, Lion 19% | Brush 24%, Plains 20%, Marsh 18% | inner 43%, outer 42%, tower 13%, centre 2% |
+
+### 2. The theme's own land, when the roll offers it free of enemies
+
+| Theme | Land | Side | Went there |
+|---|---|---|---|
+| centre | Tundra/Mountains | person | 62 / 108 (57%) |
+| centre | Tundra/Mountains | AI | 9 / 15 (60%) |
+| pair | Tundra/Mountains | person | 34 / 69 (49%) |
+| pair | Tundra/Mountains | AI | 32 / 69 (46%) |
+| hydra | Desert/Swamp | person | 35 / 57 (61%) |
+| hydra | Desert/Swamp | AI | 23 / 42 (55%) |
+| jungle | Jungle | person | 26 / 28 (93%) |
+| jungle | Jungle | AI | 2 / 6 (33%) |
+| cyclops | Brush/Jungle | person | 60 / 66 (91%) |
+| cyclops | Brush/Jungle | AI | 101 / 121 (83%) |
+
+### 3. Stomp legions: what they muster, and whom they attack
+
+| Side | Legion-phases | Mustered | Of those, a creature it held two or more of | Attacked | Of the attacks, six or seven high |
+|---|---|---|---|---|---|
+| person | 276 | 113 / 276 (41%) | 53 / 113 (47%) | 25 / 276 (9%) | 56% |
+| AI | 508 | 188 / 508 (37%) | 97 / 188 (52%) | 67 / 508 (13%) | 63% |
+
+### 4. Hydra legions on a Desert or Swamp: by roll
+
+| Side | Legion-phases | Stayed or ended on one again: roll 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| person | 127 | 4 / 19 (21%) | 8 / 22 (36%) | 5 / 21 (24%) | 6 / 9 (67%) | 8 / 25 (32%) | 19 / 31 (61%) |
+| AI | 128 | 5 / 13 (38%) | 8 / 30 (27%) | 9 / 22 (41%) | 11 / 20 (55%) | 7 / 18 (39%) | 16 / 25 (64%) |
+
+### 5. Attacks by theme: how tall the attacker
+
+| Theme | Side | Attacks | Height 1-3 | 4-5 | 6 | 7 |
+|---|---|---|---|---|---|---|
+| centre | person | 41 | 5% | 44% | 32% | 20% |
+| centre | AI | 41 | 5% | 41% | 34% | 20% |
+| stomp | person | 25 | 4% | 40% | 24% | 32% |
+| stomp | AI | 67 | 0% | 37% | 33% | 30% |
+| hydra | person | 17 | 24% | 29% | 29% | 18% |
+| hydra | AI | 20 | 10% | 30% | 40% | 20% |
+| jungle | person | 25 | 12% | 56% | 24% | 8% |
+| jungle | AI | 10 | 0% | 30% | 30% | 40% |
+| pair | person | 35 | 17% | 40% | 26% | 17% |
+| pair | AI | 55 | 18% | 40% | 33% | 9% |
+| cyclops | person | 19 | 21% | 63% | 11% | 5% |
+| cyclops | AI | 61 | 16% | 57% | 15% | 11% |
+| early | person | 33 | 76% | 21% | 0% | 3% |
+| early | AI | 69 | 48% | 29% | 14% | 9% |
+
+What the tables show:
+
+- **The Jungle line is the largest gap.** With a Behemoth or Serpent the person takes an offered Jungle 26 of 28 times
+  and 19% of that legion's musters are Serpents; the AI's seats took it 2 of 6 times, mustered no Serpent, and took a
+  Gorgon in 76% of musters. The person also reaches the theme three times as often (265 legion-phases against 89).
+- **Centre legions:** the person's end 17% of moves in the centre (AI 8%) and attack on 5% of turns (AI 12%). Offered
+  the centre, both take it alike (57% and 60%; with the pair 49% and 46%): the gap is in the approach (E174).
+- **Stomp and Hydra legions are played alike.** Like-for-like musters 47% against 52%; attacks 9% against 13%; a Hydra
+  legion on a Desert or Swamp stays or lands on one again on a 6 in 61% against 64%.
+- **Behemoth legions do not circle the outer ring** (26% of moves end there for the person, 25% for the AI): they
+  follow the Jungles, which lie on both rings.
+
+## Part 2: three rules, each a setting, off by default
+
+| Setting | Rule |
+|---|---|
+| `jungle_rung=2` | As `centre_rung`: a legion the roll lets into a Jungle free of enemies, to muster a Behemoth or Serpent there, goes |
+| `serpent_third=1` | A legion of five or fewer with one Behemoth and two Cyclops musters the third Cyclops (a second Behemoth, then the Serpent) |
+| `keeper_doubt=2` | An attack by a legion holding a Warbear, Minotaur, Giant, Dragon or Colossus (not the Titan's) must beat the best move that is not an attack by two standard errors |
+
+Each fires in some positions, so each is a position test (CLAUDE.md): mine 400 games for where it changes the decision,
+then play 48 spread positions on, 30 games either way. `serpent_third` is mined on top of `jungle_rung=2` on both
+sides (`--base-x`), since without the trip the third Cyclops leads nowhere.
+
+What the result means: ahead by two errors over the 48, adopt (then one game trial on seed 9 for cost elsewhere);
+level, delete, and keep the tables as the finding; behind, delete. The Jungle trip pays at once (the muster is made on
+arrival), so the play-on's limit (no follow-through) does not excuse a level result here. `keeper_doubt` withholds
+attacks, and withheld attacks have tested level or behind in every form so far (E128, E160, OVERVIEW 4.3): a level
+result is the expected one.
+
+## Results
+
+(the machine fills this in)
