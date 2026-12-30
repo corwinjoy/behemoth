@@ -1,0 +1,30 @@
+# E197: the three attack margins, made to act, as a default
+
+E194 found that the attack margins of the GUI's player (`titan_doubt=2`, `prey_doubt=1`, `lost_doubt=3`) seldom acted:
+when every finalist of the whole-turn search was a marked attack there was nothing to measure the margin against.
+`doubt_alt=1` adds the best unmarked turn to the finalists. Head to head against the same margins without it:
+**+3.69 +- 1.71 over 47 positions**, 372 of 400 games differing at a median turn of 16. It is on in the GUI's player
+from 30 December.
+
+That says the margins work better when they act. It does not say the margins beat no margins. Earlier trials of each
+margin alone (E137, E139, E160: level or within the seat skew) measured them while they were mostly not acting. This
+is the game trial of the acting margins against the default player, which the mining count allows (372 of 400).
+
+It is a bundle of four settings on purpose: they are one rule (a margin on three kinds of attack, plus the fix that
+makes it bite). If it is ahead, the three kinds are separated next; if level, nothing more is owed.
+
+## Test (a game trial; 2.5 hours, 5 with seed 9)
+
+    S="titan_doubt=2,prey_doubt=1,lost_doubt=3,doubt_alt=1"
+    TRIAL_CHUNKS=2 tools/trial.sh E197-doubts "$S" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E197-doubts-s9 "$S" 1000 ai+r+h --seed 9
+
+Record both line-ups by seat for each. Run seed 9 unless the first was stopped as behind.
+
+**What would mean what.** Two errors ahead over both seed sets: a candidate for the default, confirmed at twice the
+games and split into its three kinds. Level: the margins stay a GUI-player rule. Behind: tell the user, since the
+GUI's player has them.
+
+## Results
+
+## Verdict

@@ -68,3 +68,6 @@ Build 5a88e84, 30 December. Both settings head to head on the baseline `titan_do
   (turn 13), g210 -16.7 (turn 12), g266 -13.4 (turn 7). Four positions came out exactly level.
 
 ## Verdict
+
+**`doubt_alt`: ahead, +3.69 +- 1.71 over 47 positions** (30 December). On in the GUI's player (`strong()`); the margins
+as a default are E197. `doubt_floor` is still running.

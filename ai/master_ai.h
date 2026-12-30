@@ -217,6 +217,7 @@ struct MasterAiConfig {
         c.policy_playouts = true;
         // The Titan's legion attacks only when the lookahead is sure of it (not yet measured in self-play).
         c.titan_doubt = 2;
+        c.doubt_alt = true;  // E194: +3.69 +- 1.71 over 47 positions against the three margins without it (the margins made to act)
         // (muster_future = 5 was on here from 23 December; off from 28 December: behind in its trial (E127), and it sent a
         // legion in front of a seven for a muster five turns off. The muster itself is picked ahead by muster_pick.)
         c.titan_core = true, c.core_shed = 0.5;  // the shed pair at half value: at the user's word, 29 December (E173: +1.4 +- 1.4 against free over 48 positions, level)
