@@ -66,4 +66,17 @@ both seed sets: deleted, and off in the GUI's player. Otherwise it stays in the 
 
 ## Results
 
+Second machine, build `9ee60d6`, tests passed, `TRIAL_CHUNKS=2`, 1,000 games a line-up. Numbers only.
+
+| Run | Line-up | Wins by seat (%) | Lone seat | s a game (wall) | Mean length |
+|---|---|---|---|---|---|
+| `E193-clock`, usual seeds | `+x,plain,plain` | 31.2 / 32.8 / 32.3 | `+x` 31.2 | 5.9 | 71 player-turns |
+| | `+x,+x,plain` | 31.3 / 32.9 / 32.9 | plain 32.9 | 5.3 | 72 |
+
+Margin on the usual seeds: **-1.7 +- 2.1** (31.2 less 32.9). 11,275 s in all. Not stopped as behind, so
+`E193-clock-s9` (seed 9) started at 22:32 UTC.
+
+The share of battles lost on time is not in the trial logs (they give wins, put out, first out and game length by
+kind of player only), so it is not recorded here.
+
 ## Verdict
