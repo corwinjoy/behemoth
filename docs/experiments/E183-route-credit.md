@@ -49,4 +49,12 @@ are different findings. Behind: delete.
 
 ## Results
 
-(the third machine fills this in)
+Third machine, build c7e2219 (after `de43cac`), 192 threads; ctest passes.
+
+### Mining (400 games, seed 3, all seats `ai+r+h`, 255 s)
+
+`route_credit=0.03` differs in **396 of 400** games: Move 392, Split 3, Flee 1; median turn **15** (6 to 39).
+
+### Game trials
+
+(running: c03, then c10, then the two seed 9 runs; `TRIAL_CHUNKS=2`)
