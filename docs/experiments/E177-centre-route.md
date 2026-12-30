@@ -53,13 +53,32 @@ shape, so they say nothing about the settings' cost.
 |---|---|---|---|---|---|---|
 | all three | `+x`, plain, plain | **32.4** | 32.9 | 31.9 | 2.8 | 10,897 |
 | all three | `+x`, `+x`, plain | 32.5 | 30.8 | **33.0** | 3.7 | 11,630 |
+| `route_entry=0.5` | `+x`, plain, plain | **35.2** | 30.5 | 31.0 | 3.3 | 11,987 |
+| `route_entry=0.5` | `+x`, `+x`, plain | 35.7 | 30.6 | **31.0** | 2.7 | 11,384 |
+| `seven_ground=1` | `+x`, plain, plain | **30.5** | 33.0 | 32.5 | 4.0 | 8,019 |
+| `seven_ground=1` | `+x`, `+x`, plain | 33.6 | 30.5 | **33.2** | 2.7 | 9,121 |
 
 All three together: lone `+x` 32.4 less lone plain 33.0 = **-0.6 +- 2.1**. Log: `results/E177-all.log`. Below +2.0,
 so no seed 9 rerun is due for it.
 
-So far (20:16 UTC): `route_entry=0.5`, first line-up done (1,000 games, 11,987 s): lone `+x` seat 35.2 +- 1.5.
-Second line-up after 250 games: lone plain seat 28.4 +- 3.0. The remaining two trials will run with
-`TRIAL_CHUNKS=2` (seeds 1 and 2, 500 games each), as CLAUDE.md now asks.
+`route_entry=0.5` alone (build ceaa673, four 250-game parts): lone `+x` 35.2 less lone plain 31.0 = **+4.2 +- 2.1**.
+The first seat has 35.2 and 35.7 in the two line-ups, the other seats 30.5 to 31.0 in both. Log: `results/E177-route.log`.
+
+`seven_ground=1` alone (build 073b1d5, `TRIAL_CHUNKS=2`: two 500-game parts, seeds 1 and 2, so not the same games as
+the two trials above): lone `+x` 30.5 less lone plain 33.2 = **-2.7 +- 2.1**. Log: `results/E177-seven.log`.
+This trial should not have run: the laptop's cut (11:20 UTC, 29 December) skipped `seven_ground` and `centre_rung`
+alone since the three together were under +3.0, but this machine reads the queue only between jobs and saw the cut at
+03:29 UTC on the 30th, after `seven_ground` had finished. `centre_rung=2` had run 8 minutes; it was stopped and its
+log deleted. Per the same queue (E183's line), the seed 9 reruns and the play-on of step 3 are withdrawn and were not run.
+
+**Seconds a game by part size** (wall time on 192 threads, both line-ups):
+
+| Part size | Trials | Games | Seconds | Seconds a game | Games an hour |
+|---|---|---|---|---|---|
+| 250 | all three, `route_entry` | 4,000 | 45,898 | 11.5 | 314 |
+| 500 | `seven_ground` | 2,000 | 17,140 | 8.6 | 420 |
+
+Different settings, so the two rows are not a clean comparison of part sizes; no plain-player reference was run.
 
 (running: the three together first)
 
