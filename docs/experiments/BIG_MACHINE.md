@@ -117,7 +117,8 @@ line-up.
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
 | First | 1 | E189 `shed_kept` | When the growth count plans a legion to seven, the pair it splits off is counted as still mustering instead of lost; this should raise the value of the Minotaur and Warbear lines. | Game trial, 5 | Running |
-| First | 2 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
+| First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Queued |
+| First | 3 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Queued |
@@ -128,7 +129,7 @@ line-up.
 | Experiment | The idea in a sentence | What was measured | Reading so far |
 |---|---|---|---|
 | E185 `growth_credit` | The lookahead credits a move for what the legion can expect to muster over the next turns if left alone. | +1.55 ± 1.5 over both seed sets | Level |
-| E185 `growth_credit` with `route_credit` | The growth credit and the route credit together. | +3.5 ± 2.1, usual seeds only | Candidate; needs seed 9 (not yet queued) |
+| E185 `growth_credit` with `route_credit` | The growth credit and the route credit together. | +3.5 ± 2.1, usual seeds only | Candidate; seed 9 queued as E185b |
 | E186 `growth_plan` | The same growth credit, with the plan worked out exactly by dynamic programming over the board, four turns. | +1.8 ± 1.5 over both seed sets | Level; no better than the plain count |
 | E182 `jungle_rung`, `keeper_doubt` | A Jungle legion goes for the next creature of its line; a centre legion needs a margin before it attacks. | +1.3 ± 1.3 and +1.6 ± 1.7 over positions | Level; to be deleted |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
@@ -153,7 +154,15 @@ Each block: what to do and what to write down. The idea is in the table above an
 Read `docs/experiments/E189-shed-kept.md`. **Pull and rebuild first** (the build must know `shed_kept`). Run its Test
 section; mind its note on seconds a game. Record both line-ups by seat. Record the numbers only; the laptop decides what they mean.
 
-#### E181: scripted opponent styles (first machine, after E189)
+#### E185b: the growth and route credits together, on seed 9 (first machine, after E189; about 2.5 hours)
+
+No rebuild needed beyond E189's.
+
+    TRIAL_CHUNKS=2 tools/trial.sh E185-g1r-s9 "growth_credit=1,route_credit=0.03" 1000 ai+r+h --seed 9
+
+Record both line-ups by seat in `docs/experiments/E185-growth-credit.md`. Record the numbers only; the laptop decides what they mean.
+
+#### E181: scripted opponent styles (first machine, after E185b)
 
 Read `docs/experiments/E181-styles.md`. Pull and rebuild first (the build is about 20% faster since `de43cac`). Run:
 
