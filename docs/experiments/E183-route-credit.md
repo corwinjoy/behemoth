@@ -61,3 +61,4 @@ Third machine, build c7e2219 (after `de43cac`), 192 threads; ctest passes.
 
 So far (05:41 UTC): c03, first line-up, 500 games in 5,277 s (10.6 s a game; `seven_ground` in E177 took 8.3 in the
 same part size on the build before): lone `+x` seat 32.6 +- 2.1.
+So far (07:41 UTC): c03, first line-up done (1,000 games, 9,760 s): lone `+x` seat 31.7 +- 1.5.
