@@ -46,6 +46,13 @@ Time losses fall in every comparison that has any. The attacker's wins rise on t
 with the attacker alone, +3.1 ± 3.2 with both sides) and are level elsewhere. The zero lines of the two tables differ
 by 4.8 on other seeds, so the suite's own spread is of that size.
 
+### Where the remaining time losses are (60 fights a scenario, the weight on)
+
+Jungle (Titan, Behemoth, two Cyclops, two Gargoyles against Behemoth, three Cyclops, Gargoyle) 57%; desert 28%; swamp
+28%; mountains 25%; hills 23%; marsh 12%; tundra 10%; the other five 0 to 7%. The last round averages 5.5 to 6.7 in
+those: even fights between heavy creatures that are not finished in seven rounds, not an attacker standing back. That
+is for the game's battle estimate to know before the attack, not for the battle player to fix.
+
 ## Test (a game trial, 2.5 hours; then seed 9 if it is not behind)
 
     TRIAL_CHUNKS=2 tools/trial.sh E193-clock "battle_clock_titan=1" 1000 ai+r+h

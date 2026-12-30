@@ -112,7 +112,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
-        {"core_shed", &M::core_shed}, {"route_credit", &M::route_credit}, {"titan_floor", &M::titan_floor}, {"titan_lead", &M::titan_lead}, {"growth_credit", &M::growth_credit}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
+        {"core_shed", &M::core_shed}, {"route_credit", &M::route_credit}, {"titan_floor", &M::titan_floor}, {"titan_lead", &M::titan_lead}, {"doubt_floor", &M::doubt_floor}, {"growth_credit", &M::growth_credit}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
@@ -121,7 +121,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"muster_threat", &M::muster_threat}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"muster_threat", &M::muster_threat}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;

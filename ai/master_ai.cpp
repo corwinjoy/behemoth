@@ -641,7 +641,9 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         const auto [raw, error] = gain(ran);
         const double mean = raw + paid;
         if (gains) gains->push_back({static_cast<float>(mean), static_cast<float>(error)});
-        if (ran == n && mean - doubt * error > best_gain) best_gain = mean - doubt * error, best = c;
+        // doubt_floor (E194): a marked move's margin is its doubt x the rollouts' error, and on shared dice that error is often 0.
+        const double margin = doubt * (wary && (*wary)[c] ? std::max(error, config_.doubt_floor) : error);
+        if (ran == n && mean - margin > best_gain) best_gain = mean - margin, best = c;
     }
     return best;
 }
@@ -921,8 +923,8 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
         for (const Turn& t : turns) afters.push_back(t.end);
         // Screened on half the rollouts; the best few then on all of them, with other dice.
         std::vector<std::size_t> finalists;
+        std::vector<MoveRecord> gains;
         if (turns.size() > static_cast<std::size_t>(config_.joint_finalists) + 1) {
-            std::vector<MoveRecord> gains;
             const int rollouts = config_.rollouts;
             config_.rollouts = std::max(2, rollouts / 2);
             best_position(afters, me, &gains);
@@ -933,6 +935,15 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
             if (finalists.size() > static_cast<std::size_t>(config_.joint_finalists)) finalists.resize(static_cast<std::size_t>(config_.joint_finalists));
         } else {
             for (std::size_t c = 1; c < turns.size(); ++c) finalists.push_back(c);
+        }
+        // doubt_alt (E194): the turn in hand makes a marked move (the Titan's own attack, an attack called lost...) and no
+        // finalist is without one, so there is nothing for its margin to be measured against: the best unmarked turn of the
+        // screening joins the finalists, though it screened behind.
+        if (config_.doubt_alt && turns[0].wary && !gains.empty() && std::none_of(finalists.begin(), finalists.end(), [&](std::size_t c) { return !turns[c].wary; })) {
+            std::size_t alt = 0;
+            for (std::size_t c = 1; c < turns.size(); ++c)
+                if (!turns[c].wary && (!alt || gains[c].gain > gains[alt].gain)) alt = c;
+            if (alt) finalists.push_back(alt);
         }
         if (finalists.empty()) break;
         std::vector<GameState> last{afters[0]};

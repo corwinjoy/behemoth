@@ -117,7 +117,8 @@ line-up.
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
 | First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Running (claimed 11:45 UTC; the binary built at f5c5ac5) |
-| First | 3 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
+| First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Queued |
+| First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
 | Second | 3 | E193 `clock_titan` | In battle, the attacker stops guarding its Titan as time runs out, since a time-out loses the Titan anyway (fewer attacks lost on time). | Game trial, 2.5 to 5 | Queued |
@@ -161,6 +162,12 @@ No rebuild needed beyond E189's.
     TRIAL_CHUNKS=2 tools/trial.sh E185-g1r-s9 "growth_credit=1,route_credit=0.03" 1000 ai+r+h --seed 9
 
 Record both line-ups by seat in `docs/experiments/E185-growth-credit.md`. Record the numbers only; the laptop decides what they mean.
+
+#### E194: the doubt margins made real (first machine, after E185b and before E181; about 4 hours)
+
+Read `docs/experiments/E194-doubt-real.md`. **Pull and rebuild first** (the build must know `doubt_alt` and
+`doubt_floor`). Run the two position tests of its Test section; note the `--base-x` on both the mining and the play-on.
+Record the numbers only; the laptop decides what they mean.
 
 #### E181: scripted opponent styles (first machine, after E185b)
 

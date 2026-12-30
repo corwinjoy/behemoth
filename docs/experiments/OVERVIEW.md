@@ -255,6 +255,21 @@ Detailed rules are in [/CLAUDE.md](../../CLAUDE.md). The findings behind them:
 (E169) and +3.2 ± 1.5 over 48 on other seeds across the whole game (E175), +4.1 ± 1.2 together. E161's 500-game trial
 had −4.4 ± 3.0; the position tests are the stronger evidence. Its cost in time has not been measured.
 
+### 7.1 Three lessons of 30 December
+
+- **The doubt margins often do nothing.** Every "doubt" rule (`titan_doubt`, `prey_doubt`, `lost_doubt`, `hold_doubt`)
+  asks a marked move to beat the alternative by N of the lookahead's standard errors. On shared dice that error is
+  often exactly 0, and when every finalist turn contains the marked attack there is no alternative to measure against.
+  A fixed floor had to remove the candidate outright to act at all (E190). So the level results of E091, E092, E128 and
+  E160 are partly results about a margin that was not applied. E194 tests the margins made real (`doubt_alt`,
+  `doubt_floor`).
+- **Planning uncontested growth better is not the lever.** Three forms came out level: the growth credit (E185,
+  +1.55 ± 1.5), the same by dynamic programming over the board (E186, +1.8 ± 1.5), and the shed pair counted as still
+  mustering (E189, -1.0 ± 1.7 over positions). The plan is for a legion left alone.
+- **A check read the wrong way round cost a machine half a day** (E187): `playon.txt` is
+  `game|the setting's line|the default's line`. The setting took the weakest creature every time and the laptop's
+  check called that the stronger one.
+
 ## 8. Remaining high-impact items
 
 **Read this first (29 December, E183).** A term in the move ranking (the ground term, `rank_moves`) does not steer the
