@@ -59,6 +59,17 @@ Third machine, build c7e2219 (after `de43cac`), 192 threads; ctest passes.
 
 (running: c03, then c10, then the two seed 9 runs; `TRIAL_CHUNKS=2`)
 
-So far (05:41 UTC): c03, first line-up, 500 games in 5,277 s (10.6 s a game; `seven_ground` in E177 took 8.3 in the
-same part size on the build before): lone `+x` seat 32.6 +- 2.1.
-So far (07:41 UTC): c03, first line-up done (1,000 games, 9,760 s): lone `+x` seat 31.7 +- 1.5.
+All trials on the binary built at c7e2219 (the logs' headers name the checkout's commit when each started, which
+moved with documentation pulls; the program was not rebuilt). Wins by seat are means of the two 500-game parts; the
+margin is the lone `+x` seat less the lone plain seat, error 2.1. Seconds are wall time on 192 threads, no plain
+reference beside them.
+
+| Trial | Line-up | Seat 1 | Seat 2 | Seat 3 | Draws | Seconds | Seconds a game |
+|---|---|---|---|---|---|---|---|
+| c03, seeds 1-2 | `+x`, plain, plain | **31.7** | 35.3 | 30.3 | 2.7 | 9,760 | 9.8 |
+| c03, seeds 1-2 | `+x`, `+x`, plain | 30.8 | 33.2 | **32.2** | 3.8 | 11,665 | 11.7 |
+
+`route_credit=0.03`, usual seeds: 31.7 less 32.2 = **-0.5 +- 2.1**. Log: `results/E183-c03.log`. The trial logs do
+not show musters by creature, so the Warbear / Minotaur / Giant / Dragon counts asked for are not available from them.
+
+(running: c10, then the two seed 9 runs)
