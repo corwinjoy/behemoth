@@ -1,0 +1,44 @@
+# E187: a muster pick that depends on how at risk the legion is (`muster_threat`)
+
+The user, 30 December, on the planner's tables (E186): "These come from uncontested growth optimization. The reason
+for taking things like a gorgon or ranger is so that a stack can survive to muster ... What I am arguing for is a
+more context sensitive muster depending on how at risk a legion is."
+
+What the default pick (`muster_pick=4`, E157) does: the creature's fitted value plus the legion's growth four turns
+ahead, discounted by a survival rate that goes by the legion's plain points against the strongest enemy legion
+anywhere on the board. So every legion is treated as equally threatened wherever the enemy stands, and a Gorgon and
+a Cyclops (18 points each) are the same to its survival.
+
+`muster_threat=1` (off by default; `MasterAi::choose_muster`): the pick is by what the legion expects to keep,
+
+    (1 - risk) x (the legion's worth + the default's score for the creature)
+
+where risk is, over each enemy legion that can reach this one, the chance it comes (rolls of six that reach it in
+one move; 1 in 12 if only in two moves) x the chance it beats the legion with the creature added (`chance_to_beat`
+on `worth`, where rangestrikers and flyers count a quarter more). No enemy near: the default's pick exactly. A strong
+enemy beside it: the creature that most improves its odds. One turn of risk; each enemy counted apart; an enemy is
+taken to attack whenever it can reach.
+
+Checks: tests pass; `muster_threat=0` gives no differing lines in 24 quick games; `muster_threat=1` differs in 24 of
+24, from the first musters (a Lion over a third Centaur, a Troll over a third Ogre, a Warlock over a Centaur: an
+enemy legion is usually within two moves even early, and a few percent of risk tips a close choice to the stronger
+creature now).
+
+## Test
+
+It changes the musters of every game from the opening: a game trial, two seed sets.
+
+    d=train/data/diverge/E187; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "muster_threat=1" --diverge $d --games 400 --seed 3   # count, stage, median turn
+    TRIAL_CHUNKS=2 tools/trial.sh E187-mt "muster_threat=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E187-mt-s9 "muster_threat=1" 1000 ai+r+h --seed 9
+
+About 2.5 hours a trial. From the mining run's `playon.txt` also count, among the first differences at Muster, which
+creature each line took (default | setting), most common pairs first.
+
+Ahead by two errors over both seed sets: confirm at twice the games. Level: the risk as built does not pay among
+these players; try it with the two-move chance at 0 (only enemies one roll away) before deleting. Behind: delete.
+
+## Results
+
+(the second machine fills this in)

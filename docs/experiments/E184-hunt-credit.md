@@ -110,3 +110,8 @@ Position test (`D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E184b-hunt7 30
 
 The difference is the mover's share of wins after the setting's line less after the default's, in points, with the
 error from the positions' spread.
+
+## Verdict, second form (30 December)
+
+Level: +0.1 ± 1.7 over 48 positions (5 ahead, 5 behind). A seven that moves up on prey does not pay among these
+players, and for every legion it loses (-6.3 ± 2.1). `hunt_credit` is deleted.

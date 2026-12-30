@@ -117,6 +117,7 @@ struct MasterAiConfig {
     int split_each = 1;        // on from 29 December (E169 +5.7 +- 2.0 over 32 positions, E175 +3.2 +- 1.5 over 48 on other seeds: +4.1 +- 1.2 together; E161's 500-game trial had -4.4 +- 3.0); 1: when the lookahead keeps the best seven whole, each other seven's split is put to it too (before, one declined split ended the splitting)
     double split_doubt = 3;    // on from 29 December with split_each (E169, E175); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)
     int muster_rule = 0;       // on trial (E163, the user's rules); 1: two Cyclops take a Gorgon first and a third Cyclops after it; two Lions or two Trolls take the Ranger in Plains and Marsh (the third only where it is all there is)
+    bool muster_threat = false;  // on trial (E187): with muster_pick, the pick is by (1 - the legion's own risk of being beaten next turn with this creature) x (its worth + the creature + growth as if alone)
     int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
     double muster_inner = 0;   // on trial (E170): see choose_muster
@@ -182,7 +183,6 @@ struct MasterAiConfig {
     double growth_credit = 0;  // on trial (E185): see MasterAi::costly; the share of a win credited for each share of the mover's worth a move adds to the legion's expected musters
     int growth_plan = 0;       // on trial (E186): > 0, the growth credit from planned_growth (dynamic programming over the board), this many musters ahead
     int growth_depth = 4;      // turns the growth credit looks ahead
-    double hunt_credit = 0;   // on trial (E184): see MasterAi::costly; in shares of a win for each point of prey brought within a roll
     double route_credit = 0;  // on trial (E183): see MasterAi::costly; in shares of a win for each unit of entry_near gained
     double lost_doubt = 0;     // on trial (E160); > 0: an attack the battle estimate gives under one chance in ten must beat the best move that is not such an attack by this many standard errors
     double hold_doubt = 0;     // on trial (E140); > 0: the same for a whole turn that differs by a legion staying where it is

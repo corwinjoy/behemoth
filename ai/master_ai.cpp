@@ -516,34 +516,6 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
         muster_ahead(Counts{}, 0, 0, -1);  // the study's settings off again
         if (all > 0 && depth > 0) credit += config_.growth_credit * (go - stay) / all;
     }
-    // hunt_credit (E184; the user's game of 29 December, turn 9: the Titan's seven moved up beside a legion it then killed):
-    // the same for a move that brings a legion nearer prey - for each enemy legion it is favoured to beat (chance over 0.6),
-    // the rolls of six that reach it x that chance x its points, from the land moved to less from the land left; in shares of a
-    // win a point. The planner's hunt and prospect only rank, like route_entry. An attack itself is not credited.
-    // ponytail: the prey is taken to stay where it is, and the legion as it is now (no muster on the way).
-    // Only a seven (E184: for every legion, 0.002 was 6.3 +- 2.1 behind and first out 38% against 31%): a seven cannot
-    // muster, so nearing prey costs it no growth - the user's case, a strong seven kept whole to hunt.
-    if (config_.hunt_credit > 0 && s.legions[a.legion].height() >= kMaxLegion && enemy_at(s, a.land, s.mover) < 0) {
-        const Legion& l = s.legions[a.legion];
-        const LandMask foes = occupied(s, s.mover);
-        const double mine = worth(s, l);
-        const auto prize = [&](int land) {
-            LandMask in[6];
-            for (int roll = 1; roll <= 6; ++roll) in[roll - 1] = lands_entered(land, roll, foes);
-            double sum = 0;
-            for (int e = 0; e < kMaxLegions; ++e) {
-                const Legion& t = s.legions[e];
-                if (t.owner < 0 || t.owner == s.mover) continue;
-                const double win = chance_to_beat(mine, worth(s, t), kLands[idx(t.land)].terrain);
-                if (win <= 0.6) continue;
-                int rolls = 0;
-                for (const LandMask& m : in) rolls += m[idx(t.land)];
-                sum += rolls / 6.0 * win * legion_value(s, e);
-            }
-            return sum;
-        };
-        credit += config_.hunt_credit * (prize(a.land) - prize(l.land));
-    }
     return -credit;
 }
 
@@ -1538,7 +1510,29 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                     return true;
                 }())
                 continue;
-            const double score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
+            // muster_threat (E187, the user: "a more context sensitive muster depending on how at risk a legion is"): the
+            // growth above is for a legion left alone. Here the risk is this legion's own: over the enemy legions that can
+            // reach it, the chance of the roll (one move; 1 in 12 for two moves) x the chance that enemy beats the legion as it
+            // would be with this creature (worth: rangestrikers and flyers count a quarter more, so a Gorgon or a Ranger cuts
+            // the risk more than a Cyclops, Lion or Troll). The pick is by what is kept: (1 - risk) x (the legion's worth +
+            // the creature + its growth by the default's count). No enemy near: the default's pick; a strong one beside it: the best fighter.
+            // ponytail: one turn of risk, each enemy counted apart, and an enemy is taken to attack whenever it can reach.
+            double score;
+            if (config_.muster_threat) {
+                Reach reach(s);
+                const double mine = worth(s, l) + worth(a.value, 0);
+                double risk = 0;
+                for (int e = 0; e < kMaxLegions; ++e) {
+                    const Legion& t = s.legions[e];
+                    if (t.owner < 0 || t.owner == s.mover) continue;
+                    const int rolls = reach(e, l.land);
+                    const double comes = rolls > 0 ? rolls / 6.0 : within_two(s, t, l.land) ? 1 / 12.0 : 0;
+                    if (comes > 0) risk += comes * chance_to_beat(worth(s, t), mine, kLands[idx(l.land)].terrain);
+                }
+                // muster_ahead counts the creature itself; with no risk the pick is the default's exactly.
+                score = (1 - std::min(risk, 1.0)) * (worth(s, l) + muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy));
+            } else
+                score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
             if (!best || score > best_score) best_score = score, best = &a;
         }
         muster_ahead(Counts{}, 0, 0, -1);
