@@ -280,7 +280,7 @@ credit of 0.03 in the lookahead's own comparison (`route_credit`, the per-candid
 (`centre_rung`), and must be shown to change the behaviour on saved positions (`--review-centre`) before a game
 trial. Rules tested only through the ranking (E120's steering, E177) were not tested.
 
-**The growth count's seven (30 December).** `muster_future`, `muster_ahead` and `planned_growth` all take a legion
+**The growth count's seven: done, level (E189, 30 December; see 7.1).** As first written:  `muster_future`, `muster_ahead` and `planned_growth` all take a legion
 that reaches seven to lose its two cheapest creatures and what only they could muster. A snapshot (turn 33, a Lion
 over a second Minotaur so that a Ranger was "saved") showed the artefact; `muster_skip` now refuses the filler (it
 had let it through: the Titan's worth there was 0). The count itself still has the flaw: replace "the two cheapest

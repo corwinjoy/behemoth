@@ -125,6 +125,7 @@ line-up.
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Queued |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
+| Third | 4 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | Queued |
 
 ### Recorded, the laptop's decision owed
 
@@ -221,6 +222,11 @@ Record both line-ups by seat in `docs/experiments/E177-centre-route.md`. Record 
 
 Read `docs/experiments/E190-titan-floor.md`. **Pull and rebuild first** (the build must know `titan_floor`). Run its
 Test section at 0.6 and at 0.75. Record the numbers only; the laptop decides what they mean.
+
+#### E195: the battle tree's leaves scored by position, in games (third machine, after E190; 2.5 hours, 5 with seed 9)
+
+Read `docs/experiments/E195-tree-leaf.md`. Pull and rebuild first. Run its Test section. Record the numbers only; the
+laptop decides what they mean.
 
 ## When something is unclear
 
