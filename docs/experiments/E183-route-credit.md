@@ -83,3 +83,5 @@ reached `trial.sh`'s stop (three errors on one line-up).
 `results/E183-c03-s9.log`. The two seed sets together: **-1.6 +- 1.5**.
 
 (running: c10 on seed 9)
+
+So far (23:49 UTC): c10 seed 9, first line-up (10,247 s): seats 31.2, 34.4, 31.0; lone `+x` 31.2 +- 1.5.
