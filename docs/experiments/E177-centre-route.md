@@ -100,3 +100,5 @@ positions of the person's seats, `route_entry=0.5` +0.035, the bundle +0.042, `r
 The remaining steps are withdrawn; E183 puts the credit inside the lookahead's comparison, where 0.03 reproduces the
 person's rate. `route_entry` and `seven_ground` stay in the code until E183 reports (the rollouts' players, which
 have no lookahead, do read the ground term).
+
+30 December: `seven_ground` (-2.7 ± 2.1) is deleted from the code. `route_entry=0.5` alone waits on its seed 9 repeat (E177b).

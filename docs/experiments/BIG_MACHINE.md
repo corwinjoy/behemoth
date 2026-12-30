@@ -120,6 +120,7 @@ line-up.
 | First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Running (claimed 11:45 UTC; the binary built at f5c5ac5) |
 | First | 3 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
+| Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Queued |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
@@ -131,9 +132,7 @@ line-up.
 | E185 `growth_credit` | The lookahead credits a move for what the legion can expect to muster over the next turns if left alone. | +1.55 ± 1.5 over both seed sets | Level |
 | E185 `growth_credit` with `route_credit` | The growth credit and the route credit together. | +3.5 ± 2.1, usual seeds only | Candidate; seed 9 queued as E185b |
 | E186 `growth_plan` | The same growth credit, with the plan worked out exactly by dynamic programming over the board, four turns. | +1.8 ± 1.5 over both seed sets | Level; no better than the plain count |
-| E182 `jungle_rung`, `keeper_doubt` | A Jungle legion goes for the next creature of its line; a centre legion needs a margin before it attacks. | +1.3 ± 1.3 and +1.6 ± 1.7 over positions | Level; to be deleted |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
-| E177 `seven_ground` | A seven prefers land it can muster on. | -2.7 ± 2.1 | Behind; to be deleted |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
 ### Standing notes for every machine
@@ -178,6 +177,12 @@ table and won every pick, as the machine's mining showed. Fixed on 30 December. 
 pull and rebuild first.** Then run E187's mining count again (400 games) and record which creature is taken for which
 as before (**a second fix followed an hour later: a legion several enemies could beat scored every candidate 0 and took the first; if the trials have not started, pull and rebuild again; if they have, carry on and record the build**); then the three commands of the Test section of `docs/experiments/E187-muster-threat.md` with the names
 `E187b-...`. Record both line-ups by seat. Record the numbers only; the laptop decides what they mean.
+
+#### E192: the Titan's own attacks need a chance at least the player's standing (second machine, after E187b; about 2 hours)
+
+Read `docs/experiments/E192-titan-lead.md`. **Pull and rebuild first** (the build must know `titan_lead`; six old
+settings are gone: `seven_ground`, `jungle_rung`, `keeper_doubt`, `muster_inner`, `split_stand`, `split_rolls`). Run its
+Test section. Record the numbers only; the laptop decides what they mean.
 
 #### E183: a route credit inside the lookahead (third machine)
 

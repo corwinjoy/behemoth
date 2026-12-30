@@ -50,7 +50,7 @@ double clock_pressure(const BattleState& s) {
         const Unit& u = s.units[i];
         if (!fighting(u)) continue;
         if (u.side == Side::Defender) to_kill += u.power - u.hits;
-        else rate += u.power * 0.5 * (W().clock_idle > 0 && u.hex >= 0 && !melee_targets(s, i) ? 1 - W().clock_idle : 1);  // clock_idle (E191): an attacker out of contact is not grinding anything down
+        else rate += u.power * 0.5;  // ponytail: an attacker out of contact counts as fighting. E191 (not counting it) halved time losses in the one battle that prompted it and lost 400 fresh ones; deleted.
     }
     const double phases_left = 2 * (kBattleRounds - s.round) + (s.active == Side::Defender ? 2 : 1);
     return std::clamp(to_kill / std::max(rate, 0.5) / phases_left, 0.15, 1.0);

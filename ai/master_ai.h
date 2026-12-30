@@ -109,10 +109,7 @@ struct MasterAiConfig {
     int split_three = 1;  // on from 17 December (E067 +2.0 +- 0.86, E068 +0.8 +- 0.61: level to slightly ahead; kept because a person splits so): three of a kind may be split off a full legion no enemy can reach, if the lookahead prefers it
     double split_sets = 8;  // on from 17 December at 8 (E063: level at 8 and 15, behind at 30 - kept for the splits a person makes, not for strength); > 0: the split rule's penalty for breaking a set that has not yet mustered what it is for, and its credit for sending away one that has
     double route_entry = 0;  // on trial (E177, from E174: a person's legions with the pair enter the centre 39% of the time, the AI's 19%, for want of standing where it is entered from); > 0: a legion that would muster a Warbear, Minotaur or better in the centre is credited this share of that creature's worth times entry_near() of the land it stands on
-    int seven_ground = 0;    // on trial (E177, from E174: a person's sevens sit two turns of three 6% of the time, the AI's 38%); 1: a full legion's land is valued for the five it will be after its split, where before it was worth nothing to a seven
-    int jungle_rung = 0;    // on trial (E182, the Jungle line; a person with a Behemoth took an offered Jungle 26 of 28 times, the AI 2 of 6): as centre_rung, for a Jungle where the legion musters a Behemoth or Serpent
     bool cyclops_third = false;  // on trial (E182; the person's play: with two Cyclops and no Gorgon or Behemoth, a third Cyclops 27 times and a Gorgon 16 in 30 saved games, the AI's seats 5 and 90): the real player takes the third Cyclops there, unless another legion of its own already holds two or more Cyclops or a Behemoth (the person: 16 to 15 then, 11 to 3 otherwise). For the Behemoth it leads to, test with jungle_rung
-    double keeper_doubt = 0;   // on trial (E182; a person's legions with a centre creature attack on 5% of turns, the AI's on 12%); > 0: an attack by a legion holding a Warbear, Minotaur, Giant, Dragon or Colossus, not the Titan's, must beat the best move that is not an attack by this many standard errors
     int centre_rung = 0;    // on trial (E137): see choose_move
     int split_each = 1;        // on from 29 December (E169 +5.7 +- 2.0 over 32 positions, E175 +3.2 +- 1.5 over 48 on other seeds: +4.1 +- 1.2 together; E161's 500-game trial had -4.4 +- 3.0); 1: when the lookahead keeps the best seven whole, each other seven's split is put to it too (before, one declined split ended the splitting)
     double split_doubt = 3;    // on from 29 December with split_each (E169, E175); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)
@@ -121,10 +118,7 @@ struct MasterAiConfig {
     bool muster_threat = false;  // on trial (E187): with muster_pick, the pick is by (1 - the legion's own risk of being beaten next turn with this creature) x (its worth + the creature + growth as if alone)
     int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
-    double muster_inner = 0;   // on trial (E170): see choose_muster
-    double split_rolls = 1;      // on trial (E169): see choose_split
     double split_prize = 20;   // on for every player from 29 December (E169: +3.1 +- 1.7 over 32 positions against no minimum)
-    double split_stand = 0;  // on trial (E159); > 0: no split while an enemy within a roll beats the five left with over this chance but not the seven
     int split_holds = 1;    // on from 17 December (E062: +2.2 alone, +2.4 with split_sure, +- 0.86); > 0: players without lookahead do not split a full legion that has a weaker enemy within a roll
     int stake_sets = 1;        // on from 17 December (E058 +1.9, E061 +1.6 +- 0.61 over 12,000 games a line-up); > 0: a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
     double hunt = 0;           // > 0 (E003): credit, in titan_kills, for standing where the legion's next roll may carry it
@@ -190,6 +184,7 @@ struct MasterAiConfig {
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
     int titan_split = 1;  // on from 17 December at the person's request, untrialled (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
                                // least 1 - this and the Titan dying at most this often (a person's play: two Centaurs for 24 points and an Angel)
+    double titan_lead = 0;     // on trial (E192): > 0: the floor is at least this x the mover's standing by the judge
     double titan_floor = 0;    // on trial (E190): > 0, with three or more players in: the Titan's own legion makes no attack the estimate gives less than this chance of winning
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
@@ -211,7 +206,7 @@ struct MasterAiConfig {
         c.rollouts = 64;  // 28 December: 128 (DESIGN 6.4: +5 over 64) was too slow to play against once the reply search came in
         c.battle = BattleAiConfig::deep();
         c.battle.weights.reach_threat = 1;  // E080: +4.9 in games, +2% in battles
-        c.battle.weights.snipe = 12;  // 30 December, at the user's word, to try (E188: level in wins on 400 fresh battles, the Warlocks dying 45% against 59%)
+        c.battle.weights.snipe = 6;  // 30 December, at the user's word (E188, every rangestriker: 400 fresh battles a line, wins 93.8/95.0/92.8% at 0/6/12 with Rangers, 73.5/79.0/75.3% with Warlocks; Rangers dead 54% to 38%)
         c.titan_floor = 0.6;  // 30 December, at the user's word (E190)
         c.route_entry = 0.5;  // 30 December, at the user's word, to try (E177: +4.2 +- 2.1 on the usual seeds; the seed 9 repeat is E177b)
         c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5, c.battle.titan_back = 16;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates

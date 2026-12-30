@@ -37,3 +37,7 @@ runs high on them, and edges of this size have not repeated on other seeds (E139
 
 About 43% more time a game and 58% more a player-turn with the setting. One run of 200 games each, so the game
 lengths (67 against 74) differ partly by chance.
+
+## Verdict (laptop, 30 December)
+
+**Level; deleted.** `muster_inner` is removed from the code.

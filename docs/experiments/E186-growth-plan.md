@@ -96,3 +96,11 @@ Lone `+x` seat 33.3, lone plain seat 31.5, 2,000 games each: **+1.8 +- 1.5** (1.
 Here 4.8 and 5.3 s a game in parts of 500 games on this machine (seed 9, one part of 1,000 a line-up: 4.8 and 4.0). E183's file so far gives 10.6 s a game for the first
 500 games of its `route_credit=0.03` trial on the third machine. Another machine and build, so the two are not a
 like-for-like comparison.
+
+## Verdict (laptop, 30 December)
+
+**Level, and no better than the plain count**: +3.1 ± 2.1 on the usual seeds, +0.5 ± 2.1 on seed 9, +1.8 ± 1.5 over
+both; E185's plain `growth_credit=1` is +1.55 ± 1.5. Planning the uncontested growth exactly did not lift play. The
+plan is for a legion left alone; whether it lives to make the musters is not in it (E187b tests that side).
+`growth_plan` stays in the code only until E189 (`shed_kept`, which changes the count both use) is in; if that is
+level too, both go.

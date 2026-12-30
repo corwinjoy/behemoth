@@ -170,3 +170,11 @@ ends beside a Jungle, to enter it next turn, is not counted.)
 No Serpent test was run: the change to `cyclops_third` arrived during the Jungle play-on, and the run was switched
 before the third step began. Logs: `results/E182-jungle.log`, `results/E182-keeper.log`,
 `results/E182-cyclops.log`.
+
+## Verdict (laptop, 30 December)
+
+- `jungle_rung=2`: **level** (+1.3 ± 1.3 over the positions). Deleted.
+- `keeper_doubt=2`: **level** (+1.6 ± 1.7). Deleted.
+- `cyclops_third=1` (tested on `jungle_rung=2`): +2.9 ± 1.9, a candidate, not a result. It was measured before the
+  user's conditions went in (no third Cyclops where the legion has no room for the Behemoth, or is a rangestrike
+  stack). Kept as a setting, on in the GUI's player at the user's word; to be repeated alone with the conditions.

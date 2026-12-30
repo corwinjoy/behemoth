@@ -479,14 +479,16 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     // titan_floor (E190; the user: "a human wouldn't attack unless they had maybe at least 60% chance of winning"): with three
     // or more players in, the Titan's own legion makes no attack the estimate gives less than this chance of winning. In the
     // 29 December game a last legion at 9% of the game attacked a seven it beat in 0 of 100 replays (its Titan dead in 79).
-    if (alive >= 3 && titan && attack && config_.titan_floor > 0 && estimator_ &&
-        (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < config_.titan_floor)
+    // titan_lead (E192; the user: "if they are well ahead they do not need to take a risk attacking directly with their Titan"):
+    // losing the Titan loses the game, so the attack pays only if its chance of winning is at least the player's present
+    // standing by the judge (p x standing-after >= standing-now, and standing-after is at most 1). The floor rises with the lead.
+    if (alive >= 3 && titan && attack && (config_.titan_floor > 0 || config_.titan_lead > 0) && estimator_ &&
+        (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins <
+            std::max(config_.titan_floor, config_.titan_lead > 0 ? config_.titan_lead * judge(s, s.mover) : 0.0))
         return 9;
     // prey_doubt (E128): an attack on a legion that holds a Titan - picking a creature or two off it and losing is not worth it.
     const bool prey = attack && s.legions[enemy_at(s, a.land, s.mover)].count(Creature::Titan) > 0;
     const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : prey && config_.prey_doubt > 0 ? 3 : 0;
-    // keeper_doubt (E182): a legion on the centre's line is for mustering.
-    if (!kind && attack && !titan && config_.keeper_doubt > 0 && (l.count(C::Warbear) || l.count(C::Minotaur) || l.count(C::Giant) || l.count(C::Dragon) || l.count(C::Colossus))) return 8;
     // lost_doubt (E160): an attack the estimate calls lost outright, made for what it kills on the way down.
     if (!kind) return attack && config_.lost_doubt > 0 && estimator_ && (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < 0.1 ? 5 : 0;
     return alive >= 3 ? kind : 0;
@@ -633,7 +635,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({-1, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : (*wary)[c] == 8 ? config_.keeper_doubt : (*wary)[c] == 9 ? 1e9 : config_.prey_doubt;
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : (*wary)[c] == 9 ? 1e9 : config_.prey_doubt;
         const double paid = charge ? (*charge)[first] - (*charge)[c] : 0;  // costly: each side of the comparison less its charge
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
@@ -967,20 +969,17 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
     // Colossus there, goes. 1: players without lookahead (the rollouts' players); 2: every player.
     // Not onto a land an enemy legion of 0.8 of its worth can reach in two moves (29 December game: three Lions sent to 1000
     // beside a six in 1, a free attack and muster for it, where the lookahead itself preferred 5000): the lookahead decides then.
-    // jungle_rung (E182): the same for a Jungle where it musters a Behemoth or Serpent.
     const bool centre_go = config_.centre_rung > 0 && (config_.rollouts == 0 || config_.centre_rung > 1);
-    const bool jungle_go = config_.jungle_rung > 0 && (config_.rollouts == 0 || config_.jungle_rung > 1);
-    if (centre_go || jungle_go) {
+    if (centre_go) {
         const GameAction* go = nullptr;
         int got = -1;
         for (const GameAction& a : actions) {
             const Terrain t = kLands[idx(a.land)].terrain;
-            const bool centre = centre_go && (t == Terrain::Tundra || t == Terrain::Mountains);
-            if (a.kind != GameAction::Move || !(centre || (jungle_go && t == Terrain::Jungle))) continue;
+            if (a.kind != GameAction::Move || (t != Terrain::Tundra && t != Terrain::Mountains)) continue;
             const Legion& l = s.legions[a.legion];
             if (std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != s.mover && (e.land == a.land || (worth(s, e) >= 0.8 * worth(s, l) && within_two(s, e, a.land))); })) continue;
             const int r = best_recruit(s, s.legions[a.legion], t);
-            if (r < 0 || (centre ? r == static_cast<int>(C::Troll) || r == static_cast<int>(C::Lion) : r != static_cast<int>(C::Behemoth) && r != static_cast<int>(C::Serpent))) continue;
+            if (r < 0 || r == static_cast<int>(C::Troll) || r == static_cast<int>(C::Lion)) continue;
             if (!go || worth(r, 0) > worth(got, 0)) go = &a, got = r;
         }
         if (go) return *go;
@@ -1195,15 +1194,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         std::fill(recruits[legion], recruits[legion] + kTerrainCount, std::int8_t{-2});
         std::fill(shed_recruits[legion], shed_recruits[legion] + kTerrainCount, std::int8_t{-2});
     };
-    // seven_ground: a full legion as the five its split will leave (its two cheapest gone), for what it could muster.
-    const auto as_split = [&](int legion) {
-        Legion five = s.legions[legion];
-        if (config_.seven_ground > 0) shed_at_seven(five.creatures);
-        return five;
-    };
     const auto next_recruit = [&](int legion, Terrain t) {
         std::int8_t& r = shed_recruits[legion][static_cast<int>(t)];
-        if (r == -2) r = static_cast<std::int8_t>(best_recruit(s, as_split(legion), t));
+        if (r == -2) r = static_cast<std::int8_t>(best_recruit(s, s.legions[legion], t));
         return static_cast<int>(r);
     };
     // Ground (E006): what standing in `land` is worth for next turn's muster - the best recruit the
@@ -1239,8 +1232,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             shed_at_seven(c);
             return config_.ground * muster_future(c, land, config_.muster_future) + ways;
         }
-        const bool full = l.height() >= kMaxLegion && config_.seven_ground > 0;  // valued as the five it will be
-        if (config_.ground <= 0 || (l.height() + taller >= kMaxLegion && !full)) return ways;
+        if (config_.ground <= 0 || l.height() + taller >= kMaxLegion) return ways;
         const LandMask* in = entered(land);
         double sum = 0;
         for (int roll = 0; roll < 6; ++roll) {
@@ -1248,13 +1240,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             const LandMask open = in[roll] & ~foes;
             for (std::size_t i = open._Find_first(); i < kLandCount; i = open._Find_next(i)) {
                 const Terrain t = kLands[i].terrain;
-                int r;
-                if (full) r = next_recruit(legion, t);
-                else {
-                    std::int8_t& known_r = recruits[legion][static_cast<int>(t)];
-                    if (known_r == -2) known_r = static_cast<std::int8_t>(best_recruit(s, l, t));
-                    r = known_r;
-                }
+                std::int8_t& known_r = recruits[legion][static_cast<int>(t)];
+                if (known_r == -2) known_r = static_cast<std::int8_t>(best_recruit(s, l, t));
+                const int r = known_r;
                 if (r >= 0) best = std::max(best, worth(r, 0));
             }
             sum += best;
@@ -1344,7 +1332,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         Scored& row = scored.emplace_back(Scored{f[0], a, {}});
         for (int k = 0; k < kMoveFeatures; ++k) row.f[static_cast<std::size_t>(k)] = static_cast<float>(f[k]);
     }
-    if (config_.titan_floor > 0) {  // titan_floor: such an attack is not a candidate at all, unless it is the only move there is
+    if (config_.titan_floor > 0 || config_.titan_lead > 0) {  // titan_floor, titan_lead: such an attack is not a candidate at all, unless it is the only move there is
         const auto under = [&](const Scored& row) { return titan_attack(s, row.a) == 9; };
         if (!std::all_of(scored.begin(), scored.end(), under)) scored.erase(std::remove_if(scored.begin(), scored.end(), under), scored.end());
     }
@@ -1429,8 +1417,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         if (auto& mine = each[a.legion]; !mine.second || score > mine.first) mine = {score, &a};
     }
     // A seven kept whole for what only seven can do, whatever the lookahead makes of the split:
-    // split_stand (E159; narrower than E129's removed split_threat, which held against any strong enemy): an enemy within a
-    // roll of it would beat the five left (its chance over split_stand) but not the seven (under 0.5).
+    // (split_stand, holding against an enemy that beats the five but not the seven, was behind: E169 -5.9 +- 1.9. Deleted.)
     // split_strike (28 December, from the 27 December evening game): an enemy within a roll of the seven that the seven
     // would beat (its chance over split_strike) and the five would not - or that holds a Titan, where the five's
     // chance is not good enough. (There: a seven beside the enemy Titan shed two Rangers and attacked with five.)
@@ -1438,17 +1425,11 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         const Legion& l = s.legions[a.legion];
         Legion rest = l;
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))];
-        const Terrain here = kLands[idx(l.land)].terrain;
         for (const Legion& e : s.legions) {
             if (e.owner < 0 || e.owner == l.owner) continue;
-            // The Titan's own seven at half the chance: what is lost with it is the game (a Titan's five killed by a six that mustered a seventh).
-            // split_rolls, split_prize (E169, on trial; the user, 28 December): stand only against a real risk - the enemy comes on
-            // at least split_rolls rolls of six (one, for the Titan's own seven); strike only for a real gain - a Titan, or
+            // split_prize (E169; the user, 28 December): strike only for a real gain - a Titan, or
             // (rolls that reach it / 6) x (the seven's chance) x (its points) of at least split_prize.
             const int ei = static_cast<int>(&e - s.legions);
-            if (config_.split_stand > 0 && reach(ei, l.land) >= (l.count(C::Titan) ? 1 : config_.split_rolls) && chance_to_beat(worth(s, e), worth(s, rest), here) > config_.split_stand / (l.count(C::Titan) ? 2 : 1) &&
-                chance_to_beat(worth(s, e), worth(s, l), here) < 0.5)
-                return true;
             const Terrain there = kLands[idx(e.land)].terrain;
             const int rolls = reach(a.legion, e.land);
             if (config_.split_strike > 0 && rolls > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
@@ -1512,9 +1493,9 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 (c == C::Ranger && ((t == Terrain::Plains && l.count(C::Lion) >= 2) || (t == Terrain::Marsh && l.count(C::Troll) >= 2))))
                 return a;
         }
-    // muster_inner (E170, on trial; idea 33): the rollouts' players pick the same way, so the lookahead values a legion by the musters a planner would make.
+    // (muster_inner, the rollouts' players mustering by the pick, was level: E170. Deleted.)
     study_shed_kept(config_.shed_kept);
-    if (config_.muster_pick > 0 && (config_.imagined ? config_.muster_inner > 0 : config_.rollouts > 0)) {
+    if (config_.muster_pick > 0 && !config_.imagined && config_.rollouts > 0) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can
         // then expect to add in muster_pick - 1 more turns alone: the stock as it is, the discount by the legion's
         // strength against the strongest enemy legion (E154). The rollouts' players keep the rule below.

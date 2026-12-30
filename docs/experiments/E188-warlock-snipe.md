@@ -46,3 +46,27 @@ Fresh, Warlocks defending (`tests/battles/warlock_defend.txt`, 8 x 40, `--defend
 Level in wins on fresh battles (+3.7 ± 3 at 12; the battle that prompted it showed +9), as E105 and E106 warn. The
 Warlocks die less (59% to 45%) and nothing is worse. Too rare for a game trial to see. Left as a setting, off,
 until the user says whether the GUI's player should have it.
+
+## 30 December: every rangestriker, not Warlocks only (the user)
+
+"It should not just be limited to warlocks ... you should try to snipe with your rangestrikers if you have more of
+them than your opponent and you can reasonably do it." `snipe` now credits the side with more rangestrikers for each
+of them free of contact with a target in range. 400 fresh battles a line (`--batch 40 --game-stakes 50 --seed 13`):
+
+| Suite | snipe 0 | 6 | 12 |
+|---|---|---|---|
+| `ranger_attack` (new; Rangers and Gorgons, no Warlocks), attacker wins | 93.75% | 95.0% | 92.75% |
+| the same, attacker's Rangers dead | 54% | 38% | 39% |
+| `warlock_attack`, attacker wins | 73.5% | 79.0% | 75.25% |
+| `warlock_defend`, defender wins | 47.2% | | 43.4% |
+
+Level in wins (one line is ± 2.2 to 2.5), the rangestrikers die less, and 6 is no worse than 12 anywhere. The GUI's
+player has 6 at the user's word. Still off for the trial player: too rare for a game trial to see.
+
+## E191: attackers out of contact not counted by the clock (`clock_idle`) - deleted
+
+From the user's 29 December game (turn 23: the attacker stood back with its Titan and lost on time). On that one
+battle, 200 replays: time losses 11.0% to 5.5% (0.5) and 6.5% (1), wins 73.5% to 78.5% and 79.0%. On 400 fresh
+battles a line: `ranger_attack` 93.75% to 92.0% and 81.0%; `warlock_attack` 73.5% to 74.0% and 65.75%, time losses
+9.0% to 8.0% and 10.0%. No gain at 0.5 and a clear loss at 1: deleted (as E106 warns, the battle that prompts an idea
+flatters it). The attacker that stands back is still an open fault.
