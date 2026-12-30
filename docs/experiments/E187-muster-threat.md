@@ -125,7 +125,11 @@ Creature taken at each land where the two lines differ (352 musters in the 334 p
 |---|---|---|---|---|---|
 | `E187b-mt`, usual seeds | `+x,plain,plain` | 34.8 / 32.8 / 28.7 | `+x` 34.8 | 5.5 | 73 player-turns |
 | | `+x,+x,plain` | 30.3 / 34.5 / 31.3 | plain 31.3 | 5.6 | 72 |
+| `E187b-mt-s9`, seed 9 | `+x,plain,plain` | 29.7 / 35.9 / 31.2 | `+x` 29.7 | 4.4 | 72 |
+| | `+x,+x,plain` | 31.4 / 33.6 / 32.3 | plain 32.3 | 4.6 | 72 |
 
 Margin on the usual seeds: **+3.5 +- 2.1** (34.8 less 31.3). 11,145 s in all.
 
-`E187b-mt-s9` (seed 9) running from 14:22 UTC.
+Margin on seed 9: **-2.6 +- 2.1** (29.7 less 32.3); each line-up ran as one part of 1,000 games, 9,025 s in all.
+
+The two seed sets together: lone `+x` 32.25, lone plain 31.8, **+0.45 +- 1.5**.
