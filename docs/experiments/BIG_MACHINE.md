@@ -135,7 +135,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **Third machine, after the E177 trial now running: E183** (a route credit inside the lookahead; E177's play-on and seed 9 reruns are withdrawn; about 10 hours; below).
 - **Second machine, after E176: E182** (legion themes: three position tests, about 6.5 hours; below).
 - **First machine, after E180: E184** (a hunt credit inside the lookahead; about 5 hours; below), **then E181**.
-- **Third machine, after E183: E186** (the growth credit by dynamic programming; about 5 hours; below).
+- **Third machine, after E183: E177b** (`route_entry=0.5` on seed 9, 2.5 hours; below). E186 was taken by the second machine at the user's word.
+- (moved) Third machine, after E183: E186 (the growth credit by dynamic programming; about 5 hours; below).
 - **Second machine, now: E187** (a muster pick by the legion's own risk; pull and rebuild first; about 5 hours; below).
 - Second machine, done: E184b (the hunt credit for sevens only; pull and rebuild first; below).
 - **First machine, after E184: E185** (a growth credit inside the lookahead; about 8 hours; below), then E181 (scripted opponent styles, two game trials, about 5 hours; below).
@@ -218,6 +219,15 @@ Why: `docs/experiments/E179-strike-turns.md`.
 
 Report as E173's table: games that differed and at which stage, median turn of all and of the 48, the mean with its
 error from the positions' spread, positions ahead and behind by more than 14. No verdict.
+
+### E177b: route_entry alone, on seed 9 (**third machine**, after E183; about 2.5 hours)
+
+E177 has `route_entry=0.5` alone at +4.2 +- 2.1 on the usual seeds (35.2 against 31.0), which favour the first seat
+by about 1.5. The repeat that decides whether it is a result:
+
+    TRIAL_CHUNKS=2 tools/trial.sh E177-entry-s9 "route_entry=0.5" 1000 ai+r+h --seed 9
+
+Record both line-ups by seat in `docs/experiments/E177-centre-route.md`. No verdict.
 
 ### E187: a muster pick by the legion's own risk (**second machine**, now; about 5 hours)
 
