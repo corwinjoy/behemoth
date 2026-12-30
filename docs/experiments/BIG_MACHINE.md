@@ -116,8 +116,8 @@ line-up.
 
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
-| First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Running (claimed 14:20 UTC) |
-| First | 3b | E197 margins as a default | The three attack margins (Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) with the E194 fix that makes them act, against the default player with none. | Game trial, 2.5 to 5 | Queued |
+| First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
+| First | 3b | E197 margins as a default | The three attack margins (Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) with the E194 fix that makes them act, against the default player with none. | Game trial, 2.5 to 5 | Running (claimed 21:50 UTC) |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 3 | E193 `clock_titan` | In battle, the attacker stops guarding its Titan as time runs out, since a time-out loses the Titan anyway (fewer attacks lost on time). | Game trial, 2.5 to 5 | Queued |

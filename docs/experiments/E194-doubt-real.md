@@ -53,7 +53,7 @@ Build 5a88e84, 30 December. Both settings head to head on the baseline `titan_do
 | Setting | Games of 400 that differed | Stage | Median turn (all / played) | Mean difference | Ahead by >14 | Behind by >14 | Mining, play-on |
 |---|---|---|---|---|---|---|---|
 | `doubt_alt=1` | 372 | 358 Move, 13 Split, 1 Flee | 16 (3 to 56) / 15 | +3.69 ± 1.71 over 47 positions | 8 | 2 | 488 s, 18,178 s |
-| `doubt_floor=0.01` | (running) | | | | | | |
+| `doubt_floor=0.01` | 385 | 309 Move, 76 Split | 19 (4 to 53) / 18 | +1.11 ± 1.66 over 48 positions | 4 | 4 | 207 s, 7,592 s |
 
 `doubt_alt=1`:
 
@@ -66,6 +66,14 @@ Build 5a88e84, 30 December. Both settings head to head on the baseline `titan_do
   rule's median of 15, so by the rule as written it stays a position test.
 - Furthest ahead: g12 +33.4 (turn 9), g227 +23.4 (turn 24), g177 +23.3 (turn 8). Furthest behind: g51 -30.0
   (turn 13), g210 -16.7 (turn 12), g266 -13.4 (turn 7). Four positions came out exactly level.
+
+`doubt_floor=0.01`:
+
+- All 48 positions played in full.
+- **The mining rule.** 385 of 400 differ, at a median turn of 19: over the 300 games, past the median of 15, so a
+  position test by the rule.
+- Furthest ahead: g255 +30.0 (turn 13), g399 +23.3 (turn 35), g142 +23.3 (turn 20). Furthest behind: g271, g228 and
+  g176, each -20.0 (turns 12, 14, 18). Six positions came out exactly level.
 
 ## Verdict
 
