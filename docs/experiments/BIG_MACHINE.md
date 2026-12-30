@@ -116,7 +116,6 @@ line-up.
 
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
-| First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Recorded (14:16 UTC): seed 9 +0.1 ± 2.1 (31.2 against 31.1); with the usual seeds +1.8 ± 1.5 |
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Running (claimed 14:20 UTC) |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
@@ -131,10 +130,7 @@ line-up.
 
 | Experiment | The idea in a sentence | What was measured | Reading so far |
 |---|---|---|---|
-| E189 `shed_kept` | The pair a legion splits off at seven is counted as still mustering in the growth count. | -1.0 ± 1.7 over 48 positions | Level; decided 30 December, deleted |
-| E185 `growth_credit` | The lookahead credits a move for what the legion can expect to muster over the next turns if left alone. | +1.55 ± 1.5 over both seed sets | Level |
-| E185 `growth_credit` with `route_credit` | The growth credit and the route credit together. | +3.5 ± 2.1, usual seeds only | Candidate; seed 9 queued as E185b |
-| E186 `growth_plan` | The same growth credit, with the plan worked out exactly by dynamic programming over the board, four turns. | +1.8 ± 1.5 over both seed sets | Level; no better than the plain count |
+| E187b `muster_threat` | See the table above. | +3.5 ± 2.1 on the usual seeds; seed 9 running | Candidate, not a result until seed 9 agrees |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 

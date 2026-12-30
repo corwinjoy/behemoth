@@ -102,3 +102,11 @@ shows afa32b5, the head when it started. Each line-up is one run of 1,000 games.
 
 `--seed 9`: margin **+0.1 ± 2.1** (31.2 against 31.1). With the usual seeds' +3.5 ± 2.1, the two seed sets together:
 **+1.8 ± 1.5**.
+
+## Verdict (laptop, 30 December)
+
+**Level; deleted.** `growth_credit=1`: +1.55 ± 1.5 over both seed sets. With `route_credit=0.03`: +3.5 ± 2.1 on the
+usual seeds, +0.1 ± 2.1 on seed 9, +1.8 ± 1.5 together. With the plan by dynamic programming (E186): +1.8 ± 1.5. With
+the shed pair kept (E189): level from positions. Four readings of about +1.5 are what the usual seeds' skew and a
+real effect of a point would both give; none is two errors. `growth_credit`, `growth_plan` and `growth_depth` are
+removed. The study tools (`--muster-study`, `--plan-study`) stay.

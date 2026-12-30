@@ -505,28 +505,7 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
         const auto near = [](int land) { const Terrain t = kLands[idx(land)].terrain; return t == Terrain::Tundra || t == Terrain::Mountains ? 1.0 : entry_near(land); };
         if (best >= 0) credit = config_.route_credit * (near(a.land) - near(l.land));
     }
-    // growth_credit (E185): the general form of route_credit - the single-legion muster problem solved ahead (muster_ahead:
-    // the legion alone on the board, the dice, the stock, the discount by its chance of living, four turns) as a potential.
-    // A move is credited what moving there and mustering the best creature is worth by that, less what staying is worth,
-    // as a share of the mover's worth. One table for the centre's line, the Jungle's, a third Cyclops with room for a Behemoth.
-    // ponytail: growth_depth turns (4); other legions only as the strongest enemy's worth in the discount; no credit for an attack.
-    if (config_.growth_credit > 0 && enemy_at(s, a.land, s.mover) < 0) {
-        const Legion& l = s.legions[a.legion];
-        double enemy = 1, all = 0;
-        for (int e = 0; e < kMaxLegions; ++e)
-            if (s.legions[e].owner >= 0 && s.legions[e].owner != s.mover) enemy = std::max(enemy, static_cast<double>(legion_value(s, e)));
-            else if (s.legions[e].owner == s.mover) all += legion_value(s, e);
-        if (config_.growth_plan > 0 && all > 0)
-            credit += config_.growth_credit * (planned_growth(l.creatures, a.land, true, config_.growth_plan, s.stock, enemy) - planned_growth(l.creatures, l.land, false, config_.growth_plan, s.stock, enemy)) / all;
-        const int depth = config_.growth_plan > 0 ? 0 : config_.growth_depth;
-        const std::uint32_t options = l.height() < kMaxLegion ? muster_options(l.creatures, kLands[idx(a.land)].terrain, s.stock) : 0;
-        double go = muster_ahead(l.creatures, a.land, depth - 1, -1, true, 1, &s.stock, enemy);
-        for (int m = 0; m < kCreatureCount; ++m)
-            if (options & (1u << m)) go = std::max(go, muster_ahead(l.creatures, a.land, depth, m, true, 1, &s.stock, enemy));
-        const double stay = muster_ahead(l.creatures, l.land, depth - 1, -1, true, 1, &s.stock, enemy);
-        muster_ahead(Counts{}, 0, 0, -1);  // the study's settings off again
-        if (all > 0 && depth > 0) credit += config_.growth_credit * (go - stay) / all;
-    }
+    // (growth_credit, the legion's expected musters ahead as a credit, by count or by dynamic programming: level in E185, E186 and E185b. Deleted.)
     return -credit;
 }
 

@@ -174,9 +174,6 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
-    double growth_credit = 0;  // on trial (E185): see MasterAi::costly; the share of a win credited for each share of the mover's worth a move adds to the legion's expected musters
-    int growth_plan = 0;       // on trial (E186): > 0, the growth credit from planned_growth (dynamic programming over the board), this many musters ahead
-    int growth_depth = 4;      // turns the growth credit looks ahead
     double route_credit = 0;  // on trial (E183): see MasterAi::costly; in shares of a win for each unit of entry_near gained
     double lost_doubt = 0;     // on trial (E160); > 0: an attack the battle estimate gives under one chance in ten must beat the best move that is not such an attack by this many standard errors
     double hold_doubt = 0;     // on trial (E140); > 0: the same for a whole turn that differs by a legion staying where it is
