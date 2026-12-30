@@ -88,3 +88,35 @@ The machine's mining was right and the file's checks were read the wrong way rou
 legion and enemies were priced before the switch and every later candidate's after it, so the first candidate (the
 weakest creature) scored highest in every pick. Fixed by counting the growth first. Everything recorded above under
 Trials measured "always the weakest creature", not the rule. Rerun as E187b.
+
+## Results, E187b (both fixes)
+
+Second machine, build `7732561` (after the second fix, `6888cea`), tests passed. A first start on `c23124e` was
+stopped during its mining at the user's word and nothing from it is recorded. Numbers only.
+
+### Mining
+
+`--x "muster_threat=1" --diverge train/data/diverge/E187b --games 400 --seed 3`: **334 of 400 games differed**, 333 at
+Muster and 1 at Reinforce, **median turn 26** (1 to 112), 1,532 s. By CLAUDE.md's line (300 or more games and a
+median turn of 15 or under) this is no longer a game trial but a position test; the two game trials were run as
+queued all the same.
+
+Creature taken at each land where the two lines differ (352 musters in the 334 positions):
+
+| Default took | `muster_threat=1` took | Musters |
+|---|---|---|
+| Cyclops | Gorgon | 192 |
+| Centaur | Lion | 72 |
+| Gargoyle | Centaur | 15 |
+| Ogre | Troll | 15 |
+| Troll | Ranger | 14 |
+| Lion | Ranger | 10 |
+| Gargoyle | Warlock, Gorgon or Cyclops | 5 each |
+| Ranger | Lion or Troll | 4 each |
+| Lion | Centaur | 2 |
+| Warbear | Unicorn or Centaur | 1 each |
+| a muster on one line only | | 7 |
+
+### Trials
+
+Running (`E187b-mt`, usual seeds, from 11:16 UTC, 30 December).
