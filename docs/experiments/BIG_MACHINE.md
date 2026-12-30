@@ -134,6 +134,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **Third machine, after the E177 trial now running: E183** (a route credit inside the lookahead; E177's play-on and seed 9 reruns are withdrawn; about 10 hours; below).
 - **Second machine, after E176: E182** (legion themes: three position tests, about 6.5 hours; below).
 - **First machine, after E180: E184** (a hunt credit inside the lookahead; about 5 hours; below), **then E181**.
+- **Second machine, after E182: E184b** (the hunt credit for sevens only; pull and rebuild first; below).
 - **First machine, after E184: E185** (a growth credit inside the lookahead; about 8 hours; below), then E181 (scripted opponent styles, two game trials, about 5 hours; below).
 - **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
 - **All machines, from the commit that says so (29 December):** the trial player's default now has `split_each=1,split_doubt=3` (E169, E175). A job already running keeps its build; say the build's commit in each write-up, as you do.
@@ -214,6 +215,12 @@ Why: `docs/experiments/E179-strike-turns.md`.
 
 Report as E173's table: games that differed and at which stage, median turn of all and of the 48, the mean with its
 error from the positions' spread, positions ahead and behind by more than 14. No verdict.
+
+### E184b: the hunt credit for sevens only (**second machine**, after E182; 2 to 5 hours)
+
+Read the last section of `docs/experiments/E184-hunt-credit.md` ("a second form"). **Pull and rebuild first**: the
+setting has the same name and means something else from this commit on. Mine, then run the game trial or the
+position test as the mining count decides (the rule is in the file). Record under "Results, second form". No verdict.
 
 ### E185: a growth credit inside the lookahead (**first machine**, after E184 and before E181; about 8 hours)
 

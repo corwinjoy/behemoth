@@ -63,3 +63,30 @@ one legion's move 0.53 to 0.54 a decision, a legion held 0.38.
 **Not available:** attacks made and won and points scored by seat. `trial.sh`'s log does not record them (it gives
 wins, when a seat was put out, and first out), so those columns are not filled.
 
+
+## Verdict on the first form, and a second form (30 December)
+
+For every legion, `hunt_credit=0.002` is **behind**: -6.3 ± 2.1 on the usual seeds, three errors, and its seat is
+first out 38% against 31%. Weaker is no answer: at 0.0003 and 0.0005 the credit no longer gives the turn-9 approach
+it was built for (0.001 is the least that does). That form is deleted; the seed 9 repeat already running on the
+first machine is of it and changes nothing.
+
+**Second form: sevens only** (same setting name, builds from this commit on). A seven cannot muster, so nearing
+prey costs it no growth; that is the user's case, a strong stack kept whole to hunt. With the default hold-to-strike
+rule the seven then stays whole within a roll of prey worth 20 points. Checks: the turn-9 approach is made at 0.001
+and 0.002; `hunt_credit=0.002` differs in 9 of 12 quick games, 0 gives no lines; tests pass.
+
+    d=train/data/diverge/E184b; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "hunt_credit=0.002" --diverge $d --games 400 --seed 3
+    # 300 or more differ with a median turn of 15 or under: the game trial
+    TRIAL_CHUNKS=2 tools/trial.sh E184b-h2 "hunt_credit=0.002" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E184b-h2-s9 "hunt_credit=0.002" 1000 ai+r+h --seed 9
+    # otherwise: the position test
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E184b-hunt7 30 --threads 6
+
+Ahead by two errors (two seed sets, or 48 positions): confirm at twice the size. Level or behind: delete; a seven
+that hunts does not pay among these players.
+
+### Results, second form
+
+(the second machine fills this in)

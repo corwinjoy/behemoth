@@ -519,7 +519,9 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
     // the rolls of six that reach it x that chance x its points, from the land moved to less from the land left; in shares of a
     // win a point. The planner's hunt and prospect only rank, like route_entry. An attack itself is not credited.
     // ponytail: the prey is taken to stay where it is, and the legion as it is now (no muster on the way).
-    if (config_.hunt_credit > 0 && enemy_at(s, a.land, s.mover) < 0) {
+    // Only a seven (E184: for every legion, 0.002 was 6.3 +- 2.1 behind and first out 38% against 31%): a seven cannot
+    // muster, so nearing prey costs it no growth - the user's case, a strong seven kept whole to hunt.
+    if (config_.hunt_credit > 0 && s.legions[a.legion].height() >= kMaxLegion && enemy_at(s, a.land, s.mover) < 0) {
         const Legion& l = s.legions[a.legion];
         const LandMask foes = occupied(s, s.mover);
         const double mine = worth(s, l);
