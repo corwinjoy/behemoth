@@ -78,3 +78,5 @@ not show musters by creature, so the Warbear / Minotaur / Giant / Dragon counts 
 reached `trial.sh`'s stop (three errors on one line-up).
 
 (running: the two seed 9 runs, one 1,000-game part each)
+
+So far (18:13 UTC): c03 seed 9, first line-up (one 1,000-game part, 10,255 s): seats 31.2, 33.3, 32.7; lone `+x` 31.2 +- 1.5.
