@@ -79,3 +79,6 @@ Build 5a88e84, 30 December. Both settings head to head on the baseline `titan_do
 
 **`doubt_alt`: ahead, +3.69 +- 1.71 over 47 positions** (30 December). On in the GUI's player (`strong()`); the margins
 as a default are E197. `doubt_floor` is still running.
+
+**`doubt_floor`: level, +1.11 +- 1.66 over 48 positions** (4 ahead, 4 behind; 385 of 400 games differ, median turn 19).
+Deleted. The block is done.

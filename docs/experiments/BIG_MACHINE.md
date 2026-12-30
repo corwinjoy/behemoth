@@ -134,7 +134,7 @@ line-up.
 | E187b `muster_threat` | The muster picked by growth times the legion's chance of surviving. | +3.5 ± 2.1 on the usual seeds, −2.6 ± 2.1 on seed 9: +0.45 ± 1.5 together | Level as a game trial (both fixes in). E187c (position test) decides |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
 | E192 `titan_lead` | The Titan's legion attacks only at a chance at least the player's standing. | −0.07 ± 1.57 over 48 positions; 280 of 400 games differ | Decided: level, deleted |
-| E194 `doubt_alt` | A marked attack is compared with the best turn that is not one. | +3.69 ± 1.71 over 47 positions, head to head on the GUI's margins | Decided: on in the GUI's player; as a default, E197. `doubt_floor` still running |
+| E194 `doubt_alt` | A marked attack is compared with the best turn that is not one. | +3.69 ± 1.71 over 47 positions, head to head on the GUI's margins | Decided: on in the GUI's player; as a default, E197. `doubt_floor` level (+1.11 ± 1.66), deleted |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
 ### Standing notes for every machine

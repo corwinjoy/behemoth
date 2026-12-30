@@ -618,8 +618,8 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
         const auto [raw, error] = gain(ran);
         const double mean = raw + paid;
         if (gains) gains->push_back({static_cast<float>(mean), static_cast<float>(error)});
-        // doubt_floor (E194): a marked move's margin is its doubt x the rollouts' error, and on shared dice that error is often 0.
-        const double margin = doubt * (wary && (*wary)[c] ? std::max(error, config_.doubt_floor) : error);
+        // doubt_floor (E194, a least error for a marked move's margin) was level, +1.11 +- 1.66 over 48 positions, and is gone.
+        const double margin = doubt * error;
         if (ran == n && mean - margin > best_gain) best_gain = mean - margin, best = c;
     }
     return best;
