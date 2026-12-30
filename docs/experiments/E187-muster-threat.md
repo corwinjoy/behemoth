@@ -68,4 +68,15 @@ below run as queued either way.
 
 ### Trials
 
-Running (usual seeds from 08:49 UTC, 30 December).
+Second machine, build `c9f9b34`, `TRIAL_CHUNKS=2`.
+
+| Run | Line-up | Games | Wins by seat (%) | Lone `+x` seat |
+|---|---|---|---|---|
+| `E187-mt`, usual seeds | `+x,plain,plain` | 500 of 1,000 | 13.6 / 47.8 / 36.4 | 13.6 +- 2.1, 9.0 errors under 32.5 |
+| | `+x,+x,plain` | not played | | |
+
+`trial.sh` stopped the trial as behind after the first part of 500 games (2,764 s); the second line-up was
+not played, so there is no margin. This agrees with the mining above: the setting takes the weaker creature
+at every early muster.
+
+`E187-mt-s9` (seed 9) started at 09:35 UTC as queued; its first line-up runs as one part of 1,000 games.
