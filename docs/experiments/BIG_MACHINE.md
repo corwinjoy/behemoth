@@ -118,6 +118,7 @@ line-up.
 |---|---|---|---|---|---|
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Running (claimed 14:20 UTC) |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
+| First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
 | Second | 3 | E193 `clock_titan` | In battle, the attacker stops guarding its Titan as time runs out, since a time-out loses the Titan anyway (fewer attacks lost on time). | Game trial, 2.5 to 5 | Queued |
@@ -174,6 +175,11 @@ Read `docs/experiments/E181-styles.md`. Pull and rebuild first (the build is abo
     TRIAL_CHUNKS=2 tools/trial.sh E181-rusher "caution=0.2,points=1,enemy_loss=1" 1000 ai+r+h
 
 Record both line-ups by seat in the file's Results, with mean game length. Record the numbers only; the laptop decides what they mean.
+
+#### E196: two of the GUI player's rules from positions (first machine, after E181; about 4 hours)
+
+Read `docs/experiments/E196-gui-rules.md` and run its Test section (no rebuild needed beyond a pull: both settings
+are in every recent build). Record the numbers only; the laptop decides what they mean.
 
 #### E187b: the muster pick by the legion's own risk, fixed (second machine)
 
