@@ -32,4 +32,28 @@ delete (the guard stays). Behind: delete.
 
 ## Results
 
+### Big run (first machine)
+
+Build f5c5ac5 (native, link-time optimisation), 192 threads, 30 December.
+
+**Mining** (`--diverge`, 400 games, seed 3): `shed_kept=1` differs from the default in 366 of 400 games, all at
+Muster; median turn 26 (1 to 69). 1,027 seconds. The median turn is over 15, so by the Test section's rule the
+position test was run in place of the two game trials.
+
+**Position test** (`D=train/data/diverge/E189 MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E189-shed 30 --threads 6`):
+
+| Test | Differed (of 400) | Stage of the difference | Median turn, all / the 48 | Mean difference | Ahead / behind by more than 14 | Time |
+|---|---|---|---|---|---|---|
+| `shed_kept=1` against the default | 366 | 366 Muster (the 48: all Muster) | 26 (1 to 69) / 25 (1 to 59) | -1.0 ± 1.7 | 3 / 6 | mining 1,027 s, play-on 6,529 s |
+
+Furthest behind: g0 (turn 19) -33.3, g13 (turn 1) -23.3, g270 (turn 1) -23.3. Furthest ahead: g41 (turn 37) +26.7,
+g119 (turn 59) +20.0, g282 (turn 19) +20.0. One position's difference is about ± 12.
+
+**Seconds a game.** No game trial was run, so there is no seconds-a-game figure of the trial's shape. What there is:
+the play-on of 48 positions took 6,529 seconds, against 8,250 and 8,777 for E180's two play-ons of 48 (another build,
+58ad87e, and positions from a median turn of 15, so longer games to play on) and 8,017 for E179's. Nothing here
+suggests a game costs 1.5 times the reference; it is not a like-for-like measure. The mining run's 1,027 seconds is
+long beside other settings' (15 to 265 seconds) because the first difference comes late (median turn 26, the latest
+at turn 69), not because of the setting's cost.
+
 ## Verdict
