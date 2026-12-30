@@ -57,3 +57,23 @@ About 2.5 hours each. Ahead by two errors over the two seed sets: confirm at twi
 creatures does not pay among these players; delete. Behind: delete.
 
 ## Results
+
+### Big run (first machine)
+
+Build 5c04c1d (native, link-time optimisation), 192 threads, started 00:59 UTC on 30 December.
+
+**Mining** (`--diverge`, 400 games, seed 3): `growth_credit=1` differs from the default in all 400 games: 399 at
+Move, 1 at Split; median turn 4 (1 to 19). 15 seconds.
+
+**Trials**, 1,000 games a line-up, two parts each. Even is about 32.5; one share is ± 1.49, a margin ± 2.1.
+
+| Trial | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| `E185-g1`, `growth_credit=1`, usual seeds | `+x,plain,plain` | 31.5 / 33.1 / 31.7 | 31.5 (the `growth_credit` seat) | 5.4 | 71 |
+| | `+x,+x,plain` | 34.7 / 33.5 / 29.9 | 29.9 (the plain seat) | 6.0 | 69 to 70 |
+| `E185-g1-s9`, `growth_credit=1`, `--seed 9` | (running) | | | | |
+| `E185-g1r`, `growth_credit=1,route_credit=0.03`, usual seeds | (to follow) | | | | |
+
+Usual seeds: margin **+1.6 ± 2.1** (31.5 against 29.9). Parts took 2,948, 2,482, 2,523 and 3,429 seconds (11,401 in
+all). Beside it, E184's `hunt_credit=0.002` trial of the same shape on build 321d5b8 ran at 4.8 and 4.9 seconds a
+game (parts of 2,301 to 2,486 seconds); part times include each part's last straggler games.
