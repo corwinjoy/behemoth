@@ -1,0 +1,4 @@
+start 12-29 21:54:48 build 321d5b8
+diverge 64 s, 399 positions, done 21:55:52
+E184-h2 9645 s, done 00:36:37
+E184-h2-s9 stopped 00:53:55 by the first machine: the form was deleted (e468d12)

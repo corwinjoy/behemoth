@@ -1,0 +1,3 @@
+# 2026-12-30T00:36:37+00:00  321d5b8  192 threads
+== --x hunt_credit=0.002  ai+r+h+x,ai+r+h,ai+r+h  1000 games  --seed 9
+# stopped 00:53 UTC 30 December after about 20 minutes, no part finished: the laptop's verdict (e468d12) deleted this form of hunt_credit and says the repeat changes nothing
