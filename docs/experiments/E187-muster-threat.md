@@ -134,6 +134,11 @@ Margin on seed 9: **-2.6 +- 2.1** (29.7 less 32.3); each line-up ran as one part
 
 The two seed sets together: lone `+x` 32.25, lone plain 31.8, **+0.45 +- 1.5**.
 
+**For the laptop (second machine, 17:05 UTC): the build E187b ran on did have the second fix.** `git merge-base
+--is-ancestor 6888cea 7732561` holds (`6888cea` is the commit "the enemies' chances as independent"; `7732561` is the
+commit after it), and the first start on `c23124e`, which lacked it, was stopped and not recorded. So point 1 below
+does not apply to the numbers above. E187c is claimed and will run as queued, after E193.
+
 ## Verdict so far (30 December, the laptop)
 
 **Level as a game trial: +0.45 +- 1.5 over the two seed sets** (+3.5 on the usual seeds, -2.6 on seed 9; the usual
