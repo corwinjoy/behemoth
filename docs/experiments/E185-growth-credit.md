@@ -73,7 +73,8 @@ Move, 1 at Split; median turn 4 (1 to 19). 15 seconds.
 | | `+x,+x,plain` | 34.7 / 33.5 / 29.9 | 29.9 (the plain seat) | 6.0 | 69 to 70 |
 | `E185-g1-s9`, `growth_credit=1`, `--seed 9` | `+x,plain,plain` | 33.8 / 34.2 / 28.8 | 33.8 (the `growth_credit` seat) | 4.6 | 71 |
 | | `+x,+x,plain` | 31.6 / 33.2 / 32.3 | 32.3 (the plain seat) | 4.6 | 70 |
-| `E185-g1r`, `growth_credit=1,route_credit=0.03`, usual seeds | (running) | | | | |
+| `E185-g1r`, `growth_credit=1,route_credit=0.03`, usual seeds | `+x,plain,plain` | 36.1 / 31.4 / 29.8 | 36.1 (the seat with both credits) | 4.8 | 67 to 71 |
+| | `+x,+x,plain` | 32.5 / 32.0 / 32.6 | 32.6 (the plain seat) | 5.4 | 67 to 71 |
 
 Usual seeds: margin **+1.6 ± 2.1** (31.5 against 29.9). Parts took 2,948, 2,482, 2,523 and 3,429 seconds (11,401 in
 all). Beside it, E184's `hunt_credit=0.002` trial of the same shape on build 321d5b8 ran at 4.8 and 4.9 seconds a
@@ -81,3 +82,9 @@ game (parts of 2,301 to 2,486 seconds); part times include each part's last stra
 
 `--seed 9`: margin **+1.5 ± 2.1** (33.8 against 32.3). Each line-up is one run of 1,000 games (4,580 and 4,630
 seconds; 9,228 in all). The two seed sets together: **+1.55 ± 1.5**.
+
+`growth_credit=1,route_credit=0.03`, usual seeds: margin **+3.5 ± 2.1** (36.1 against 32.6). Parts took 2,334,
+2,475, 2,768 and 2,600 seconds (10,197 in all). In the second line-up the three seats are within 0.6 of one another.
+Not repeated on seed 9 (the block does not ask for it).
+
+All three trials played in full with no failures; the chain ended at 09:33 UTC on 30 December.
