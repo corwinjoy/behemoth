@@ -133,3 +133,27 @@ Margin on the usual seeds: **+3.5 +- 2.1** (34.8 less 31.3). 11,145 s in all.
 Margin on seed 9: **-2.6 +- 2.1** (29.7 less 32.3); each line-up ran as one part of 1,000 games, 9,025 s in all.
 
 The two seed sets together: lone `+x` 32.25, lone plain 31.8, **+0.45 +- 1.5**.
+
+## Verdict so far (30 December, the laptop)
+
+**Level as a game trial: +0.45 +- 1.5 over the two seed sets** (+3.5 on the usual seeds, -2.6 on seed 9; the usual
+seeds' favour for the first seat again). Two things keep it from being deleted yet:
+
+1. The build tested (`7732561`) had the first fix only. A legion that several enemies could beat still scored every
+   candidate 0 and took the first one, the weakest. The second fix is in from `ee30189`'s successor on.
+2. The mining says this is a rule for a position test, not a game trial: 334 of 400 games differ but at a median
+   turn of 26, past the guide's limit of 15.
+
+So one position test with the complete fix decides it (E187c below). Level or behind there: deleted.
+
+## E187c: the position test, both fixes in (about 2 hours)
+
+    d=train/data/diverge/E187c; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "muster_threat=1" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E187c 30 --threads 6
+
+Report the count that differed, by stage, the median turn, which creature is taken for which (as before), the mean
+with its error, and the positions beyond 14 either way.
+
+**What would mean what.** Beyond two errors ahead: a candidate for the default, confirmed head to head. Otherwise
+deleted.

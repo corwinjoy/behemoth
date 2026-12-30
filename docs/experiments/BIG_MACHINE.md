@@ -119,9 +119,9 @@ line-up.
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Running (claimed 14:20 UTC) |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
-| Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
 | Second | 3 | E193 `clock_titan` | In battle, the attacker stops guarding its Titan as time runs out, since a time-out loses the Titan anyway (fewer attacks lost on time). | Game trial, 2.5 to 5 | Queued |
+| Second | 4 | E187c `muster_threat` from positions | The muster picked by growth times the legion's chance of surviving the enemies in reach; the game trial was level but ran before the second fix and the rule acts late (median turn 26), so it is a position test. | Position test, 2 | Queued |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Queued |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
@@ -131,7 +131,7 @@ line-up.
 
 | Experiment | The idea in a sentence | What was measured | Reading so far |
 |---|---|---|---|
-| E187b `muster_threat` | See the table above. | +3.5 ± 2.1 on the usual seeds; seed 9 running | Candidate, not a result until seed 9 agrees |
+| E187b `muster_threat` | The muster picked by growth times the legion's chance of surviving. | +3.5 ± 2.1 on the usual seeds, −2.6 ± 2.1 on seed 9: +0.45 ± 1.5 together | Level as a game trial; run before the second fix. E187c (position test) decides |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
@@ -200,6 +200,12 @@ Test section. Record the numbers only; the laptop decides what they mean.
 Read `docs/experiments/E193-clock-titan.md`. **Pull and rebuild first** (the build must know `battle_clock_titan`).
 Run its Test section: the usual seeds, then seed 9 unless the first was stopped as behind. Record the numbers only;
 the laptop decides what they mean.
+
+#### E187c: the muster pick by the legion's own risk, from positions (second machine, after E193; about 2 hours)
+
+Read the section "E187c" at the end of `docs/experiments/E187-muster-threat.md`. **Pull and rebuild first** (the
+build must be `9f8e613` or later, which has both fixes), and run its two commands. Record the numbers only; the laptop
+decides what they mean.
 
 #### E183: a route credit inside the lookahead (third machine)
 
