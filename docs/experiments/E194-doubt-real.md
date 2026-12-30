@@ -44,4 +44,27 @@ strong once they act; say so to the user, since the GUI's player has them.
 
 ## Results
 
+### Big run (first machine)
+
+Build 5a88e84, 30 December. Both settings head to head on the baseline `titan_doubt=2,prey_doubt=1,lost_doubt=3`
+(`--base-x` in the mining and in the play-on), 400 games mined on `--seed 3`, 48 positions drawn with `SPREAD=1`,
+30 games either way. The mean's error is from the positions' spread.
+
+| Setting | Games of 400 that differed | Stage | Median turn (all / played) | Mean difference | Ahead by >14 | Behind by >14 | Mining, play-on |
+|---|---|---|---|---|---|---|---|
+| `doubt_alt=1` | 372 | 358 Move, 13 Split, 1 Flee | 16 (3 to 56) / 15 | +3.69 ± 1.71 over 47 positions | 8 | 2 | 488 s, 18,178 s |
+| `doubt_floor=0.01` | (running) | | | | | | |
+
+`doubt_alt=1`:
+
+- **47 positions, not 48.** One position (g2) is left out. Its baseline arm ran for 5 hours on one thread after the
+  other 47 positions had finished (the last at 16:22 UTC), and I stopped that one process by hand at 19:32 UTC so the
+  block could go on. Its `doubt_alt` arm had finished at 93.3; with no baseline share there is no difference for it.
+  The log's own last line ("mean over 48 positions … +5.56") counts g2 as +93.3 and is wrong; a note in the log says
+  so. The play-on time above is mostly that wait.
+- **The mining rule.** 372 of 400 differ, at a median turn of 16. That is over the 300 games but one turn past the
+  rule's median of 15, so by the rule as written it stays a position test.
+- Furthest ahead: g12 +33.4 (turn 9), g227 +23.4 (turn 24), g177 +23.3 (turn 8). Furthest behind: g51 -30.0
+  (turn 13), g210 -16.7 (turn 12), g266 -13.4 (turn 7). Four positions came out exactly level.
+
 ## Verdict
