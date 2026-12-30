@@ -58,3 +58,6 @@ Third machine, build c7e2219 (after `de43cac`), 192 threads; ctest passes.
 ### Game trials
 
 (running: c03, then c10, then the two seed 9 runs; `TRIAL_CHUNKS=2`)
+
+So far (05:41 UTC): c03, first line-up, 500 games in 5,277 s (10.6 s a game; `seven_ground` in E177 took 8.3 in the
+same part size on the build before): lone `+x` seat 32.6 +- 2.1.
