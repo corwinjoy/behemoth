@@ -38,4 +38,28 @@ delete.
 
 ## Results
 
-(the first machine fills this in)
+### Big run (first machine)
+
+Build 321d5b8 (native, link-time optimisation), 192 threads, started 21:54 UTC on 29 December.
+
+**Mining** (`--diverge`, 400 games, seed 3): `hunt_credit=0.002` differs from the default in 399 of 400 games: 391
+at Move, 7 at Split, 1 at Flee; median turn 12 (3 to 29). 64 seconds.
+
+**Trials**, 1,000 games a line-up, two parts each. Even is about 32.5; one share is ± 1.49, a margin ± 2.1.
+
+| Trial | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| `E184-h2`, usual seeds | `+x,plain,plain` | 29.0 / 34.9 / 33.4 | 29.0 (the `hunt_credit` seat) | 4.8 | 70 to 71 |
+| | `+x,+x,plain` | 29.9 / 31.9 / 35.3 | 35.3 (the plain seat) | 4.9 | 69 to 72 |
+| `E184-h2-s9`, `--seed 9` | (running) | | | | |
+
+Usual seeds: margin **-6.3 ± 2.1** (29.0 against 35.3). The trial played in full (parts of 2,301, 2,455, 2,486 and
+2,392 seconds; 9,645 seconds in all).
+
+Other figures the log gives for the usual seeds, first line-up: the `hunt_credit` seat was first out in 39.4% and
+36.6% of the two parts' games, the plain seats in 28.8% to 33.2%. Whole-turn decisions changed by the lookahead:
+one legion's move 0.53 to 0.54 a decision, a legion held 0.38.
+
+**Not available:** attacks made and won and points scored by seat. `trial.sh`'s log does not record them (it gives
+wins, when a seat was put out, and first out), so those columns are not filled.
+
