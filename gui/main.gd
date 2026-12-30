@@ -1488,6 +1488,11 @@ func _status_text() -> String:
 	if stage == "Battle":
 		var b: Dictionary = state["battle"]
 		what = "%s, round %d: %s" % [b["terrain"], int(b["round"]), "strikes" if b["striking"] else "maneuvers"]
+	# A round is once round the table: the player to move is on their own turn number (finished turns + 1), which stays
+	# right when a player has been eliminated. The count of every player's turns is kept for save names and the log.
+	var mover := int(state.get("mover", actor))
+	if mover >= 0 and mover < state["players"].size() and state["players"][mover].has("turns"):
+		return "Round %d - %s %s" % [int(state["players"][mover]["turns"]) + 1, who, what]
 	return "Turn %d - %s %s" % [int(state["turn"]), who, what]
 
 

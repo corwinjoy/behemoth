@@ -136,6 +136,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **Second machine, after E176: E182** (legion themes: three position tests, about 6.5 hours; below).
 - **First machine, after E180: E184** (a hunt credit inside the lookahead; about 5 hours; below), **then E181**.
 - **Third machine, after E183: E177b** (`route_entry=0.5` on seed 9, 2.5 hours; below). E186 was taken by the second machine at the user's word.
+- **First machine, after E185 and before E181 (30 December): E189** (`shed_kept`, about 5 hours; below). Pull and rebuild first.
+- **Third machine, after E177b (30 December): E190** (`titan_floor`, two position tests, about 4 hours; below). Pull and rebuild first.
 - (moved) Third machine, after E183: E186 (the growth credit by dynamic programming; about 5 hours; below).
 - **Second machine, now: E187** (a muster pick by the legion's own risk; pull and rebuild first; about 5 hours; below).
 - Second machine, done: E184b (the hunt credit for sevens only; pull and rebuild first; below).
@@ -228,6 +230,16 @@ by about 1.5. The repeat that decides whether it is a result:
     TRIAL_CHUNKS=2 tools/trial.sh E177-entry-s9 "route_entry=0.5" 1000 ai+r+h --seed 9
 
 Record both line-ups by seat in `docs/experiments/E177-centre-route.md`. No verdict.
+
+### E189: the growth count's seven (**first machine**, after E185 and before E181; about 5 hours)
+
+Read `docs/experiments/E189-shed-kept.md`. **Pull and rebuild first** (the build must know `shed_kept`). Run its Test
+section; mind its note on seconds a game. Record both line-ups by seat. No verdict.
+
+### E190: a floor under the Titan legion's own attacks (**third machine**, after E177b; about 4 hours)
+
+Read `docs/experiments/E190-titan-floor.md`. **Pull and rebuild first** (the build must know `titan_floor`). Run its
+Test section at 0.6 and at 0.75. No verdict.
 
 ### E187: a muster pick by the legion's own risk (**second machine**, now; about 5 hours)
 

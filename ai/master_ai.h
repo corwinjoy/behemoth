@@ -117,6 +117,7 @@ struct MasterAiConfig {
     int split_each = 1;        // on from 29 December (E169 +5.7 +- 2.0 over 32 positions, E175 +3.2 +- 1.5 over 48 on other seeds: +4.1 +- 1.2 together; E161's 500-game trial had -4.4 +- 3.0); 1: when the lookahead keeps the best seven whole, each other seven's split is put to it too (before, one declined split ended the splitting)
     double split_doubt = 3;    // on from 29 December with split_each (E169, E175); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)
     int muster_rule = 0;       // on trial (E163, the user's rules); 1: two Cyclops take a Gorgon first and a third Cyclops after it; two Lions or two Trolls take the Ranger in Plains and Marsh (the third only where it is all there is)
+    bool shed_kept = false;  // on trial (E189): in the growth counts, the two a legion sheds at seven go on mustering as a legion of their own (not lost)
     bool muster_threat = false;  // on trial (E187): with muster_pick, the pick is by (1 - the legion's own risk of being beaten next turn with this creature) x (its worth + the creature + growth as if alone)
     int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
@@ -189,6 +190,7 @@ struct MasterAiConfig {
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
     int titan_split = 1;  // on from 17 December at the person's request, untrialled (E077): 1: the Titan's legion splits only if it could then muster something better than what it sheds
                                // least 1 - this and the Titan dying at most this often (a person's play: two Centaurs for 24 points and an Angel)
+    double titan_floor = 0;    // on trial (E190): > 0, with three or more players in: the Titan's own legion makes no attack the estimate gives less than this chance of winning
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
                                // errors (winning still leaves the Titan thin among two others). Not yet measured
@@ -209,6 +211,9 @@ struct MasterAiConfig {
         c.rollouts = 64;  // 28 December: 128 (DESIGN 6.4: +5 over 64) was too slow to play against once the reply search came in
         c.battle = BattleAiConfig::deep();
         c.battle.weights.reach_threat = 1;  // E080: +4.9 in games, +2% in battles
+        c.battle.weights.snipe = 12;  // 30 December, at the user's word, to try (E188: level in wins on 400 fresh battles, the Warlocks dying 45% against 59%)
+        c.titan_floor = 0.6;  // 30 December, at the user's word (E190)
+        c.route_entry = 0.5;  // 30 December, at the user's word, to try (E177: +4.2 +- 2.1 on the usual seeds; the seed 9 repeat is E177b)
         c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5, c.battle.titan_back = 16;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
         // (DESIGN 6.7), as the default does it (flee_battle 1, 16 rollouts): the form the trials measured.
@@ -348,6 +353,7 @@ double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted 
 
 // growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from
 // `land`: having just moved there (and mustering the best on offer) or standing there. See master_ai.cpp.
+void study_shed_kept(bool kept);  // E189, for this thread: the growth counts take the pair shed at seven to go on mustering
 double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took = nullptr);  // took: the creature mustered on arriving, -1 none
 
 }  // namespace bh

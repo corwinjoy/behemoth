@@ -159,6 +159,7 @@ public:
             x["tower"] = bh::kLands[s.players[p].tower].label;
             x["markers"] = s.players[p].markers;
             x["alive"] = s.players[p].alive;
+            x["turns"] = s.players[p].turns;  // turns this player has finished: the round shown is this + 1
             x["titan_power"] = bh::titan_power_of(s, p);
             players.push_back(x);
         }

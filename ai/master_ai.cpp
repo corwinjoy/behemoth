@@ -64,15 +64,21 @@ double worth(const GameState& s, const Legion& l) {
 // gone, so the muster that needs them comes first, and a third Troll counts for the Warbear it leads to.
 // ponytail: other legions and teleports are not looked at, and the stock only as the study gives it (it does not run
 // down as the legion or anyone else musters: count that when a pick is made from this); the memo is per thread and never emptied.
-void shed_at_seven(Counts& c) {
+// shed_kept (E189): the two shed are a legion of their own that goes on mustering, not lost. Without it a filler that
+// would be shed in place of a recruiter looked better than a real muster (29 December snapshot: a Lion over a second
+// Minotaur, to "save" a Ranger).
+thread_local bool g_study_kept = false;
+Counts shed_at_seven(Counts& c) {
+    Counts off{};
     int height = 0;
     for (const auto n : c) height += n;
     for (int shed = height >= kMaxLegion ? 2 : 0; shed > 0; --shed) {
         int cheapest = -1;
         for (int k = 0; k < kCreatureCount; ++k)
             if (c[idx(k)] && !kCreatures[idx(k)].lord && (cheapest < 0 || worth(k, 0) < worth(cheapest, 0))) cheapest = k;
-        if (cheapest >= 0) --c[idx(cheapest)];
+        if (cheapest >= 0) --c[idx(cheapest)], ++off[idx(cheapest)];
     }
+    return off;
 }
 
 // The chance a legion is there on its player's next turn. With --enemy, from E154 (three players, after turn 5): the
@@ -113,8 +119,9 @@ double muster_future(const Counts& c, int land, int depth) {
                 if (!(options & (1u << m))) continue;
                 Counts grown = c;
                 ++grown[idx(m)];
-                shed_at_seven(grown);
-                best = std::max(best, worth(m, 0) + keep_of(grown) * muster_future(grown, static_cast<int>(d), depth - 1));
+                const Counts off = shed_at_seven(grown);
+                best = std::max(best, worth(m, 0) + keep_of(grown) * muster_future(grown, static_cast<int>(d), depth - 1) +
+                                          (g_study_kept && off != Counts{} ? keep_of(off) * muster_future(off, static_cast<int>(d), depth - 1) : 0));
             }
         }
         total += best;
@@ -467,6 +474,14 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
         for (int e = 0; e < kMaxLegions; ++e)
             if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner && reach(e, l.land) > 0 && worth(s, s.legions[e]) >= 0.8 * mine) return 2;
     }
+    int alive = 0;
+    for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
+    // titan_floor (E190; the user: "a human wouldn't attack unless they had maybe at least 60% chance of winning"): with three
+    // or more players in, the Titan's own legion makes no attack the estimate gives less than this chance of winning. In the
+    // 29 December game a last legion at 9% of the game attacked a seven it beat in 0 of 100 replays (its Titan dead in 79).
+    if (alive >= 3 && titan && attack && config_.titan_floor > 0 && estimator_ &&
+        (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < config_.titan_floor)
+        return 9;
     // prey_doubt (E128): an attack on a legion that holds a Titan - picking a creature or two off it and losing is not worth it.
     const bool prey = attack && s.legions[enemy_at(s, a.land, s.mover)].count(Creature::Titan) > 0;
     const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : prey && config_.prey_doubt > 0 ? 3 : 0;
@@ -474,8 +489,6 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     if (!kind && attack && !titan && config_.keeper_doubt > 0 && (l.count(C::Warbear) || l.count(C::Minotaur) || l.count(C::Giant) || l.count(C::Dragon) || l.count(C::Colossus))) return 8;
     // lost_doubt (E160): an attack the estimate calls lost outright, made for what it kills on the way down.
     if (!kind) return attack && config_.lost_doubt > 0 && estimator_ && (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < 0.1 ? 5 : 0;
-    int alive = 0;
-    for (int p = 0; p < s.player_count; ++p) alive += s.players[p].alive;
     return alive >= 3 ? kind : 0;
 }
 
@@ -499,6 +512,7 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
     // A move is credited what moving there and mustering the best creature is worth by that, less what staying is worth,
     // as a share of the mover's worth. One table for the centre's line, the Jungle's, a third Cyclops with room for a Behemoth.
     // ponytail: growth_depth turns (4); other legions only as the strongest enemy's worth in the discount; no credit for an attack.
+    study_shed_kept(config_.shed_kept);
     if (config_.growth_credit > 0 && enemy_at(s, a.land, s.mover) < 0) {
         const Legion& l = s.legions[a.legion];
         double enemy = 1, all = 0;
@@ -615,7 +629,11 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
             if (gains) gains->push_back({0, 0});
             continue;
         }
-        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : (*wary)[c] == 8 ? config_.keeper_doubt : config_.prey_doubt;
+        if (wary && (*wary)[c] == 9) {  // titan_floor: not made at all. (A doubt, however large, is times the rollouts' error, which is often 0 on shared dice.)
+            if (gains) gains->push_back({-1, 0});
+            continue;
+        }
+        const double doubt = !wary || !(*wary)[c] ? config_.doubt : (*wary)[c] == 1 ? config_.titan_doubt : (*wary)[c] == 2 ? config_.titan_tower : (*wary)[c] == 4 ? config_.hold_doubt : (*wary)[c] == 5 ? config_.lost_doubt : (*wary)[c] == 7 ? config_.split_doubt : (*wary)[c] == 8 ? config_.keeper_doubt : (*wary)[c] == 9 ? 1e9 : config_.prey_doubt;
         const double paid = charge ? (*charge)[first] - (*charge)[c] : 0;  // costly: each side of the comparison less its charge
         // With race > 0 a candidate stops early once even race standard
         // errors above its mean would not beat the best so far.
@@ -1326,6 +1344,10 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         Scored& row = scored.emplace_back(Scored{f[0], a, {}});
         for (int k = 0; k < kMoveFeatures; ++k) row.f[static_cast<std::size_t>(k)] = static_cast<float>(f[k]);
     }
+    if (config_.titan_floor > 0) {  // titan_floor: such an attack is not a candidate at all, unless it is the only move there is
+        const auto under = [&](const Scored& row) { return titan_attack(s, row.a) == 9; };
+        if (!std::all_of(scored.begin(), scored.end(), under)) scored.erase(std::remove_if(scored.begin(), scored.end(), under), scored.end());
+    }
     std::stable_sort(scored.begin(), scored.end(), [](const Scored& a, const Scored& b) { return a.value > b.value; });
     for (const Scored& row : scored) {
         out.emplace_back(row.value, row.a);
@@ -1491,6 +1513,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 return a;
         }
     // muster_inner (E170, on trial; idea 33): the rollouts' players pick the same way, so the lookahead values a legion by the musters a planner would make.
+    study_shed_kept(config_.shed_kept);
     if (config_.muster_pick > 0 && (config_.imagined ? config_.muster_inner > 0 : config_.rollouts > 0)) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can
         // then expect to add in muster_pick - 1 more turns alone: the stock as it is, the discount by the legion's
@@ -1716,14 +1739,14 @@ double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted,
     for (auto& n : now) n = n > 0 ? 99 : 0;
     if (enemy > 0) enemy = std::max(25.0, 25 * std::round(enemy / 25));
     g_study_fitted = fitted, g_study_discount = discount, g_study_enemy = enemy, g_study_stock = now;
-    std::string key = std::to_string(fitted) + ' ' + std::to_string(discount) + ' ' + std::to_string(enemy) + ' ';
+    std::string key = std::to_string(fitted) + ' ' + std::to_string(discount) + ' ' + std::to_string(enemy) + (g_study_kept ? 'k' : ' ');
     for (const auto n : now) key += n ? '1' : '0';
     if (g_muster_memos.size() >= 12 && !g_muster_memos.count(key)) g_muster_memos.clear();
     g_muster_memo = &g_muster_memos[key];
     if (muster < 0) return muster_future(legion, land, depth);
     ++legion[idx(muster)];
-    shed_at_seven(legion);
-    return worth(muster, 0) + keep_of(legion) * muster_future(legion, land, depth - 1);
+    const Counts off = shed_at_seven(legion);
+    return worth(muster, 0) + keep_of(legion) * muster_future(legion, land, depth - 1) + (g_study_kept && off != Counts{} ? keep_of(off) * muster_future(off, land, depth - 1) : 0);
 }
 
 // growth_plan (E186, the user's design): the single-legion muster problem by dynamic programming over the board, not
@@ -1757,7 +1780,8 @@ const LandValues& land_values(const Counts& c, int musters) {
     std::array<double, kLandCount> muster{};  // arriving on the land and mustering the best there (0: nothing to muster)
     if (height < kMaxLegion) {
         std::array<const LandValues*, kCreatureCount> after{};
-        std::array<double, kCreatureCount> keep_after{};
+        std::array<double, kCreatureCount> keep_after{}, keep_off{};
+        std::array<const LandValues*, kCreatureCount> after_off{};
         for (std::size_t d = 0; d < kLandCount; ++d) {
             const std::uint32_t options = muster_options(c, kLands[d].terrain, g_study_stock);
             for (int m = 0; m < kCreatureCount; ++m) {
@@ -1765,10 +1789,11 @@ const LandValues& land_values(const Counts& c, int musters) {
                 if (!after[idx(m)]) {
                     Counts grown = c;
                     ++grown[idx(m)];
-                    shed_at_seven(grown);
+                    const Counts off = shed_at_seven(grown);
                     keep_after[idx(m)] = keep_of(grown), after[idx(m)] = &land_values(grown, musters - 1);
+                    if (g_study_kept && off != Counts{}) keep_off[idx(m)] = keep_of(off), after_off[idx(m)] = &land_values(off, musters - 1);
                 }
-                muster[d] = std::max(muster[d], worth(m, 0) + keep_after[idx(m)] * (*after[idx(m)])[d]);
+                muster[d] = std::max(muster[d], worth(m, 0) + keep_after[idx(m)] * (*after[idx(m)])[d] + (after_off[idx(m)] ? keep_off[idx(m)] * (*after_off[idx(m)])[d] : 0));
             }
         }
     }
@@ -1793,10 +1818,12 @@ const LandValues& land_values(const Counts& c, int musters) {
 }
 }  // namespace
 
+void study_shed_kept(bool kept) { g_study_kept = kept; }
+
 double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took) {
     for (std::size_t k = 0; k < stock.size(); ++k) g_study_stock[k] = stock[k] > 0 ? 99 : 0;
     g_study_fitted = true, g_study_discount = 1, g_study_enemy = std::max(25.0, 25 * std::round(enemy / 25));
-    std::string key = std::to_string(g_study_enemy) + ' ';
+    std::string key = std::to_string(g_study_enemy) + (g_study_kept ? 'k' : ' ');
     for (const auto n : g_study_stock) key += n ? '1' : '0';
     if (g_plan_memos.size() >= 12 && !g_plan_memos.count(key)) g_plan_memos.clear();
     g_plan_memo = &g_plan_memos[key];
@@ -1810,8 +1837,8 @@ double planned_growth(const Counts& legion, int land, bool moved, int musters, c
         if (!(options & (1u << m))) continue;
         Counts grown = legion;
         ++grown[idx(m)];
-        shed_at_seven(grown);
-        const double with = worth(m, 0) + keep_of(grown) * land_values(grown, musters - 1)[idx(land)];
+        const Counts off = shed_at_seven(grown);
+        const double with = worth(m, 0) + keep_of(grown) * land_values(grown, musters - 1)[idx(land)] + (g_study_kept && off != Counts{} ? keep_of(off) * land_values(off, musters - 1)[idx(land)] : 0);
         if (with > value) value = with, took ? *took = m : 0;
     }
     g_study_fitted = false, g_study_enemy = 0, g_study_stock.fill(99);
