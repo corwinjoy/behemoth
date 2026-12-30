@@ -475,12 +475,10 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     // titan_floor (E190; the user: "a human wouldn't attack unless they had maybe at least 60% chance of winning"): with three
     // or more players in, the Titan's own legion makes no attack the estimate gives less than this chance of winning. In the
     // 29 December game a last legion at 9% of the game attacked a seven it beat in 0 of 100 replays (its Titan dead in 79).
-    // titan_lead (E192; the user: "if they are well ahead they do not need to take a risk attacking directly with their Titan"):
-    // losing the Titan loses the game, so the attack pays only if its chance of winning is at least the player's present
-    // standing by the judge (p x standing-after >= standing-now, and standing-after is at most 1). The floor rises with the lead.
-    if (alive >= 3 && titan && attack && (config_.titan_floor > 0 || config_.titan_lead > 0) && estimator_ &&
+    // titan_lead (E192, the floor raised to the mover's standing) was level, -0.07 +- 1.57 over 48 positions, and is gone.
+    if (alive >= 3 && titan && attack && config_.titan_floor > 0 && estimator_ &&
         (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins <
-            std::max(config_.titan_floor, config_.titan_lead > 0 ? config_.titan_lead * judge(s, s.mover) : 0.0))
+            config_.titan_floor)
         return 9;
     // prey_doubt (E128): an attack on a legion that holds a Titan - picking a creature or two off it and losing is not worth it.
     const bool prey = attack && s.legions[enemy_at(s, a.land, s.mover)].count(Creature::Titan) > 0;
@@ -1317,7 +1315,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         Scored& row = scored.emplace_back(Scored{f[0], a, {}});
         for (int k = 0; k < kMoveFeatures; ++k) row.f[static_cast<std::size_t>(k)] = static_cast<float>(f[k]);
     }
-    if (config_.titan_floor > 0 || config_.titan_lead > 0) {  // titan_floor, titan_lead: such an attack is not a candidate at all, unless it is the only move there is
+    if (config_.titan_floor > 0) {  // titan_floor: such an attack is not a candidate at all, unless it is the only move there is
         const auto under = [&](const Scored& row) { return titan_attack(s, row.a) == 9; };
         if (!std::all_of(scored.begin(), scored.end(), under)) scored.erase(std::remove_if(scored.begin(), scored.end(), under), scored.end());
     }

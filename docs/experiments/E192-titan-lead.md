@@ -50,3 +50,8 @@ Mining took 2,300 s, the play-ons 6,517 s. Log: `results/E192-1.log`. The usual 
 after the first move.
 
 ## Verdict
+
+**Level** (30 December): -0.07 +- 1.57 over 48 positions, 5 ahead and 1 behind by more than 14; the setting changed
+280 of 400 games (271 at Move), median turn 23. It acts often and changes nothing measurable, like the scalar
+cautions about the Titan before it (OVERVIEW section 8, "not worth more work"). `titan_lead` is deleted. The fixed
+floor (`titan_floor`, E190) is a separate setting and is still to be measured.

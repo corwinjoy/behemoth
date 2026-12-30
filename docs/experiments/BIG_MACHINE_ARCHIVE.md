@@ -2764,3 +2764,10 @@ tools/trial.sh E025-3p "$OLD" 6000 ai+r+h
 One table (win share a seat type, its standard error, the distance from
 even in standard errors) in a new `docs/experiments/E025-new-default.md`.
 
+
+#### E192: the Titan's own attacks need a chance at least the player's standing (second machine, after E187b; about 2 hours)
+
+Read `docs/experiments/E192-titan-lead.md`. **Pull and rebuild first** (the build must know `titan_lead`; six old
+settings are gone: `seven_ground`, `jungle_rung`, `keeper_doubt`, `muster_inner`, `split_stand`, `split_rolls`). Run its
+Test section. Record the numbers only; the laptop decides what they mean.
+

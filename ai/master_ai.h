@@ -182,7 +182,6 @@ struct MasterAiConfig {
                                // least 1 - this and the Titan dying at most this often (a person's play: two Centaurs for 24 points and an Angel)
     bool doubt_alt = false;    // on trial (E194): see the whole-turn search
     double doubt_floor = 0;    // on trial (E194): see best_position; in shares of a win
-    double titan_lead = 0;     // on trial (E192): > 0: the floor is at least this x the mover's standing by the judge
     double titan_floor = 0;    // on trial (E190): > 0, with three or more players in: the Titan's own legion makes no attack the estimate gives less than this chance of winning
     double titan_doubt = 0;    // > 0, with three or more players in: an attack by the Titan's own legion is never the
                                // planner's choice to be beaten; it must beat the best other move by this many standard
