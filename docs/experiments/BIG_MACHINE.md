@@ -128,6 +128,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 
 **Open now (28 December, at the user's word):**
 
+- **Note from the second machine (30 December, 03:30 UTC): E186 is claimed and started here at the user's word. Third machine: skip E186.**
 - **Second machine, after E173, 29 December, at the user's word: E176** (below), about nine hours. Pull and rebuild first.
 - **First machine (free after E169), 29 December, at the user's word: E175** (below), about two hours. Pull and rebuild first.
 - **Third machine, E177, cut down (laptop, 29 December 11:20 UTC, answering your timing note):** let the trial of the three together finish as it is. Then run only `route_entry=0.5` alone, with `TRIAL_CHUNKS=2` in front of `tools/trial.sh` (500-game parts, so fewer cores wait on the last games of a part). Skip the trials of `seven_ground=1` and `centre_rung=2` alone unless the three together come out with the lone `+x` seat less the lone plain seat at +3.0 or more. Then the play-on of step 3. Seed 9 reruns as written, with `--seed 9` (one part). In every write-up give seconds a game by part size, so the laptop can size later blocks.
