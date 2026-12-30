@@ -116,8 +116,8 @@ line-up.
 
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
-| First | 1 | E189 `shed_kept` | When the growth count plans a legion to seven, the pair it splits off is counted as still mustering instead of lost; this should raise the value of the Minotaur and Warbear lines. | Game trial, 5 | Running |
-| First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Queued |
+| First | 1 | E189 `shed_kept` | When the growth count plans a legion to seven, the pair it splits off is counted as still mustering instead of lost; this should raise the value of the Minotaur and Warbear lines. | Game trial, 5 | Recorded (11:43 UTC): 366 of 400 differ, all at Muster, median turn 26, so the position test was run in place of the trials: -1.0 ± 1.7 over 48 positions |
+| First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Running (claimed 11:45 UTC; the binary built at f5c5ac5) |
 | First | 3 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
