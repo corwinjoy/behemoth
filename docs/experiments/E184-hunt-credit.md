@@ -92,4 +92,21 @@ that hunts does not pay among these players.
 
 ### Results, second form
 
-(the second machine fills this in)
+Second machine, build `acdf098`, tests passed. No verdict.
+
+Mining (`--x "hunt_credit=0.002" --diverge ... --games 400 --seed 3`, 299 s): **380 of 400 games differed**, median
+turn 19 (9 to 61); Move 362, Split 16, Flee 2. The median turn is over 15, so by the rule above the position test was
+run and not the game trial.
+
+Position test (`D=$d MAX=48 P=32 SPREAD=1 tools/flagged_playon.sh E184b-hunt7 30 --threads 6`, 8,267 s;
+`results/E184b-hunt7.log`): 48 positions, median turn 16 (9 to 61).
+
+| Positions | Mean difference | Ahead / behind by more than 14 |
+|---|---|---|
+| All 48 | **+0.1 +- 1.7** | 5 / 5 |
+| At Move (45) | +0.4 +- 1.7 | |
+| At Split (2) | +1.7 +- 8.4 | |
+| At Flee (1) | -13.4 | |
+
+The difference is the mover's share of wins after the setting's line less after the default's, in points, with the
+error from the positions' spread.
