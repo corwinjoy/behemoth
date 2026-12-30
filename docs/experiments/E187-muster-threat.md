@@ -41,4 +41,31 @@ these players; try it with the two-move chance at 0 (only enemies one roll away)
 
 ## Results
 
-(the second machine fills this in)
+Second machine, build `c9f9b34` (the newest at the start, after the `muster_skip` change), tests passed. No verdict.
+
+### Mining
+
+`--x "muster_threat=1" --diverge ... --games 400 --seed 3`: **400 of 400 games differed, every one at Muster**, median
+turn 1 (1 to 4); under a second of wall time, since every game stops at its first musters.
+
+Creature taken at each land where the two lines differ, from `playon.txt` (646 musters in the 400 positions; a
+position can hold two):
+
+| Default took | `muster_threat=1` took | Musters |
+|---|---|---|
+| Troll | Ogre | 341 |
+| Lion | Centaur | 206 |
+| Warlock | Centaur | 99 |
+
+**For the laptop: this is the reverse of the checks above.** The file says the setting tips a close choice to the
+stronger creature (a Lion over a third Centaur, a Troll over a third Ogre, a Warlock over a Centaur). On this build
+the setting's line takes the weaker one in all 646, from turn 1: the Ogre where the default takes the Troll, the
+Centaur where the default takes the Lion or the Warlock. `game_sim.cpp` writes the `--x` line first and the plain
+line second (`twin_end`, `plain_end`), and the first lines read e.g.
+`g15|Red: Muster a Centaur in 600; Red: Muster an Ogre in 36|Red: Muster a Warlock in 600; Red: Muster a Troll in 36`.
+Either the setting acts backwards on this build or the file's description has the two sides swapped; the trials
+below run as queued either way.
+
+### Trials
+
+Running (usual seeds from 08:49 UTC, 30 December).
