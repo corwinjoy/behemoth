@@ -121,7 +121,7 @@ line-up.
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
 | Second | 3 | E193 `clock_titan` | In battle, the attacker stops guarding its Titan as time runs out, since a time-out loses the Titan anyway (fewer attacks lost on time). | Game trial, 2.5 to 5 | Queued |
-| Second | 4 | E187c `muster_threat` from positions | The muster picked by growth times the legion's chance of surviving the enemies in reach; the game trial was level but ran before the second fix and the rule acts late (median turn 26), so it is a position test. | Position test, 2 | Queued |
+| Second | 4 | E187c `muster_threat` from positions | The muster picked by growth times the legion's chance of surviving the enemies in reach; the game trial was level (both fixes in), but the rule acts late (median turn 26), which calls for a position test. | Position test, 2 | Queued |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Queued |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
@@ -131,7 +131,7 @@ line-up.
 
 | Experiment | The idea in a sentence | What was measured | Reading so far |
 |---|---|---|---|
-| E187b `muster_threat` | The muster picked by growth times the legion's chance of surviving. | +3.5 ± 2.1 on the usual seeds, −2.6 ± 2.1 on seed 9: +0.45 ± 1.5 together | Level as a game trial; run before the second fix. E187c (position test) decides |
+| E187b `muster_threat` | The muster picked by growth times the legion's chance of surviving. | +3.5 ± 2.1 on the usual seeds, −2.6 ± 2.1 on seed 9: +0.45 ± 1.5 together | Level as a game trial (both fixes in). E187c (position test) decides |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 

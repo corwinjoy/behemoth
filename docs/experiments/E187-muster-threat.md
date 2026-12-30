@@ -142,10 +142,10 @@ does not apply to the numbers above. E187c is claimed and will run as queued, af
 ## Verdict so far (30 December, the laptop)
 
 **Level as a game trial: +0.45 +- 1.5 over the two seed sets** (+3.5 on the usual seeds, -2.6 on seed 9; the usual
-seeds' favour for the first seat again). Two things keep it from being deleted yet:
+seeds' favour for the first seat again). One thing keeps it from being deleted yet (the first reason given here was wrong):
 
-1. The build tested (`7732561`) had the first fix only. A legion that several enemies could beat still scored every
-   candidate 0 and took the first one, the weakest. The second fix is in from `ee30189`'s successor on.
+1. ~~The build tested had the first fix only.~~ Wrong: the second machine confirms `7732561` included the second
+   fix (`6888cea`), so the trials were on both fixes.
 2. The mining says this is a rule for a position test, not a game trial: 334 of 400 games differ but at a median
    turn of 26, past the guide's limit of 15.
 
