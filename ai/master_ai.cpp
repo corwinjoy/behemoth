@@ -1542,6 +1542,8 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
             // ponytail: one turn of risk, each enemy counted apart, and an enemy is taken to attack whenever it can reach.
             double score;
             if (config_.muster_threat) {
+                // First, before any worth: muster_ahead switches the worth table, and the first candidate (the weakest) was priced on the other one and won every pick (E187 mining, 30 December).
+                const double ahead = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
                 Reach reach(s);
                 const double mine = worth(s, l) + worth(a.value, 0);
                 double risk = 0;
@@ -1553,7 +1555,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                     if (comes > 0) risk += comes * chance_to_beat(worth(s, t), mine, kLands[idx(l.land)].terrain);
                 }
                 // muster_ahead counts the creature itself; with no risk the pick is the default's exactly.
-                score = (1 - std::min(risk, 1.0)) * (worth(s, l) + muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy));
+                score = (1 - std::min(risk, 1.0)) * (worth(s, l) + ahead);
             } else
                 score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
             if (!best || score > best_score) best_score = score, best = &a;

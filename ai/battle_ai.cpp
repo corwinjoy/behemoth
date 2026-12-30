@@ -50,7 +50,7 @@ double clock_pressure(const BattleState& s) {
         const Unit& u = s.units[i];
         if (!fighting(u)) continue;
         if (u.side == Side::Defender) to_kill += u.power - u.hits;
-        else rate += u.power * 0.5;
+        else rate += u.power * 0.5 * (W().clock_idle > 0 && u.hex >= 0 && !melee_targets(s, i) ? 1 - W().clock_idle : 1);  // clock_idle (E191): an attacker out of contact is not grinding anything down
     }
     const double phases_left = 2 * (kBattleRounds - s.round) + (s.active == Side::Defender ? 2 : 1);
     return std::clamp(to_kill / std::max(rate, 0.5) / phases_left, 0.15, 1.0);
@@ -413,19 +413,25 @@ double BattleAi::finished(const BattleState& s, Side me) const {
     return me == Side::Attacker ? a : -a;
 }
 
-// snipe (E188; the user's game of 29 December: three Warlocks walked into melee beside a Titan they alone could
-// shoot): what `me`'s Warlocks standing free of contact can expect to take off the enemy Titan by rangestrike - only a
-// Warlock's rangestrike reaches a lord - as a share of the Titan's worth.
+// snipe (E188; the user, 29 and 30 December): a side with more rangestrikers than the other is credited for each of
+// them standing free of contact with a target in range: what it can expect to shoot off its best target, as a share of
+// that target's worth. Warlocks beside a Titan they alone can shoot are the extreme case, not the only one.
 double snipe(const BattleState& s, Side me, const Stakes& k) {
+    int more = 0;
+    for (int i = 0; i < s.unit_count; ++i)
+        if (s.units[i].alive && s.units[i].hex >= 0 && info(s.units[i].type).rangestrikes) more += s.units[i].side == me ? 1 : -1;
+    if (more <= 0) return 0;
     double total = 0;
-    for (int ti = 0; ti < s.unit_count; ++ti) {
-        const Unit& t = s.units[ti];
-        if (t.type != Creature::Titan || t.side == me || !t.alive || t.hex < 0) continue;
-        for (int ui = 0; ui < s.unit_count; ++ui) {
-            const Unit& u = s.units[ui];
-            if (u.side != me || !u.alive || u.hex < 0 || !info(u.type).magic_missile || melee_targets(s, ui) || !can_rangestrike(s, ui, ti)) continue;
-            total += strike_dice(s, ui, ti) * (7 - strike_number(s, ui, ti)) / 6.0 / t.power * worth(s, t, k);
+    for (int ui = 0; ui < s.unit_count; ++ui) {
+        const Unit& u = s.units[ui];
+        if (u.side != me || !u.alive || u.hex < 0 || !info(u.type).rangestrikes || melee_targets(s, ui)) continue;
+        double best = 0;
+        for (int ti = 0; ti < s.unit_count; ++ti) {
+            const Unit& t = s.units[ti];
+            if (t.side != me && t.alive && t.hex >= 0 && can_rangestrike(s, ui, ti))
+                best = std::max(best, strike_dice(s, ui, ti) * (7 - strike_number(s, ui, ti)) / 6.0 / t.power * worth(s, t, k));
         }
+        total += best;
     }
     return total;
 }

@@ -80,3 +80,11 @@ not played, so there is no margin. This agrees with the mining above: the settin
 at every early muster.
 
 `E187-mt-s9` (seed 9) started at 09:35 UTC as queued; its first line-up runs as one part of 1,000 games.
+
+## 30 December: the first run is void
+
+The machine's mining was right and the file's checks were read the wrong way round (`playon.txt` is
+`game|the setting's line|the default's line`). `muster_ahead` switches the planner's worth table; the first candidate's
+legion and enemies were priced before the switch and every later candidate's after it, so the first candidate (the
+weakest creature) scored highest in every pick. Fixed by counting the growth first. Everything recorded above under
+Trials measured "always the weakest creature", not the rule. Rerun as E187b.

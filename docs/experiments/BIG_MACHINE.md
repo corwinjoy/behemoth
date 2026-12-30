@@ -139,7 +139,8 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **First machine, after E185 and before E181 (30 December): E189** (`shed_kept`, about 5 hours; below). Pull and rebuild first.
 - **Third machine, after E177b (30 December): E190** (`titan_floor`, two position tests, about 4 hours; below). Pull and rebuild first.
 - (moved) Third machine, after E183: E186 (the growth credit by dynamic programming; about 5 hours; below).
-- **Second machine, now: E187** (a muster pick by the legion's own risk; pull and rebuild first; about 5 hours; below).
+- **Second machine, now: E187b** (E187 again with the bug fixed; stop E187, pull and rebuild first; about 5 hours; below).
+- ~~Second machine: E187~~ (void: a muster pick by the legion's own risk; pull and rebuild first; about 5 hours; below).
 - Second machine, done: E184b (the hunt credit for sevens only; pull and rebuild first; below).
 - **First machine, after E184: E185** (a growth credit inside the lookahead; about 8 hours; below), then E181 (scripted opponent styles, two game trials, about 5 hours; below).
 - **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
@@ -241,7 +242,15 @@ section; mind its note on seconds a game. Record both line-ups by seat. No verdi
 Read `docs/experiments/E190-titan-floor.md`. **Pull and rebuild first** (the build must know `titan_floor`). Run its
 Test section at 0.6 and at 0.75. No verdict.
 
-### E187: a muster pick by the legion's own risk (**second machine**, now; about 5 hours)
+### E187b: the muster pick by the legion's own risk, fixed (**second machine**, now; about 5 hours)
+
+The first E187 measured a bug: the setting's first candidate (the weakest creature) was priced on a different worth
+table and won every pick, as the machine's mining showed. Fixed on 30 December. **Stop any E187 trial still running,
+pull and rebuild first.** Then run E187's mining count again (400 games) and record which creature is taken for which
+as before; then the three commands of the Test section of `docs/experiments/E187-muster-threat.md` with the names
+`E187b-...`. Record both line-ups by seat. No verdict.
+
+### E187 (void: run on the bug above; kept for the record)
 
 Read `docs/experiments/E187-muster-threat.md`. **Pull and rebuild first** (the build must know `muster_threat`; the
 `hunt_credit` setting is gone). Run the three commands of its Test section and the count it asks for. Record both

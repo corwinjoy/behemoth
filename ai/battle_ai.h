@@ -62,7 +62,8 @@ struct BattleWeights {
     double titan_exposure = 3000;
     double depth = 0.25;
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
-    double snipe = 0;  // on trial (E188): > 0, a placement is credited this many times what its Warlocks, free of contact, can expect to shoot off the enemy Titan
+    double clock_idle = 0;  // on trial (E191): 0 to 1, the share of an attacker's striking rate the clock leaves out while it is out of contact (a Titan standing back let 10% of a won battle run out of time)
+    double snipe = 0;  // on trial (E188): > 0, for the side with more rangestrikers, a placement is credited this many times what each of them, free of contact, can expect to shoot off its best target
     double reach_threat = 0;  // E080 (on in MasterAiConfig's battle players and battle_lab's deep): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
 };
 

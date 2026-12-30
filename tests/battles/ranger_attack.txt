@@ -1,0 +1,11 @@
+# E188b: an attacker with more rangestrikers than the defender, no Warlocks (fresh battles for the general snipe credit)
+plains right A: ranger ranger ranger lion lion | D: lion lion lion centaur centaur
+brush left A: gorgon gorgon gorgon cyclops cyclops | D: cyclops cyclops cyclops gargoyle gargoyle
+marsh right A: ranger ranger ranger troll troll | D: troll troll troll ogre ogre
+desert left A: ranger ranger gorgon lion lion lion | D: griffon lion lion lion centaur
+hills right A: ranger ranger ranger ranger ogre | D: minotaur ogre ogre ogre ogre
+jungle left A: gorgon gorgon ranger ranger cyclops | D: behemoth cyclops cyclops gargoyle gargoyle
+plains left A: titan ranger ranger ranger lion lion | D: titan lion lion centaur centaur centaur
+woods right A: ranger ranger gorgon gorgon centaur centaur | D: unicorn centaur centaur centaur warbear
+swamp left A: ranger ranger ranger troll troll troll | D: wyvern troll troll ranger ogre
+tundra right A: ranger ranger gorgon troll troll | D: warbear warbear troll troll ogre
