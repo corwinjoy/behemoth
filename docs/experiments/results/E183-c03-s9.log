@@ -1,0 +1,13 @@
+# 2026-12-30T15:21:18+00:00  fd6ccab  192 threads
+== --x route_credit=0.03  ai+r+h+x,ai+r+h,ai+r+h  1000 games  --seed 9
+1000 games, 10255 s, mean length 72 player-turns, 4082404 battle line-ups estimated
+  ai+r+h+x wins  31.2%   put out  68.8% (at player-turn 62 on average), first out  29.9%
+  ai+r+h   wins  33.3%   put out  66.7% (at player-turn 60 on average), first out  34.2%
+  ai+r+h   wins  32.7%   put out  67.3% (at player-turn 58 on average), first out  35.9%
+  whole-turn decisions 69076; changes per decision: one legion's move 0.53, a legion held 0.40, two legions' moves 0.00
+== --x route_credit=0.03  ai+r+h+x,ai+r+h+x,ai+r+h  1000 games  --seed 9
+1000 games, 9870 s, mean length 73 player-turns, 4122789 battle line-ups estimated
+  ai+r+h+x wins  32.3%   put out  67.7% (at player-turn 62 on average), first out  29.8%
+  ai+r+h+x wins  31.2%   put out  68.8% (at player-turn 60 on average), first out  34.9%
+  ai+r+h   wins  33.8%   put out  66.2% (at player-turn 59 on average), first out  35.3%
+  whole-turn decisions 70058; changes per decision: one legion's move 0.52, a legion held 0.40, two legions' moves 0.00
