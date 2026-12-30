@@ -116,8 +116,8 @@ line-up.
 
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
-| First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Running (claimed 11:45 UTC; the binary built at f5c5ac5) |
-| First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Queued |
+| First | 2 | E185b growth and route credit on seed 9 | The two credits together came out +3.5 ± 2.1 on the usual seeds, which favour that seat by about 1.5; this repeat on other seeds says whether it is real. | Game trial, 2.5 | Recorded (14:16 UTC): seed 9 +0.1 ± 2.1 (31.2 against 31.1); with the usual seeds +1.8 ± 1.5 |
+| First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Running (claimed 14:20 UTC) |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
