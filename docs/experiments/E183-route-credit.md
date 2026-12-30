@@ -68,11 +68,13 @@ reference beside them.
 |---|---|---|---|---|---|---|---|
 | c03, seeds 1-2 | `+x`, plain, plain | **31.7** | 35.3 | 30.3 | 2.7 | 9,760 | 9.8 |
 | c03, seeds 1-2 | `+x`, `+x`, plain | 30.8 | 33.2 | **32.2** | 3.8 | 11,665 | 11.7 |
+| c10, seeds 1-2 | `+x`, plain, plain | **30.5** | 33.7 | 33.2 | 2.6 | 9,423 | 9.4 |
+| c10, seeds 1-2 | `+x`, `+x`, plain | 30.3 | 30.9 | **34.8** | 4.0 | 11,180 | 11.2 |
 
 `route_credit=0.03`, usual seeds: 31.7 less 32.2 = **-0.5 +- 2.1**. Log: `results/E183-c03.log`. The trial logs do
 not show musters by creature, so the Warbear / Minotaur / Giant / Dragon counts asked for are not available from them.
 
-(running: c10, then the two seed 9 runs)
+`route_credit=0.1`, usual seeds: 30.5 less 34.8 = **-4.3 +- 2.1**. Log: `results/E183-c10.log`. Neither line-up
+reached `trial.sh`'s stop (three errors on one line-up).
 
-So far (11:39 UTC): c10, first line-up, 500 games in 4,756 s: lone `+x` seat 29.6 +- 2.1.
-So far (13:39 UTC): c10, first line-up done (1,000 games, 9,423 s): lone `+x` seat 30.5 +- 1.5.
+(running: the two seed 9 runs, one 1,000-game part each)
