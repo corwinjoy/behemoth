@@ -41,6 +41,8 @@
 #include "engine/names.h"
 #include "engine/state_text.h"
 
+#include <map>
+
 using namespace bh;
 
 namespace {
@@ -114,7 +116,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"seven_ground", &M::seven_ground}, {"jungle_rung", &M::jungle_rung}, {"growth_depth", &M::growth_depth}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"seven_ground", &M::seven_ground}, {"jungle_rung", &M::jungle_rung}, {"growth_depth", &M::growth_depth}, {"growth_plan", &M::growth_plan}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -953,6 +955,7 @@ int main(int argc, char** argv) {
     std::string explain;  // a position saved by the GUI's Snapshot button
     std::string muster_study;
     Counts study_stock = [] { Counts s; s.fill(99); return s; }();
+    std::string plan_study;  // --plan-study "Creature Creature ...": what planned_growth (E186) says for a legion on every land
     double study_enemy = 0;  // --muster-study: the strongest enemy legion's points; the discount then goes by the legion's strength (E154)
     double study_discount = 1;  // --muster-study: the chance a legion is there on its next turn
     bool study_fitted = false;  // --muster-study by the fitted battle values (E142)
@@ -1013,6 +1016,7 @@ int main(int argc, char** argv) {
         else if (arg == "--verbose") verbose = true;
         else if (arg == "--explain") explain = next();
         else if (arg == "--muster-study") muster_study = next();
+        else if (arg == "--plan-study") plan_study = next();
         else if (arg == "--fitted") study_fitted = true;
         else if (arg == "--discount") study_discount = std::atof(next().c_str());
         else if (arg == "--enemy") study_enemy = std::atof(next().c_str());
@@ -1189,6 +1193,60 @@ int main(int argc, char** argv) {
             for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m, study_fitted, study_discount, &study_stock, study_enemy));
             std::printf("\n");
         }
+        return 0;
+    }
+    if (!plan_study.empty()) {
+        // For a legion alone on the board, four musters ahead: by terrain, what it musters on arriving and what arriving is
+        // worth; the lands best and worst to stand on; and the line it follows (the best muster, then the best after it...).
+        Counts c{};
+        std::istringstream in(plan_study);
+        for (std::string name; in >> name;) {
+            const int k = find_creature(name);
+            if (k < 0) return std::fprintf(stderr, "unknown creature %s\n", name.c_str()), 2;
+            ++c[static_cast<std::size_t>(k)];
+        }
+        const double enemy = study_enemy > 0 ? study_enemy : 100;
+        const int musters = 4;
+        std::printf("== %s\n", plan_study.c_str());
+        std::map<int, std::map<int, int>> takes;  // terrain -> creature -> lands
+        std::map<int, double> worth_of;           // terrain -> best arriving value
+        std::vector<std::pair<double, int>> stand;
+        double mean = 0;
+        for (int l = 0; l < static_cast<int>(kLandCount); ++l) {
+            int took = -1;
+            const double go = planned_growth(c, l, true, musters, study_stock, enemy, &took);
+            const int t = static_cast<int>(kLands[static_cast<std::size_t>(l)].terrain);
+            ++takes[t][took];
+            worth_of[t] = std::max(worth_of[t], go);
+            stand.emplace_back(planned_growth(c, l, false, musters, study_stock, enemy), l);
+            mean += stand.back().first / kLandCount;
+        }
+        std::printf("  arriving:");
+        for (const auto& [t, by] : takes) {
+            std::printf(" %s", kTerrainName[static_cast<std::size_t>(t)]);
+            for (const auto& [m, n] : by) std::printf(" %s", m < 0 ? "-" : kCreatures[static_cast<std::size_t>(m)].name);
+            std::printf(" (%.0f);", worth_of[t]);
+        }
+        std::sort(stand.rbegin(), stand.rend());
+        std::printf("\n  standing: mean %.1f; best", mean);
+        for (int i = 0; i < 5; ++i) std::printf(" %d %s %.1f,", kLands[static_cast<std::size_t>(stand[static_cast<std::size_t>(i)].second)].label, kTerrainName[static_cast<std::size_t>(kLands[static_cast<std::size_t>(stand[static_cast<std::size_t>(i)].second)].terrain)], stand[static_cast<std::size_t>(i)].first);
+        std::printf(" worst %d %s %.1f\n  line:", kLands[static_cast<std::size_t>(stand.back().second)].label, kTerrainName[static_cast<std::size_t>(kLands[static_cast<std::size_t>(stand.back().second)].terrain)], stand.back().first);
+        for (int step = musters; step > 0; --step) {  // the best muster anywhere, then on from it
+            double best = 0;
+            int m = -1, where = -1;
+            for (int l = 0; l < static_cast<int>(kLandCount); ++l) {
+                int took = -1;
+                const double go = planned_growth(c, l, true, step, study_stock, enemy, &took);
+                if (took >= 0 && go > best) best = go, m = took, where = l;
+            }
+            if (m < 0) break;
+            std::printf(" %s in the %s,", kCreatures[static_cast<std::size_t>(m)].name, kTerrainName[static_cast<std::size_t>(kLands[static_cast<std::size_t>(where)].terrain)]);
+            ++c[static_cast<std::size_t>(m)];
+            int height = 0;
+            for (const auto n : c) height += n;
+            if (height >= kMaxLegion) break;  // ponytail: the line stops at seven; the shedding is inside planned_growth
+        }
+        std::printf("\n");
         return 0;
     }
     if (!explain.empty()) return explain_snapshot(explain, estimator, rollouts > 0 ? rollouts : 8, horizon, at, trial, first_moves);

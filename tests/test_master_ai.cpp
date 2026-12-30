@@ -262,3 +262,25 @@ TEST_CASE("entry_near: 1 on the six lands the centre is entered from, less every
     }
     CHECK(entries == 6);
 }
+
+TEST_CASE("planned_growth: more musters ahead are worth more, and the centre line shows from an entry land") {
+    Counts stock, lions{}, cyclops{};
+    stock.fill(99);
+    lions[static_cast<std::size_t>(find_creature("Lion"))] = 3;
+    cyclops[static_cast<std::size_t>(find_creature("Cyclops"))] = 3;
+    int entry = -1, far = -1;
+    for (int i = 0; i < static_cast<int>(kLandCount); ++i) {
+        if (kLands[static_cast<std::size_t>(i)].label == 1) entry = i;
+        if (kLands[static_cast<std::size_t>(i)].label == 118) far = i;
+    }
+    REQUIRE(entry >= 0);
+    REQUIRE(far >= 0);
+    const double one = planned_growth(lions, entry, false, 1, stock, 100), three = planned_growth(lions, entry, false, 3, stock, 100);
+    CHECK(one > 0);
+    CHECK(three > one);
+    CHECK(planned_growth(lions, entry, false, 0, stock, 100) == 0);
+    const double full = planned_growth(cyclops, far, false, 3, stock, 100);
+    CHECK(full > 0);
+    stock[static_cast<std::size_t>(find_creature("Behemoth"))] = stock[static_cast<std::size_t>(find_creature("Gorgon"))] = stock[static_cast<std::size_t>(find_creature("Cyclops"))] = 0;
+    CHECK(planned_growth(cyclops, far, false, 3, stock, 100) < full);  // only the Tower's creatures are left to three Cyclops
+}

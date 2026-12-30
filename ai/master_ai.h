@@ -180,6 +180,7 @@ struct MasterAiConfig {
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
     double growth_credit = 0;  // on trial (E185): see MasterAi::costly; the share of a win credited for each share of the mover's worth a move adds to the legion's expected musters
+    int growth_plan = 0;       // on trial (E186): > 0, the growth credit from planned_growth (dynamic programming over the board), this many musters ahead
     int growth_depth = 4;      // turns the growth credit looks ahead
     double hunt_credit = 0;   // on trial (E184): see MasterAi::costly; in shares of a win for each point of prey brought within a roll
     double route_credit = 0;  // on trial (E183): see MasterAi::costly; in shares of a win for each unit of entry_near gained
@@ -344,5 +345,9 @@ private:
 // For tools (game_sim --muster-study): the worth of mustering `muster` now (-1: nothing) plus what the legion, alone
 // on the board, can expect to add by mustering in `depth - 1` more turns (muster_future in master_ai.cpp).
 double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted = false, double discount = 1, const Counts* stock = nullptr, double enemy = 0);
+
+// growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from
+// `land`: having just moved there (and mustering the best on offer) or standing there. See master_ai.cpp.
+double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took = nullptr);  // took: the creature mustered on arriving, -1 none
 
 }  // namespace bh

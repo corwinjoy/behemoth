@@ -505,14 +505,16 @@ double MasterAi::costly(const GameState& s, const GameAction& a) const {
         for (int e = 0; e < kMaxLegions; ++e)
             if (s.legions[e].owner >= 0 && s.legions[e].owner != s.mover) enemy = std::max(enemy, static_cast<double>(legion_value(s, e)));
             else if (s.legions[e].owner == s.mover) all += legion_value(s, e);
-        const int depth = config_.growth_depth;
+        if (config_.growth_plan > 0 && all > 0)
+            credit += config_.growth_credit * (planned_growth(l.creatures, a.land, true, config_.growth_plan, s.stock, enemy) - planned_growth(l.creatures, l.land, false, config_.growth_plan, s.stock, enemy)) / all;
+        const int depth = config_.growth_plan > 0 ? 0 : config_.growth_depth;
         const std::uint32_t options = l.height() < kMaxLegion ? muster_options(l.creatures, kLands[idx(a.land)].terrain, s.stock) : 0;
         double go = muster_ahead(l.creatures, a.land, depth - 1, -1, true, 1, &s.stock, enemy);
         for (int m = 0; m < kCreatureCount; ++m)
             if (options & (1u << m)) go = std::max(go, muster_ahead(l.creatures, a.land, depth, m, true, 1, &s.stock, enemy));
         const double stay = muster_ahead(l.creatures, l.land, depth - 1, -1, true, 1, &s.stock, enemy);
         muster_ahead(Counts{}, 0, 0, -1);  // the study's settings off again
-        if (all > 0) credit += config_.growth_credit * (go - stay) / all;
+        if (all > 0 && depth > 0) credit += config_.growth_credit * (go - stay) / all;
     }
     // hunt_credit (E184; the user's game of 29 December, turn 9: the Titan's seven moved up beside a legion it then killed):
     // the same for a move that brings a legion nearer prey - for each enemy legion it is favoured to beat (chance over 0.6),
@@ -1728,6 +1730,98 @@ double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted,
     ++legion[idx(muster)];
     shed_at_seven(legion);
     return worth(muster, 0) + keep_of(legion) * muster_future(legion, land, depth - 1);
+}
+
+// growth_plan (E186, the user's design): the single-legion muster problem by dynamic programming over the board, not
+// by turns. For one set of creatures, the value of standing on each of the 96 lands is the mean over the six rolls of
+// the best of staying, moving, or moving and mustering - a fixed point, found by sweeping - so travelling costs only
+// the discount (the legion's chance of living a turn, E154) and not depth. Depth counts musters: a muster leads to
+// another set of creatures with its own table. The same board alone, fitted values, stock and shedding at seven as
+// muster_future. Tables are made when first asked for and kept by thread.
+// ponytail: no symmetry and nothing stored on disk (a table is milliseconds; add either if the timing says so);
+// no teleports; the stock only as which creatures have run out.
+namespace {
+using LandValues = std::array<float, kLandCount>;
+thread_local std::map<std::string, std::unordered_map<std::string, LandValues>> g_plan_memos;
+thread_local std::unordered_map<std::string, LandValues>* g_plan_memo = nullptr;
+
+const LandValues& land_values(const Counts& c, int musters) {
+    static const LandValues zero{};
+    if (musters <= 0) return zero;
+    std::string key(reinterpret_cast<const char*>(c.data()), sizeof(c));
+    key += static_cast<char>(musters);
+    if (const auto it = g_plan_memo->find(key); it != g_plan_memo->end()) return it->second;
+    static const std::vector<std::array<LandMask, 6>> ends = [] {
+        std::vector<std::array<LandMask, 6>> e(kLandCount);
+        LandMask fights;
+        for (std::size_t l = 0; l < kLandCount; ++l)
+            for (int roll = 1; roll <= 6; ++roll) normal_moves(static_cast<int>(l), roll, {}, e[l][idx(roll - 1)], fights);
+        return e;
+    }();
+    int height = 0;
+    for (const auto n : c) height += n;
+    std::array<double, kLandCount> muster{};  // arriving on the land and mustering the best there (0: nothing to muster)
+    if (height < kMaxLegion) {
+        std::array<const LandValues*, kCreatureCount> after{};
+        std::array<double, kCreatureCount> keep_after{};
+        for (std::size_t d = 0; d < kLandCount; ++d) {
+            const std::uint32_t options = muster_options(c, kLands[d].terrain, g_study_stock);
+            for (int m = 0; m < kCreatureCount; ++m) {
+                if (!(options & (1u << m))) continue;
+                if (!after[idx(m)]) {
+                    Counts grown = c;
+                    ++grown[idx(m)];
+                    shed_at_seven(grown);
+                    keep_after[idx(m)] = keep_of(grown), after[idx(m)] = &land_values(grown, musters - 1);
+                }
+                muster[d] = std::max(muster[d], worth(m, 0) + keep_after[idx(m)] * (*after[idx(m)])[d]);
+            }
+        }
+    }
+    const double keep = keep_of(c);
+    LandValues v{};
+    for (int sweep = 0; sweep < 60; ++sweep) {
+        double change = 0;
+        for (std::size_t l = 0; l < kLandCount; ++l) {
+            double total = 0;
+            for (const LandMask& in : ends[l]) {
+                double best = keep * v[l];  // stays
+                for (std::size_t d = in._Find_first(); d < kLandCount; d = in._Find_next(d)) best = std::max({best, keep * v[d], muster[d]});
+                total += best;
+            }
+            const auto now = static_cast<float>(total / 6);
+            change = std::max(change, static_cast<double>(std::abs(now - v[l])));
+            v[l] = now;
+        }
+        if (change < 0.01) break;
+    }
+    return g_plan_memo->emplace(std::move(key), v).first->second;
+}
+}  // namespace
+
+double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took) {
+    for (std::size_t k = 0; k < stock.size(); ++k) g_study_stock[k] = stock[k] > 0 ? 99 : 0;
+    g_study_fitted = true, g_study_discount = 1, g_study_enemy = std::max(25.0, 25 * std::round(enemy / 25));
+    std::string key = std::to_string(g_study_enemy) + ' ';
+    for (const auto n : g_study_stock) key += n ? '1' : '0';
+    if (g_plan_memos.size() >= 12 && !g_plan_memos.count(key)) g_plan_memos.clear();
+    g_plan_memo = &g_plan_memos[key];
+    if (g_plan_memo->size() > 20000) g_plan_memo->clear();  // bounded: about 8 MB a table
+    if (took) *took = -1;
+    double value = keep_of(legion) * land_values(legion, musters)[idx(land)];
+    int height = 0;
+    for (const auto n : legion) height += n;
+    const std::uint32_t options = moved && height < kMaxLegion ? muster_options(legion, kLands[idx(land)].terrain, g_study_stock) : 0;
+    for (int m = 0; m < kCreatureCount; ++m) {
+        if (!(options & (1u << m))) continue;
+        Counts grown = legion;
+        ++grown[idx(m)];
+        shed_at_seven(grown);
+        const double with = worth(m, 0) + keep_of(grown) * land_values(grown, musters - 1)[idx(land)];
+        if (with > value) value = with, took ? *took = m : 0;
+    }
+    g_study_fitted = false, g_study_enemy = 0, g_study_stock.fill(99);
+    return value;
 }
 
 }  // namespace bh

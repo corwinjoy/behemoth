@@ -1,0 +1,96 @@
+== Lion Lion
+  arriving: Brush - (44); Desert Lion (50); Hills - (41); Jungle - (42); Marsh - (46); Mountains Minotaur (56); Plains Lion Ranger (53); Swamp - (42); Tower - (46); Tundra - (38); Woods - (43);
+  standing: mean 41.5; best 15 Plains 46.6, 1 Plains 46.6, 29 Plains 46.5, 500 Tower 45.6, 300 Tower 45.6, worst 6000 Tundra 37.6
+  line: Minotaur in the Mountains, Minotaur in the Hills, Dragon in the Mountains, Dragon in the Mountains,
+== Lion Lion Lion
+  arriving: Brush - (58); Desert Griffon (71); Hills - (51); Jungle - (52); Marsh - (57); Mountains Minotaur (61); Plains Ranger (62); Swamp - (52); Tower Guardian (66); Tundra - (48); Woods - (56);
+  standing: mean 52.2; best 3 Brush 57.6, 24 Brush 57.3, 27 Marsh 57.1, 122 Marsh 56.9, 101 Plains 56.8, worst 6000 Tundra 47.3
+  line: Griffon in the Desert, Griffon in the Desert, Hydra in the Desert, Hydra in the Desert,
+== Troll Troll
+  arriving: Brush - (44); Desert - (41); Hills - (42); Jungle - (41); Marsh Ranger (53); Mountains - (37); Plains - (44); Swamp Troll (49); Tower - (45); Tundra Warbear (54); Woods - (40);
+  standing: mean 40.9; best 400 Tower 45.1, 200 Tower 45.1, 600 Tower 45.1, 8 Marsh 45.0, 36 Marsh 45.0, worst 5000 Mountains 36.9
+  line: Warbear in the Tundra, Warbear in the Woods, Giant in the Tundra, Giant in the Tundra,
+== Troll Troll Troll
+  arriving: Brush - (56); Desert - (51); Hills - (55); Jungle - (51); Marsh Ranger (60); Mountains - (47); Plains - (56); Swamp Wyvern (68); Tower Guardian (65); Tundra Warbear (59); Woods - (50);
+  standing: mean 51.2; best 38 Brush 56.3, 20 Plains 55.8, 17 Brush 55.8, 136 Marsh 55.5, 115 Plains 55.5, worst 5000 Mountains 46.6
+  line: Wyvern in the Swamp, Wyvern in the Swamp, Hydra in the Swamp, Hydra in the Desert,
+== Cyclops Cyclops
+  arriving: Brush Cyclops (61); Desert - (50); Hills - (50); Jungle Cyclops (57); Marsh - (49); Mountains - (46); Plains - (49); Swamp - (50); Tower - (50); Tundra - (46); Woods - (50);
+  standing: mean 47.3; best 600 Tower 50.0, 300 Tower 50.0, 42 Swamp 49.5, 37 Hills 49.5, 21 Desert 49.5, worst 123 Brush 44.2
+  line: Cyclops in the Brush, Behemoth in the Jungle, Behemoth in the Jungle, Serpent in the Jungle,
+== Cyclops Cyclops Cyclops
+  arriving: Brush Gorgon (68); Desert - (64); Hills - (64); Jungle Behemoth (79); Marsh - (67); Mountains - (61); Plains - (67); Swamp - (64); Tower Guardian (73); Tundra - (61); Woods - (64);
+  standing: mean 61.4; best 34 Plains 67.1, 13 Marsh 67.0, 20 Plains 65.1, 41 Marsh 65.1, 27 Marsh 65.0, worst 123 Brush 56.8
+  line: Behemoth in the Jungle, Behemoth in the Jungle, Serpent in the Jungle, Serpent in the Jungle,
+== Cyclops Cyclops Gargoyle Gargoyle
+  arriving: Brush Cyclops (64); Desert - (55); Hills - (55); Jungle Cyclops (60); Marsh - (55); Mountains - (52); Plains - (55); Swamp - (55); Tower - (55); Tundra - (52); Woods - (55);
+  standing: mean 53.0; best 600 Tower 55.2, 300 Tower 55.2, 500 Tower 54.9, 200 Tower 54.9, 42 Swamp 54.7, worst 123 Brush 50.5
+  line: Cyclops in the Brush, Behemoth in the Jungle, Behemoth in the Jungle,
+== Behemoth Cyclops Cyclops
+  arriving: Brush Gorgon (79); Desert - (77); Hills - (76); Jungle Behemoth (94); Marsh - (79); Mountains - (73); Plains - (79); Swamp - (77); Tower - (76); Tundra - (73); Woods - (76);
+  standing: mean 73.0; best 34 Plains 79.2, 13 Marsh 79.2, 28 Swamp 76.7, 7 Desert 76.7, 42 Swamp 76.5, worst 12 Jungle 67.7
+  line: Behemoth in the Jungle, Serpent in the Jungle, Serpent in the Jungle, Serpent in the Jungle,
+== Behemoth Behemoth Cyclops
+  arriving: Brush - Cyclops (94); Desert - (94); Hills - (94); Jungle Serpent (115); Marsh - (98); Mountains - (90); Plains - (98); Swamp - (94); Tower - (94); Tundra - (90); Woods - (94);
+  standing: mean 89.3; best 34 Plains 98.2, 13 Marsh 98.2, 28 Swamp 94.3, 7 Desert 94.3, 600 Tower 93.9, worst 12 Jungle 81.8
+  line: Serpent in the Jungle, Serpent in the Jungle, Serpent in the Jungle, Serpent in the Jungle,
+== Angel Cyclops Cyclops Ranger Ranger
+  arriving: Brush Cyclops (67); Desert - (61); Hills - (61); Jungle Cyclops (65); Marsh - Ranger (61); Mountains - (58); Plains - Ranger (61); Swamp - (61); Tower - (61); Tundra - (58); Woods - (61);
+  standing: mean 59.3; best 600 Tower 60.9, 300 Tower 60.9, 42 Swamp 60.6, 37 Hills 60.6, 21 Desert 60.6, worst 123 Brush 57.5
+  line: Cyclops in the Brush, Behemoth in the Jungle,
+== Gargoyle Gargoyle
+  arriving: Brush Cyclops (46); Desert - (38); Hills - (38); Jungle Cyclops (45); Marsh - (39); Mountains - (36); Plains - (39); Swamp - (38); Tower Gargoyle (40); Tundra - (36); Woods - (38);
+  standing: mean 36.6; best 34 Plains 38.5, 13 Marsh 38.5, 600 Tower 38.5, 300 Tower 38.5, 38 Brush 38.4, worst 123 Brush 34.1
+  line: Cyclops in the Brush, Cyclops in the Brush, Gorgon in the Brush, Gorgon in the Brush,
+== Ogre Ogre
+  arriving: Brush - (34); Desert - (32); Hills Ogre (36); Jungle - (29); Marsh Ogre Troll (40); Mountains - (28); Plains - (33); Swamp - (31); Tower Ogre (38); Tundra - (32); Woods - (32);
+  standing: mean 30.3; best 38 Brush 33.8, 24 Brush 33.8, 10 Brush 33.8, 600 Tower 33.5, 400 Tower 33.5, worst 102 Brush 27.8
+  line: Ogre in the Marsh, Guardian in the Tower, Guardian in the Tower, Guardian in the Tower,
+== Centaur Centaur
+  arriving: Brush - (34); Desert - (31); Hills - (32); Jungle - (29); Marsh - (33); Mountains - (32); Plains Centaur Lion (40); Swamp - (32); Tower Centaur (38); Tundra - (28); Woods Centaur (36);
+  standing: mean 30.2; best 3 Brush 33.8, 17 Brush 33.7, 31 Brush 33.7, 100 Tower 33.4, 300 Tower 33.3, worst 109 Brush 27.7
+  line: Centaur in the Plains, Guardian in the Tower, Guardian in the Tower, Guardian in the Tower,
+== Ogre Ogre Ogre
+  arriving: Brush - (44); Desert - (43); Hills Minotaur (57); Jungle - (36); Marsh Troll (47); Mountains - (39); Plains - (44); Swamp - (43); Tower Guardian (56); Tundra - (41); Woods - (43);
+  standing: mean 39.4; best 38 Brush 44.3, 24 Brush 44.3, 10 Brush 44.3, 34 Plains 44.0, 20 Plains 44.0, worst 102 Brush 34.6
+  line: Minotaur in the Hills, Minotaur in the Hills, Dragon in the Mountains, Dragon in the Mountains,
+== Centaur Centaur Centaur
+  arriving: Brush - (42); Desert - (41); Hills - (41); Jungle - (35); Marsh - (42); Mountains - (40); Plains Lion (45); Swamp - (41); Tower Guardian (54); Tundra - (37); Woods Warbear (55);
+  standing: mean 37.7; best 17 Brush 42.4, 31 Brush 42.4, 3 Brush 42.4, 13 Marsh 42.2, 27 Marsh 42.2, worst 109 Brush 33.2
+  line: Warbear in the Woods, Warbear in the Woods, Giant in the Tundra, Giant in the Tundra,
+== Ranger Ranger
+  arriving: Brush - (46); Desert - (44); Hills - (44); Jungle - (44); Marsh Ranger (55); Mountains - (42); Plains Ranger (55); Swamp - (44); Tower Centaur (46); Tundra - (42); Woods - (44);
+  standing: mean 43.7; best 134 Brush 46.3, 127 Brush 46.3, 141 Brush 46.3, 120 Brush 46.3, 113 Brush 46.3, worst 1 Plains 40.7
+  line: Ranger in the Marsh, Guardian in the Tower, Guardian in the Tower, Guardian in the Tower,
+== Gorgon Gorgon
+  arriving: Brush Gorgon (56); Desert - (42); Hills - (42); Jungle - (40); Marsh - (43); Mountains - (39); Plains - (43); Swamp - (42); Tower Centaur (46); Tundra - (39); Woods - (42);
+  standing: mean 41.2; best 600 Tower 45.1, 500 Tower 45.1, 400 Tower 45.1, 300 Tower 45.1, 100 Tower 45.1, worst 102 Brush 38.7
+  line: Gorgon in the Brush, Guardian in the Tower, Guardian in the Tower, Guardian in the Tower,
+== Warbear Troll Troll
+  arriving: Brush - (60); Desert - (58); Hills - (59); Jungle - (51); Marsh Ranger (65); Mountains - (56); Plains - (66); Swamp - Troll (59); Tower - (59); Tundra Warbear (74); Woods Warbear (77);
+  standing: mean 55.2; best 29 Plains 65.6, 1 Plains 65.6, 15 Plains 65.6, 36 Marsh 62.4, 22 Marsh 62.4, worst 140 Marsh 49.1
+  line: Warbear in the Woods, Giant in the Tundra, Giant in the Tundra, Colossus in the Tundra,
+== Minotaur Lion Lion
+  arriving: Brush - (57); Desert Lion (57); Hills Minotaur (72); Jungle - (49); Marsh - (61); Mountains Minotaur (70); Plains Ranger (63); Swamp - (55); Tower - (56); Tundra - (52); Woods - (56);
+  standing: mean 52.3; best 36 Marsh 61.0, 22 Marsh 61.0, 8 Marsh 61.0, 15 Plains 58.0, 1 Plains 58.0, worst 26 Jungle 46.8
+  line: Minotaur in the Hills, Dragon in the Mountains, Dragon in the Mountains, Colossus in the Mountains,
+== Warbear Warbear
+  arriving: Brush - (69); Desert - (64); Hills - (68); Jungle - (52); Marsh - (82); Mountains - (63); Plains - (82); Swamp - (66); Tower - (68); Tundra Giant (101); Woods Unicorn (85);
+  standing: mean 60.8; best 29 Plains 82.4, 15 Plains 82.4, 1 Plains 82.4, 22 Marsh 81.6, 36 Marsh 81.6, worst 109 Brush 50.6
+  line: Giant in the Tundra, Giant in the Tundra, Colossus in the Tundra, Colossus in the Mountains,
+== Minotaur Minotaur
+  arriving: Brush - (62); Desert - (60); Hills Unicorn (79); Jungle - (47); Marsh - (74); Mountains Dragon (89); Plains - (72); Swamp - (58); Tower - (61); Tundra - (57); Woods - (61);
+  standing: mean 54.9; best 36 Marsh 73.7, 22 Marsh 73.7, 8 Marsh 73.7, 15 Plains 72.4, 1 Plains 72.4, worst 102 Brush 45.6
+  line: Dragon in the Mountains, Dragon in the Mountains, Colossus in the Mountains, Colossus in the Mountains,
+== Griffon Lion Lion
+  arriving: Brush - (66); Desert Griffon (84); Hills - (59); Jungle - (60); Marsh - (66); Mountains Minotaur (65); Plains Ranger (69); Swamp - (60); Tower - (65); Tundra - (54); Woods - (66);
+  standing: mean 60.2; best 2 Woods 66.3, 16 Woods 66.3, 3 Brush 65.8, 103 Marsh 65.7, 500 Tower 65.1, worst 6000 Tundra 54.2
+  line: Griffon in the Desert, Hydra in the Desert, Hydra in the Swamp, Hydra in the Desert,
+== Wyvern Troll Troll
+  arriving: Brush - (66); Desert - (60); Hills - (66); Jungle - (60); Marsh Ranger (69); Mountains - (55); Plains - (66); Swamp Wyvern (84); Tower - (65); Tundra Warbear (63); Woods - (59);
+  standing: mean 60.1; best 37 Hills 66.4, 9 Hills 66.1, 38 Brush 65.8, 138 Plains 65.6, 101 Plains 65.1, worst 5000 Mountains 54.3
+  line: Wyvern in the Swamp, Hydra in the Swamp, Hydra in the Swamp, Hydra in the Desert,
+== Titan Cyclops Cyclops Lion Lion
+  arriving: Brush Cyclops (82); Desert - (79); Hills - (79); Jungle Cyclops (81); Marsh - (79); Mountains Minotaur (78); Plains - (79); Swamp - (79); Tower Warlock (79); Tundra - (78); Woods - (79);
+  standing: mean 78.2; best 600 Tower 78.9, 300 Tower 78.9, 42 Swamp 78.8, 37 Hills 78.8, 21 Desert 78.8, worst 123 Brush 77.4
+  line: Cyclops in the Brush, Behemoth in the Jungle,

@@ -134,6 +134,7 @@ was changed by the sorting. Which machine runs a block, and after what, is in it
 - **Third machine, after the E177 trial now running: E183** (a route credit inside the lookahead; E177's play-on and seed 9 reruns are withdrawn; about 10 hours; below).
 - **Second machine, after E176: E182** (legion themes: three position tests, about 6.5 hours; below).
 - **First machine, after E180: E184** (a hunt credit inside the lookahead; about 5 hours; below), **then E181**.
+- **Third machine, after E183: E186** (the growth credit by dynamic programming; about 5 hours; below).
 - **Second machine, after E182: E184b** (the hunt credit for sevens only; pull and rebuild first; below).
 - **First machine, after E184: E185** (a growth credit inside the lookahead; about 8 hours; below), then E181 (scripted opponent styles, two game trials, about 5 hours; below).
 - **First machine (free), 29 December, at the user's word: E178, then E179, then E180** (below), about eleven hours in all. Pull and rebuild first; the build must know `costly` and `strike_turns`.
@@ -215,6 +216,12 @@ Why: `docs/experiments/E179-strike-turns.md`.
 
 Report as E173's table: games that differed and at which stage, median turn of all and of the 48, the mean with its
 error from the positions' spread, positions ahead and behind by more than 14. No verdict.
+
+### E186: the growth credit by dynamic programming (**third machine**, after E183; about 5 hours)
+
+Read `docs/experiments/E186-growth-plan.md`. Pull and rebuild (the build must know `growth_plan`), check that
+`--x "growth_credit=1,growth_plan=4"` is accepted, then run the two trials of the file's Test section. Record both
+line-ups by seat and seconds a game beside E183's. No verdict.
 
 ### E184b: the hunt credit for sevens only (**second machine**, after E182; 2 to 5 hours)
 
