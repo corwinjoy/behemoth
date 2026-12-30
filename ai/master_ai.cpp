@@ -1506,7 +1506,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
             // (Weighing the muster against the place left open by muster_ahead did not decline that one.)
             if (config_.muster_skip && l.height() >= 5 && l.creatures[a.value] == 0 && [&] {
                     for (int c = 0; c < kCreatureCount; ++c)
-                        if (l.creatures[c] > 0 && worth(c, 0) <= worth(a.value, 0)) return false;
+                        if (l.creatures[c] > 0 && c != static_cast<int>(C::Titan) && worth(c, 0) <= worth(a.value, 0)) return false;  // not the Titan: its worth here is 0 (no power given), which let every filler through (29 December snapshot: a Lion over a second Minotaur)
                     return true;
                 }())
                 continue;

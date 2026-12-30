@@ -265,6 +265,12 @@ credit of 0.03 in the lookahead's own comparison (`route_credit`, the per-candid
 (`centre_rung`), and must be shown to change the behaviour on saved positions (`--review-centre`) before a game
 trial. Rules tested only through the ranking (E120's steering, E177) were not tested.
 
+**The growth count's seven (30 December).** `muster_future`, `muster_ahead` and `planned_growth` all take a legion
+that reaches seven to lose its two cheapest creatures and what only they could muster. A snapshot (turn 33, a Lion
+over a second Minotaur so that a Ranger was "saved") showed the artefact; `muster_skip` now refuses the filler (it
+had let it through: the Titan's worth there was 0). The count itself still has the flaw: replace "the two cheapest
+are lost" by "the pair whose loss costs growth least is split off", then reread E185 and E186.
+
 **State on 29 December.** Item 4: the two-turn hold is behind (E179, -1.8 ± 1.8) and deleted; the one-roll hold stays,
 not shown to pay (E173, E178). Item 2: the judge is calibrated after costly wins (E180 part A), so a charge is not
 expected to pay. Item 1: E183 (routes to the centre) and E182 (the Jungle line, centre legions that muster instead of

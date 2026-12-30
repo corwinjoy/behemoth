@@ -11,3 +11,4 @@ splits/game-1227.behemoth|564|split_doubt=100|!from 101|turn 45: the seven in 10
 flagged/2026-12-16T20-34-46.behemoth|||split off Centaur Centaur|E158: the Titan's seven in 6 shedding two Centaurs is 8.4 ahead of staying whole
 ?flagged/2026-12-22T19-40-41.behemoth|||!attacks 21|E158: three Cyclops and a Ranger attacking 21 (a sure but costly win, the Angel summoned) is 8.7 behind moving to 116
 flagged/2026-12-29T11-52-15.behemoth|||!1000 Mountains|29 December, turn 34: three Lions are not sent to 1000 beside the six in 1 (a free attack and muster for it); 5000 or staying
+flagged/2026-12-29T21-15-30.behemoth|||!Muster a Lion in 3000|29 December, turn 33: Minotaur, two Rangers, two Warlocks and the Titan in the Mountains take the second Minotaur (or nothing), not a Lion: the growth count sheds the two cheapest at seven, so a throwaway Lion "saved" a Ranger, and muster_skip let it through because the Titan counted as worth 0

@@ -1,0 +1,9 @@
+# E188: a Titan legion attacks a Titan legion that holds Warlocks. Fresh battles.
+plains left A[100]: titan gorgon gorgon cyclops cyclops troll | D[100]: titan warlock warlock lion lion ranger
+brush bottom A[100]: titan cyclops cyclops cyclops gorgon gorgon lion | D[150]: titan warlock warlock cyclops cyclops gorgon
+marsh right A[150]: titan troll troll troll ranger ranger ogre | D[100]: titan warlock warlock troll troll ranger
+woods bottom A[100]: titan lion lion lion ranger ranger gargoyle | D[200]: titan warlock warlock warbear centaur centaur
+hills left A[100]: titan minotaur minotaur lion lion ogre | D[100]: titan warlock warlock warlock ogre ogre
+tower bottom A[150]: titan angel ranger ranger gorgon gorgon lion | D[100]: titan warlock warlock guardian ogre ogre centaur
+desert right A[150]: titan griffon lion lion lion ranger | D[150]: titan warlock warlock lion lion lion
+jungle bottom A[100]: titan behemoth cyclops cyclops gorgon gargoyle | D[100]: titan warlock warlock cyclops cyclops gargoyle

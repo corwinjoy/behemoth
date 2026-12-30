@@ -413,6 +413,23 @@ double BattleAi::finished(const BattleState& s, Side me) const {
     return me == Side::Attacker ? a : -a;
 }
 
+// snipe (E188; the user's game of 29 December: three Warlocks walked into melee beside a Titan they alone could
+// shoot): what `me`'s Warlocks standing free of contact can expect to take off the enemy Titan by rangestrike - only a
+// Warlock's rangestrike reaches a lord - as a share of the Titan's worth.
+double snipe(const BattleState& s, Side me, const Stakes& k) {
+    double total = 0;
+    for (int ti = 0; ti < s.unit_count; ++ti) {
+        const Unit& t = s.units[ti];
+        if (t.type != Creature::Titan || t.side == me || !t.alive || t.hex < 0) continue;
+        for (int ui = 0; ui < s.unit_count; ++ui) {
+            const Unit& u = s.units[ui];
+            if (u.side != me || !u.alive || u.hex < 0 || !info(u.type).magic_missile || melee_targets(s, ui) || !can_rangestrike(s, ui, ti)) continue;
+            total += strike_dice(s, ui, ti) * (7 - strike_number(s, ui, ti)) / 6.0 / t.power * worth(s, t, k);
+        }
+    }
+    return total;
+}
+
 double BattleAi::value(const BattleState& s, Side me) const {
     return s.phase == Phase::Over ? finished(s, me) : material(s, me, stakes_);
 }
@@ -424,6 +441,7 @@ double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) con
                W().threat * style.threat * threat(s, me, stakes_) + W().threat * threat(s, other(me), stakes_);
     v += W().titan_danger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
     v += W().titan_exposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
+    if (W().snipe > 0) v += W().snipe * (snipe(s, me, stakes_) - snipe(s, other(me), stakes_));
     return v;
 }
 
