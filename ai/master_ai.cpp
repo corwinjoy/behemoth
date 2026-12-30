@@ -1546,16 +1546,16 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 const double ahead = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
                 Reach reach(s);
                 const double mine = worth(s, l) + worth(a.value, 0);
-                double risk = 0;
+                double safe = 1;  // the enemies' chances taken as independent: a sum passed 1 for a legion several could beat, every candidate scored 0 and the first (weakest) won
                 for (int e = 0; e < kMaxLegions; ++e) {
                     const Legion& t = s.legions[e];
                     if (t.owner < 0 || t.owner == s.mover) continue;
                     const int rolls = reach(e, l.land);
                     const double comes = rolls > 0 ? rolls / 6.0 : within_two(s, t, l.land) ? 1 / 12.0 : 0;
-                    if (comes > 0) risk += comes * chance_to_beat(worth(s, t), mine, kLands[idx(l.land)].terrain);
+                    if (comes > 0) safe *= 1 - comes * chance_to_beat(worth(s, t), mine, kLands[idx(l.land)].terrain);
                 }
                 // muster_ahead counts the creature itself; with no risk the pick is the default's exactly.
-                score = (1 - std::min(risk, 1.0)) * (worth(s, l) + ahead);
+                score = std::max(safe, 1e-6) * (worth(s, l) + ahead);
             } else
                 score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
             if (!best || score > best_score) best_score = score, best = &a;
