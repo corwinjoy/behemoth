@@ -88,3 +88,17 @@ seconds; 9,228 in all). The two seed sets together: **+1.55 ± 1.5**.
 Not repeated on seed 9 (the block does not ask for it).
 
 All three trials played in full with no failures; the chain ended at 09:33 UTC on 30 December.
+
+### E185b: the two credits together on seed 9 (first machine)
+
+`TRIAL_CHUNKS=2 tools/trial.sh E185-g1r-s9 "growth_credit=1,route_credit=0.03" 1000 ai+r+h --seed 9`, 11:44 to 14:16
+UTC on 30 December. The binary is the one built at f5c5ac5 for E189 (the block: no rebuild needed); the log's header
+shows afa32b5, the head when it started. Each line-up is one run of 1,000 games.
+
+| Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length |
+|---|---|---|---|---|
+| `+x,plain,plain` | 31.2 / 34.3 / 31.8 | 31.2 (the seat with both credits) | 4.5 | 71 |
+| `+x,+x,plain` | 32.1 / 33.0 / 31.1 | 31.1 (the plain seat) | 4.6 | 69 |
+
+`--seed 9`: margin **+0.1 ± 2.1** (31.2 against 31.1). With the usual seeds' +3.5 ± 2.1, the two seed sets together:
+**+1.8 ± 1.5**.
