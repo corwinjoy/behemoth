@@ -120,6 +120,7 @@ line-up.
 | First | 3 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | Second | 1 | E187b `muster_threat` | The muster is picked by what the legion keeps: growth times the chance it survives the enemies that can reach it, so a legion in danger takes the better fighter (a Ranger or Gorgon) and a safe one takes the growth creature. | Mining count and game trial, 5 | Running (claimed 10:40 UTC) |
 | Second | 2 | E192 `titan_lead` | The Titan's own legion attacks only when its chance of winning the battle is at least the player's present standing in the game: a player well ahead does not gamble the Titan. | Position test, 2 | Queued |
+| Second | 3 | E193 `clock_titan` | In battle, the attacker stops guarding its Titan as time runs out, since a time-out loses the Titan anyway (fewer attacks lost on time). | Game trial, 2.5 to 5 | Queued |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Running: usual seeds -0.5 ± 2.1, seed 9 next |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Queued |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
@@ -183,6 +184,12 @@ as before (**a second fix followed an hour later: a legion several enemies could
 Read `docs/experiments/E192-titan-lead.md`. **Pull and rebuild first** (the build must know `titan_lead`; six old
 settings are gone: `seven_ground`, `jungle_rung`, `keeper_doubt`, `muster_inner`, `split_stand`, `split_rolls`). Run its
 Test section. Record the numbers only; the laptop decides what they mean.
+
+#### E193: the attacker's Titan is lost on time too (second machine, after E192; 2.5 hours, 5 with seed 9)
+
+Read `docs/experiments/E193-clock-titan.md`. **Pull and rebuild first** (the build must know `battle_clock_titan`).
+Run its Test section: the usual seeds, then seed 9 unless the first was stopped as behind. Record the numbers only;
+the laptop decides what they mean.
 
 #### E183: a route credit inside the lookahead (third machine)
 

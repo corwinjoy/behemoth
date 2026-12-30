@@ -1,0 +1,13 @@
+# E193: the attacker's Titan legion against a defender that can stall (fresh battles for clock_titan)
+marsh right A[140]: titan angel ranger ranger troll troll | D[30]: titan ranger ranger troll troll troll ogre | summon=angel reinforce=troll
+brush left A[150]: titan cyclops cyclops gorgon gorgon gargoyle | D: cyclops cyclops cyclops gargoyle gargoyle gorgon
+plains right A[200]: titan lion lion lion ranger ranger | D: ranger ranger lion lion centaur centaur centaur
+hills left A[120]: titan ogre ogre ogre minotaur lion | D: minotaur minotaur ogre ogre ogre lion
+woods right A[250]: titan warbear warbear centaur centaur unicorn | D: warbear warbear centaur centaur centaur lion
+jungle left A[180]: titan behemoth cyclops cyclops gargoyle gargoyle | D: behemoth cyclops cyclops cyclops gargoyle
+desert right A[220]: titan griffon lion lion lion ranger | D[40]: titan lion lion lion griffon griffon
+swamp left A[160]: titan wyvern troll troll troll ranger | D: wyvern wyvern troll troll troll ranger
+tower bottom A[300]: titan angel angel ranger ranger gorgon gorgon | D[60]: titan centaur centaur ogre ogre gargoyle gargoyle
+mountains right A[260]: titan minotaur minotaur lion lion angel | D: dragon minotaur minotaur lion lion
+tundra left A[240]: titan warbear warbear troll troll angel | D: giant warbear warbear troll troll
+marsh left A[100]: titan troll troll troll ogre ogre | D: ranger ranger troll troll troll ogre

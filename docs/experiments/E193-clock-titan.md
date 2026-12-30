@@ -1,0 +1,62 @@
+# E193: the attacker's Titan is lost on time too (`clock_titan`)
+
+**The user, 30 December**, of the 29 December game's turn 23: "The attacker just stood back at the end with its Titan
+and lost on time. Should at least try to win."
+
+**The fault.** The battle evaluation discounts the attacker's creatures by the clock (they are all lost if time runs
+out) but not the danger to the attacker's Titan. So late in a battle it will not win in time, the attacker still keeps
+its Titan out of reach, and loses it on time with everything else. `clock_titan=k`: the danger to the attacker's Titan
+counts (1 - k x clock pressure), in the attacker's evaluation and in the defender's.
+
+On record: E191 (`clock_idle`, the clock not counting attackers out of contact) helped the one battle that prompted it
+and lost fresh ones; deleted. E118 (an attacking Titan sent to the front) and E114 (a defending Titan entered at the
+back saved Titans and lost games) are the warnings that a battle gain need not be a game gain.
+
+## Screens (laptop, 30 December; fresh battles, `--batch 40 --game-stakes 50`)
+
+`tests/battles/titan_attack.txt` is new: twelve attacks by a Titan's legion, none of them the battle that prompted
+this. Each line is 480 fights (`titan_attack`), 400 (`ranger_attack`, `warlock_attack`) or 320 (`warlock_defend`);
+one line's win share is ± 2.3 to 2.8.
+
+Only the attacker has the weight (`--attacker deep+x --xw clock_titan=K`, seed 17):
+
+| Suite | K | Attacker wins | Time loss | Mutual |
+|---|---|---|---|---|
+| `titan_attack` | 0 | 49.2% | 25.6% | 9.2% |
+| | 0.5 | 59.8% | 16.3% | 7.9% |
+| | 1 | 61.9% | 13.5% | 10.0% |
+| `warlock_attack` | 0 | 77.0% | 8.0% | 7.5% |
+| | 0.5 | 76.8% | 4.3% | 10.3% |
+| | 1 | 77.3% | 5.8% | 10.3% |
+
+Both sides have it (`--attacker deep+x --defender deep+x`, seed 19):
+
+| Suite | K | Attacker wins | Defender wins | Time loss |
+|---|---|---|---|---|
+| `titan_attack` | 0 | 54.0% | 16.0% | 22.1% |
+| | 1 | 57.1% | 17.3% | 17.3% |
+| `warlock_attack` | 0 | 76.0% | 6.8% | 8.3% |
+| | 1 | 74.5% | 9.3% | 6.5% |
+| `warlock_defend` | 0 | 17.2% | 49.4% | 21.9% |
+| | 1 | 20.3% | 47.8% | 18.4% |
+| `ranger_attack` | 0 | 91.5% | 4.3% | 0.3% |
+| | 1 | 89.3% | 5.8% | 0.3% |
+
+Time losses fall in every comparison that has any. The attacker's wins rise on the Titan-attack suite (+12.7 ± 3.2
+with the attacker alone, +3.1 ± 3.2 with both sides) and are level elsewhere. The zero lines of the two tables differ
+by 4.8 on other seeds, so the suite's own spread is of that size.
+
+## Test (a game trial, 2.5 hours; then seed 9 if it is not behind)
+
+    TRIAL_CHUNKS=2 tools/trial.sh E193-clock "battle_clock_titan=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E193-clock-s9 "battle_clock_titan=1" 1000 ai+r+h --seed 9
+
+Record both line-ups by seat, and if the logs give it, the share of battles lost on time by the `+x` and plain seats.
+
+**What would mean what.** The weight acts only where a Titan's legion attacks and the clock is short, a battle or two
+a game at most, so a level game result is the likely outcome and does not speak against it. Behind by two errors over
+both seed sets: deleted, and off in the GUI's player. Otherwise it stays in the GUI's player at the user's word.
+
+## Results
+
+## Verdict

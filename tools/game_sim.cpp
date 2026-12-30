@@ -121,7 +121,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"muster_threat", &M::muster_threat}, {"shed_kept", &M::shed_kept}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"muster_threat", &M::muster_threat}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;
@@ -131,6 +131,8 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         if (key == name) return c.*field = v != 0, true;
     if (key == "battle_deep") return v != 0 ? (c.battle = BattleAiConfig::deep(), true) : true;
     if (key == "battle_healthy") return c.battle.weights.healthy = v, true;
+    if (key == "battle_clock_titan") return c.battle.weights.clock_titan = v, true;
+    if (key == "battle_snipe") return c.battle.weights.snipe = v, true;
     if (key == "battle_threat") return c.battle.weights.threat = v, true;
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
     if (key == "battle_focus") return c.battle.focus = v, true;
@@ -1017,7 +1019,6 @@ int main(int argc, char** argv) {
         else if (arg == "--explain") explain = next();
         else if (arg == "--muster-study") muster_study = next();
         else if (arg == "--plan-study") plan_study = next();
-        else if (arg == "--shed-kept") study_shed_kept(true);  // --muster-study, --plan-study: E189
         else if (arg == "--fitted") study_fitted = true;
         else if (arg == "--discount") study_discount = std::atof(next().c_str());
         else if (arg == "--enemy") study_enemy = std::atof(next().c_str());

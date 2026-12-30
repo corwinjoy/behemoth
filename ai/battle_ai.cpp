@@ -445,7 +445,11 @@ double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) con
     if (s.phase == Phase::Over) return finished(s, me);
     double v = material(s, me, stakes_) + exchange(s, me, s.active, stakes_) + position(s, me, style.close) -
                W().threat * style.threat * threat(s, me, stakes_) + W().threat * threat(s, other(me), stakes_);
-    v += W().titan_danger * (0.5 * titan_danger(s, other(me)) - titan_danger(s, me));
+    // clock_titan (E193; the user's 29 December game, turn 23: an attacker stood back with its Titan and lost on time): the
+    // attacker's Titan is lost on time with everything else, so the danger to it counts for less as the clock runs out.
+    const double mine = W().clock_titan > 0 && me == Side::Attacker ? 1 - W().clock_titan * clock_pressure(s) : 1;
+    const double theirs = W().clock_titan > 0 && me == Side::Defender ? 1 - W().clock_titan * clock_pressure(s) : 1;
+    v += W().titan_danger * (0.5 * theirs * titan_danger(s, other(me)) - mine * titan_danger(s, me));
     v += W().titan_exposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
     if (W().snipe > 0) v += W().snipe * (snipe(s, me, stakes_) - snipe(s, other(me), stakes_));
     return v;
