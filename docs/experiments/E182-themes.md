@@ -153,10 +153,12 @@ A difference is the mover's share of wins after the setting's line less after th
 |---|---|---|---|---|---|---|---|
 | `jungle_rung=2` against the default | `d7ba25f` | 370 | Move 322, Split 45, Flee 3 | 30 / 27.5 | **+1.3 +- 1.3** | 5 / 0 | mine 733 s, play-on 5,707 s |
 | `keeper_doubt=2` against the default | `d7ba25f` | 275 | Move 246, Split 27, Flee 2 | 37 / 34 | **+1.6 +- 1.7** | 6 / 4 | mine 1,107 s, play-on 6,051 s |
-| `cyclops_third=1` on `jungle_rung=2` | `b2d408f` | running | | | | | |
+| `cyclops_third=1` on `jungle_rung=2` (both sides with `jungle_rung=2`) | `b2d408f` | 389 | Move 240, Muster 129, Split 14, Flee 6 | 20 / 19 | **+2.9 +- 1.9** | 6 / 3 | mine 191 s, play-on 7,174 s |
 
 By stage among the 48: Jungle at Move +1.3 +- 1.4 (44), at Split +0.9 +- 4.8 (4); keeper at Move +2.5 +- 1.8 (42),
-at Split -4.4 +- 4.8 (6). Turns of the 48: Jungle 19 to 54, keeper 15 to 79.
+at Split -4.4 +- 4.8 (6); Cyclops at Move +2.7 +- 2.5 (25), at Muster +0.4 +- 3.0 (18), at Split +14.2 +- 8.0 (4), at
+Flee +6.7 (1). Turns of the 48: Jungle 19 to 54, keeper 15 to 79, Cyclops 9 to 34. The Cyclops mean is 1.5 standard
+errors.
 
 **Jungle: how many differing first moves were a move into a Jungle.** Of the 322 positions that differ at Move, the
 setting's line has a move into a Jungle (lands 5, 12, 19, 26, 33, 40, 104, 114, 125, 135) that the default's line
@@ -166,4 +168,5 @@ played, 4 are among the 29. (Counted from `playon.txt` by comparing the two line
 ends beside a Jungle, to enter it next turn, is not counted.)
 
 No Serpent test was run: the change to `cyclops_third` arrived during the Jungle play-on, and the run was switched
-before the third step began. Logs: `results/E182-jungle.log`, `results/E182-keeper.log`.
+before the third step began. Logs: `results/E182-jungle.log`, `results/E182-keeper.log`,
+`results/E182-cyclops.log`.
