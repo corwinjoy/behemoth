@@ -64,4 +64,26 @@ behind: the plan stays as a study tool (`--plan-study`) for reading rules from; 
 
 ## Results
 
-(the third machine fills this in)
+Second machine (taken at the user's word, 30 December), build `6fd34c1`, tests passed; `--x
+"growth_credit=1,growth_plan=4"` accepted (six games at `--rollouts 8`). No verdict. 1,000 games a line-up; shares
+in %, each +- 1.49; a margin +- 2.1.
+
+### Usual seeds (`results/E186-p4.log`, 10,068 s)
+
+| Line-up | Seat 1 | Seat 2 | Seat 3 | Seconds a game |
+|---|---|---|---|---|
+| `+x`, plain, plain | **34.7** | 32.3 | 29.2 | 4.8 |
+| `+x`, `+x`, plain | 31.1 | 33.5 | **31.6** | 5.3 |
+
+Lone `+x` seat 34.7, lone plain seat 31.6: **+3.1 +- 2.1** (1.5 standard errors; the usual seeds favour the first
+seat).
+
+### Seed 9
+
+Running (started 06:20 UTC).
+
+### Seconds a game beside E183's
+
+Here 4.8 and 5.3 s a game in parts of 500 games on this machine. E183's file so far gives 10.6 s a game for the first
+500 games of its `route_credit=0.03` trial on the third machine. Another machine and build, so the two are not a
+like-for-like comparison.
