@@ -75,3 +75,4 @@ not show musters by creature, so the Warbear / Minotaur / Giant / Dragon counts 
 (running: c10, then the two seed 9 runs)
 
 So far (11:39 UTC): c10, first line-up, 500 games in 4,756 s: lone `+x` seat 29.6 +- 2.1.
+So far (13:39 UTC): c10, first line-up done (1,000 games, 9,423 s): lone `+x` seat 30.5 +- 1.5.
