@@ -57,3 +57,8 @@ long beside other settings' (15 to 265 seconds) because the first difference com
 at turn 69), not because of the setting's cost.
 
 ## Verdict
+
+**Level: -1.0 ± 1.7 over 48 spread positions (3 ahead, 6 behind); deleted.** Counting the shed pair as still
+mustering changes the muster in 366 of 400 games (median turn 26) and the games come out the same. With E185 and
+E186 this is the third form of "plan the uncontested growth better" to come out level: the growth count is not what
+holds the player back. (The twelve-turn study column was never obtained with it: the count doubles at each seven.)
