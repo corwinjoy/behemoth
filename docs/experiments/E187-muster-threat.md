@@ -119,4 +119,13 @@ Creature taken at each land where the two lines differ (352 musters in the 334 p
 
 ### Trials
 
-Running (`E187b-mt`, usual seeds, from 11:16 UTC, 30 December).
+`TRIAL_CHUNKS=2`, 1,000 games a line-up, build `7732561`.
+
+| Run | Line-up | Wins by seat (%) | Lone seat | s a game (wall) | Mean length |
+|---|---|---|---|---|---|
+| `E187b-mt`, usual seeds | `+x,plain,plain` | 34.8 / 32.8 / 28.7 | `+x` 34.8 | 5.5 | 73 player-turns |
+| | `+x,+x,plain` | 30.3 / 34.5 / 31.3 | plain 31.3 | 5.6 | 72 |
+
+Margin on the usual seeds: **+3.5 +- 2.1** (34.8 less 31.3). 11,145 s in all.
+
+`E187b-mt-s9` (seed 9) running from 14:22 UTC.
