@@ -36,4 +36,17 @@ it. Behind: deleted.
 
 ## Results
 
+Second machine, build `ddbf534`, tests passed. Numbers only.
+
+| Measure | `titan_lead=1` |
+|---|---|
+| Games of 400 that differed | 280 (Move 271, Split 7, Flee 2) |
+| Median turn of those | 23 (3 to 90) |
+| Positions played on (`MAX=48 SPREAD=1`, 30 games each way) | 48, all at Move, median turn 21 (4 to 74) |
+| Mean difference, the setting's line less the default's | **-0.07 +- 1.57** (error from the positions' spread) |
+| Positions ahead / behind by more than 14 | 5 / 1 |
+
+Mining took 2,300 s, the play-ons 6,517 s. Log: `results/E192-1.log`. The usual limit holds: the AI plays every seat
+after the first move.
+
 ## Verdict
