@@ -46,4 +46,12 @@ Smallest gain worth having: 3 points over the positions where a pair is offered 
 
 ## Results
 
+Third machine, build 7704f3a, 192 threads; ctest passes. Mining and the 200-game `screen_turn=1` run started
+17:50 UTC, 31 December.
+
+**Timing note.** The four-way play-on plays each position four ways (two first moves, each continued with and without
+`CONT`). Here E190's two-way play-on of 48 positions at 30 games took 4.3 to 4.4 hours, so this one would take about
+9 hours, with the mining (about 40 minutes) and the 200 games on top: about 10 against the 4 queued. The play-on is
+not started until the laptop or the user says how to cut it (for example `MAX=24`, about 4.5 hours).
+
 ## Verdict
