@@ -1,0 +1,16 @@
+# 2026-12-31T19:49:17+00:00  889c66f  192 threads
+== --x battle_tree_leaf=1  ai+r+h+x,ai+r+h,ai+r+h  1000 games  
+500 games, 2851 s, mean length 74 player-turns, 2203458 battle line-ups estimated
+  ai+r+h+x wins  28.2%   put out  71.8% (at player-turn 60 on average), first out  38.0%
+  ai+r+h   wins  36.2%   put out  63.8% (at player-turn 63 on average), first out  29.0%
+  ai+r+h   wins  32.8%   put out  67.2% (at player-turn 61 on average), first out  33.0%
+  whole-turn decisions 35604; changes per decision: one legion's move 0.53, a legion held 0.40, two legions' moves 0.00
+  so far: 500 games, the lone +x seat 28.2 2.10 (share, +- error)
+500 games, 2367 s, mean length 71 player-turns, 1950130 battle line-ups estimated
+  ai+r+h+x wins  27.6%   put out  72.4% (at player-turn 60 on average), first out  35.6%
+  ai+r+h   wins  33.0%   put out  67.0% (at player-turn 60 on average), first out  30.8%
+  ai+r+h   wins  36.6%   put out  63.4% (at player-turn 59 on average), first out  33.6%
+  whole-turn decisions 34231; changes per decision: one legion's move 0.53, a legion held 0.39, two legions' moves 0.00
+  so far: 1000 games, the lone +x seat 27.9 1.49 (share, +- error)
+  the second line-up is not played
+# second machine, build 889c66f, 5224 s
