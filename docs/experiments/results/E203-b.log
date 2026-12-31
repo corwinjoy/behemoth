@@ -1,0 +1,11 @@
+== ai+r+h+x,ai+r+h --rollouts 256 --x horizon=2
+1000 games, 6220 s, mean length 37 player-turns, 1643849 battle line-ups estimated
+  ai+r+h+x wins  45.5%   put out  54.5% (at player-turn 35 on average), first out  53.0%
+  ai+r+h   wins  51.2%   put out  48.8% (at player-turn 38 on average), first out  47.0%
+6222.36 s
+== ai+r+h,ai+r+h+x --rollouts 256 --x horizon=2
+1000 games, 6853 s, mean length 36 player-turns, 1587960 battle line-ups estimated
+  ai+r+h   wins  51.6%   put out  48.4% (at player-turn 35 on average), first out  47.6%
+  ai+r+h+x wins  45.7%   put out  54.3% (at player-turn 36 on average), first out  52.4%
+6856.12 s
+# second machine, build 651fe74
