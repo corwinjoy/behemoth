@@ -118,8 +118,10 @@ line-up.
 |---|---|---|---|---|---|
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Running (claimed 31 Dec 05:25 UTC) |
+| First | 4b | E203 depth and `follow` (rows a, a2, c) | Looking a turn further has always lost; is it weak play at depth, and does searching the mover's own next move (as the opponent's reply is searched) mend it? Two players. | Game trial, about 5.5 hours | Queued (pull and rebuild first) |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 6 | E202 `battle_tree_rush` | The battle search's simulated sides also consider a rush at the enemy Titan (the Angel summoned, every creature as near it as it can go), so a defender guards against what a person does. | Game trial with a timing reference, 3 to 5.5 | Queued |
+| Second | 7 | E203 depth at 256 rollouts (row b) | The same loss with four times the samples: if it shrinks, the cause is dice noise. Two players. | Game trial, about 4 hours | Queued (pull and rebuild first) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Running (claimed 31 Dec 07:40 UTC) |
 | Third | 3c | E201 `screen_turn` | When a strong enemy can reach the Titan's legion, a two-legion turn (the Titan's legion moves or stays, another legion moves) that leaves it the fewest rolls is offered to the turn search; the forced test says whether such turns are worth playing. | Position test with the four-way line, 4 | Queued |
 | Third | 4 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | Queued |
@@ -191,6 +193,27 @@ Read `docs/experiments/E181-styles.md`. Pull and rebuild first (the build is abo
     TRIAL_CHUNKS=2 tools/trial.sh E181-rusher "caution=0.2,points=1,enemy_loss=1" 1000 ai+r+h
 
 Record both line-ups by seat in the file's Results, with mean game length. Record the numbers only; the laptop decides what they mean.
+
+#### E203: why a turn further loses, and the mover's own next turn searched (first machine after E181, before E196; second machine after E202)
+
+Step 0 of [PLAN_SEARCH.md](PLAN_SEARCH.md); the question and the reading are in [E203-depth-follow.md](E203-depth-follow.md).
+**Pull and rebuild first** (`follow` is new), then `ctest --preset release`. Two players, 1,000 games each seat order.
+
+    two() { for p in ai+r+h+x,ai+r+h ai+r+h,ai+r+h+x; do echo "== $p $*"; /usr/bin/time -f "%e s" build/release/game_sim --players $p --games 1000 "$@" 2>&1 | grep -E "games,|wins| s$"; done; }
+
+First machine (about 0.7, 1.8 and 3 hours):
+
+    two --x "horizon=2"                  | tee docs/experiments/results/E203-a.log
+    two --x "horizon=2,reply=2"          | tee docs/experiments/results/E203-a2.log
+    two --x "horizon=2,reply=2,follow=1" | tee docs/experiments/results/E203-c.log
+
+Second machine (about 4 hours; if the first seat order takes over 3 hours, record it and skip the second):
+
+    two --rollouts 256 --x "horizon=2"   | tee docs/experiments/results/E203-b.log
+
+Record in `E203-depth-follow.md` under Results, a row for each seat order: the `+x` player's wins, the plain
+player's, seconds, mean length; and the margin over both orders (+- 2.2). Record the numbers only; the laptop decides
+what they mean.
 
 #### E196: two of the GUI player's rules from positions (first machine, after E181; about 4 hours)
 
