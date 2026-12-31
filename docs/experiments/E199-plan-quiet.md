@@ -50,6 +50,21 @@ and each again with `-s9` in the name and `--seed 9`, unless its first run was s
 Record for each: both line-ups by seat, seconds a game, mean length; and, if the logs give musters by creature, how
 many Minotaurs, Warbears, Dragons, Giants, Behemoths and Serpents the `+x` and the plain seats mustered a game.
 
+### The four-way test (third machine; about 4 hours)
+
+The first use of `CONT` in `flagged_playon.sh` (PLAN_DEC31 step 2): from positions where the plan's move and the
+default's differ, each is played on twice, with the mover's seat continuing as the default player and as the plan's.
+
+    S="plan_quiet=6,plan_risk=0.25,plan_muster=1"
+    d=train/data/diverge/E199-4way; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "$S" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 CONT="$S" tools/flagged_playon.sh E199-4way 30 --threads 6
+
+Record the mining count, stages and median turn, and the log's "four-way" line: the first move's effect with the
+baseline continuing and with the plan continuing, the continuation's effect after each first move, and the
+interaction with its error. A first move that is level alone and ahead with its continuation is the explanation
+offered for the level play-ons of E113, E133 and E172; this is its first direct test.
+
 ## What would mean what
 
 Smallest gain worth having: 2 points (what 2,000 games a line-up over two seed sets can see at two errors is 3).

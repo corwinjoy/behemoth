@@ -125,6 +125,7 @@ line-up.
 | Second | 5 | E199 `plan_quiet`, variants c and d | The same with the risk gate off (c), and with the plan's centre-line creatures at their fitted values (d). | Game trials, 5 to 10 | Queued |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Running (claimed 31 Dec 02:20 UTC) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
+| Third | 3b | E199 four-way | From positions where the growth plan's move and the default's differ, each is played on with the mover continuing as the default player and as the plan's: does the first move only pay with its continuation? | Position test, 4 | Queued |
 | Third | 4 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | Queued |
 
 ### Recorded, the laptop's decision owed
@@ -183,6 +184,12 @@ build must know `plan_quiet`, `plan_risk`, `plan_muster`, `plan_line`; `route_cr
 trials named `E199-a` and `E199-b` of its Test section, each on the usual seeds and then on seed 9 unless stopped as
 behind. Second machine: `E199-c` and `E199-d` the same way. Leave `trial.sh`'s stop rule on. Record what the file's
 Test section asks for. Record the numbers only; the laptop decides what they mean.
+
+#### E199 four-way: a first move against its continuation (third machine, after E190 and before E195; about 4 hours)
+
+Read the section "The four-way test" of `docs/experiments/E199-plan-quiet.md`. **Pull and rebuild first** (the build
+must know `plan_quiet`; the script must know `CONT`). Run its commands and record what it asks for. Record the numbers
+only; the laptop decides what they mean.
 
 #### E181: scripted opponent styles (first machine, after E185b)
 
