@@ -102,3 +102,10 @@ person's rate. `route_entry` and `seven_ground` stay in the code until E183 repo
 have no lookahead, do read the ground term).
 
 30 December: `seven_ground` (-2.7 ± 2.1) is deleted from the code. `route_entry=0.5` alone waits on its seed 9 repeat (E177b).
+
+### E177b: `route_entry=0.5` alone on seed 9
+
+Third machine, 31 December, from 02:20 UTC; same binary as the E183 trials (built at c7e2219). `--seed 9` plays each
+line-up as one 1,000-game part (`trial.sh` sets one part whenever `--seed` is given, `TRIAL_CHUNKS` notwithstanding).
+
+So far (04:50 UTC): first line-up (9,276 s): seats 31.4, 31.7, 34.6; lone `+x` 31.4 +- 1.5.
