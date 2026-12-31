@@ -135,3 +135,23 @@ A slip of mine: my chain script looked for the wrong words in the log and starte
 a minute later with no games reported and removed its log.
 
 ## Verdict
+
+**Behind in all four forms (31 December): the lone `+x` seat at 24.4, 23.0, 22.8 and 26.4 against 32.5 even**, each
+four to five errors under and stopped by the trial's own rule. `plan_quiet`, `plan_risk`, `plan_muster` and
+`plan_line` are deleted; the study tools (`--plan-study`, `--review-centre --discount`) stay.
+
+What this does and does not show:
+
+- **Shown:** taking the empty-board plan's best move for a legion with no attack on offer costs about 8 points, with
+  the risk gate (a, b, d) or without it (c), with the plan's muster (b, d) or the default's (a), with the centre line
+  scaled or not (d). The seat is first out in 39% of games against 27 to 33%: the plan walks legions to where they
+  are caught, and the gate (worth, pre-move board, one turn) does not stop it.
+- **Shown about method:** the saved-game check passed (agreement with the person's quiet moves rose from 68.7 to
+  74.6% for the Titan's legion) and the games lost by 8 points. Agreement with a person's moves on a measure that
+  cannot see the other legions is not evidence of strength, and is not to be used as a gate again.
+- **Not shown:** that following a multi-turn intention cannot pay. The plan's "stay", its split at seven and a risk
+  check on the board after the move were never built (see "known gaps"). But a loss of 8 points is far from a
+  near-miss those could close, so no further form of the override is to be built without a new reason.
+- The four-way test (third machine) is withdrawn: with the continuation itself worth -8 in games, which half of it
+  loses is not worth four hours.
+

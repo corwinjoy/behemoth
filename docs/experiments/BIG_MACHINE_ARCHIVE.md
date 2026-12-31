@@ -2811,3 +2811,19 @@ Read the section "E187c" at the end of `docs/experiments/E187-muster-threat.md`.
 build must be `9f8e613` or later, which has both fixes), and run its two commands. Record the numbers only; the laptop
 decides what they mean.
 
+
+#### E199: the growth plan decides quiet moves (first machine: a and b, before E181; second machine: c and d, after E187c)
+
+Read `docs/experiments/E199-plan-quiet.md` and [PLAN_DEC31.md](PLAN_DEC31.md) step 1. **Pull and rebuild first** (the
+build must know `plan_quiet`, `plan_risk`, `plan_muster`, `plan_line`; `route_credit` is gone). First machine: the
+trials named `E199-a` and `E199-b` of its Test section, each on the usual seeds and then on seed 9 unless stopped as
+behind. Second machine: `E199-c` and `E199-d` the same way. Leave `trial.sh`'s stop rule on. Record what the file's
+Test section asks for. Record the numbers only; the laptop decides what they mean.
+
+
+#### (WITHDRAWN 31 December, E199 behind in games) E199 four-way: a first move against its continuation (third machine, after E190 and before E195; about 4 hours)
+
+Read the section "The four-way test" of `docs/experiments/E199-plan-quiet.md`. **Pull and rebuild first** (the build
+must know `plan_quiet`; the script must know `CONT`). Run its commands and record what it asks for. Record the numbers
+only; the laptop decides what they mean.
+

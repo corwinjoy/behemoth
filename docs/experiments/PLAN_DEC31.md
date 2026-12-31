@@ -4,6 +4,11 @@ Where the masterboard AI goes from here, why, and what is dropped. It replaces t
 [OVERVIEW.md](OVERVIEW.md) section 8 as the working order; that section stays as the record. Revised the same day
 after an outside review; what the review changed is marked **(review)**.
 
+> **31 December, result of step 1:** E199 is behind in all four forms, by about 8 points (lone `+x` seat 23 to 26
+> against 32.5). The override is deleted and the four-way test withdrawn. The saved-game agreement check passed and
+> the games lost, so that check is not a gate any more. Step 3 (whole-turn candidates, E201 queued) goes on
+> independently, as the review asked; step 4 has lost the evidence it would have needed from step 1.
+
 ## Where we are
 
 Between E160 and E198 about thirty rules and credits were tried. Three paid: the battle write-off (E166), the split

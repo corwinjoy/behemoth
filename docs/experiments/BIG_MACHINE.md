@@ -117,13 +117,10 @@ line-up.
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
-| First | 3c | E199 `plan_quiet`, variants a and b | A legion with no attack on offer takes the move a one-legion growth plan values most (and, in b, the muster that plan assumed); the plan matches a person's quiet moves better than the AI does (E198). | Game trials, 5 to 10 | Recorded (31 Dec 05:18 UTC): both stopped as behind on the usual seeds, a at 24.4 ± 1.49 (1,000 games), b at 23.0 ± 2.10 (500); no seed 9 |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Running (claimed 31 Dec 05:25 UTC) |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
-| Second | 5 | E199 `plan_quiet`, variants c and d | The same with the risk gate off (c), and with the plan's centre-line creatures at their fitted values (d). | Game trials, 5 to 10 | Queued |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Running (claimed 31 Dec 02:20 UTC) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
-| Third | 3b | E199 four-way | From positions where the growth plan's move and the default's differ, each is played on with the mover continuing as the default player and as the plan's: does the first move only pay with its continuation? | Position test, 4 | Queued |
 | Third | 3c | E201 `screen_turn` | When a strong enemy can reach the Titan's legion, a two-legion turn (the Titan's legion moves or stays, another legion moves) that leaves it the fewest rolls is offered to the turn search; the forced test says whether such turns are worth playing. | Position test with the four-way line, 4 | Queued |
 | Third | 4 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | Queued |
 
@@ -131,6 +128,7 @@ line-up.
 
 | Experiment | The idea in a sentence | What was measured | Reading so far |
 |---|---|---|---|
+| E199 `plan_quiet` a to d | A legion with no attack on offer takes the growth plan's best move. | Lone `+x` seat 24.4, 23.0, 22.8, 26.4 against 32.5 even; each stopped as behind | Decided: behind, deleted; the four-way test withdrawn |
 | E187 `muster_threat` | The muster picked by growth times the legion's chance of surviving. | Game trial +0.45 ± 1.5; positions −4.51 ± 1.75 over 48 | Decided: behind, deleted |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
 | E192 `titan_lead` | The Titan's legion attacks only at a chance at least the player's standing. | −0.07 ± 1.57 over 48 positions; 280 of 400 games differ | Decided: level, deleted |
@@ -172,21 +170,7 @@ Read `docs/experiments/E194-doubt-real.md`. **Pull and rebuild first** (the buil
 `doubt_floor`). Run the two position tests of its Test section; note the `--base-x` on both the mining and the play-on.
 Record the numbers only; the laptop decides what they mean.
 
-#### E199: the growth plan decides quiet moves (first machine: a and b, before E181; second machine: c and d, after E187c)
-
-Read `docs/experiments/E199-plan-quiet.md` and [PLAN_DEC31.md](PLAN_DEC31.md) step 1. **Pull and rebuild first** (the
-build must know `plan_quiet`, `plan_risk`, `plan_muster`, `plan_line`; `route_credit` is gone). First machine: the
-trials named `E199-a` and `E199-b` of its Test section, each on the usual seeds and then on seed 9 unless stopped as
-behind. Second machine: `E199-c` and `E199-d` the same way. Leave `trial.sh`'s stop rule on. Record what the file's
-Test section asks for. Record the numbers only; the laptop decides what they mean.
-
-#### E199 four-way: a first move against its continuation (third machine, after E190 and before E195; about 4 hours)
-
-Read the section "The four-way test" of `docs/experiments/E199-plan-quiet.md`. **Pull and rebuild first** (the build
-must know `plan_quiet`; the script must know `CONT`). Run its commands and record what it asks for. Record the numbers
-only; the laptop decides what they mean.
-
-#### E201: the Titan-screen turn, forced (third machine, after the E199 four-way and before E195; about 4 hours)
+#### E201: the Titan-screen turn, forced (third machine, after E190 and before E195; about 4 hours)
 
 Read `docs/experiments/E201-titan-screen.md` and [PLAN_DEC31.md](PLAN_DEC31.md) step 3. **Pull and rebuild first** (the
 build must know `screen_turn`). Run its Test section and record what it asks for. Record the numbers only; the laptop
