@@ -2838,3 +2838,11 @@ by about 1.5. The repeat that decides whether it is a result:
 Record both line-ups by seat in `docs/experiments/E177-centre-route.md`. Record the numbers only; the laptop decides what they mean.
 
 Decided 31 December: level (see E177-centre-route.md).
+
+#### E202: a rush at the Titan among the battle search's placements (second machine, free now; 3 to 5.5 hours)
+
+Read `docs/experiments/E202-tree-rush.md`. **Pull and rebuild first** (the build must know `battle_tree_rush`; it no
+longer knows `plan_quiet`). Run its Test section and record what it asks for. Record the numbers only; the laptop
+decides what they mean.
+
+Decided 31 December: no gain at 19% more time; deleted (see E202-tree-rush.md).

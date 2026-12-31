@@ -104,3 +104,13 @@ The two seed sets together: lone `+x` 30.25, lone plain 33.25, **-3.0 +- 1.5**. 
 (the setting at 0) gave -3.1 +- 2.1 on the usual seeds.
 
 ## Verdict
+
+**Behind, and dearer; deleted (laptop, 31 December).** -1.7 +- 2.1 on the usual seeds, -4.3 +- 2.1 on seed 9,
+**-3.0 +- 1.5** over both, at 19% more time. The reference (-3.1 +- 2.1 between two identical players:
+`battle_tree_rush=0` is exactly the default, the key only sets the flag) shows how wide 1,000 games a line-up
+scatters, so "behind" is not sure; "no gain at a fifth more time" is, and that is enough. The battle screens said as
+much: level against the lab's rusher, about two errors against the AI attacker, and the whole of the gain in the one
+battle that inspired it (E106's lesson again). The exposed Titan of the turn-43 save stays unexplained; what is left
+untried is where the Titan enters in the first round (`titan_hexes`). That is not queued: PLAN_SEARCH.md funds no
+more rules until E203 reads.
+

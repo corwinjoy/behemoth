@@ -678,35 +678,7 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
         if (prize >= 0) one_ply_plans(start, Style{1, 1, prize}, 1, out);
         if (weak >= 0 && weak != prize) one_ply_plans(start, Style{1, 1, weak}, 1, out);
     }
-    if (config_.tree_rush) {
-        // tree_rush (E202): what a person does to an exposed Titan - the Angel summoned, then every creature as near the enemy
-        // Titan as it can get, whatever the one-ply evaluation makes of it. The styles above are all picked by that evaluation,
-        // and none of them found the placement that killed Red's Titan in the Brush (the user's game of 30 December).
-        // ponytail: nearest by range, the creature that gets closest first; no thought for who blocks whom.
-        int titan = -1;
-        for (int i = 0; i < start.unit_count; ++i)
-            if (const Unit& u = start.units[i]; u.type == Creature::Titan && u.side != start.active && fighting(u) && u.hex >= 0) titan = i;
-        if (titan >= 0) {
-            BattleState s = start;
-            std::vector<Action> actions, legal;
-            for (;;) {
-                legal_actions(s, legal);
-                const Action* go = nullptr;
-                int best = 99;
-                for (const Action& a : legal) {
-                    if (a.kind == Action::Summon || a.kind == Action::Reinforce) { go = &a; break; }
-                    if (a.kind != Action::Move) continue;
-                    const int was = s.units[a.unit].hex < 0 ? 99 : hex_range(s.units[a.unit].hex, s.units[titan].hex);
-                    if (const int d = hex_range(a.target, s.units[titan].hex); d < was && d < best) best = d, go = &a;
-                }
-                if (!go) break;
-                actions.push_back(*go), apply(s, *go);
-            }
-            actions.push_back({Action::DoneManeuver});
-            apply(s, actions.back());
-            out.push_back({std::move(actions), s, evaluate(s, start.active)});
-        }
-    }
+    // A rush at the enemy Titan as one more placement here (tree_rush, E202): -3.0 +- 1.5 in games at 19% more time; deleted.
     Plan stand = stand_plan(start);
     const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };
     if (std::none_of(out.begin(), out.end(), same)) out.push_back(std::move(stand));

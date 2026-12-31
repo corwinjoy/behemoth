@@ -120,7 +120,6 @@ line-up.
 | First | 4b | E203 depth and `follow` (rows a, a2, c) | Looking a turn further has always lost; is it weak play at depth, and does searching the mover's own next move (as the opponent's reply is searched) mend it? Two players. | Game trial, about 5.5 hours | Running (claimed 31 Dec 11:10 UTC) |
 | First | 4c | E204 `reply_near` | The opponent's reply inside a rollout is searched only when that opponent can reach one of our legions on its roll; elsewhere the planner's move. For speed: about a third less time a turn on the laptop. | Game trial, about 5.5 hours | Queued (pull and rebuild first) |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
-| Second | 6 | E202 `battle_tree_rush` | The battle search's simulated sides also consider a rush at the enemy Titan (the Angel summoned, every creature as near it as it can go), so a defender guards against what a person does. | Game trial with a timing reference, 3 to 5.5 | Queued |
 | Second | 7 | E203 depth at 256 rollouts (row b) | The same loss with four times the samples: if it shrinks, the cause is dice noise. Two players. | Game trial, about 4 hours | Queued (pull and rebuild first) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Running (claimed 31 Dec 07:40 UTC) |
 | Third | 3c | E201 `screen_turn` | When a strong enemy can reach the Titan's legion, a two-legion turn (the Titan's legion moves or stays, another legion moves) that leaves it the fewest rolls is offered to the turn search; the forced test says whether such turns are worth playing. | Position test with the four-way line, 4 | Queued |
@@ -140,6 +139,7 @@ line-up.
 | E197 margins as a default | The three attack margins with the E194 fix, against the default player. | −0.6 ± 2.1 usual seeds, −1.2 ± 2.1 seed 9: −0.9 ± 1.5 | Decided: level; the margins stay a GUI-player rule |
 | E177b `route_entry` on seed 9 | A land's value counts its way into the centre. | +4.2 ± 2.1 usual seeds, −0.7 ± 2.1 seed 9: +1.75 ± 1.5 | Decided: level; stays in the GUI's player only, at the user's word |
 | E181 styles | The same AI with cautious ("turtle") and aggressive ("rusher") weights, as a different opponent. | Lone turtle 28.3 (−5.6 ± 2.1), lone rusher 32.5 (−2.6 ± 2.1) | Decided: both usable as a third seat, neither stronger; retesting rules against them is parked (PLAN_SEARCH) |
+| E202 `battle_tree_rush` | The battle search's simulated sides also consider a rush at the enemy Titan. | −1.7 ± 2.1 usual seeds, −4.3 ± 2.1 seed 9: −3.0 ± 1.5, at 19% more time | Decided: no gain and dearer; deleted |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
 ### Standing notes for every machine
@@ -173,12 +173,6 @@ Record both line-ups by seat in `docs/experiments/E185-growth-credit.md`. Record
 Read `docs/experiments/E194-doubt-real.md`. **Pull and rebuild first** (the build must know `doubt_alt` and
 `doubt_floor`). Run the two position tests of its Test section; note the `--base-x` on both the mining and the play-on.
 Record the numbers only; the laptop decides what they mean.
-
-#### E202: a rush at the Titan among the battle search's placements (second machine, free now; 3 to 5.5 hours)
-
-Read `docs/experiments/E202-tree-rush.md`. **Pull and rebuild first** (the build must know `battle_tree_rush`; it no
-longer knows `plan_quiet`). Run its Test section and record what it asks for. Record the numbers only; the laptop
-decides what they mean.
 
 #### E201: the Titan-screen turn, forced (third machine, after E190 and before E195; about 4 hours)
 
