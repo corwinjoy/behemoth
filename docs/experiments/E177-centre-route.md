@@ -108,4 +108,10 @@ have no lookahead, do read the ground term).
 Third machine, 31 December, from 02:20 UTC; same binary as the E183 trials (built at c7e2219). `--seed 9` plays each
 line-up as one 1,000-game part (`trial.sh` sets one part whenever `--seed` is given, `TRIAL_CHUNKS` notwithstanding).
 
-So far (04:50 UTC): first line-up (9,276 s): seats 31.4, 31.7, 34.6; lone `+x` 31.4 +- 1.5.
+| Line-up (1,000 games, seed 9) | Seat 1 | Seat 2 | Seat 3 | Draws | Seconds |
+|---|---|---|---|---|---|
+| `+x`, plain, plain | **31.4** | 31.7 | 34.6 | 2.3 | 9,276 |
+| `+x`, `+x`, plain | 31.9 | 32.7 | **32.1** | 3.3 | 9,797 |
+
+`route_entry=0.5`, seed 9: lone `+x` 31.4 less lone plain 32.1 = **-0.7 +- 2.1**. Log: `results/E177-entry-s9.log`.
+With the usual seeds (+4.2 +- 2.1): **+1.75 +- 1.5** over the two seed sets.
