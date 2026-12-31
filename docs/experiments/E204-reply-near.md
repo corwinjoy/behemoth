@@ -55,4 +55,19 @@ This is a change for speed, so the bar is not a gain:
 
 ## Results
 
+### Big run (first machine)
+
+Build db19191 (`ctest` passed). `+x` is `reply_near=1` against the default player, 1,000 games a line-up in two
+parts; even is about 32.5, a share ± 1.49, a margin ± 2.1.
+
+| Trial | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| usual seeds | `+x,plain,plain` | 32.2 / 34.3 / 30.8 | 32.2 (`+x`) | 4.8 | 71, 72 |
+| usual seeds | `+x,+x,plain` | 30.2 / 32.5 / 34.2 | 34.2 (plain) | 4.8 | 69, 70 |
+| `--seed 9` | (running, started 19:04 UTC) | | | | |
+
+Margins: usual seeds -2.0 ± 2.1 (16:23 to 19:04 UTC, played in full).
+
+The timing pair follows the seed 9 trial.
+
 ## Verdict
