@@ -2827,3 +2827,14 @@ Read the section "The four-way test" of `docs/experiments/E199-plan-quiet.md`. *
 must know `plan_quiet`; the script must know `CONT`). Run its commands and record what it asks for. Record the numbers
 only; the laptop decides what they mean.
 
+
+#### E177b: `route_entry` alone, on seed 9 (third machine, after E183)
+
+E177 has `route_entry=0.5` alone at +4.2 +- 2.1 on the usual seeds (35.2 against 31.0), which favour the first seat
+by about 1.5. The repeat that decides whether it is a result:
+
+    TRIAL_CHUNKS=2 tools/trial.sh E177-entry-s9 "route_entry=0.5" 1000 ai+r+h --seed 9
+
+Record both line-ups by seat in `docs/experiments/E177-centre-route.md`. Record the numbers only; the laptop decides what they mean.
+
+Decided 31 December: level (see E177-centre-route.md).

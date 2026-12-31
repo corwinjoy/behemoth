@@ -115,3 +115,8 @@ line-up as one 1,000-game part (`trial.sh` sets one part whenever `--seed` is gi
 
 `route_entry=0.5`, seed 9: lone `+x` 31.4 less lone plain 32.1 = **-0.7 +- 2.1**. Log: `results/E177-entry-s9.log`.
 With the usual seeds (+4.2 +- 2.1): **+1.75 +- 1.5** over the two seed sets.
+
+**Verdict (laptop, 31 December): level.** +4.2 ± 2.1 on the usual seeds and -0.7 ± 2.1 on seed 9 is +1.75 ± 1.5
+over both, and the usual seeds favour the first seat by about 1.5. The seventh result of that size to vanish on seed 9.
+`route_entry=0.5` stays in the GUI's player only, where the user asked to try it (30 December); it is not a default
+and gets no further trial. It does not steer the real player in any case (E183).

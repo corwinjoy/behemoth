@@ -120,7 +120,6 @@ line-up.
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Running (claimed 31 Dec 05:25 UTC) |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 6 | E202 `battle_tree_rush` | The battle search's simulated sides also consider a rush at the enemy Titan (the Angel summoned, every creature as near it as it can go), so a defender guards against what a person does. | Game trial with a timing reference, 3 to 5.5 | Queued |
-| Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Recorded (31 Dec 07:33 UTC): seed 9 -0.7 ± 2.1; with the usual seeds +1.75 ± 1.5 |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Running (claimed 31 Dec 07:40 UTC) |
 | Third | 3c | E201 `screen_turn` | When a strong enemy can reach the Titan's legion, a two-legion turn (the Titan's legion moves or stays, another legion moves) that leaves it the fewest rolls is offered to the turn search; the forced test says whether such turns are worth playing. | Position test with the four-way line, 4 | Queued |
 | Third | 4 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | Queued |
@@ -137,6 +136,7 @@ line-up.
 | E193 `clock_titan` | The attacker stops guarding its Titan as time runs out. | −1.7 ± 2.1 usual seeds, +3.9 ± 2.1 seed 9: +1.1 ± 1.5 together | Decided: level in games; stays in the GUI's player at the user's word, off by default |
 | E183 `route_credit` | A credit in the lookahead for a centre-line legion ending nearer the entry lands. | 0.03: −1.6 ± 1.5; 0.1: −4.7 ± 1.5, both over two seed sets | Decided: level, then behind once it acts; deleted |
 | E197 margins as a default | The three attack margins with the E194 fix, against the default player. | −0.6 ± 2.1 usual seeds, −1.2 ± 2.1 seed 9: −0.9 ± 1.5 | Decided: level; the margins stay a GUI-player rule |
+| E177b `route_entry` on seed 9 | A land's value counts its way into the centre. | +4.2 ± 2.1 usual seeds, −0.7 ± 2.1 seed 9: +1.75 ± 1.5 | Decided: level; stays in the GUI's player only, at the user's word |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
 ### Standing notes for every machine
@@ -196,15 +196,6 @@ Record both line-ups by seat in the file's Results, with mean game length. Recor
 
 Read `docs/experiments/E196-gui-rules.md` and run its Test section (no rebuild needed beyond a pull: both settings
 are in every recent build). Record the numbers only; the laptop decides what they mean.
-
-#### E177b: `route_entry` alone, on seed 9 (third machine, after E183)
-
-E177 has `route_entry=0.5` alone at +4.2 +- 2.1 on the usual seeds (35.2 against 31.0), which favour the first seat
-by about 1.5. The repeat that decides whether it is a result:
-
-    TRIAL_CHUNKS=2 tools/trial.sh E177-entry-s9 "route_entry=0.5" 1000 ai+r+h --seed 9
-
-Record both line-ups by seat in `docs/experiments/E177-centre-route.md`. Record the numbers only; the laptop decides what they mean.
 
 #### E190: a floor under the Titan legion's own attacks (third machine, after E177b)
 
