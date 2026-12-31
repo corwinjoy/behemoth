@@ -86,3 +86,9 @@ The share of battles lost on time is not in the trial logs (they give wins, put 
 kind of player only), so it is not recorded here.
 
 ## Verdict
+
+## Verdict (31 December, the laptop)
+
+**Level in games: +1.1 +- 1.5 over the two seed sets** (-1.7 on the usual seeds, +3.9 on seed 9). The battle gain (wins
+49% to 62% on fresh Titan-legion attacks, time losses 26% to 14%) does not show as a game gain or a loss at this size.
+It stays on in the GUI's player as the user's rule ("should at least try to win") and off by default.

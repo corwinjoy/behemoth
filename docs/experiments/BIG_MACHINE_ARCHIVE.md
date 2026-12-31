@@ -2771,3 +2771,10 @@ Read `docs/experiments/E192-titan-lead.md`. **Pull and rebuild first** (the buil
 settings are gone: `seven_ground`, `jungle_rung`, `keeper_doubt`, `muster_inner`, `split_stand`, `split_rolls`). Run its
 Test section. Record the numbers only; the laptop decides what they mean.
 
+
+#### E193: the attacker's Titan is lost on time too (second machine, after E192; 2.5 hours, 5 with seed 9)
+
+Read `docs/experiments/E193-clock-titan.md`. **Pull and rebuild first** (the build must know `battle_clock_titan`).
+Run its Test section: the usual seeds, then seed 9 unless the first was stopped as behind. Record the numbers only;
+the laptop decides what they mean.
+
