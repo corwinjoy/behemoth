@@ -25,6 +25,9 @@ constexpr std::size_t idx(int i) { return static_cast<std::size_t>(i); }
 // their points (the same bonus the muster simulation uses).
 // For game_sim --muster-study --fitted alone: the battle values fitted from designed battles (E142), not power x skill.
 thread_local bool g_study_fitted = false;
+}
+double g_study_line = 1;  // ponytail: the study's scale on the centre line's creatures (Warbear, Minotaur, Giant, Dragon, Colossus), set by game_sim --review-centre only
+namespace {
 thread_local Counts g_study_stock = [] { Counts s; s.fill(99); return s; }();  // --muster-study --stock: what the caretaker has
 thread_local double g_study_enemy = 0;     // --muster-study --enemy: the strongest enemy legion's points; then the discount is by the legion's strength
 thread_local std::map<std::string, std::unordered_map<std::string, double>> g_muster_memos;  // muster_future's tables, one for each set of the settings above
@@ -45,7 +48,8 @@ double fitted_value(int creature) {
 
 double worth(int creature, int titan_power) {
     const CreatureInfo& c = kCreatures[idx(creature)];
-    if (g_study_fitted && creature != static_cast<int>(C::Titan)) return fitted_value(creature);
+    if (g_study_fitted && creature != static_cast<int>(C::Titan))
+        return fitted_value(creature) * (creature == static_cast<int>(C::Warbear) || creature == static_cast<int>(C::Minotaur) || creature == static_cast<int>(C::Giant) || creature == static_cast<int>(C::Dragon) || creature == static_cast<int>(C::Colossus) ? g_study_line : 1);
     const int power = creature == static_cast<int>(C::Titan) ? titan_power : c.power;
     return power * c.skill * (1 + (c.flies ? 0.25 : 0) + (c.rangestrikes ? 0.25 : 0));
 }
@@ -1785,9 +1789,10 @@ const LandValues& land_values(const Counts& c, int musters) {
 double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took) {
     for (std::size_t k = 0; k < stock.size(); ++k) g_study_stock[k] = stock[k] > 0 ? 99 : 0;
     g_study_fitted = true, g_study_discount = 1, g_study_enemy = std::max(25.0, 25 * std::round(enemy / 25));
-    std::string key = std::to_string(g_study_enemy);
+    if (enemy < 0) g_study_enemy = 0, g_study_discount = -enemy;  // ponytail: a negative enemy is a flat chance of living a turn (--plan-study --discount), for the study only
+    std::string key = std::to_string(g_study_enemy) + std::to_string(g_study_discount) + std::to_string(g_study_line);
     for (const auto n : g_study_stock) key += n ? '1' : '0';
-    if (g_plan_memos.size() >= 12 && !g_plan_memos.count(key)) g_plan_memos.clear();
+    if (g_plan_memos.size() >= 40 && !g_plan_memos.count(key)) g_plan_memos.clear();
     g_plan_memo = &g_plan_memos[key];
     if (g_plan_memo->size() > 20000) g_plan_memo->clear();  // bounded: about 8 MB a table
     if (took) *took = -1;

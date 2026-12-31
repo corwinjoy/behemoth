@@ -342,6 +342,7 @@ private:
 
 // For tools (game_sim --muster-study): the worth of mustering `muster` now (-1: nothing) plus what the legion, alone
 // on the board, can expect to add by mustering in `depth - 1` more turns (muster_future in master_ai.cpp).
+extern double g_study_line;  // the study's scale on the centre line's creatures (--review-centre)
 double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted = false, double discount = 1, const Counts* stock = nullptr, double enemy = 0);
 
 // growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from

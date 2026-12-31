@@ -463,6 +463,9 @@ int review_game(const std::string& path, const std::shared_ptr<BattleEstimator>&
 // a Tundra or the Mountains: the best creature of that land's line it could muster there, and whether it went.
 // One line a legion ("C ..."), and one ("P ...") for each legion holding a pair of Warbears, Minotaurs, Giants or
 // Dragons whether it can get there or not. For tools outside to count (E137).
+double g_review_discount = 0;  // --review-centre with --discount: the "P" rows, by planned_growth at this flat chance of living a turn
+int g_review_musters = 4;
+
 int review_centre(const std::string& path, const std::shared_ptr<BattleEstimator>& estimator, const MasterAiConfig& now) {
     std::string bytes = read_file(path), start;
     std::vector<std::string> moves;
@@ -529,6 +532,28 @@ int review_centre(const std::string& path, const std::shared_ptr<BattleEstimator
                     const int took = to == g.land ? -1 : recruit(kLands[to].terrain);
                     std::printf("%s %s turn %d height %d %s offer %s took %s %s at %d\n", row, who, before.players[before.mover].turns, g.height(), titan ? "titan" : "other", info(static_cast<C>(offer)).name,
                                 took < 0 ? "nothing" : info(static_cast<C>(took)).name, to == g.land ? "stayed" : enemy_at(before, to, before.mover) >= 0 ? "attacked" : "moved", at);
+                }
+                // "P" (31 December, the user's study): the empty-board plan's value (planned_growth) of the best free land
+                // the roll allows or of staying, of where the legion went as played, and as the player given plays it.
+                if (g_review_discount > 0 && g.height() < 7) {
+                    const auto went = [&](const GameState& end) { return end.legions[l].owner == g.owner ? end.legions[l].land : -1; };
+                    const int u = went(r), n = went(today);
+                    int options = 0;
+                    for (const GameAction& a : acts) options += a.kind == GameAction::Move && a.legion == l && enemy_at(before, a.land, before.mover) < 0;
+                    const bool clear = u >= 0 && n >= 0 && (u == g.land || enemy_at(before, u, before.mover) < 0) && (n == g.land || enemy_at(before, n, before.mover) < 0);
+                    if (options > 1 && clear)  // neither attacked, and there was a choice
+                        for (const double line : {1.0, 1.5, 2.0})
+                            for (const double d : {0.85, 0.9, 0.95, 0.98})
+                                for (const int m : {2, 4, 6}) {
+                                    g_study_line = line;
+                                    const auto value = [&](int to) { return planned_growth(g.creatures, to, to != g.land, m, before.stock, -d); };
+                                    double top = value(g.land);
+                                    for (const GameAction& a : acts)
+                                        if (a.kind == GameAction::Move && a.legion == l && enemy_at(before, a.land, before.mover) < 0) top = std::max(top, value(a.land));
+                                    std::printf("P %s turn %d height %d %s line %.1f d %.2f m %d best %.2f played %.2f now %.2f same %d\n", who, before.players[before.mover].turns, g.height(),
+                                                titan ? "titan" : "other", line, d, m, top, value(u), value(n), u == n);
+                                }
+                    g_study_line = 1;
                 }
                 // "R" (29 December): a legion with two Trolls or two Lions outside the centre - how near an entry land it stood
                 // (entry_near), and how near it ended as played and as the player given plays it; 1 also for a centre land.
@@ -959,6 +984,7 @@ int main(int argc, char** argv) {
     Counts study_stock = [] { Counts s; s.fill(99); return s; }();
     std::string plan_study;  // --plan-study "Creature Creature ...": what planned_growth (E186) says for a legion on every land
     double study_enemy = 0;  // --muster-study: the strongest enemy legion's points; the discount then goes by the legion's strength (E154)
+    int study_musters = 4;  // --musters: --plan-study's horizon
     double study_discount = 1;  // --muster-study: the chance a legion is there on its next turn
     bool study_fitted = false;  // --muster-study by the fitted battle values (E142)
     bool show_turn = false;  // with --from: only the movement phase in hand is played, and printed as the record has moves
@@ -1021,6 +1047,7 @@ int main(int argc, char** argv) {
         else if (arg == "--plan-study") plan_study = next();
         else if (arg == "--fitted") study_fitted = true;
         else if (arg == "--discount") study_discount = std::atof(next().c_str());
+        else if (arg == "--musters") study_musters = std::atoi(next().c_str());
         else if (arg == "--enemy") study_enemy = std::atof(next().c_str());
         else if (arg == "--stock") {  // --stock "Ranger=0 Gorgon=3": what the caretaker has left; the rest plentiful
             std::istringstream in(next());
@@ -1144,6 +1171,7 @@ int main(int argc, char** argv) {
     if (!centre.empty()) {
         MasterAiConfig now = trial;
         now.rollouts = rollouts, now.horizon = horizon, now.attack_battle = 1;
+        g_review_discount = study_discount < 1 ? study_discount : 0, g_review_musters = study_musters;
         return review_centre(centre, estimator, now);
     }
     if (!maneuvers.empty()) return review_maneuvers(maneuvers, trial);
@@ -1207,8 +1235,8 @@ int main(int argc, char** argv) {
             if (k < 0) return std::fprintf(stderr, "unknown creature %s\n", name.c_str()), 2;
             ++c[static_cast<std::size_t>(k)];
         }
-        const double enemy = study_enemy > 0 ? study_enemy : 100;
-        const int musters = 4;
+        const double enemy = study_discount < 1 ? -study_discount : study_enemy > 0 ? study_enemy : 100;  // --discount: a flat chance of living a turn
+        const int musters = study_musters;
         std::printf("== %s\n", plan_study.c_str());
         std::map<int, std::map<int, int>> takes;  // terrain -> creature -> lands
         std::map<int, double> worth_of;           // terrain -> best arriving value
