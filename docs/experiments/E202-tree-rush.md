@@ -71,4 +71,23 @@ Behind: deleted.
 
 ## Results
 
+### Second machine
+
+Build `d5004bb`, tests passed, a six-game check of `battle_tree_rush=1` at `--rollouts 8` ran clean, `TRIAL_CHUNKS=2`,
+1,000 games a line-up. Numbers only.
+
+| Run | Line-up | Wins by seat (%) | Lone seat | s a game (wall, by part) | Mean length |
+|---|---|---|---|---|---|
+| `E202-ref` (`battle_tree_rush=0`), usual seeds | `+x,plain,plain` | 29.9 / 35.0 / 31.9 | `+x` 29.9 | 4.8, 4.6 | 73, 69 player-turns |
+| | `+x,+x,plain` | 29.5 / 35.2 / 33.0 | plain 33.0 | 5.2, 5.3 | 71, 74 |
+
+`E202-ref`: margin **-3.1 +- 2.1** between two players that should be the same (the setting at its default value), and
+the first seat low in both line-ups (29.9, 29.5), not high. 9,979 s in all. For the laptop: either this is what the
+trial's noise looks like at 1,000 games a line-up, or `battle_tree_rush=0` is not exactly the default player; a
+`--diverge` run at `battle_tree_rush=0` would tell.
+
+The logs give wins, put out, first out and length by kind of player, not how often a Titan's legion was put out.
+
+`E202-rush` running on the usual seeds from 09:27 UTC, 31 December.
+
 ## Verdict
