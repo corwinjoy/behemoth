@@ -40,3 +40,7 @@ file's rule the seed 9 trial was not run. The whole run took 5,224 s. No referen
 on this build, so the seconds a game have nothing beside them here.
 
 ## Verdict
+
+**Behind; deleted** (31 December). The lone `+x` seat took 27.9 ± 1.5 against an even 32.5, three errors down, and
+`trial.sh` stopped the trial there. Scoring the battle tree's leaves by the one-ply evaluation loses games, as the
+mixed battle-suite result of E098 half suggested. `tree_leaf`, `battle_tree_leaf` and `--x-tree-leaf` are removed.

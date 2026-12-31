@@ -725,7 +725,7 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
             if (fighting(s.units[i])) v += (s.units[i].side == Side::Attacker ? 1 : -1) * kept[i] * worth(s, s.units[i], stakes_);
         return (me == Side::Attacker ? v : -v) + tail;
     }
-    if (depth <= 0) return (config_.tree_leaf ? evaluate(s, me, {}) : material(s, me, stakes_)) + tail;
+    if (depth <= 0) return material(s, me, stakes_) + tail;  // scored by the one-ply evaluation instead (tree_leaf, E195): 27.9 against an even 32.5 in games; deleted
     std::vector<Plan> replies;
     portfolio(s, replies);
     const bool mine = s.active == me;
