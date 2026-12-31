@@ -1,0 +1,13 @@
+== reply_near=0
+384 games, 2073 s, mean length 71 player-turns, 1507832 battle line-ups estimated
+  ai+r+h+x wins  31.0%   put out  69.0% (at player-turn 58 on average), first out  34.1%
+  ai+r+h+x wins  31.5%   put out  68.5% (at player-turn 58 on average), first out  30.5%
+  ai+r+h+x wins  33.6%   put out  66.4% (at player-turn 56 on average), first out  35.4%
+2075.02 s
+== reply_near=1
+384 games, 1812 s, mean length 71 player-turns, 1461275 battle line-ups estimated
+  ai+r+h+x wins  32.0%   put out  68.0% (at player-turn 61 on average), first out  32.0%
+  ai+r+h+x wins  32.6%   put out  67.4% (at player-turn 58 on average), first out  33.9%
+  ai+r+h+x wins  32.0%   put out  68.0% (at player-turn 58 on average), first out  34.1%
+  reply_near: replies left to the planner (no contact) 40037304, searched 9403426
+1813.46 s

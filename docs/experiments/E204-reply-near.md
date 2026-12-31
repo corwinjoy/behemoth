@@ -64,10 +64,19 @@ parts; even is about 32.5, a share ± 1.49, a margin ± 2.1.
 |---|---|---|---|---|---|
 | usual seeds | `+x,plain,plain` | 32.2 / 34.3 / 30.8 | 32.2 (`+x`) | 4.8 | 71, 72 |
 | usual seeds | `+x,+x,plain` | 30.2 / 32.5 / 34.2 | 34.2 (plain) | 4.8 | 69, 70 |
-| `--seed 9` | (running, started 19:04 UTC) | | | | |
+| `--seed 9` | `+x,plain,plain` | 31.0 / 33.7 / 32.9 | 31.0 (`+x`) | 4.4 | 71 |
+| `--seed 9` | `+x,+x,plain` | 35.9 / 30.2 / 31.4 | 31.4 (plain) | 5.3 | 71 |
 
-Margins: usual seeds -2.0 ± 2.1 (16:23 to 19:04 UTC, played in full).
+Margins: usual seeds -2.0 ± 2.1 (16:23 to 19:04 UTC); seed 9 -0.4 ± 2.1 (19:04 to 21:46 UTC, each line-up one run
+of 1,000); the two together -1.2 ± 1.5. Both trials played in full, no failures.
 
-The timing pair follows the seed 9 trial.
+The timing pair (384 games, every seat `+x`, `--seed 5`, one run each on 192 threads, 21:46 to 22:51 UTC):
+
+| Setting | Seconds | Mean length (player-turns) | Wins by seat | `reply_near:` line |
+|---|---|---|---|---|
+| `reply_near=0` | 2,075 | 71 | 31.0 / 31.5 / 33.6 | (none printed) |
+| `reply_near=1` | 1,813 | 71 | 32.0 / 32.6 / 32.0 | replies left to the planner (no contact) 40,037,304, searched 9,403,426 (19%) |
+
+1,813 is 12.6% less than 2,075. Each figure is the elapsed time of one run, its last games' wait included.
 
 ## Verdict
