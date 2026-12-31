@@ -26,4 +26,24 @@ user's rule, with these numbers in its comment. Behind by two errors: out of the
 
 ## Results
 
+Second machine, build `eb377f1` (192 threads, ctest passed). Numbers only.
+
+### `muster_skip=1` (31 December; log `results/E196-muster_skip.log`)
+
+| Measure | Result |
+|---|---|
+| Games of 400 that differed | 315 (313 at a Muster, 2 at a Reinforce) |
+| Median turn of those | 35 (13 to 90) |
+| Positions played on | 48, spread (median turn 34), 30 games each way |
+| Mean difference, the setting's choice less the default's | **-2.70 +- 1.72** (1.6 errors) |
+| Positions ahead / behind by more than 14 | 2 / 7 |
+
+Mining took 729 s and the play-ons 5,330 s.
+
+What differs at the first differing muster, counted over all 315 positions by land (the default's creature, then the
+setting's): Lion to Ranger 50, Centaur to Gargoyle 47, Troll to Ranger 45, Centaur to nothing 36, Cyclops to Gorgon
+32, Lion to nothing 30, Troll to nothing 25, Gargoyle to nothing 16, Gargoyle to Gorgon 15, Centaur to Warlock 14.
+So in more than half of the differences the setting musters another creature in place of the skipped one, not
+nothing. A turn's line holds every legion's muster, so some of these are other legions in the same turn.
+
 ## Verdict
