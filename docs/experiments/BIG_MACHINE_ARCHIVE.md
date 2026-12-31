@@ -2789,3 +2789,9 @@ section in order. Record both line-ups by seat for each trial, the mining run's 
 if the trial logs show musters by creature, how many Warbears, Minotaurs, Giants and Dragons the `+x` and the plain
 seats mustered. Record the numbers only; the laptop decides what they mean.
 
+
+#### E197: the acting attack margins as a default (first machine, after E194 and before E181; 2.5 hours, 5 with seed 9)
+
+Read `docs/experiments/E197-doubts-default.md` and run its Test section (any build from `5a88e84` on knows the four
+settings; pull first all the same). Record the numbers only; the laptop decides what they mean.
+

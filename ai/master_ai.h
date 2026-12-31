@@ -118,6 +118,7 @@ struct MasterAiConfig {
     double plan_risk = 0;      // on trial (E199): with plan_quiet, > 0: the move is refused only if the chance of being beaten at the destination next turn passes this (1: never refused)
     bool plan_muster = false;  // with plan_quiet: the muster is the plan's own pick for the land (the continuation its move was valued by)
     double plan_line = 1.5;    // with plan_quiet: the plan's scale on the centre line's creature values (E198's best fit; 1: as fitted)
+    int screen_turn = 0;        // on trial (E201): see choose_turn - a two-legion turn that lessens the rolls bringing a strong enemy onto the Titan's legion
     int plan_quiet = 0;        // on trial (E199); N > 0: see choose_move - a legion out of enemies' reach takes the empty-board plan's best move, N musters ahead
     int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
@@ -292,6 +293,7 @@ public:
     // With joint: whole-turn decisions made, and how many chose a turn that differs from the planner's
     // in one legion's move, in a legion left standing, in two legions' moves.
     long joint_counts[4] = {};
+    long screen_counts[3] = {};  // screen_turn: turns with a threat to the Titan's legion, with a screening pair offered, with it chosen
 
 private:
     // A whole movement phase: the moves in order, DoneMoving last, and the position after it.

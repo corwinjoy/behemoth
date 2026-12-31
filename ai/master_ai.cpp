@@ -882,6 +882,59 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
         for (const GameAction& a : chosen.actions)
             if (a.kind == GameAction::Move && open(a)) add({}, 1u << a.legion, 2), moving |= 1u << a.legion;
         if (round == 0) add({}, moving, 2);  // nothing moves
+        // screen_turn (E201, PLAN_DEC31 step 3): a two-legion turn the one-legion rounds cannot reach. An enemy legion of 0.8 of
+        // the Titan legion's worth can come onto it next roll: of every pair (the Titan's legion moves or stays, another legion
+        // moves, neither attacking) the one leaving the fewest such rolls is a candidate, and goes to the finalists whatever
+        // the screening makes of it. screen_counts: turns with such a threat, with a pair that lessens it, with it chosen.
+        // ponytail: rolls counted by lands_entered alone (no teleports), the threat as worth, not by the battle estimate.
+        std::size_t screen = 0;
+        if (config_.screen_turn && round == 0) {
+            int titan = -1;
+            for (int i = 0; i < kMaxLegions; ++i)
+                if (s.legions[i].owner == s.mover && s.legions[i].count(C::Titan)) titan = i;
+            const auto threat = [&](const GameState& g) {
+                int rolls = 0;
+                for (const Legion& e : g.legions)
+                    if (e.owner >= 0 && e.owner != s.mover && worth(s, e) >= 0.8 * worth(s, s.legions[titan])) {
+                        const LandMask foes = occupied(g, e.owner);
+                        for (int roll = 1; roll <= 6; ++roll) rolls += lands_entered(e.land, roll, foes)[idx(g.legions[titan].land)];
+                    }
+                return rolls;
+            };
+            const int base = titan >= 0 ? threat(turns[0].end) : 0;
+            if (base > 0) {
+                ++screen_counts[0];
+                int least = base;
+                const GameAction* at = nullptr;  // null: the Titan's legion stays
+                const GameAction* by = nullptr;
+                bool stays = false;
+                for (const GameAction& b : actions) {
+                    if (b.kind != GameAction::Move || b.legion == titan || !open(b) || enemy_at(s, b.land, s.mover) >= 0) continue;
+                    const auto pair = [&](const GameAction* a) {
+                        if (a && (a->land == b.land || enemy_at(s, a->land, s.mover) >= 0)) return;
+                        GameState g = s;
+                        g.legions[b.legion].land = b.land;
+                        if (a) g.legions[titan].land = a->land;
+                        if (const int t = threat(g); t < least) least = t, at = a, by = &b, stays = !a;
+                    };
+                    pair(nullptr);
+                    for (const GameAction& a : actions)
+                        if (a.kind == GameAction::Move && a.legion == titan && open(a)) pair(&a);
+                }
+                if (by && !(fixed >> titan & 1)) {
+                    const std::size_t before = turns.size();
+                    std::vector<GameAction> forced{*by};
+                    if (at) forced.insert(forced.begin(), *at);
+                    add(forced, stays ? 1u << titan : 0, 3);
+                    if (turns.size() > before) screen = before, ++screen_counts[1];
+                }
+            }
+        }
+        if (screen && config_.screen_turn > 1) {  // 2: the offered pair is played outright - for mining the positions and for the forced arm of the play-on
+            chosen = turns[screen], made = how[screen];
+            ++screen_counts[2], ++joint_counts[3];
+            break;
+        }
         if (config_.joint_top > 0)
             for (const GameAction& a : leading)
                 if (open(a)) add({a}, 0, 1);
@@ -912,6 +965,7 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
                 if (!turns[c].wary && (!alt || gains[c].gain > gains[alt].gain)) alt = c;
             if (alt) finalists.push_back(alt);
         }
+        if (screen && std::find(finalists.begin(), finalists.end(), screen) == finalists.end()) finalists.push_back(screen);
         if (finalists.empty()) break;
         std::vector<GameState> last{afters[0]};
         std::vector<char> wary{turns[0].wary};
@@ -922,6 +976,7 @@ GameAction MasterAi::choose_turn(const GameState& s, const std::vector<GameActio
         if (won == 0) break;
         chosen = turns[finalists[won - 1]];
         made = how[finalists[won - 1]];
+        if (screen && finalists[won - 1] == screen) ++screen_counts[2];
         ++joint_counts[chosen.kind];
     }
     played_turn_ = -1;

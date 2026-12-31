@@ -47,3 +47,7 @@ Seed 9: margin -1.2 ± 2.1 (33.4 less 34.6). Each line-up one run of 1,000 games
 The two seed sets together: -0.9 ± 1.5.
 
 ## Verdict
+
+**Level (31 December): -0.9 +- 1.5 over the two seed sets** (-0.6 +- 2.1 usual seeds, -1.2 +- 2.1 seed 9). The acting
+margins are not a gain as a default; they stay a rule of the GUI's player, where `doubt_alt` makes them better than
+without it (E194). Small enough to stop: nothing more is owed here.

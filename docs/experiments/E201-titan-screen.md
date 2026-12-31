@@ -1,0 +1,49 @@
+# E201: a Titan-screen turn the one-legion search cannot reach (`screen_turn`)
+
+Step 3 of [PLAN_DEC31.md](PLAN_DEC31.md). The whole-turn search changes one legion a round, so a turn whose two
+halves only pay together is never the turn in hand. `screen_turn=1`: when an enemy legion of 0.8 of the Titan
+legion's worth can come onto it next roll, of every pair (the Titan's legion moves or stays; one other legion moves;
+neither attacks) the pair leaving the fewest such rolls is added as a candidate turn and goes to the finalists
+whatever the screening rollouts make of it. `screen_turn=2`: that pair is played outright (for mining, and as the
+forced arm). Shortcuts: threat by worth, rolls by plain movement (no teleports), not the battle estimate.
+
+## The funnel so far (the laptop, 12 games at `--rollouts 8`, every seat)
+
+| Stage | `screen_turn=1` | `screen_turn=2` |
+|---|---|---|
+| Whole-turn decisions | 631 | |
+| A strong enemy in reach of the Titan's legion | 90 | 75 |
+| A pair that lessens it offered | 19 | 10 |
+| Chosen | 2 | 10 (forced) |
+
+`screen_turn=0`: 0 of 12 games differ. `=1`: 9 of 12 (mostly the extra finalist changing the rollouts' dice, not the
+pair being chosen). `=2`: 10 of 12.
+
+Offered in a fifth of the threatened turns; chosen in a tenth of the offers. Either the pair is not worth playing or
+the evaluation undervalues it: the forced test says which.
+
+## Test (third machine; about 4 hours)
+
+    d=train/data/diverge/E201; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "screen_turn=2" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 CONT="screen_turn=2" tools/flagged_playon.sh E201-screen 30 --threads 6
+
+The mined positions are the first in each game where a pair is offered; the line played first is the forced pair, the
+second the default's turn. Record the mining count, stages and median turn, the mean difference with its error, the
+positions beyond 14 either way, and the "four-way" line (the forced pair with the mover going on screening or not).
+Also, from a 200-game run of `--players ai+r+h+x,ai+r+h+x,ai+r+h+x --x "screen_turn=1"`, the `screen_turn:` line.
+
+## What would mean what
+
+Smallest gain worth having: 3 points over the positions where a pair is offered (about 1.5 a game).
+
+- Forced pair ahead by two errors: the evaluation undervalues it; then the screening rollouts and the judge are the
+  thing to fix, and `screen_turn=1` is retested after.
+- Level or behind when forced: the generator's pairs are not worth playing; look at whether the "block" removes the
+  routes that matter (E172) before any further generator.
+- Ahead only with the mover going on screening (the four-way line): it is a continuation that pays, and step 4's
+  stored guard role has its evidence.
+
+## Results
+
+## Verdict

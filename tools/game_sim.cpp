@@ -116,7 +116,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"plan_quiet", &M::plan_quiet}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"plan_quiet", &M::plan_quiet}, {"screen_turn", &M::screen_turn}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -132,6 +132,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_deep") return v != 0 ? (c.battle = BattleAiConfig::deep(), true) : true;
     if (key == "battle_healthy") return c.battle.weights.healthy = v, true;
     if (key == "battle_clock_titan") return c.battle.weights.clock_titan = v, true;
+    if (key == "battle_titan_danger") return c.battle.weights.titan_danger = v, true;
     if (key == "battle_snipe") return c.battle.weights.snipe = v, true;
     if (key == "battle_threat") return c.battle.weights.threat = v, true;
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
@@ -1286,6 +1287,7 @@ int main(int argc, char** argv) {
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     std::atomic<long> joint[4] = {};  // MasterAi::joint_counts, over every seat
+    std::atomic<long> screens[3] = {};  // MasterAi::screen_counts
     // By entry of --players: games in which that player was put out (its Titan killed), the
     // player-turns that took in total, and games in which it was the first out.
     std::vector<std::atomic<long>> out(static_cast<std::size_t>(n)), out_turns(static_cast<std::size_t>(n)), first_out(static_cast<std::size_t>(n));
@@ -1649,7 +1651,7 @@ int main(int argc, char** argv) {
             }
             turns += s.turn;
             for (const Seat& seat : seats)
-                for (int k = 0; seat.ai && k < 4; ++k) joint[k] += seat.ai->joint_counts[k];
+                for (int k = 0; seat.ai && k < 4; ++k) joint[k] += seat.ai->joint_counts[k], k < 3 ? screens[k] += seat.ai->screen_counts[k] : 0;
             if (opening_file && s.stage == Stage::Over && s.winner >= 0) {
                 int tower_bits = 0;
                 for (int p = 0; p < n; ++p) tower_bits |= 1 << (kLands[s.players[p].tower].label / 100);
@@ -1766,6 +1768,7 @@ int main(int argc, char** argv) {
         std::printf("  %-8s put out in its Titan's own attack %5.1f%%, within a round after one %5.1f%% (of games)\n", types[static_cast<std::size_t>(k)].c_str(),
                     100.0 * static_cast<double>(out_attacking[static_cast<std::size_t>(k)]) / static_cast<double>(games),
                     100.0 * static_cast<double>(out_after[static_cast<std::size_t>(k)]) / static_cast<double>(games));
+    if (screens[0] > 0) std::printf("  screen_turn: turns with a strong enemy in reach of the Titan's legion %ld, a screening pair offered %ld, chosen %ld\n", screens[0].load(), screens[1].load(), screens[2].load());
     if (joint[0] > 0)
         std::printf("  whole-turn decisions %ld; changes per decision: one legion's move %.2f, a legion held %.2f, two legions' moves %.2f\n", joint[0].load(),
                     static_cast<double>(joint[1]) / static_cast<double>(joint[0]), static_cast<double>(joint[2]) / static_cast<double>(joint[0]),
