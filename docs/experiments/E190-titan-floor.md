@@ -38,8 +38,17 @@ Third machine, build 679f839, 192 threads; ctest passes.
 **`titan_floor=0.6`, mining** (400 games, seed 3, 2,365 s): **328 of 400** differ: Move 317, Split 10, Flee 1; median
 turn **19** (3 to 100).
 
-So far (11:03 UTC): the play-on (48 positions, 30 games each way, `--threads 6`, 32 at once) started 08:22 and has
-26 of 48 positions done after 2.7 hours, so about 5 hours a value here and 10 for the block, against the 4 queued.
-Running on: each value is under the 6-hour mark.
+**`titan_floor=0.6`, play-on** (48 positions drawn from the whole list with `SPREAD=1`, 30 games each way, seed 7,
+15,787 s): of the 48 played, 44 at Move and 4 at Split, median turn 19 (6 to 62).
+
+| Value | Differed of 400 | Median turn | Positions | Mean difference +- s.e. | Ahead by >14 | Behind by >14 | Exactly level |
+|---|---|---|---|---|---|---|---|
+| 0.6 | 328 | 19 | 48 | **-0.28 +- 1.93** | 7 | 6 | 7 |
+
+Furthest ahead: g176 +36.6, g309 +23.3, g337 +20.0; furthest behind: g44 -30.0, g0 -26.7, g143 -20.0.
+Log: `results/E190-60.log`. Count times mean: 328 x -0.28 / 400, about -0.2 points a game. Timing: about 5.0 hours
+for the value (mining 39 minutes, play-on 4.4 hours), against 2 queued.
+
+(0.75 running)
 
 ## Verdict
