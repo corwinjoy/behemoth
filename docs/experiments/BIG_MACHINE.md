@@ -119,7 +119,7 @@ line-up.
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
 | First | 4b | E203 depth and `follow` (rows a, a2, c) | Looking a turn further has always lost; is it weak play at depth, and does searching the mover's own next move (as the opponent's reply is searched) mend it? Two players. | Game trial, about 5.5 hours | Recorded (31 Dec 16:19 UTC): a -6.05, a2 -4.85, c -3.3, each ± 2.2. `follow` worth +1.55 ± 3.1: no gain, deleted; the depth penalty stands; row b decides the rest |
 | First | 4c | E204 `reply_near` | The opponent's reply inside a rollout is searched only when that opponent can reach one of our legions on its roll; elsewhere the planner's move. For speed: about a third less time a turn on the laptop. | Game trial, about 5.5 hours | Running (claimed 31 Dec 16:20 UTC) |
-| First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
+| Second | 9 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued (moved from the first machine, 31 Dec 21:35 UTC: the second is free; pull first) |
 | Second | 7 | E203 depth at 256 rollouts (row b) | The same loss with four times the samples: if it shrinks, the cause is dice noise. Two players. | Game trial, about 4 hours | **Decided: not noise.** Recorded (31 Dec 18:58 UTC): b -5.8 ± 2.2 against a -6.05 |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | **Decided: level at both values; off by default, GUI's player only.** Recorded (31 Dec 17:41 UTC): 0.6 -0.28 ± 1.93, 0.75 -0.41 ± 1.93 over 48 positions each |
 | Third | 3c | E201 `screen_turn` | When a strong enemy can reach the Titan's legion, a two-legion turn (the Titan's legion moves or stays, another legion moves) that leaves it the fewest rolls is offered to the turn search; the forced test says whether such turns are worth playing. | Position test with the four-way line, 4 | Running (31 Dec 17:50 UTC). The laptop's answer on timing is in the experiment file: run the four-way play-on as written, `MAX=48`, about 9 hours |
@@ -224,7 +224,7 @@ Record in `E204-reply-near.md` under Results: both line-ups by seat for each tri
 pair the seconds, the mean length and the `reply_near:` line. Record the numbers only; the laptop decides what they
 mean.
 
-#### E196: two of the GUI player's rules from positions (first machine, after E181; about 4 hours)
+#### E196: two of the GUI player's rules from positions (second machine, now; moved from the first on 31 December; about 4 hours)
 
 Read `docs/experiments/E196-gui-rules.md` and run its Test section (no rebuild needed beyond a pull: both settings
 are in every recent build). Record the numbers only; the laptop decides what they mean.
