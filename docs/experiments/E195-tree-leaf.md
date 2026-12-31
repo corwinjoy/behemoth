@@ -26,4 +26,17 @@ behind: the setting and its code are deleted, and item 3 of the overview loses t
 
 ## Results
 
+Second machine, 31 December, build `889c66f` (192 threads, ctest passed, six-game check at `--rollouts 8` ran).
+Log: `results/E195-leaf.log`.
+
+| Line-up (usual seeds) | Games | Wins by seat | Lone seat | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| `+x`, plain, plain | 1,000 | 27.9 / 34.6 / 34.7 | `+x` 27.9 +- 1.5 | 5.7 and 4.7 (parts of 500: 2,851 s and 2,367 s) | 74 and 71 player-turns |
+| `+x`, `+x`, plain | not played | | | | |
+
+`trial.sh` ruled the trial behind at the end of the first line-up (the lone `+x` seat 3.1 errors below the even 32.5)
+and did not play the second, so there is no margin. The lone `+x` seat was at 28.2 +- 2.1 after 500 games. By the
+file's rule the seed 9 trial was not run. The whole run took 5,224 s. No reference run of the plain player was made
+on this build, so the seconds a game have nothing beside them here.
+
 ## Verdict
