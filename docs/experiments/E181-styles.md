@@ -25,4 +25,15 @@ near the default, so this is not expected). Laptop check, 15 games at 8 rollouts
 
 ## Results
 
-(the first machine fills this in)
+### Big run (first machine)
+
+Build c2ed5eb, 31 December. Every seat `ai+r+h`; 1,000 games a line-up in two parts (`TRIAL_CHUNKS=2`), usual seeds.
+Even is about 32.5; one share is ± 1.49, a margin ± 2.1.
+
+| Style (`+x`) | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length (player-turns) |
+|---|---|---|---|---|---|
+| turtle (`caution=1.5,points=0.2,enemy_loss=0.2`) | `+x,plain,plain` | 28.3 / 34.0 / 34.1 | 28.3 (the turtle) | 5.6 | 71, 73 |
+| turtle | `+x,+x,plain` | 29.7 / 33.0 / 33.9 | 33.9 (the plain seat) | 5.7 | 73, 73 |
+| rusher (`caution=0.2,points=1,enemy_loss=1`) | (running, started 08:29 UTC) | | | | |
+
+Turtle: margin -5.6 ± 2.1 (28.3 less 33.9). Not stopped; played in full, 05:21 to 08:29 UTC.
