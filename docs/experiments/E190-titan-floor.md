@@ -49,6 +49,9 @@ Furthest ahead: g176 +36.6, g309 +23.3, g337 +20.0; furthest behind: g44 -30.0, 
 Log: `results/E190-60.log`. Count times mean: 328 x -0.28 / 400, about -0.2 points a game. Timing: about 5.0 hours
 for the value (mining 39 minutes, play-on 4.4 hours), against 2 queued.
 
-(0.75 running)
+**`titan_floor=0.75`, mining** (400 games, seed 3, 2,388 s): **342 of 400** differ: Move 331, Split 10, Flee 1;
+median turn **18** (3 to 65).
+
+So far (15:46 UTC): the 0.75 play-on started 13:25, 18 of 48 positions done.
 
 ## Verdict
