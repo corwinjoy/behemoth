@@ -93,12 +93,20 @@ Numbers only.
 |---|---|---|---|---|---|---|
 | `E199-c` (`plan_quiet=6,plan_risk=1`), usual seeds | `+x,plain,plain` | 500 of 1,000 | 22.8 / 37.8 / 37.2 | `+x` 22.8 +- 2.1, 4.6 errors under 32.5 | 5.7 | 68 player-turns |
 | | `+x,+x,plain` | not played | | | | |
+| `E199-d` (`plan_quiet=6,plan_risk=0.25,plan_muster=1,plan_line=1`), usual seeds | `+x,plain,plain` | 1,000 | 26.4 / 36.4 / 34.6 | `+x` 26.4 +- 1.5, 4.1 errors under 32.5 | 4.3 | 70 |
+| | `+x,+x,plain` | not played | | | | |
 
 `trial.sh` stopped `E199-c` as behind after its first part of 500 games (2,878 s). No margin, and no seed 9 run, as
 the block says. The trial logs do not give musters by creature (wins, put out, first out and length only), so the
 count of Minotaurs, Warbears, Dragons, Giants, Behemoths and Serpents is not recorded.
 
-`E199-d` running on the usual seeds from 04:32 UTC, 31 December.
+`E199-d` played its whole first line-up (27.4 after 500 games, 26.4 after 1,000; 4,340 s) and `trial.sh` then ruled it
+behind, so the second line-up was not played: no margin. The `+x` seat was first out in 38 to 40% of games, the plain
+seats in 28 to 32% (in `E199-c`: 43% against 25 and 32%).
+
+Seed 9 for `E199-d`: not run. My script looked for the words "stopped early", which `trial.sh` prints only when it
+stops inside a line-up, so it started the seed 9 trial at 05:45 UTC; I stopped it a minute later, unfinished and
+unrecorded, since the block says no seed 9 after a trial stopped as behind. Both variants are done.
 
 ### Big run (first machine: a and b)
 
