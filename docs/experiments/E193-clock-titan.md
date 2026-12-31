@@ -72,9 +72,15 @@ Second machine, build `9ee60d6`, tests passed, `TRIAL_CHUNKS=2`, 1,000 games a l
 |---|---|---|---|---|---|
 | `E193-clock`, usual seeds | `+x,plain,plain` | 31.2 / 32.8 / 32.3 | `+x` 31.2 | 5.9 | 71 player-turns |
 | | `+x,+x,plain` | 31.3 / 32.9 / 32.9 | plain 32.9 | 5.3 | 72 |
+| `E193-clock-s9`, seed 9 | `+x,plain,plain` | 33.1 / 32.5 / 31.7 | `+x` 33.1 | 4.7 | 71 |
+| | `+x,+x,plain` | 30.6 / 36.2 / 29.2 | plain 29.2 | 5.5 | 73 |
 
 Margin on the usual seeds: **-1.7 +- 2.1** (31.2 less 32.9). 11,275 s in all. Not stopped as behind, so
 `E193-clock-s9` (seed 9) started at 22:32 UTC.
+
+Margin on seed 9: **+3.9 +- 2.1** (33.1 less 29.2); each line-up one part of 1,000 games, 10,232 s in all.
+
+The two seed sets together: lone `+x` 32.15, lone plain 31.05, **+1.1 +- 1.5**.
 
 The share of battles lost on time is not in the trial logs (they give wins, put out, first out and game length by
 kind of player only), so it is not recorded here.
