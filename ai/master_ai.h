@@ -115,6 +115,10 @@ struct MasterAiConfig {
     double split_doubt = 3;    // on from 29 December with split_each (E169, E175); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)
     int muster_rule = 0;       // on trial (E163, the user's rules); 1: two Cyclops take a Gorgon first and a third Cyclops after it; two Lions or two Trolls take the Ranger in Plains and Marsh (the third only where it is all there is)
     bool muster_threat = false;  // on trial (E187): with muster_pick, the pick is by (1 - the legion's own risk of being beaten next turn with this creature) x (its worth + the creature + growth as if alone)
+    double plan_risk = 0;      // on trial (E199): with plan_quiet, > 0: the move is refused only if the chance of being beaten at the destination next turn passes this (1: never refused)
+    bool plan_muster = false;  // with plan_quiet: the muster is the plan's own pick for the land (the continuation its move was valued by)
+    double plan_line = 1.5;    // with plan_quiet: the plan's scale on the centre line's creature values (E198's best fit; 1: as fitted)
+    int plan_quiet = 0;        // on trial (E199); N > 0: see choose_move - a legion out of enemies' reach takes the empty-board plan's best move, N musters ahead
     int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
     double split_prize = 20;   // on for every player from 29 December (E169: +3.1 +- 1.7 over 32 positions against no minimum)
@@ -174,7 +178,6 @@ struct MasterAiConfig {
     double race = 2;           // > 0: a candidate's rollouts stop at half or three quarters once its mean
                                // gain plus `race` standard errors is below the best so far
     double doubt = 1;          // standard errors a move must beat the planner's own choice by
-    double route_credit = 0;  // on trial (E183): see MasterAi::costly; in shares of a win for each unit of entry_near gained
     double lost_doubt = 0;     // on trial (E160); > 0: an attack the battle estimate gives under one chance in ten must beat the best move that is not such an attack by this many standard errors
     double hold_doubt = 0;     // on trial (E140); > 0: the same for a whole turn that differs by a legion staying where it is
     double titan_tower = 2;  // on from 17 December at the person's request, untrialled (E077): > 0: standard errors a move of the Titan's legion out of a Tower a strong enemy can reach (not an attack) must beat staying by
@@ -342,7 +345,7 @@ private:
 
 // For tools (game_sim --muster-study): the worth of mustering `muster` now (-1: nothing) plus what the legion, alone
 // on the board, can expect to add by mustering in `depth - 1` more turns (muster_future in master_ai.cpp).
-extern double g_study_line;  // the study's scale on the centre line's creatures (--review-centre)
+extern thread_local double g_study_line;  // the study's scale on the centre line's creatures (--review-centre)
 double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted = false, double discount = 1, const Counts* stock = nullptr, double enemy = 0);
 
 // growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from

@@ -118,9 +118,11 @@ line-up.
 |---|---|---|---|---|---|
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
 | First | 3b | E197 margins as a default | The three attack margins (Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) with the E194 fix that makes them act, against the default player with none. | Game trial, 2.5 to 5 | Running (claimed 21:50 UTC) |
+| First | 3c | E199 `plan_quiet`, variants a and b | A legion with no attack on offer takes the move a one-legion growth plan values most (and, in b, the muster that plan assumed); the plan matches a person's quiet moves better than the AI does (E198). | Game trials, 5 to 10 | Queued |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 4 | E187c `muster_threat` from positions | The muster picked by growth times the legion's chance of surviving the enemies in reach; the game trial was level (both fixes in), but the rule acts late (median turn 26), which calls for a position test. | Position test, 2 | Queued |
+| Second | 5 | E199 `plan_quiet`, variants c and d | The same with the risk gate off (c), and with the plan's centre-line creatures at their fitted values (d). | Game trials, 5 to 10 | Queued |
 | Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Recorded (31 Dec 02:14 UTC): `route_credit=0.03` -1.6 ± 1.5, `route_credit=0.1` -4.7 ± 1.5 over two seed sets |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Running (claimed 31 Dec 02:20 UTC) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
@@ -135,6 +137,7 @@ line-up.
 | E192 `titan_lead` | The Titan's legion attacks only at a chance at least the player's standing. | −0.07 ± 1.57 over 48 positions; 280 of 400 games differ | Decided: level, deleted |
 | E194 `doubt_alt` | A marked attack is compared with the best turn that is not one. | +3.69 ± 1.71 over 47 positions, head to head on the GUI's margins | Decided: on in the GUI's player; as a default, E197. `doubt_floor` level (+1.11 ± 1.66), deleted |
 | E193 `clock_titan` | The attacker stops guarding its Titan as time runs out. | −1.7 ± 2.1 usual seeds, +3.9 ± 2.1 seed 9: +1.1 ± 1.5 together | Decided: level in games; stays in the GUI's player at the user's word, off by default |
+| E183 `route_credit` | A credit in the lookahead for a centre-line legion ending nearer the entry lands. | 0.03: −1.6 ± 1.5; 0.1: −4.7 ± 1.5, both over two seed sets | Decided: level, then behind once it acts; deleted |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
 ### Standing notes for every machine
@@ -173,6 +176,14 @@ Record the numbers only; the laptop decides what they mean.
 
 Read `docs/experiments/E197-doubts-default.md` and run its Test section (any build from `5a88e84` on knows the four
 settings; pull first all the same). Record the numbers only; the laptop decides what they mean.
+
+#### E199: the growth plan decides quiet moves (first machine: a and b, before E181; second machine: c and d, after E187c)
+
+Read `docs/experiments/E199-plan-quiet.md` and [PLAN_DEC31.md](PLAN_DEC31.md) step 1. **Pull and rebuild first** (the
+build must know `plan_quiet`, `plan_risk`, `plan_muster`, `plan_line`; `route_credit` is gone). First machine: the
+trials named `E199-a` and `E199-b` of its Test section, each on the usual seeds and then on seed 9 unless stopped as
+behind. Second machine: `E199-c` and `E199-d` the same way. Leave `trial.sh`'s stop rule on. Record what the file's
+Test section asks for. Record the numbers only; the laptop decides what they mean.
 
 #### E181: scripted opponent styles (first machine, after E185b)
 

@@ -1,0 +1,72 @@
+# E199: the empty-board growth policy decides quiet moves (`plan_quiet`)
+
+Step 1 of [PLAN_DEC31.md](PLAN_DEC31.md). From E198: the empty-board plan's best move (`planned_growth`) is a person's
+quiet move 74% of the time and the AI's 65%. As a credit in the lookahead the plan changed few moves (E185, E186:
+level). Here it decides.
+
+## What the setting does
+
+`plan_quiet=N` (N musters ahead; 0: off). In `choose_move`, before the lookahead: a legion of the mover's under seven
+high, not yet moved, with **no attack on offer**, takes the free move the plan values most, if that beats staying by
+0.5% and the risk gate lets it. Every player, the lookahead's simulated ones too (those change only the opponent's
+simulated reply: the horizon is one player-turn). Not while a whole turn the search accepted is being carried out.
+
+- `plan_risk=R`: the move is refused if a heuristic chance of being beaten on the land next turn passes R (1: never).
+  A heuristic, not a probability: strength ratio, reach from the board before the move, enemies independent.
+  `plan_risk=0` is the first form (no enemy of 0.8 of its worth within two moves), which hardly fired.
+- `plan_muster=1`: the muster is the plan's own pick on the land.
+- `plan_line=S`: the plan's scale on Warbear, Minotaur, Giant, Dragon, Colossus (default 1.5, E198's best fit).
+- Fixed: discount 0.9. Not enforced: the plan's "stay", its split at seven.
+
+## Checks before the trial (the laptop)
+
+Saved games, at a person's 1,690 quiet decisions (30 games; in-sample for the plan's settings):
+
+| Player | Titan's legion: lands where the person did | Others | Its move is the plan's best (Titan / others) |
+|---|---|---|---|
+| The GUI's player | 68.7% | 67.1% | 68.9% / 64.6% |
+| `plan_quiet=6` (risk 0, first form) | 67.5% | 64.7% | 71.5% / 66.1% |
+| `plan_quiet=6,plan_risk=0.1` | 72.9% | 67.3% | 80.1% / 72.0% |
+| `plan_quiet=6,plan_risk=0.25` | 74.6% | 67.0% | 82.1% / 72.9% |
+| `plan_quiet=6,plan_risk=1` | 76.6% | 69.1% | 88.9% / 81.7% |
+
+(Run before the fix that keeps the override out of an accepted turn, and before `plan_muster`.)
+
+Time, six games at `--rollouts 8` on six threads: 236 s without (54 player-turns a game), 128 s with risk 0.25 (67),
+132 s with risk 1 (70). No cost; the override saves a search. The `+x` seat won none of those six with it and one
+without: six games, no evidence, but the trial's stop rule (three errors behind) is to be left on.
+
+That the settings act, and that `plan_quiet=0` gives no differing game: see Results, "the laptop".
+
+## Test (game trials; 2.5 hours a variant, 5 with seed 9)
+
+    TRIAL_CHUNKS=2 tools/trial.sh E199-a "plan_quiet=6,plan_risk=0.25" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E199-b "plan_quiet=6,plan_risk=0.25,plan_muster=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E199-c "plan_quiet=6,plan_risk=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E199-d "plan_quiet=6,plan_risk=0.25,plan_muster=1,plan_line=1" 1000 ai+r+h
+
+and each again with `-s9` in the name and `--seed 9`, unless its first run was stopped as behind.
+
+Record for each: both line-ups by seat, seconds a game, mean length; and, if the logs give musters by creature, how
+many Minotaurs, Warbears, Dragons, Giants, Behemoths and Serpents the `+x` and the plain seats mustered a game.
+
+## What would mean what
+
+Smallest gain worth having: 2 points (what 2,000 games a line-up over two seed sets can see at two errors is 3).
+
+- A variant two errors ahead over both seed sets: confirmed at twice the games; then the plan's "stay" is enforced.
+- All level: inconclusive for commitment in general, and this movement policy is not funded further; the four
+  variants say which part mattered (a against c: the gate; a against b: the muster; b against d: the centre scale).
+- Behind: the same, and the musters by creature say whether the legions reached their lines and lost anyway (the
+  finding of E183) or never reached them.
+- In no case does this decide step 3 of the plan (whole-turn candidates).
+
+## Results
+
+### The laptop (31 December, the build with the accepted-turn fix and `plan_muster`)
+
+`--diverge`, 12 games at `--rollouts 8`: `plan_quiet=0` differs in 0 of 12; `plan_quiet=6,plan_risk=0.25` in 12 of 12
+(first difference at Move); with `plan_muster=1` in 12 of 12 (first difference at Muster in 22 of 24 lines: the plan's
+muster differs from the muster rule's from the opening). Tests pass.
+
+## Verdict

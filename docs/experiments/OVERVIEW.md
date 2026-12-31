@@ -272,6 +272,9 @@ had −4.4 ± 3.0; the position tests are the stronger evidence. Its cost in tim
 
 ## 8. Remaining high-impact items
 
+**The working order from 31 December is [PLAN_DEC31.md](PLAN_DEC31.md)**: the plan decides quiet moves (E199), play-ons that
+force the follow-up, whole-turn candidates; and which queued trials are still worth running. What follows is the record.
+
 **Read this first (29 December, E183).** A term in the move ranking (the ground term, `rank_moves`) does not steer the
 real player: the lookahead decides among the ranked candidates by its rollouts and the judge. `route_entry` at 16
 times its weight moved legions toward the centre +0.045 a turn against the default's +0.037 and a person's +0.051; a

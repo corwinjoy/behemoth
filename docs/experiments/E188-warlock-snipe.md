@@ -70,3 +70,12 @@ battle, 200 replays: time losses 11.0% to 5.5% (0.5) and 6.5% (1), wins 73.5% to
 battles a line: `ranger_attack` 93.75% to 92.0% and 81.0%; `warlock_attack` 73.5% to 74.0% and 65.75%, time losses
 9.0% to 8.0% and 10.0%. No gain at 0.5 and a clear loss at 1: deleted (as E106 warns, the battle that prompts an idea
 flatters it). The attacker that stands back is still an open fault.
+
+## Does snipe cost a defending Titan? (31 December)
+
+After a game in which a defending Titan was put forward and killed by a suicide attack (Brush, four Lions, a Ranger and
+a summoned Angel against a Titan of 9, two Angels, a Griffon, two Rangers): at that position the GUI's player places the
+Titan on C2 with snipe on and mostly C1 with it off. 200 replays of the battle: the Titan dead 8% with snipe off, 1%
+at 6; against the `rush` attacker (300 each) 1%, 0%, 2% at 0, 6, 12. The standing Titan-defence suite against `rush`,
+100 fights a battle (`results/E200-snipe0.log`, `E200-snipe6.log`): **Titan dead 15.2% with snipe off, 16.3% at 6** -
+level. No evidence that snipe costs the Titan; the game's battle is not reproduced by either lab attacker.

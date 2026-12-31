@@ -1,5 +1,7 @@
 # Research plan: stronger masterboard play
 
+**The working order from 31 December 2026 is [PLAN_DEC31.md](PLAN_DEC31.md).** This file is the plan the work started from.
+
 Started December 2026. The ledger and the way to run things are in
 [README.md](README.md).
 

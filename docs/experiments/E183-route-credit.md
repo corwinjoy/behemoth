@@ -96,3 +96,9 @@ together: **-4.7 +- 1.5**.
 
 Seconds a game by part size (wall, 192 threads, both line-ups): 500-game parts 9.4 to 11.7 (mean 10.5 over 4,000
 games); one 1,000-game part 8.8 to 10.3 (mean 9.8 over 4,000 games). Third machine, 30-31 December, 03:40 to 02:14 UTC.
+
+## Verdict (31 December, the laptop)
+
+**Level at 0.03 (-1.6 +- 1.5), behind at 0.1 (-4.7 +- 1.5, three errors, both seed sets).** A credit strong enough to
+move the legions toward the centre loses games in self-play. `route_credit` is deleted. What it leaves open is whether
+the legions reached the centre line and lost anyway or were caught on the way; E199 records musters by creature for that.
