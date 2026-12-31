@@ -121,7 +121,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"follow", &M::follow}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"follow", &M::follow}, {"reply_near", &M::reply_near}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;
@@ -1289,6 +1289,7 @@ int main(int argc, char** argv) {
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
     std::atomic<long> joint[4] = {};  // MasterAi::joint_counts, over every seat
     std::atomic<long> screens[3] = {};  // MasterAi::screen_counts
+    std::atomic<long> replies[2] = {};  // MasterAi::reply_counts
     // By entry of --players: games in which that player was put out (its Titan killed), the
     // player-turns that took in total, and games in which it was the first out.
     std::vector<std::atomic<long>> out(static_cast<std::size_t>(n)), out_turns(static_cast<std::size_t>(n)), first_out(static_cast<std::size_t>(n));
@@ -1652,7 +1653,7 @@ int main(int argc, char** argv) {
             }
             turns += s.turn;
             for (const Seat& seat : seats)
-                for (int k = 0; seat.ai && k < 4; ++k) joint[k] += seat.ai->joint_counts[k], k < 3 ? screens[k] += seat.ai->screen_counts[k] : 0;
+                for (int k = 0; seat.ai && k < 4; ++k) joint[k] += seat.ai->joint_counts[k], k < 3 ? screens[k] += seat.ai->screen_counts[k] : 0, k < 2 ? replies[k] += seat.ai->reply_counts[k] : 0;
             if (opening_file && s.stage == Stage::Over && s.winner >= 0) {
                 int tower_bits = 0;
                 for (int p = 0; p < n; ++p) tower_bits |= 1 << (kLands[s.players[p].tower].label / 100);
@@ -1769,6 +1770,7 @@ int main(int argc, char** argv) {
         std::printf("  %-8s put out in its Titan's own attack %5.1f%%, within a round after one %5.1f%% (of games)\n", types[static_cast<std::size_t>(k)].c_str(),
                     100.0 * static_cast<double>(out_attacking[static_cast<std::size_t>(k)]) / static_cast<double>(games),
                     100.0 * static_cast<double>(out_after[static_cast<std::size_t>(k)]) / static_cast<double>(games));
+    if (replies[0] + replies[1] > 0) std::printf("  reply_near: replies left to the planner (no contact) %ld, searched %ld\n", replies[0].load(), replies[1].load());
     if (screens[0] > 0) std::printf("  screen_turn: turns with a strong enemy in reach of the Titan's legion %ld, a screening pair offered %ld, chosen %ld\n", screens[0].load(), screens[1].load(), screens[2].load());
     if (joint[0] > 0)
         std::printf("  whole-turn decisions %ld; changes per decision: one legion's move %.2f, a legion held %.2f, two legions' moves %.2f\n", joint[0].load(),

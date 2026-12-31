@@ -118,6 +118,7 @@ line-up.
 |---|---|---|---|---|---|
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
 | First | 4b | E203 depth and `follow` (rows a, a2, c) | Looking a turn further has always lost; is it weak play at depth, and does searching the mover's own next move (as the opponent's reply is searched) mend it? Two players. | Game trial, about 5.5 hours | Running (claimed 31 Dec 11:10 UTC) |
+| First | 4c | E204 `reply_near` | The opponent's reply inside a rollout is searched only when that opponent can reach one of our legions on its roll; elsewhere the planner's move. For speed: about a third less time a turn on the laptop. | Game trial, about 5.5 hours | Queued (pull and rebuild first) |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 6 | E202 `battle_tree_rush` | The battle search's simulated sides also consider a rush at the enemy Titan (the Angel summoned, every creature as near it as it can go), so a defender guards against what a person does. | Game trial with a timing reference, 3 to 5.5 | Queued |
 | Second | 7 | E203 depth at 256 rollouts (row b) | The same loss with four times the samples: if it shrinks, the cause is dice noise. Two players. | Game trial, about 4 hours | Queued (pull and rebuild first) |
@@ -214,6 +215,20 @@ Second machine (about 4 hours; if the first seat order takes over 3 hours, recor
 Record in `E203-depth-follow.md` under Results, a row for each seat order: the `+x` player's wins, the plain
 player's, seconds, mean length; and the margin over both orders (+- 2.2). Record the numbers only; the laptop decides
 what they mean.
+
+#### E204: the reply searched only where it can reach us (first machine after E203, before E196; about 5.5 hours)
+
+The question and the reading are in [E204-reply-near.md](E204-reply-near.md). **Pull and rebuild first**
+(`reply_near` is new), then `ctest --preset release`.
+
+    TRIAL_CHUNKS=2 tools/trial.sh E204-near "reply_near=1" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E204-near-s9 "reply_near=1" 1000 ai+r+h --seed 9
+    for x in reply_near=0 reply_near=1; do echo "== $x"; /usr/bin/time -f "%e s" build/release/game_sim --players ai+r+h+x,ai+r+h+x,ai+r+h+x --games 384 --seed 5 --x $x 2>&1 | grep -E "games,|wins|reply_near| s$"; done | tee docs/experiments/results/E204-time.log
+
+Play the seed 9 trial even if the first is a little behind; skip it only if `trial.sh` stops the first as behind.
+Record in `E204-reply-near.md` under Results: both line-ups by seat for each trial, the margins, and from the timing
+pair the seconds, the mean length and the `reply_near:` line. Record the numbers only; the laptop decides what they
+mean.
 
 #### E196: two of the GUI player's rules from positions (first machine, after E181; about 4 hours)
 

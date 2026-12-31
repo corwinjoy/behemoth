@@ -151,6 +151,7 @@ struct MasterAiConfig {
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     int reply = 1;             // 1 from 27 December (E151 to E153: +4.2 to +8.1 on 64 rollouts in three players, +5.9 in two); > 0: in a rollout, the movement of each of the next this-many player-turns that is not the chooser's is decided by a small lookahead (reply_rollouts), not by the planner
     int reply_rollouts = 4;
+    bool reply_near = false;   // on trial (E204): the reply is searched only when the replying player can reach one of the chooser's legions on its roll
     bool follow = false;       // on trial (E203): the reply search also decides the chooser's own movement when its turn comes within the window (two players: horizon=2,reply=2,follow=1)
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
@@ -289,6 +290,7 @@ public:
     // With joint: whole-turn decisions made, and how many chose a turn that differs from the planner's
     // in one legion's move, in a legion left standing, in two legions' moves.
     long joint_counts[4] = {};
+    long reply_counts[2] = {};  // reply_near: replies left to the planner for want of contact, replies searched
     long screen_counts[3] = {};  // screen_turn: turns with a threat to the Titan's legion, with a screening pair offered, with it chosen
 
 private:

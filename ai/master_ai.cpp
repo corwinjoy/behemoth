@@ -414,6 +414,15 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
         return z ^ (z >> 31);
     };
     std::vector<GameAction> actions;
+    // reply_near (E204): a reply is searched only when a legion of the replying player can move onto one of the
+    // chooser's on this roll; what it does elsewhere is the same for every candidate, and is left to the planner.
+    const auto contact = [&] {
+        if (!config_.reply_near || to_act(s) == me) return true;
+        legal_actions(s, actions);
+        for (const GameAction& a : actions)
+            if (a.kind == GameAction::Move && legion_at(s, a.land, me) >= 0) return ++reply_counts[1], true;
+        return ++reply_counts[0], false;
+    };
     while (s.stage != Stage::Over && s.turn <= last) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
@@ -436,7 +445,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
                 sample_battle(s, rng, config_.battle_model);
             }
         } else if (reply_ && (to_act(s) != me || config_.follow) && s.stage == Stage::Move && s.turn > last - config_.horizon && s.turn <= last - config_.horizon + config_.reply &&
-                   s.players[s.mover].turns > 0) {
+                   s.players[s.mover].turns > 0 && contact()) {
             // E149: the reply is searched. The same position (the same candidate and roll) is decided once.
             const auto [it, fresh] = reply_memo_.try_emplace(to_text(s));
             if (fresh) {
