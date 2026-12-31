@@ -1,0 +1,10 @@
+== ai+r+h+x,ai+r+h --x horizon=2,reply=2,follow=1
+1000 games, 3930 s, mean length 36 player-turns, 3581489 battle line-ups estimated
+  ai+r+h+x wins  46.7%   put out  53.3% (at player-turn 36 on average), first out  52.5%
+  ai+r+h   wins  50.9%   put out  49.1% (at player-turn 37 on average), first out  47.5%
+3936.09 s
+== ai+r+h,ai+r+h+x --x horizon=2,reply=2,follow=1
+1000 games, 4417 s, mean length 37 player-turns, 3583901 battle line-ups estimated
+  ai+r+h   wins  49.8%   put out  50.2% (at player-turn 36 on average), first out  49.2%
+  ai+r+h+x wins  47.4%   put out  52.6% (at player-turn 38 on average), first out  50.8%
+4422.80 s

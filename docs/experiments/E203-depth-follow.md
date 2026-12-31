@@ -74,8 +74,9 @@ function as written. The margin is the `+x` player's wins less the plain player'
 | a | `horizon=2` | `+x` second | 47.1 | 50.4 | 2,985 | 38 |
 | a2 | `horizon=2,reply=2` | `+x` first | 45.3 | 52.5 | 2,380 | 37 |
 | a2 | `horizon=2,reply=2` | `+x` second | 47.5 | 50.0 | 2,439 | 37 |
-| c | `horizon=2,reply=2,follow=1` | (running, started 13:59 UTC) | | | | |
+| c | `horizon=2,reply=2,follow=1` | `+x` first | 46.7 | 50.9 | 3,936 | 36 |
+| c | `horizon=2,reply=2,follow=1` | `+x` second | 47.4 | 49.8 | 4,423 | 37 |
 
-Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9); a2 -4.85 ± 2.2 (46.4 less 51.25).
+Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9); a2 -4.85 ± 2.2 (46.4 less 51.25); c -3.3 ± 2.2 (47.05 less 50.35). c less a2 is +1.55. The three rows ran 11:08 to 16:19 UTC, 1,000 games a seat order, no failures.
 
 ## Verdict
