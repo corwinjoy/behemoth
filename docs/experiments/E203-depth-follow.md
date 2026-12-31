@@ -63,4 +63,18 @@ difference under that is "suggests", and gets a repeat on `--seed 9`).
 
 ## Results
 
+### Big run (first machine: rows a, a2, c)
+
+Build d296fc8, 31 December. Two players, every seat `ai+r+h`, 1,000 games each seat order, the block's `two`
+function as written. The margin is the `+x` player's wins less the plain player's over both orders, ± 2.2.
+
+| Row | `+x` setting | Seat order | `+x` wins | Plain wins | Seconds | Mean length (player-turns) |
+|---|---|---|---|---|---|---|
+| a | `horizon=2` | `+x` first | 44.6 | 53.4 | 2,455 | 37 |
+| a | `horizon=2` | `+x` second | 47.1 | 50.4 | 2,985 | 38 |
+| a2 | `horizon=2,reply=2` | (running, started 12:39 UTC) | | | | |
+| c | `horizon=2,reply=2,follow=1` | (to follow) | | | | |
+
+Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9).
+
 ## Verdict
