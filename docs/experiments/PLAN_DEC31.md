@@ -4,10 +4,35 @@ Where the masterboard AI goes from here, why, and what is dropped. It replaces t
 [OVERVIEW.md](OVERVIEW.md) section 8 as the working order; that section stays as the record. Revised the same day
 after an outside review; what the review changed is marked **(review)**.
 
-> **31 December, result of step 1:** E199 is behind in all four forms, by about 8 points (lone `+x` seat 23 to 26
-> against 32.5). The override is deleted and the four-way test withdrawn. The saved-game agreement check passed and
-> the games lost, so that check is not a gate any more. Step 3 (whole-turn candidates, E201 queued) goes on
-> independently, as the review asked; step 4 has lost the evidence it would have needed from step 1.
+## State, 31 December (evening)
+
+| Step | State | Result |
+|---|---|---|
+| 1. `plan_quiet` (E199) | **Failed, deleted** | Behind in all four forms: lone `+x` seat 24.4, 23.0, 22.8, 26.4 against 32.5 even. The `+x` seat was first out in about 39% of games (plain seats 27 to 34%). No one part (gate, muster, centre scale) is to blame. |
+| 2. Four-way play-ons | **Built** | `CONT=settings` in `tools/flagged_playon.sh`. Its first use, on E199, was withdrawn with step 1; E201 uses it. |
+| 3. Whole-turn candidates | **Titan screen built, queued (E201, third machine)** | Laptop funnel, 12 games: 631 whole-turn decisions, a strong enemy in reach of the Titan's legion in 90, a screening pair offered in 19, chosen in 2. E201 forces the offered pair (`screen_turn=2`) and plays it on, to tell "good but not selected" from "not good". Blocker and hunter: not built, waits on E201. |
+| 4. Stored roles, a refitted judge | **Not started** | Has lost the evidence it needed from step 1; now depends on E201 alone. |
+
+What step 1 changed in the reasoning: the plan's moves agreed with a person's saved moves more often than the AI's
+(74% against 65%, finding 3 below) and the games still lost by 8 points. **Agreement with saved games is not a gate
+for strength any more**, and "the information is there, what is missing is commitment" has lost its cleanest test:
+the plan committed, and lost. What is left of the hypothesis is the tactical half (step 3).
+
+Other results since the plan was written:
+
+- **E197** the attack margins with `doubt_alt` as a default: -0.9 +- 1.5 over both seed sets. Level; they stay a
+  GUI-player rule. So the week's one clear position-test gain (E194, +3.7 +- 1.7) did not show in games.
+- **E187c** `muster_threat` from positions: -4.5 +- 1.75 over 48. Behind, deleted.
+- **E177b** `route_entry=0.5`: -0.7 +- 2.1 on seed 9, +1.75 +- 1.5 over both. Level; in the GUI's player only.
+- **E181** the turtle style: lone seat 28.3 +- 1.5, margin -5.6 +- 2.1. A weaker player, not a second opponent; the
+  rusher is running.
+- **Battle side (outside this plan):** the exposed Titan of the turn-43 save is unexplained - snipe, the danger
+  weight and its cut-off, the joint kill charge and a simulated rush all leave the round-2 answer unchanged. The
+  simulated rush (`battle_tree_rush`, E202) is in a game trial on the second machine: Titan deaths 13% -> 4% in the
+  battle that inspired it, 25.8% -> 23.3% on fresh battles against the AI attacker, level against the lab rusher.
+
+**Next:** read E201; if forced screens pay, fix selection, and build blocker and hunter; if they do not, step 3 ends
+and the open question is the judge (what it cannot see two turns out), not the candidates. Read E202 and E190.
 
 ## Where we are
 
@@ -112,16 +137,18 @@ the funnel is the bottleneck.
 **(review) "Level" is not "disproven".** A level result ends the funding of that implementation at that size. Each
 experiment file states the smallest gain worth having, and its verdict says "inconclusive" or "small enough to stop".
 
-## The trials already queued
+## The trials
 
-| Trial | Machine | Worth it? | Why |
+| Trial | Machine | State | Result or reason |
 |---|---|---|---|
-| E197 margins as a default | First, running | Yes, finish | Whether the week's one clear gain becomes a default |
-| E177b `route_entry` on seed 9 | Third, running | Finish, low value | Closes a +4.2 candidate; decides whether it stays in the GUI's player |
-| E187c `muster_threat` from positions | Second | Yes, 2 hours | The last test owed before deleting it |
-| E190 `titan_floor` 60%, 75% | Third | Yes | On in the GUI's player unmeasured |
-| **E199 `plan_quiet`** | First and second | **Yes, next** | Step 1 |
-| E181 styles | First, after E199 | Yes | **(review)** Check first that the styles behave differently (attacks made, turns in the Tower), not only that they are named differently |
+| E199 `plan_quiet` | First, second | Decided | Behind by about 8 points; deleted |
+| E197 margins as a default | First | Decided | Level, -0.9 +- 1.5 |
+| E187c `muster_threat` | Second | Decided | Behind, -4.5 +- 1.75; deleted |
+| E177b `route_entry` seed 9 | Third | Decided | Level, +1.75 +- 1.5 over both seed sets |
+| E181 styles | First | Running | Turtle -5.6 +- 2.1; rusher running |
+| E202 `battle_tree_rush` | Second | Running | Battle screen about two errors on one of two suites |
+| E190 `titan_floor` 60%, 75% | Third | Running or next | On in the GUI's player unmeasured |
+| **E201 `screen_turn`** | Third, after E190 | Queued | **Step 3** |
 | E195 `battle_tree_leaf` | Third | Later | No bearing on this plan |
 | E196 `muster_skip`, `hopeless_any` | First | Last | Housekeeping for two GUI rules |
 
