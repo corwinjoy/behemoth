@@ -1,0 +1,26 @@
+brush bottom A: cyclops titan troll troll troll warlock | D: centaur centaur centaur cyclops lion lion titan | summon=angel reinforce=cyclops,gargoyle ; attacker wins 83.00% ; defender 6.57 ; Cen 94% Cyc 67% Lio 94% Tit 93%
+brush right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 1.06 ; Cen 30% Cyc 2% Gar 20% Lio 3% Tit 0%
+brush right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 1.98 ; Cen 12% Cyc 11% Gar 75% Lio 12% Tit 0%
+brush right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 58.00% ; defender 6.24 ; Cen 92% Cyc 87% Gar 92% Lio 97% Tit 72%
+brush right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 75.00% ; defender 5.77 ; Cen 80% Cyc 56% Gar 96% Lio 79% Tit 90%
+brush right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 2.59 ; Cen 46% Cyc 24% Gar 50% Lio 40% Tit 1%
+brush right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 4.00% ; defender 3.32 ; Cen 53% Cyc 52% Gar 49% Lio 70% Tit 6%
+brush right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 3.01 ; Cen 70% Cyc 13% Gar 60% Lio 28% Tit 2%
+plains right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.33 ; Cen 0% Cyc 0% Gar 14% Lio 4% Tit 1%
+plains right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 1.58 ; Cen 17% Cyc 18% Gar 39% Lio 27% Tit 1%
+plains right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 47.00% ; defender 5.84 ; Cen 89% Cyc 79% Gar 89% Lio 84% Tit 65%
+plains right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 74.00% ; defender 6.25 ; Cen 92% Cyc 81% Gar 96% Lio 84% Tit 85%
+plains right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 3.10 ; Cen 58% Cyc 14% Gar 68% Lio 42% Tit 3%
+plains right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 5.00% ; defender 3.81 ; Cen 62% Cyc 44% Gar 66% Lio 66% Tit 14%
+plains right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 3.29 ; Cen 64% Cyc 19% Gar 67% Lio 45% Tit 3%
+tower bottom A[107]: guardian ogre ogre ogre troll troll | D[30]: titan guardian ranger warlock warlock warlock | reinforce=warlock ; attacker wins 0.00% ; defender 1.73 ; Gua 14% Ran 83% Tit 0% Wlk 20%
+tower right A: cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.29 ; Cen 0% Cyc 0% Gar 0% Lio 29% Tit 0%
+tower right A: cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 0.82 ; Cen 0% Cyc 79% Gar 0% Lio 1% Tit 0%
+tower right A: cyclops cyclops gargoyle gargoyle gargoyle | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 16.00% ; defender 3.27 ; Cen 54% Cyc 58% Gar 52% Lio 31% Tit 26%
+tower right A: gorgon gorgon cyclops cyclops | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 17.00% ; defender 3.72 ; Cen 47% Cyc 81% Gar 60% Lio 52% Tit 24%
+tower right A: lion lion lion centaur | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 0.00% ; defender 1.33 ; Cen 4% Cyc 64% Gar 6% Lio 47% Tit 0%
+tower right A: ogre ogre ogre troll | D: titan gargoyle gargoyle centaur centaur lion cyclops | summon=angel ; attacker wins 2.00% ; defender 1.77 ; Cen 36% Cyc 46% Gar 15% Lio 23% Tit 6%
+tower right A: ranger ranger ranger | D: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 1.00% ; defender 1.92 ; Cen 28% Cyc 0% Gar 48% Lio 35% Tit 3%
+tundra bottom A: angel cyclops cyclops cyclops ranger troll troll | D[40]: titan ranger ranger warbear warbear warlock | reinforce=giant ; attacker wins 61.00% ; defender 5.28 ; Gia 0% Ran 90% Tit 66% Wbr 92% Wlk 99%
+woods bottom A: lion lion troll angel troll | D: centaur ogre ogre titan centaur gargoyle | reinforce=centaur ; attacker wins 75.00% ; defender 5.45 ; Cen 91% Gar 93% Ogr 90% Tit 84%
+mean over 25 battles: Titan dead 25.8%, creatures lost 3.21

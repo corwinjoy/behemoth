@@ -1012,42 +1012,8 @@ GameAction MasterAi::choose_move(const GameState& s, const std::vector<GameActio
         }
         if (go) return *go;
     }
-    // plan_quiet (E199, from E198: the empty-board plan's best move is a person's quiet move 74% of the time, the AI's 65%):
-    // a legion under seven with no attack on offer, whose best land by planned_growth (N musters ahead) is free and out of
-    // two moves' reach of any enemy legion of 0.8 of its worth, goes there. Every player, the rollouts' too.
-    // ponytail: the plan's "stay" is not enforced, only its "go"; discount 0.9 and the centre line at 1.5 are E198's best fit.
-    // Not while a whole turn the search accepted is being carried out (plan_turn_): the override would take a legion out of it.
-    if (config_.plan_quiet > 0 && !(plan_turn_ == s.turn && !turn_plan_.empty())) {
-        g_study_line = config_.plan_line;
-        const GameAction* go = nullptr;
-        double gain = 0;
-        Reach reach(s);
-        // plan_risk > 0: in place of the two-move test, the chance some enemy legion comes on its next roll and beats it there.
-        const auto risk = [&](const Legion& g, int land) {
-            double safe = 1;
-            for (int e = 0; e < kMaxLegions; ++e)
-                if (const Legion& t = s.legions[e]; t.owner >= 0 && t.owner != s.mover)
-                    if (const int rolls = reach(e, land); rolls > 0) safe *= 1 - rolls / 6.0 * chance_to_beat(worth(s, t), worth(s, g), kLands[idx(land)].terrain);
-            return 1 - safe;
-        };
-        for (int l = 0; l < kMaxLegions && !go; ++l) {
-            const Legion& g = s.legions[l];
-            if (g.owner != s.mover || g.moved || g.height() >= kMaxLegion) continue;
-            bool fight = false;
-            for (const GameAction& a : actions) fight |= a.kind == GameAction::Move && a.legion == l && enemy_at(s, a.land, s.mover) >= 0;
-            if (fight) continue;
-            const double stay = planned_growth(g.creatures, g.land, false, config_.plan_quiet, s.stock, -0.9);
-            for (const GameAction& a : actions) {
-                if (a.kind != GameAction::Move || a.legion != l) continue;
-                const double v = planned_growth(g.creatures, a.land, true, config_.plan_quiet, s.stock, -0.9);
-                if (v - stay <= gain + 0.005 * stay) continue;
-                if (config_.plan_risk > 0 ? risk(g, a.land) > config_.plan_risk : std::any_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != s.mover && worth(s, e) >= 0.8 * worth(s, g) && within_two(s, e, a.land); })) continue;
-                go = &a, gain = v - stay;
-            }
-        }
-        g_study_line = 1;
-        if (go) return *go;
-    }
+    // plan_quiet (E199: a legion with no attack on offer takes the empty-board plan's best move): behind in games in all
+    // four forms, the lone +x seat 23 to 26 against 32.5. Deleted; the plan stays for --plan-study and --review-centre.
     if (config_.rollouts > 0 && config_.joint > 0 && !move_samples && !move_log && s.players[s.mover].turns > 0) return choose_turn(s, actions);
     const GameAction* done = nullptr;
     for (const GameAction& a : actions)
@@ -1530,20 +1496,6 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
-    // plan_muster (E199): the recruit the plan's value of the move assumed (planned_growth's own pick on this land), so that
-    // the muster does not abandon the line the move was made for.
-    if (config_.plan_quiet > 0 && config_.plan_muster)
-        for (const GameAction& a : actions)
-            if (a.kind == GameAction::Muster && s.legions[a.legion].height() < kMaxLegion) {
-                const Legion& l = s.legions[a.legion];
-                int took = -1;
-                g_study_line = config_.plan_line;
-                planned_growth(l.creatures, l.land, true, config_.plan_quiet, s.stock, -0.9, &took);
-                g_study_line = 1;
-                for (const GameAction& b : actions)
-                    if (b.kind == GameAction::Muster && b.legion == a.legion && b.value == took) return b;
-                break;
-            }
     if (config_.cyclops_third)  // E182: before the Gorgon, as a person does
         for (const GameAction& a : actions)
             if (a.kind == GameAction::Muster && a.value == static_cast<int>(C::Cyclops)) {

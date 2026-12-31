@@ -112,16 +112,16 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
-        {"core_shed", &M::core_shed}, {"titan_floor", &M::titan_floor}, {"plan_risk", &M::plan_risk}, {"plan_line", &M::plan_line}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
+        {"core_shed", &M::core_shed}, {"titan_floor", &M::titan_floor}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"split_sets", &M::split_sets}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"plan_quiet", &M::plan_quiet}, {"screen_turn", &M::screen_turn}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"screen_turn", &M::screen_turn}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"plan_muster", &M::plan_muster}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;
@@ -140,6 +140,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_wounds") return c.battle.weights.wounds = v, true;
     if (key == "battle_tree_defend") return c.battle.tree_defend = static_cast<int>(v), true;
     if (key == "battle_tree_risk") return c.battle.tree_risk = v, true;
+    if (key == "battle_tree_rush") return c.battle.tree_rush = v != 0, true;
     if (key == "battle_tree_leaf") return c.battle.tree_leaf = v > 0, true;
     if (key == "battle_titan_attacker") return c.battle.titan_back_attacker = v > 0, true;
     if (key == "battle_titan_hexes") return c.battle.titan_hexes = static_cast<int>(v), true;
