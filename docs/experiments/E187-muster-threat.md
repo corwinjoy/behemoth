@@ -162,3 +162,40 @@ with its error, and the positions beyond 14 either way.
 
 **What would mean what.** Beyond two errors ahead: a candidate for the default, confirmed head to head. Otherwise
 deleted.
+
+### Results, E187c
+
+Second machine, build `5dbcb91` (has both fixes), tests passed. Numbers only.
+
+| Measure | `muster_threat=1` |
+|---|---|
+| Games of 400 that differed | 331 (Muster 330, Reinforce 1) |
+| Median turn of those | 26 (1 to 90) |
+| Positions played on (`MAX=48 SPREAD=1`, 30 games each way) | 48 (Muster 47, Reinforce 1), median turn 24 (1 to 67) |
+| Mean difference, the setting's line less the default's | **-4.51 +- 1.75** (error from the positions' spread) |
+| Positions ahead / behind by more than 14 | 4 / 10 |
+
+Mining took 954 s, the play-ons 7,195 s. Log: `results/E187c.log`.
+
+Creature taken at each land where the two lines differ, over all 331 mined positions (349 musters):
+
+| Default took | `muster_threat=1` took | Musters |
+|---|---|---|
+| Cyclops | Gorgon | 199 |
+| Centaur | Lion | 72 |
+| Ogre | Troll | 15 |
+| Gargoyle | Centaur | 13 |
+| Troll | Ranger | 12 |
+| Lion | Ranger | 10 |
+| Ranger | Troll | 6 |
+| Gargoyle | Cyclops, Warlock or Gorgon | 5, 4, 3 |
+| other pairs and a muster on one line only | | 10 |
+
+The 48 played positions by the swap made (the larger groups; the rest are one position each):
+
+| Default took, setting took | Positions | Mean difference |
+|---|---|---|
+| Cyclops, Gorgon | 22 | -5.5 +- 3.0 |
+| Centaur, Lion | 12 | -2.8 +- 2.8 |
+| Lion, Ranger | 4 | -2.5 +- 3.2 |
+| Gargoyle, Centaur | 3 | -4.4 +- 8.0 |
