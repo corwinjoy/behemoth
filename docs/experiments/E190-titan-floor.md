@@ -44,6 +44,7 @@ turn **19** (3 to 100).
 | Value | Differed of 400 | Median turn | Positions | Mean difference +- s.e. | Ahead by >14 | Behind by >14 | Exactly level |
 |---|---|---|---|---|---|---|---|
 | 0.6 | 328 | 19 | 48 | **-0.28 +- 1.93** | 7 | 6 | 7 |
+| 0.75 | 342 | 18 | 48 | **-0.41 +- 1.93** | 6 | 4 | 3 |
 
 Furthest ahead: g176 +36.6, g309 +23.3, g337 +20.0; furthest behind: g44 -30.0, g0 -26.7, g143 -20.0.
 Log: `results/E190-60.log`. Count times mean: 328 x -0.28 / 400, about -0.2 points a game. Timing: about 5.0 hours
@@ -52,6 +53,11 @@ for the value (mining 39 minutes, play-on 4.4 hours), against 2 queued.
 **`titan_floor=0.75`, mining** (400 games, seed 3, 2,388 s): **342 of 400** differ: Move 331, Split 10, Flee 1;
 median turn **18** (3 to 65).
 
-So far (15:46 UTC): the 0.75 play-on started 13:25, 18 of 48 positions done.
+**`titan_floor=0.75`, play-on** (as for 0.6; 15,322 s): of the 48 played, 46 at Move, 1 at Split, 1 at Flee, median
+turn 17.5 (6 to 61). Mean **-0.41 +- 1.93** (row above). Furthest ahead: g172 +23.3, g392 +23.3, g365 +20.0; furthest
+behind: g66 -36.7, g306 -30.0, g325 -26.7. Log: `results/E190-75.log`. Count times mean: 342 x -0.41 / 400, about
+-0.35 points a game. Timing: 4.9 hours for the value (mining 40 minutes, play-on 4.3 hours).
+
+Third machine, 31 December, 07:43 to 17:41 UTC.
 
 ## Verdict
