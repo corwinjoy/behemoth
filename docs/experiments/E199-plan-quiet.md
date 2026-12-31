@@ -109,12 +109,17 @@ on. Even is about 32.5; one share is ± 1.49.
 |---|---|---|---|---|---|
 | `E199-a` (`plan_quiet=6,plan_risk=0.25`), usual seeds | `+x,plain,plain` | 24.4 / 39.4 / 32.8 | 24.4 ± 1.49 (the `+x` seat) | 3.9 | 71, 69 |
 | `E199-a`, usual seeds | `+x,+x,plain` | not played | | | |
-| `E199-b` (with `plan_muster=1`) | (running, started 04:44 UTC) | | | | |
+| `E199-b` (`plan_quiet=6,plan_risk=0.25,plan_muster=1`), usual seeds | `+x,plain,plain` | 23.0 / 39.6 / 33.6 (500 of 1,000 games) | 23.0 ± 2.10 (the `+x` seat) | 4.1 | 69 |
+| `E199-b`, usual seeds | `+x,+x,plain` | not played | | | |
 
 `E199-a`: stopped by `trial.sh` as behind after the first line-up (the lone `+x` seat 8.1 below even, 5.4 errors;
 27.2 and 21.6 in the two parts), so the second line-up was not played and seed 9 is not run. The `+x` seat was
 first out in 39.5% of games (plain seats 27.9% and 32.6%) and, when put out, at player-turn 57 on average in
 both parts (plain seats 58 to 61). 03:38 to 04:43 UTC.
+
+`E199-b`: stopped by `trial.sh` as behind after its first part of 500 games (the lone `+x` seat 9.5 below even, 4.5
+errors), so the rest was not played and seed 9 is not run. The `+x` seat was first out in 38.8% of games (plain seats
+27.2% and 34.0%) and, when put out, at player-turn 55 on average (plain seats 61 and 58). 04:44 to 05:18 UTC.
 
 The logs do not give musters by creature, so those counts are not recorded.
 
