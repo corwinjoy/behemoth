@@ -72,9 +72,10 @@ function as written. The margin is the `+x` player's wins less the plain player'
 |---|---|---|---|---|---|---|
 | a | `horizon=2` | `+x` first | 44.6 | 53.4 | 2,455 | 37 |
 | a | `horizon=2` | `+x` second | 47.1 | 50.4 | 2,985 | 38 |
-| a2 | `horizon=2,reply=2` | (running, started 12:39 UTC) | | | | |
-| c | `horizon=2,reply=2,follow=1` | (to follow) | | | | |
+| a2 | `horizon=2,reply=2` | `+x` first | 45.3 | 52.5 | 2,380 | 37 |
+| a2 | `horizon=2,reply=2` | `+x` second | 47.5 | 50.0 | 2,439 | 37 |
+| c | `horizon=2,reply=2,follow=1` | (running, started 13:59 UTC) | | | | |
 
-Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9).
+Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9); a2 -4.85 ± 2.2 (46.4 less 51.25).
 
 ## Verdict
