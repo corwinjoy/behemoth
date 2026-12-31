@@ -80,6 +80,8 @@ Build `d5004bb`, tests passed, a six-game check of `battle_tree_rush=1` at `--ro
 |---|---|---|---|---|---|
 | `E202-ref` (`battle_tree_rush=0`), usual seeds | `+x,plain,plain` | 29.9 / 35.0 / 31.9 | `+x` 29.9 | 4.8, 4.6 | 73, 69 player-turns |
 | | `+x,+x,plain` | 29.5 / 35.2 / 33.0 | plain 33.0 | 5.2, 5.3 | 71, 74 |
+| `E202-rush` (`battle_tree_rush=1`), usual seeds | `+x,plain,plain` | 31.1 / 34.4 / 31.0 | `+x` 31.1 | 5.3, 6.2 | 74, 73 |
+| | `+x,+x,plain` | 31.4 / 32.7 / 32.8 | plain 32.8 | 5.5, 6.7 | 72, 72 |
 
 `E202-ref`: margin **-3.1 +- 2.1** between two players that should be the same (the setting at its default value), and
 the first seat low in both line-ups (29.9, 29.5), not high. 9,979 s in all. For the laptop: either this is what the
@@ -88,6 +90,9 @@ trial's noise looks like at 1,000 games a line-up, or `battle_tree_rush=0` is no
 
 The logs give wins, put out, first out and length by kind of player, not how often a Titan's legion was put out.
 
-`E202-rush` running on the usual seeds from 09:27 UTC, 31 December.
+`E202-rush`: margin **-1.7 +- 2.1** (31.1 less 32.8). 11,906 s in all against the reference's 9,979 s, **19% more
+time** (by part 2,671, 3,119, 2,770, 3,334 s against 2,421, 2,320, 2,594, 2,634 s); the battle line-ups estimated are
+about the same (8.4 million against 8.1 million). One reference only, so the time difference carries the usual
+part-to-part scatter. Not behind by `trial.sh`'s rule, so `E202-rush-s9` (seed 9) started at 12:45 UTC.
 
 ## Verdict
