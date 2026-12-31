@@ -111,6 +111,10 @@ different follow-up. Capability, not strength.
 
 ### 4. If step 0 says the judge
 
+**Step 0 said it, 31 December (E203):** a -6.05, a2 -4.85, c (`follow`) -3.3, b (256 rollouts) -5.8, each ± 2.2.
+Not noise, and not mended by searching the mover's next move; `follow` is deleted and steps 1 to 3 are closed.
+E205 mines where the two-turn player chooses differently.
+
 Where the judge's standing disagrees with play-ons from the same position, by depth and by kind of position, and
 the battle model's error on the attacks the AI makes. A failed `follow` on four inner rollouts is "this
 implementation at this size", not "search is finished".

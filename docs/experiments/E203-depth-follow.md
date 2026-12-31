@@ -102,4 +102,11 @@ rollouts a choice do not mend it.
 
 **The depth penalty holds in two players with today's player**: -6.05 ± 2.2 (a), -4.85 ± 2.2 (a2).
 
-Row b (256 rollouts) decides between noise and the judge; the rest of the verdict follows it.
+**Not noise** (row b, 31 December): `horizon=2` at 256 rollouts in both seats is -5.8 ± 2.2 against -6.05 at 64.
+Four times the samples recover nothing.
+
+So the file's fourth reading holds: neither samples nor a searched follow-up mend a turn further. What is left is
+what the rollout's further turn adds besides: battles settled by the battle model, moves by the one-turn planner
+that a four-rollout search does not improve, and the judge on the positions that result. No tree is built
+(PLAN_SEARCH step 1 to 3 are closed). Next is PLAN_SEARCH step 4, E205: which decisions the two-turn player makes
+differently, by stage and kind, and what each costs when played on.
