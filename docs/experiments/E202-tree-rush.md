@@ -82,6 +82,8 @@ Build `d5004bb`, tests passed, a six-game check of `battle_tree_rush=1` at `--ro
 | | `+x,+x,plain` | 29.5 / 35.2 / 33.0 | plain 33.0 | 5.2, 5.3 | 71, 74 |
 | `E202-rush` (`battle_tree_rush=1`), usual seeds | `+x,plain,plain` | 31.1 / 34.4 / 31.0 | `+x` 31.1 | 5.3, 6.2 | 74, 73 |
 | | `+x,+x,plain` | 31.4 / 32.7 / 32.8 | plain 32.8 | 5.5, 6.7 | 72, 72 |
+| `E202-rush-s9`, seed 9 | `+x,plain,plain` | 29.4 / 34.3 / 33.3 | `+x` 29.4 | 4.4 | 71 |
+| | `+x,+x,plain` | 31.9 / 31.1 / 33.7 | plain 33.7 | 4.7 | 73 |
 
 `E202-ref`: margin **-3.1 +- 2.1** between two players that should be the same (the setting at its default value), and
 the first seat low in both line-ups (29.9, 29.5), not high. 9,979 s in all. For the laptop: either this is what the
@@ -94,5 +96,11 @@ The logs give wins, put out, first out and length by kind of player, not how oft
 time** (by part 2,671, 3,119, 2,770, 3,334 s against 2,421, 2,320, 2,594, 2,634 s); the battle line-ups estimated are
 about the same (8.4 million against 8.1 million). One reference only, so the time difference carries the usual
 part-to-part scatter. Not behind by `trial.sh`'s rule, so `E202-rush-s9` (seed 9) started at 12:45 UTC.
+
+`E202-rush-s9`: margin **-4.3 +- 2.1** (29.4 less 33.7); each line-up one part of 1,000 games, 9,064 s in all (no
+reference of that shape was run, so its time compares with nothing here).
+
+The two seed sets together: lone `+x` 30.25, lone plain 33.25, **-3.0 +- 1.5**. For scale, the reference above
+(the setting at 0) gave -3.1 +- 2.1 on the usual seeds.
 
 ## Verdict
