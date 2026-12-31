@@ -79,6 +79,19 @@ function as written. The margin is the `+x` player's wins less the plain player'
 
 Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9); a2 -4.85 ± 2.2 (46.4 less 51.25); c -3.3 ± 2.2 (47.05 less 50.35). c less a2 is +1.55. The three rows ran 11:08 to 16:19 UTC, 1,000 games a seat order, no failures.
 
+### Big run (second machine: row b)
+
+Build `651fe74`, tests passed, 31 December. The block's commands, `--rollouts 256` for both seats. The first seat
+order took 6,222 s, under the three-hour limit, so both were played. Numbers only.
+
+| Row | `+x` setting | Seat order | `+x` wins | Plain wins | Seconds | Mean length (player-turns) |
+|---|---|---|---|---|---|---|
+| b | `horizon=2`, `--rollouts 256` | `+x` first | 45.5 | 51.2 | 6,222 | 37 |
+| b | `horizon=2`, `--rollouts 256` | `+x` second | 45.7 | 51.6 | 6,856 | 36 |
+
+Margin over both orders: b **-5.8 +- 2.2** (45.6 less 51.4). Row a, the same at the default rollouts, was -6.05 +- 2.2;
+b less a is +0.25 with an error of 3.1. Log: `results/E203-b.log`.
+
 ## Verdict
 
 **`follow`: no gain; deleted** (31 December). Searching the mover's own next movement the way the opponent's
