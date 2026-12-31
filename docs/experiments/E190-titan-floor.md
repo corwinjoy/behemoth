@@ -33,4 +33,13 @@ only, at the user's word. Behind by two errors: say so to the user before removi
 
 ## Results
 
+Third machine, build 679f839, 192 threads; ctest passes.
+
+**`titan_floor=0.6`, mining** (400 games, seed 3, 2,365 s): **328 of 400** differ: Move 317, Split 10, Flee 1; median
+turn **19** (3 to 100).
+
+So far (11:03 UTC): the play-on (48 positions, 30 games each way, `--threads 6`, 32 at once) started 08:22 and has
+26 of 48 positions done after 2.7 hours, so about 5 hours a value here and 10 for the block, against the 4 queued.
+Running on: each value is under the 6-hour mark.
+
 ## Verdict
