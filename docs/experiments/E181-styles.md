@@ -34,6 +34,9 @@ Even is about 32.5; one share is ± 1.49, a margin ± 2.1.
 |---|---|---|---|---|---|
 | turtle (`caution=1.5,points=0.2,enemy_loss=0.2`) | `+x,plain,plain` | 28.3 / 34.0 / 34.1 | 28.3 (the turtle) | 5.6 | 71, 73 |
 | turtle | `+x,+x,plain` | 29.7 / 33.0 / 33.9 | 33.9 (the plain seat) | 5.7 | 73, 73 |
-| rusher (`caution=0.2,points=1,enemy_loss=1`) | (running, started 08:29 UTC) | | | | |
+| rusher (`caution=0.2,points=1,enemy_loss=1`) | `+x,plain,plain` | 32.5 / 33.9 / 29.3 | 32.5 (the rusher) | 4.8 | 68, 71 |
+| rusher | `+x,+x,plain` | 30.9 / 30.7 / 35.1 | 35.1 (the plain seat) | 4.6 | 68, 70 |
 
 Turtle: margin -5.6 ± 2.1 (28.3 less 33.9). Not stopped; played in full, 05:21 to 08:29 UTC.
+
+Rusher: margin -2.6 ± 2.1 (32.5 less 35.1). Not stopped; played in full, 08:29 to 11:05 UTC.
