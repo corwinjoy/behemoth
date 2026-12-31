@@ -37,8 +37,13 @@ Build d5d634e, 30 and 31 December. `+x` is `titan_doubt=2,prey_doubt=1,lost_doub
 |---|---|---|---|---|---|
 | usual | `+x,plain,plain` | 32.2 / 33.3 / 31.7 | 32.2 (the `+x` seat) | 5.2 | 72, 71 |
 | usual | `+x,+x,plain` | 28.8 / 34.8 / 32.8 | 32.8 (the plain seat) | 5.2 | 74, 75 |
-| `--seed 9` | (running, started 00:39 UTC) | | | | |
+| `--seed 9` | `+x,plain,plain` | 33.4 / 31.0 / 33.0 | 33.4 (the `+x` seat) | 5.2 | 73 |
+| `--seed 9` | `+x,+x,plain` | 32.7 / 29.7 / 34.6 | 34.6 (the plain seat) | 5.4 | 74 |
 
 Usual seeds: margin -0.6 ± 2.1 (32.2 less 32.8). Not stopped early; played in full, 21:46 to 00:39 UTC.
+
+Seed 9: margin -1.2 ± 2.1 (33.4 less 34.6). Each line-up one run of 1,000 games, 00:39 to 03:35 UTC, no failures.
+
+The two seed sets together: -0.9 ± 1.5.
 
 ## Verdict
