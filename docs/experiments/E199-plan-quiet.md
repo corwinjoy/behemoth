@@ -84,4 +84,20 @@ Smallest gain worth having: 2 points (what 2,000 games a line-up over two seed s
 (first difference at Move); with `plan_muster=1` in 12 of 12 (first difference at Muster in 22 of 24 lines: the plan's
 muster differs from the muster rule's from the opening). Tests pass.
 
+### Second machine: variants c and d
+
+Build `af87c4e`, tests passed, a six-game check of variant d's settings at `--rollouts 8` ran clean, `TRIAL_CHUNKS=2`.
+Numbers only.
+
+| Run | Line-up | Games | Wins by seat (%) | Lone seat | s a game (wall) | Mean length |
+|---|---|---|---|---|---|---|
+| `E199-c` (`plan_quiet=6,plan_risk=1`), usual seeds | `+x,plain,plain` | 500 of 1,000 | 22.8 / 37.8 / 37.2 | `+x` 22.8 +- 2.1, 4.6 errors under 32.5 | 5.7 | 68 player-turns |
+| | `+x,+x,plain` | not played | | | | |
+
+`trial.sh` stopped `E199-c` as behind after its first part of 500 games (2,878 s). No margin, and no seed 9 run, as
+the block says. The trial logs do not give musters by creature (wins, put out, first out and length only), so the
+count of Minotaurs, Warbears, Dragons, Giants, Behemoths and Serpents is not recorded.
+
+`E199-d` running on the usual seeds from 04:32 UTC, 31 December.
+
 ## Verdict
