@@ -100,4 +100,25 @@ count of Minotaurs, Warbears, Dragons, Giants, Behemoths and Serpents is not rec
 
 `E199-d` running on the usual seeds from 04:32 UTC, 31 December.
 
+### Big run (first machine: a and b)
+
+Build 8d55880, 31 December. Every seat `ai+r+h`; 1,000 games a line-up in two parts (`TRIAL_CHUNKS=2`), the stop rule
+on. Even is about 32.5; one share is ± 1.49.
+
+| Trial | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length (player-turns) |
+|---|---|---|---|---|---|
+| `E199-a` (`plan_quiet=6,plan_risk=0.25`), usual seeds | `+x,plain,plain` | 24.4 / 39.4 / 32.8 | 24.4 ± 1.49 (the `+x` seat) | 3.9 | 71, 69 |
+| `E199-a`, usual seeds | `+x,+x,plain` | not played | | | |
+| `E199-b` (with `plan_muster=1`) | (running, started 04:44 UTC) | | | | |
+
+`E199-a`: stopped by `trial.sh` as behind after the first line-up (the lone `+x` seat 8.1 below even, 5.4 errors;
+27.2 and 21.6 in the two parts), so the second line-up was not played and seed 9 is not run. The `+x` seat was
+first out in 39.5% of games (plain seats 27.9% and 32.6%) and, when put out, at player-turn 57 on average in
+both parts (plain seats 58 to 61). 03:38 to 04:43 UTC.
+
+The logs do not give musters by creature, so those counts are not recorded.
+
+A slip of mine: my chain script looked for the wrong words in the log and started `E199-a-s9` at 04:43; I killed it
+a minute later with no games reported and removed its log.
+
 ## Verdict
