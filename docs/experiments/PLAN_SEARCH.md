@@ -36,50 +36,84 @@ untested cell is the mover's own follow-up, searched on the board and roll that 
 5. **The judge stays**, as the proposal says. The risk it names is the real one: more search finds the judge's errors
    (thin Titan legions, E156) as readily as good moves.
 
+## Adversarial review (1 January) and what it changed
+
+Four faults in the first draft of the steps, found by reading E149 to E153 again:
+
+1. **The depth penalty is larger than the gain a searched turn has ever bought, and it is unexplained.** E150, three
+   players, 16 rollouts: `horizon=2` -7.0 +- 2.1; `horizon=2,reply=2` -4.7 +- 2.1; `reply=1` at the same size +2.5.
+   Searching the second turn recovered about 2.3 of the 7 points lost by looking at it. The mover's own turn is a
+   third turn (E041: three turns against one, -12.9). On those numbers the full form (every turn searched to the
+   mover's own) lands near -5 to -10 against the default. A trial of it against the default would very likely read
+   "behind" and say nothing about the follow-up.
+2. **The cost was wrong by an order of magnitude.** The reply is affordable because a candidate's reply positions
+   differ only by one roll: about 6 searches serve 64 rollouts. After two more players' rolls and battles nearly
+   every rollout reaches the mover's turn in a position of its own: about ten times the searches a turn, two more
+   turns. Three players: roughly 15 to 20 times a game, 40 to 50 machine-hours a trial.
+3. **The reply's gain may not transfer to the mover's own turn.** The reply shows a refutation - an attack walked
+   into - which the judge cannot see. The mover's follow-up is an opportunity, which the judge partly sees already
+   (reach, battle estimates) and which the real AI searches anyway when the turn comes. The expected gain is smaller.
+4. **"If it fails, stop search architecture" over-concluded**, as the December plan did before its review: one
+   implementation on four inner rollouts does not show that.
+
+Still standing: the cell is untested, and it is cheap to test **in two players**, where the mover's next turn is the
+second turn, not the third, the positions repeat (36 pairs of rolls for 64 rollouts) and a game is 38 player-turns.
+The judge is told how many turns until each player moves, so the leaf being at another point of the round is not
+by itself the cause of the penalty.
+
+**Verdict of the review: the hypothesis stays, with a low prior (perhaps one in four that it nets a gain). The order
+changes: explain the depth penalty first, in two players, mostly with settings that exist.**
+
 ## Steps
 
-### 1. `follow`: the mover's own next movement searched in the rollout (E203)
+### 0. Why does looking a turn further lose? (E203; no new code for the first two rows)
 
-A setting, off by default. With it, the rollout runs through the other players' turns to the mover's next turn and
-decides that movement by the reply search; then the judge. Variants, to separate the parts:
+Two players, 64 rollouts, `reply=1`, 2,000 games each way, about half an hour a row:
 
-| Arm | Rollout runs to | Searched turns |
+| Row | Setting | Asks |
 |---|---|---|
-| A (default) | after the next opponent | that opponent |
-| B | after the mover's next turn | the next opponent only (the rest by policy) |
-| C | after the mover's next turn | every opponent, the mover's by policy |
-| D | after the mover's next turn | every opponent and the mover |
+| a | `horizon=2` | The penalty in two players with today's player: the mover's own next turn by policy |
+| b | `horizon=2,rollouts=256` (both seats on 256) | Does the penalty shrink with samples? Then it is dice noise |
+| c | `horizon=2,follow=1` | The hypothesis: that turn searched (the one new setting) |
+| d | c at 256 rollouts | The two together |
 
-D against C is the hypothesis. B and C are expected behind (E150, E041): if D is also behind by as much, the cause is
-the depth (dice, the judge at that point), not the follow-up, and the tree is not built.
+Reading:
 
-- **Show it acts:** `--diverge` with the setting; 0 lines at its default.
-- **Cost first:** six games at `--rollouts 8` on the laptop for seconds a game of each arm. The reply made a game
-  about three times dearer before E153's savings; two more searched turns after two more rolls will hit the memo less.
-  If D is beyond four times the default, cut `reply_rollouts` for the further turns before queuing.
-- **Test:** a game trial (it alters most decisions), both line-ups, 1,000 games, usual seeds then seed 9, with a
-  reference trial for time. Not at equal time at first: a diagnostic of whether the signal exists. If D is ahead, the
-  second trial is D against the default given the same seconds in rollouts.
-- **Smallest gain worth having:** 3 points at up to twice the time.
+- a level or ahead: there is no penalty in two players; go to c at once.
+- b recovers most of a: noise. Deeper search is viable only with variance reduction (more shared dice, more
+  rollouts on the finalists); `follow` is worth its cost only after that.
+- c recovers most of a, b does not: weak play at depth is the cause, and the hypothesis holds: step 1.
+- neither recovers it: the judge is worse at positions a turn further on, or play at depth is wrong in ways four
+  rollouts do not fix. No tree. Measure the judge against play-ons by depth instead (step 4).
 
-### 2. Mechanism checks, in `tests/positions/cases.txt`
+`follow`: in `MasterAi::rollout`, the reply search also decides the mover's own movement when its turn comes
+within the horizon. Off by default; shown to act by `--diverge`; a six-game pilot for seconds a game before queuing.
 
-Three cases, built by hand, that D must get right and A must not: a move that pays only with its follow-up (a pair
-moving to an entry land and going in), a hold at seven that attacks next turn, a different roll needing a different
-follow-up. They show capability, not strength.
+### 1. Three players, only on a gain in step 0
+
+`horizon=3,reply=3,follow=1` **head to head against the same without `follow`** (`--base-x`), so the follow-up is
+measured apart from the depth; then against the default at equal seconds. Cut cost first: the search at the further
+turns on fewer rollouts, or only on the finalists of `choose_turn`. Smallest gain worth having: 3 points at up to
+twice the time.
+
+### 2. Mechanism cases, with step 1
+
+Three hand-built positions in `tests/positions/cases.txt` that the searched follow-up must get right and the default
+must not: a pair moving to an entry land and going in, a move that sets up an attack next turn, a roll that needs a
+different follow-up. Capability, not strength.
 
 ### 3. Only if step 1 pays
 
-- Position tests with the four-way play-on (`CONT=`), now with a continuation that exists.
-- Joint candidates at the root together with `follow` (the proposal's arm D), using E201's generator if it paid.
-- More visits where they matter: the tree, or simply more `reply_rollouts` at the mover's turn.
-- The hidden-information check: the same trial with the inner searches blind to unseen legions.
+- Four-way play-ons (`CONT=`) with a continuation that now exists.
+- Joint candidates at the root together with `follow`, using E201's generator if it paid.
+- More visits where they matter: a tree, or more rollouts at the mover's turn.
+- The hidden-information check: the inner searches blind to unseen legions.
 
-### 4. If step 1 fails
+### 4. If step 0 says the judge
 
-Stop search architecture. The remaining suspect is then measured, not guessed: where the judge's standing at a
-position disagrees with play-ons from it (by kind of position), and the battle model's error on the attacks the AI
-makes. No more rules or credits meanwhile.
+Where the judge's standing disagrees with play-ons from the same position, by depth and by kind of position, and
+the battle model's error on the attacks the AI makes. A failed `follow` on four inner rollouts is "this
+implementation at this size", not "search is finished".
 
 ## What goes on beside it
 
