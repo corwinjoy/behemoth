@@ -40,3 +40,12 @@ Even is about 32.5; one share is ± 1.49, a margin ± 2.1.
 Turtle: margin -5.6 ± 2.1 (28.3 less 33.9). Not stopped; played in full, 05:21 to 08:29 UTC.
 
 Rusher: margin -2.6 ± 2.1 (32.5 less 35.1). Not stopped; played in full, 08:29 to 11:05 UTC.
+
+## Verdict (laptop, 31 December)
+
+**Both styles are usable as a third seat by the file's own rule (lone seat 25% or more), and neither is a stronger
+player.** Turtle 28.3, behind by -5.6 ± 2.1; rusher 32.5, -2.6 ± 2.1 on seeds that favour the first seat by about
+1.5, so nearer -4. That agrees with E117 and E048: `caution` and `points` are level to slightly worse away from
+the default. Not shown: that the styles *play* differently in the ways the names say (attacks made, turns in the
+Tower); the logs do not carry it. Question 2 (rules retested against a style seat) is parked: PLAN_SEARCH.md
+funds no more rule trials until E203 reads. `--style-x` stays; it costs nothing.

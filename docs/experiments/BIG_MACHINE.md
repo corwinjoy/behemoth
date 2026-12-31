@@ -117,7 +117,6 @@ line-up.
 | Machine | Order | Experiment | The idea in a sentence | Kind, hours | State |
 |---|---|---|---|---|---|
 | First | 3 | E194 `doubt_alt`, `doubt_floor` | The AI's attack margins (for the Titan's own attacks, attacks on a Titan's legion, attacks the estimate calls lost) were found to act seldom; two fixes make them bite, each tested against the margins as they are. | Two position tests, 4 | Recorded (21:42 UTC): `doubt_alt=1` +3.69 ± 1.71 over 47 positions; `doubt_floor=0.01` +1.11 ± 1.66 over 48 |
-| First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Recorded (31 Dec 11:05 UTC): lone turtle 28.3 ± 1.49, margin -5.6 ± 2.1; lone rusher 32.5 ± 1.49, margin -2.6 ± 2.1 |
 | First | 4b | E203 depth and `follow` (rows a, a2, c) | Looking a turn further has always lost; is it weak play at depth, and does searching the mover's own next move (as the opponent's reply is searched) mend it? Two players. | Game trial, about 5.5 hours | Running (claimed 31 Dec 11:10 UTC) |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 6 | E202 `battle_tree_rush` | The battle search's simulated sides also consider a rush at the enemy Titan (the Angel summoned, every creature as near it as it can go), so a defender guards against what a person does. | Game trial with a timing reference, 3 to 5.5 | Queued |
@@ -139,6 +138,7 @@ line-up.
 | E183 `route_credit` | A credit in the lookahead for a centre-line legion ending nearer the entry lands. | 0.03: −1.6 ± 1.5; 0.1: −4.7 ± 1.5, both over two seed sets | Decided: level, then behind once it acts; deleted |
 | E197 margins as a default | The three attack margins with the E194 fix, against the default player. | −0.6 ± 2.1 usual seeds, −1.2 ± 2.1 seed 9: −0.9 ± 1.5 | Decided: level; the margins stay a GUI-player rule |
 | E177b `route_entry` on seed 9 | A land's value counts its way into the centre. | +4.2 ± 2.1 usual seeds, −0.7 ± 2.1 seed 9: +1.75 ± 1.5 | Decided: level; stays in the GUI's player only, at the user's word |
+| E181 styles | The same AI with cautious ("turtle") and aggressive ("rusher") weights, as a different opponent. | Lone turtle 28.3 (−5.6 ± 2.1), lone rusher 32.5 (−2.6 ± 2.1) | Decided: both usable as a third seat, neither stronger; retesting rules against them is parked (PLAN_SEARCH) |
 | E187 (first run) | See E187b. | Stopped as behind at 500 games | Void: it measured a bug (the weakest creature always taken) |
 
 ### Standing notes for every machine
