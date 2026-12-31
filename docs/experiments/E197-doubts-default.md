@@ -27,4 +27,18 @@ GUI's player has them.
 
 ## Results
 
+### Big run (first machine)
+
+Build d5d634e, 30 and 31 December. `+x` is `titan_doubt=2,prey_doubt=1,lost_doubt=3,doubt_alt=1`; every seat
+`ai+r+h`; 1,000 games a line-up in two parts (`TRIAL_CHUNKS=2`). Even is about 32.5; one share is ± 1.49, a margin
+± 2.1.
+
+| Seeds | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length (player-turns) |
+|---|---|---|---|---|---|
+| usual | `+x,plain,plain` | 32.2 / 33.3 / 31.7 | 32.2 (the `+x` seat) | 5.2 | 72, 71 |
+| usual | `+x,+x,plain` | 28.8 / 34.8 / 32.8 | 32.8 (the plain seat) | 5.2 | 74, 75 |
+| `--seed 9` | (running, started 00:39 UTC) | | | | |
+
+Usual seeds: margin -0.6 ± 2.1 (32.2 less 32.8). Not stopped early; played in full, 21:46 to 00:39 UTC.
+
 ## Verdict
