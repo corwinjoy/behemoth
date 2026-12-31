@@ -2778,3 +2778,14 @@ Read `docs/experiments/E193-clock-titan.md`. **Pull and rebuild first** (the bui
 Run its Test section: the usual seeds, then seed 9 unless the first was stopped as behind. Record the numbers only;
 the laptop decides what they mean.
 
+
+#### E183: a route credit inside the lookahead (third machine)
+
+Read `docs/experiments/E183-route-credit.md`. **E177's remaining steps are withdrawn** (the play-on and the seed 9
+reruns; finish the trial that is running and record it): a saved-game review on the laptop shows `route_entry` does
+not change where legions go, at any weight, so there is nothing left for E177 to measure. Pull and rebuild (the build
+must know `route_credit`; it is also about 20% faster since `de43cac`), then run the five commands of the file's Test
+section in order. Record both line-ups by seat for each trial, the mining run's count, stages and median turn, and,
+if the trial logs show musters by creature, how many Warbears, Minotaurs, Giants and Dragons the `+x` and the plain
+seats mustered. Record the numbers only; the laptop decides what they mean.
+

@@ -123,7 +123,6 @@ line-up.
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
 | Second | 4 | E187c `muster_threat` from positions | The muster picked by growth times the legion's chance of surviving the enemies in reach; the game trial was level (both fixes in), but the rule acts late (median turn 26), which calls for a position test. | Position test, 2 | Queued |
 | Second | 5 | E199 `plan_quiet`, variants c and d | The same with the risk gate off (c), and with the plan's centre-line creatures at their fitted values (d). | Game trials, 5 to 10 | Queued |
-| Third | 1 | E183 `route_credit` | The lookahead's comparison of moves gives credit for a Troll, Lion or Ogre legion ending nearer the lands that enter the centre. | Game trial and mining, 10 | Recorded (31 Dec 02:14 UTC): `route_credit=0.03` -1.6 ± 1.5, `route_credit=0.1` -4.7 ± 1.5 over two seed sets |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Running (claimed 31 Dec 02:20 UTC) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
 | Third | 4 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | Queued |
@@ -212,16 +211,6 @@ as before (**a second fix followed an hour later: a legion several enemies could
 Read the section "E187c" at the end of `docs/experiments/E187-muster-threat.md`. **Pull and rebuild first** (the
 build must be `9f8e613` or later, which has both fixes), and run its two commands. Record the numbers only; the laptop
 decides what they mean.
-
-#### E183: a route credit inside the lookahead (third machine)
-
-Read `docs/experiments/E183-route-credit.md`. **E177's remaining steps are withdrawn** (the play-on and the seed 9
-reruns; finish the trial that is running and record it): a saved-game review on the laptop shows `route_entry` does
-not change where legions go, at any weight, so there is nothing left for E177 to measure. Pull and rebuild (the build
-must know `route_credit`; it is also about 20% faster since `de43cac`), then run the five commands of the file's Test
-section in order. Record both line-ups by seat for each trial, the mining run's count, stages and median turn, and,
-if the trial logs show musters by creature, how many Warbears, Minotaurs, Giants and Dragons the `+x` and the plain
-seats mustered. Record the numbers only; the laptop decides what they mean.
 
 #### E177b: `route_entry` alone, on seed 9 (third machine, after E183)
 
