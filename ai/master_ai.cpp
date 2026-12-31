@@ -444,7 +444,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
             } else if (!config_.sampled_battles || !replay_battle(s, *estimator_, rng)) {
                 sample_battle(s, rng, config_.battle_model);
             }
-        } else if (reply_ && (to_act(s) != me || config_.follow) && s.stage == Stage::Move && s.turn > last - config_.horizon && s.turn <= last - config_.horizon + config_.reply &&
+        } else if (reply_ && to_act(s) != me && s.stage == Stage::Move && s.turn > last - config_.horizon && s.turn <= last - config_.horizon + config_.reply &&
                    s.players[s.mover].turns > 0 && contact()) {
             // E149: the reply is searched. The same position (the same candidate and roll) is decided once.
             const auto [it, fresh] = reply_memo_.try_emplace(to_text(s));

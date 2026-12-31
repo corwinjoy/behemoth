@@ -80,3 +80,13 @@ function as written. The margin is the `+x` player's wins less the plain player'
 Margins over both orders: a -6.05 ± 2.2 (45.85 less 51.9); a2 -4.85 ± 2.2 (46.4 less 51.25); c -3.3 ± 2.2 (47.05 less 50.35). c less a2 is +1.55. The three rows ran 11:08 to 16:19 UTC, 1,000 games a seat order, no failures.
 
 ## Verdict
+
+**`follow`: no gain; deleted** (31 December). Searching the mover's own next movement the way the opponent's
+reply is searched moved the two-turn player from -4.85 (a2) to -3.3 (c): +1.55 with an error of 3.1 on the
+difference, under the 5 points set beforehand, at 1.7 times the seconds. The two-turn player is still behind the
+one-turn player with it. So weak play by the mover at depth is not what makes a turn further lose, or four
+rollouts a choice do not mend it.
+
+**The depth penalty holds in two players with today's player**: -6.05 ± 2.2 (a), -4.85 ± 2.2 (a2).
+
+Row b (256 rollouts) decides between noise and the judge; the rest of the verdict follows it.
