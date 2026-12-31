@@ -2795,3 +2795,19 @@ seats mustered. Record the numbers only; the laptop decides what they mean.
 Read `docs/experiments/E197-doubts-default.md` and run its Test section (any build from `5a88e84` on knows the four
 settings; pull first all the same). Record the numbers only; the laptop decides what they mean.
 
+
+#### E187b: the muster pick by the legion's own risk, fixed (second machine)
+
+The first E187 measured a bug: the setting's first candidate (the weakest creature) was priced on a different worth
+table and won every pick, as the machine's mining showed. Fixed on 30 December. **Stop any E187 trial still running,
+pull and rebuild first.** Then run E187's mining count again (400 games) and record which creature is taken for which
+as before (**a second fix followed an hour later: a legion several enemies could beat scored every candidate 0 and took the first; if the trials have not started, pull and rebuild again; if they have, carry on and record the build**); then the three commands of the Test section of `docs/experiments/E187-muster-threat.md` with the names
+`E187b-...`. Record both line-ups by seat. Record the numbers only; the laptop decides what they mean.
+
+
+#### E187c: the muster pick by the legion's own risk, from positions (second machine, after E193; about 2 hours)
+
+Read the section "E187c" at the end of `docs/experiments/E187-muster-threat.md`. **Pull and rebuild first** (the
+build must be `9f8e613` or later, which has both fixes), and run its two commands. Record the numbers only; the laptop
+decides what they mean.
+

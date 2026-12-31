@@ -120,7 +120,6 @@ line-up.
 | First | 3c | E199 `plan_quiet`, variants a and b | A legion with no attack on offer takes the move a one-legion growth plan values most (and, in b, the muster that plan assumed); the plan matches a person's quiet moves better than the AI does (E198). | Game trials, 5 to 10 | Running (claimed 31 Dec 03:40 UTC) |
 | First | 4 | E181 styles | The same AI with a cautious ("turtle") and an aggressive ("rusher") set of weights: is either a real opponent, to test rules that come out level when the AI only plays itself? | Game trial, 5 | Queued |
 | First | 5 | E196 `muster_skip`, `hopeless_any` | Two rules the GUI's player has on at the user's word, never measured: no weak filler creature into a strong legion of five, and the hopeless-defence flee test made always. | Two position tests, 4 | Queued |
-| Second | 4 | E187c `muster_threat` from positions | The muster picked by growth times the legion's chance of surviving the enemies in reach; the game trial was level (both fixes in), but the rule acts late (median turn 26), which calls for a position test. | Position test, 2 | Queued |
 | Second | 5 | E199 `plan_quiet`, variants c and d | The same with the risk gate off (c), and with the plan's centre-line creatures at their fitted values (d). | Game trials, 5 to 10 | Queued |
 | Third | 2 | E177b `route_entry` on seed 9 | The older form of the same idea (a land's value counts its way into the centre) came out +4.2 ± 2.1 on the usual seeds; this repeat on other seeds says whether that is real. | Game trial, 2.5 | Running (claimed 31 Dec 02:20 UTC) |
 | Third | 3 | E190 `titan_floor` | The Titan's own legion makes no attack the battle estimate puts under 60% (or 75%), unless it has no other move. | Position test, 4 | Queued |
@@ -132,7 +131,7 @@ line-up.
 
 | Experiment | The idea in a sentence | What was measured | Reading so far |
 |---|---|---|---|
-| E187b `muster_threat` | The muster picked by growth times the legion's chance of surviving. | +3.5 ± 2.1 on the usual seeds, −2.6 ± 2.1 on seed 9: +0.45 ± 1.5 together | Level as a game trial (both fixes in). E187c (position test) decides |
+| E187 `muster_threat` | The muster picked by growth times the legion's chance of surviving. | Game trial +0.45 ± 1.5; positions −4.51 ± 1.75 over 48 | Decided: behind, deleted |
 | E182 `cyclops_third` | A third Cyclops before the first Gorgon. | +2.9 ± 1.9 over positions (tested before the user's conditions on room and rangestrike stacks) | Candidate; repeat with the conditions |
 | E192 `titan_lead` | The Titan's legion attacks only at a chance at least the player's standing. | −0.07 ± 1.57 over 48 positions; 280 of 400 games differ | Decided: level, deleted |
 | E194 `doubt_alt` | A marked attack is compared with the best turn that is not one. | +3.69 ± 1.71 over 47 positions, head to head on the GUI's margins | Decided: on in the GUI's player; as a default, E197. `doubt_floor` level (+1.11 ± 1.66), deleted |
@@ -206,20 +205,6 @@ Record both line-ups by seat in the file's Results, with mean game length. Recor
 
 Read `docs/experiments/E196-gui-rules.md` and run its Test section (no rebuild needed beyond a pull: both settings
 are in every recent build). Record the numbers only; the laptop decides what they mean.
-
-#### E187b: the muster pick by the legion's own risk, fixed (second machine)
-
-The first E187 measured a bug: the setting's first candidate (the weakest creature) was priced on a different worth
-table and won every pick, as the machine's mining showed. Fixed on 30 December. **Stop any E187 trial still running,
-pull and rebuild first.** Then run E187's mining count again (400 games) and record which creature is taken for which
-as before (**a second fix followed an hour later: a legion several enemies could beat scored every candidate 0 and took the first; if the trials have not started, pull and rebuild again; if they have, carry on and record the build**); then the three commands of the Test section of `docs/experiments/E187-muster-threat.md` with the names
-`E187b-...`. Record both line-ups by seat. Record the numbers only; the laptop decides what they mean.
-
-#### E187c: the muster pick by the legion's own risk, from positions (second machine, after E193; about 2 hours)
-
-Read the section "E187c" at the end of `docs/experiments/E187-muster-threat.md`. **Pull and rebuild first** (the
-build must be `9f8e613` or later, which has both fixes), and run its two commands. Record the numbers only; the laptop
-decides what they mean.
 
 #### E177b: `route_entry` alone, on seed 9 (third machine, after E183)
 

@@ -114,7 +114,6 @@ struct MasterAiConfig {
     int split_each = 1;        // on from 29 December (E169 +5.7 +- 2.0 over 32 positions, E175 +3.2 +- 1.5 over 48 on other seeds: +4.1 +- 1.2 together; E161's 500-game trial had -4.4 +- 3.0); 1: when the lookahead keeps the best seven whole, each other seven's split is put to it too (before, one declined split ended the splitting)
     double split_doubt = 3;    // on from 29 December with split_each (E169, E175); > 0: keeping a seven whole must beat splitting it by this many standard errors (sevens sat two turns each, 27 December game)
     int muster_rule = 0;       // on trial (E163, the user's rules); 1: two Cyclops take a Gorgon first and a third Cyclops after it; two Lions or two Trolls take the Ranger in Plains and Marsh (the third only where it is all there is)
-    bool muster_threat = false;  // on trial (E187): with muster_pick, the pick is by (1 - the legion's own risk of being beaten next turn with this creature) x (its worth + the creature + growth as if alone)
     double plan_risk = 0;      // on trial (E199): with plan_quiet, > 0: the move is refused only if the chance of being beaten at the destination next turn passes this (1: never refused)
     bool plan_muster = false;  // with plan_quiet: the muster is the plan's own pick for the land (the continuation its move was valued by)
     double plan_line = 1.5;    // with plan_quiet: the plan's scale on the centre line's creature values (E198's best fit; 1: as fitted)

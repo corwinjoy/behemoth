@@ -1591,31 +1591,9 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                     return true;
                 }())
                 continue;
-            // muster_threat (E187, the user: "a more context sensitive muster depending on how at risk a legion is"): the
-            // growth above is for a legion left alone. Here the risk is this legion's own: over the enemy legions that can
-            // reach it, the chance of the roll (one move; 1 in 12 for two moves) x the chance that enemy beats the legion as it
-            // would be with this creature (worth: rangestrikers and flyers count a quarter more, so a Gorgon or a Ranger cuts
-            // the risk more than a Cyclops, Lion or Troll). The pick is by what is kept: (1 - risk) x (the legion's worth +
-            // the creature + its growth by the default's count). No enemy near: the default's pick; a strong one beside it: the best fighter.
-            // ponytail: one turn of risk, each enemy counted apart, and an enemy is taken to attack whenever it can reach.
-            double score;
-            if (config_.muster_threat) {
-                // First, before any worth: muster_ahead switches the worth table, and the first candidate (the weakest) was priced on the other one and won every pick (E187 mining, 30 December).
-                const double ahead = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
-                Reach reach(s);
-                const double mine = worth(s, l) + worth(a.value, 0);
-                double safe = 1;  // the enemies' chances taken as independent: a sum passed 1 for a legion several could beat, every candidate scored 0 and the first (weakest) won
-                for (int e = 0; e < kMaxLegions; ++e) {
-                    const Legion& t = s.legions[e];
-                    if (t.owner < 0 || t.owner == s.mover) continue;
-                    const int rolls = reach(e, l.land);
-                    const double comes = rolls > 0 ? rolls / 6.0 : within_two(s, t, l.land) ? 1 / 12.0 : 0;
-                    if (comes > 0) safe *= 1 - comes * chance_to_beat(worth(s, t), mine, kLands[idx(l.land)].terrain);
-                }
-                // muster_ahead counts the creature itself; with no risk the pick is the default's exactly.
-                score = std::max(safe, 1e-6) * (worth(s, l) + ahead);
-            } else
-                score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
+            // muster_threat (E187, the pick by growth x the legion's chance of surviving the enemies in reach): level as a game
+            // trial (+0.45 +- 1.5), behind from positions (-4.51 +- 1.75 over 48; the Gorgon for the Cyclops -5.5 +- 3.0). Deleted.
+            const double score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy);
             if (!best || score > best_score) best_score = score, best = &a;
         }
         muster_ahead(Counts{}, 0, 0, -1);

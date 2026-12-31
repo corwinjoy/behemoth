@@ -199,3 +199,11 @@ The 48 played positions by the swap made (the larger groups; the rest are one po
 | Centaur, Lion | 12 | -2.8 +- 2.8 |
 | Lion, Ranger | 4 | -2.5 +- 3.2 |
 | Gargoyle, Centaur | 3 | -4.4 +- 8.0 |
+
+## Verdict (31 December, the laptop)
+
+**Behind from positions: -4.51 +- 1.75 over 48** (4 ahead, 10 behind; 331 of 400 games differ at Muster, median turn
+26), after a level game trial (+0.45 +- 1.5). Its commonest pick, the Gorgon for the Cyclops, is -5.5 +- 3.0 over 22.
+Weighting the muster by the legion's own risk, as built (one turn of risk, by worth), takes the better fighter where
+the better grower was right. `muster_threat` is deleted. Not shown: that no risk-aware muster could pay; this one
+does not, and the Cyclops-first finding of E182 points the same way.
