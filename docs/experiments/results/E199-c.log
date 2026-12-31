@@ -1,0 +1,11 @@
+# 2026-12-31T03:44:30+00:00  af87c4e  192 threads
+== --x plan_quiet=6,plan_risk=1  ai+r+h+x,ai+r+h,ai+r+h  1000 games  
+500 games, 2873 s, mean length 68 player-turns, 1769295 battle line-ups estimated
+  ai+r+h+x wins  22.8%   put out  77.2% (at player-turn 53 on average), first out  43.2%
+  ai+r+h   wins  37.8%   put out  62.2% (at player-turn 60 on average), first out  24.6%
+  ai+r+h   wins  37.2%   put out  62.8% (at player-turn 56 on average), first out  32.2%
+  whole-turn decisions 32371; changes per decision: one legion's move 0.46, a legion held 0.32, two legions' moves 0.00
+  so far: 500 games, the lone +x seat 22.8 2.10 (share, +- error)
+  stopped early: behind
+  the second line-up is not played
+# second machine, build af87c4e, 2878 s
