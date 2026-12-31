@@ -4,6 +4,8 @@ Where the masterboard AI goes from here, why, and what is dropped. It replaces t
 [OVERVIEW.md](OVERVIEW.md) section 8 as the working order; that section stays as the record. Revised the same day
 after an outside review; what the review changed is marked **(review)**.
 
+> **Continued in [PLAN_SEARCH.md](PLAN_SEARCH.md)** (1 January): the mover's own next decision searched.
+
 ## State, 31 December (evening)
 
 | Step | State | Result |
