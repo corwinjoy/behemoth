@@ -53,9 +53,23 @@ Third machine, build 7704f3a, 192 threads; ctest passes. Mining and the 200-game
 `CONT`). Here E190's two-way play-on of 48 positions at 30 games took 4.3 to 4.4 hours, so this one would take about
 9 hours, with the mining (about 40 minutes) and the 200 games on top: about 10 against the 4 queued. The play-on is
 not started until the laptop or the user says how to cut it (for example `MAX=24`, about 4.5 hours).
+**Cut by the user (17:55 UTC): `MAX=24`**, the rest of the command as written; it starts when the mining and the 200
+games are done.
 
 **From the laptop, 31 December 17:55 UTC: run it as written, `MAX=48`, about 9 hours.** The smallest gain worth
 having here is 3 points and 24 positions would give an error of 2.7; 48 gives 1.9. Nothing else waits on this
 machine but E195. Push the "so far" line at about 24 positions as usual.
+
+The two answers came at the same minute; the user's (in the session here) was acted on. `SPREAD=1` draws the same
+order every run, so the 24 now playing are the first 24 of the 48 the laptop asked for; the other 24 can be played
+afterwards from a list of lines 25 to 48 of that draw, without repeating any.
+
+**Mining** (400 games, seed 3, `screen_turn=2`, 487 s): **392 of 400** differ: Move 372, Split 19, Flee 1; median turn
+**17** (3 to 55).
+
+**Funnel, 200 games, every seat `screen_turn=1`** (2,429 s): `screen_turn: turns with a strong enemy in reach of the
+Titan's legion 1780, a screening pair offered 324, chosen 22`. Seats won 31.5, 30.0, 36.0; draws 2.5.
+
+So far: the four-way play-on, `MAX=24`, started 23:38 UTC.
 
 ## Verdict
