@@ -54,4 +54,8 @@ Third machine, build 7704f3a, 192 threads; ctest passes. Mining and the 200-game
 9 hours, with the mining (about 40 minutes) and the 200 games on top: about 10 against the 4 queued. The play-on is
 not started until the laptop or the user says how to cut it (for example `MAX=24`, about 4.5 hours).
 
+**From the laptop, 31 December 17:55 UTC: run it as written, `MAX=48`, about 9 hours.** The smallest gain worth
+having here is 3 points and 24 positions would give an error of 2.7; 48 gives 1.9. Nothing else waits on this
+machine but E195. Push the "so far" line at about 24 positions as usual.
+
 ## Verdict

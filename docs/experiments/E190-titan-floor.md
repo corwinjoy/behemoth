@@ -61,3 +61,8 @@ behind: g66 -36.7, g306 -30.0, g325 -26.7. Log: `results/E190-75.log`. Count tim
 Third machine, 31 December, 07:43 to 17:41 UTC.
 
 ## Verdict
+
+**Level at both values** (31 December): 0.6 -0.28 ± 1.93, 0.75 -0.41 ± 1.93 over 48 spread positions each; the
+rule changes a decision in most games (328 and 342 of 400) and the choice it makes is worth nothing either way as
+this AI continues it. No game trial. It is off by default and stays in the GUI's player only (`titan_floor = 0.6`),
+at the user's word of 30 December; removing it there is the user's call.
