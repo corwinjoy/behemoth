@@ -37,7 +37,17 @@ without the setting was made before the trials (24 games, every seat `+x`, `--se
 12.5 / 41.7 / 37.5 and mean length 70 without, 25.0 / 37.5 / 29.2 and mean length 75 with
 `battle_titan_kill=1000`. The games differ, so the setting acts; the trials were started at 05:00 UTC on 1 January.
 
-(the two trials: running)
+`+x` is `battle_titan_kill=1000` against the default player, 1,000 games a line-up in two parts; even is about 32.5,
+a share ± 1.49, a margin ± 2.1.
+
+| Trial | Line-up | Wins by seat | Lone seat's share | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| usual seeds | `+x,plain,plain` | 32.6 / 33.7 / 30.5 | 32.6 (`+x`) | 6.2 | 71, 71 |
+| usual seeds | `+x,+x,plain` | 31.9 / 30.6 / 34.0 | 34.0 (plain) | 6.1 | 71, 72 |
+| `--seed 9` | (running, started 08:25 UTC) | | | | |
+
+Margins: usual seeds -1.4 ± 2.1 (05:00 to 08:25 UTC, played in full; E210's 24 battle runs shared the machine for
+all of it, so its seconds a game are not comparable with other trials').
 
 (the big machine's numbers)
 
