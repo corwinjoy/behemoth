@@ -1,0 +1,16 @@
+# 2027-01-01T10:51:03+00:00  be597df  192 threads
+== --x muster_plan=6  ai+r+h+x,ai+r+h,ai+r+h  1000 games  
+500 games, 2485 s, mean length 69 player-turns, 2009918 battle line-ups estimated
+  ai+r+h+x wins  31.2%   put out  68.8% (at player-turn 55 on average), first out  40.2%
+  ai+r+h   wins  33.8%   put out  66.2% (at player-turn 62 on average), first out  28.0%
+  ai+r+h   wins  32.6%   put out  67.4% (at player-turn 57 on average), first out  31.8%
+  whole-turn decisions 33178; changes per decision: one legion's move 0.52, a legion held 0.40, two legions' moves 0.00
+  so far: 500 games, the lone +x seat 31.2 2.10 (share, +- error)
+500 games, 2586 s, mean length 72 player-turns, 1992277 battle line-ups estimated
+  ai+r+h+x wins  23.6%   put out  76.4% (at player-turn 59 on average), first out  42.4%
+  ai+r+h   wins  34.6%   put out  65.4% (at player-turn 61 on average), first out  26.6%
+  ai+r+h   wins  38.0%   put out  62.0% (at player-turn 60 on average), first out  31.0%
+  whole-turn decisions 34518; changes per decision: one legion's move 0.53, a legion held 0.39, two legions' moves 0.00
+  so far: 1000 games, the lone +x seat 27.4 1.49 (share, +- error)
+  the second line-up is not played
+# second machine, build be597df, 5077 s
