@@ -215,7 +215,8 @@ struct MasterAiConfig {
         c.battle = BattleAiConfig::deep();
         c.battle.weights.reach_threat = 1;  // E080: +4.9 in games, +2% in battles
         c.battle.weights.clock_titan = 1;  // 30 December, at the user's word ("should at least try to win"; E193: on 480 fresh Titan-legion attacks, wins 49% to 62% and time losses 26% to 14%)
-        c.battle.weights.snipe = 6;  // 30 December, at the user's word (E188, every rangestriker: 400 fresh battles a line, wins 93.8/95.0/92.8% at 0/6/12 with Rangers, 73.5/79.0/75.3% with Warlocks; Rangers dead 54% to 38%)
+        // snipe = 6 (30 December, E188) taken out, 1 January, at the user's word: E208, an attacking Titan dead 18.8% -> 22.9% against a flier-hunter and its
+        // wins 78.5 -> 74.5; in the 31 December game's own defence on land 13, the Titan dead 15% -> 26% of 500 battles.
         c.titan_floor = 0.6;  // 30 December, at the user's word. Level: -0.28 +- 1.93 over 48 positions, 0.75 -0.41 +- 1.93 (E190)
         c.route_entry = 0.5;  // 30 December, at the user's word, to try. Level: +4.2 +- 2.1 usual seeds, -0.7 +- 2.1 seed 9, +1.75 +- 1.5 over both (E177b)
         c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5, c.battle.titan_back = 16;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
