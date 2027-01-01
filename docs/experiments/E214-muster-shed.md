@@ -97,4 +97,16 @@ Woods. Behind here would say the line does not pay *for this mover*, not that th
 
 ## Results
 
+Second machine, 1 January 2027, build `641abff` (192 threads, ctest passed). Numbers only.
+
+**Mining** (`results/E214-diverge.log`, 1,987 s): `muster_shed=0.5` differs in **305 of 400** games, every one at the
+Muster stage, median turn 27 (1 to 107). That is past 300 games but not at a median turn of 15 or under, so by the
+Test section's rule the position test is run, not the game trial.
+
+What differs at the first differing muster, by land (the default's creature, then the setting's): Cyclops to Gorgon
+71, Troll to Ogre 41, Ranger to Troll 35, Lion to Centaur 32, Gargoyle to Centaur 23, Ranger to Lion 20, Centaur to
+Warlock 19, Troll to Ranger 15.
+
+**Position test**: running from 08:55 UTC.
+
 (none yet)
