@@ -66,6 +66,19 @@ If the pilot ends within the hour, record its time and wins and run the trial at
 
 If the hour's limit stops it, record that and stop.
 
+### Second pilot (second machine, 1 January, build `be597df`)
+
+The build has the fix (`git merge-base --is-ancestor 8e18bb1 be597df` holds; ctest passed).
+
+| Step | Result |
+|---|---|
+| Pilot, 96 games, the cut-down command under `timeout 3600` | started 12:15 UTC; **stopped by the one-hour limit** (exit 124, 3,601 s) |
+| Wins | none: `game_sim` printed nothing before it was stopped (`results/E209-pilot2.log` holds only the machine's line) |
+| Trial (200 games a line-up) | not started, by the section's rule |
+
+With 96 games on 192 threads every game had a thread from the start, so at least one game was unfinished after an
+hour. How many had finished is not known.
+
 ## Verdict
 
 (open)
