@@ -233,7 +233,8 @@ struct MasterAiConfig {
         c.tower_base = true;
         c.cyclops_third = true;  // 29 December, at the user's word, ahead of E182: the third Cyclops before the Gorgon, as in their own games (27 to 16)
         c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
-        c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3, c.muster_skip = 1;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
+        // muster_skip off, 31 December, at the user's word: -2.70 +- 1.72 over 48 positions (E196)
+        c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
         c.lost_doubt = 3;  // 27 December, at the user's word (E160: +2.3 +- 2.1 on the usual seeds, a repeat on seed 9 running)
         c.centre_rung = 2, c.prey_doubt = 1, c.hold_doubt = 3;  // 25 December, at the user's word, to try in play; in trials all level (E137, E139, E140: hold_doubt 100 was 3 points behind, so 3)
         return c;
