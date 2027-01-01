@@ -118,4 +118,15 @@ each way.
 
 ### Arm b (`muster_plan=6`)
 
-Running on the second machine from 10:47 UTC, 1 January (a new build).
+Second machine, 1 January, build `be597df` (ctest passed, six-game check at `--rollouts 8` ran). Log:
+`results/E214b-muster-plan.log`.
+
+| Line-up (usual seeds) | Games | Wins by seat | Lone seat | Seconds a game | Mean length |
+|---|---|---|---|---|---|
+| `+x`, plain, plain | 1,000 | 27.4 / 34.2 / 35.3 | `+x` 27.4 +- 1.5 | 5.0 and 5.2 (parts of 500: 2,485 s and 2,586 s) | 69 and 72 player-turns |
+| `+x`, `+x`, plain | not played | | | | |
+
+`trial.sh` ruled the trial behind at the end of the first line-up (the lone `+x` seat 3.4 errors below the even 32.5)
+and did not play the second, so there is no margin. The two parts differ: 31.2 +- 2.1 over the first 500 games
+(seed 1), and so 23.6 over the second 500 (seed 2). The seed 9 trial was not run, as in earlier blocks when the first
+trial was ruled behind. The run took 5,077 s.
