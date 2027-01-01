@@ -108,5 +108,3 @@ What differs at the first differing muster, by land (the default's creature, the
 Warlock 19, Troll to Ranger 15.
 
 **Position test**: running from 08:55 UTC.
-
-(none yet)
