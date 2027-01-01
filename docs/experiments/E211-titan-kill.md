@@ -26,6 +26,19 @@ call, on Titan deaths against a person.
 
 ## Results
 
+### Big run (first machine)
+
+Build 0cf95de (`ctest` passed).
+
+The `--diverge` check as written (100 games, `--seed 3`; the directory was this session's scratch directory, not
+`/tmp/e211`): **0 of 100 games differ**, so there is no median turn; the 100 games played to the end in 1,111 s
+(`docs/experiments/results/E211-diverge.log`). Because that shows nothing either way, a fixed-seed run with and
+without the setting was made before the trials (24 games, every seat `+x`, `--seed 3 --rollouts 8`): wins by seat
+12.5 / 41.7 / 37.5 and mean length 70 without, 25.0 / 37.5 / 29.2 and mean length 75 with
+`battle_titan_kill=1000`. The games differ, so the setting acts; the trials were started at 05:00 UTC on 1 January.
+
+(the two trials: running)
+
 (the big machine's numbers)
 
 ## Verdict
