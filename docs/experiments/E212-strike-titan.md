@@ -50,10 +50,26 @@ Third machine, build afe7d78, 192 threads; ctest passes.
 **14** (7 to 53). **That is 300 or more with a median turn of 15 or under**, the mark the Test section names for a
 game trial. The play-on runs on as written meanwhile.
 
-So far (12:16 UTC): first 24 positions done (16,587 s, 4.6 hours). First move alone **-0.28 +- 2.42** (2 ahead, 2
-behind by more than 14); with `CONT` on **-0.12 +- 2.57** (2 ahead, 3 behind). Four-way line: `first move, baseline on
--0.28; first move, CONT on -0.13; CONT after the alternative -2.50; CONT after the suggestion -2.35; interaction +0.15 +-
-3.18`. Log: `results/E212-strike-titan.log`. Second 24 started 12:15 UTC.
+**Four-way play-on, 48 positions** (30 games each of four ways, seed 7, `--threads 6`), in two halves of 24 as in
+E201: the first 24 of the `SPREAD=1` draw (`results/E212-strike-titan.log`, 16,587 s), then lines 25 to 48 of the same
+draw from a list of their own (`results/E212-strike-titan-b.log`, 14,667 s; `train/data/diverge/E212-b`, links to the
+same saves). Of the 48, 36 at Move and 12 at Split; median turn 13 (8 to 36).
+
+| | First 24 | Second 24 | All 48 |
+|---|---|---|---|
+| First move alone (plain continuation) | -0.28 +- 2.42 | -3.07 | **-1.67 +- 1.63** |
+| With `CONT` on (`cont-diff`) | -0.12 +- 2.57 | -2.09 | **-1.11 +- 1.77** |
+| `CONT` after the alternative | -2.50 | +0.00 | -1.25 |
+| `CONT` after the suggestion | -2.35 | +0.98 | -0.69 |
+| Interaction | +0.15 +- 3.18 | +0.98 +- 2.22 | **+0.57 +- 1.92** |
+
+First move alone: 3 positions ahead and 5 behind by more than 14, 7 exactly level. With `CONT`: 3 ahead, 7 behind.
+Furthest ahead (first move; with `CONT`): g309 +26.6 (+10.0), g183 +20.0 (+13.3), g252 +20.0 (+10.0); furthest behind:
+g53 -26.6 (-16.7), g251 -23.3 (-3.3), g124 -20.0 (-23.3). (The script's "mean over 25 positions" lines count the
+four-way line as a position; the figures here are over the position lines only.)
+
+Count times mean: 398 x -1.11 / 400, about -1.1 points a game with `CONT` on. Timing: mining 4 minutes, play-on
+8.7 hours. Third machine, 1 January 07:35 to 16:21 UTC.
 
 (the big machine's numbers)
 
