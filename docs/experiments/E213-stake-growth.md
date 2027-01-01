@@ -24,15 +24,14 @@ and more creatures die in all. One fight: an anecdote (CLAUDE.md). Not evidence 
 
 ## Test (a battle screen; about 1.5 hours on a big machine)
 
-For each file in `tests/battles/` and each of `--growth 0 1 2`, at `--game-stakes 50`, deep players, 12 at once:
+The standing suites, both players deep and priced alike, `--growth` 0, 1 and 2, 40 battles a scenario:
 
-    for f in tests/battles/*.txt; do for g in 0 1 2; do
-      build/release/battle_lab --batch 40 --game-stakes 50 --growth $g --attacker deep --defender deep --file $f \
-        > docs/experiments/results/E213-$(basename $f .txt)-g$g.log 2>&1 &
-      [ $(jobs -rp | wc -l) -ge 12 ] && wait -n; done; done; wait
+    L="build/release/battle_lab --seed 5 --game-stakes 50 --attacker deep --defender deep --batch 40"
+    for suite in titan-defence titan-rush battles challenges outmatched sampled-titan sampled; do for g in 0 1 2; do
+      $L --growth $g --suite tests/scenarios/$suite.txt 2>/dev/null > docs/experiments/results/E213-$suite-g$g.log &
+    done; done; wait
 
-(If `--file` is not the lab's option for a battle file, use the form `tools/battle_suites.sh` uses.) Record per row:
-attacker wins, creatures lost each side, and the deaths by kind with their counts.
+Record per suite and weight: the "battles over", "attacker wins", "time loss", "creatures lost" and "dead, of" lines.
 
 ## What would mean what
 
