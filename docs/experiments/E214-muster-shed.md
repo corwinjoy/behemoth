@@ -57,6 +57,37 @@ Otherwise the position test (about 4.5 hours):
 
 Record also, from the `--diverge` output, how many of the differing choices are at the Muster stage.
 
+## Arm b: the pick by the board-wide plan (`muster_plan`)
+
+Found after arm a was queued. The fault is less the objective than the horizon: `muster_pick` looks three *turns*
+ahead, and a Warbear pair's Giant or Unicorn usually lies beyond that. The board-wide plan of E186 (`planned_growth`:
+the value of each land by dynamic programming, depth counted in musters) already follows the lines a person names,
+with or without the charge (`--plan-study "..." --musters 6 --enemy 100`):
+
+| Stack | Line | Best lands to stand on |
+|---|---|---|
+| Titan, 2 Warbears, 2 Warlocks | Giant in the Tundra, twice | Plains 1, 15, 29; Marsh 22, 36 |
+| Titan, 2 Trolls, Warbear, 2 Warlocks (the snapshot) | Warbear in the Woods | the same |
+| 2 Lions, 2 Centaurs | Minotaur in the Mountains, Minotaur in the Hills, Dragon | the same |
+| 2 Trolls, 2 Ogres | Warbear in the Tundra, Warbear in the Woods, Giant | the same |
+| 2 Cyclops, 2 Gargoyles | Cyclops in the Brush, Behemoth, Behemoth | the Towers |
+
+Best to worst land differs by about 8% of the value: a direction, weakly.
+
+`muster_plan=N` (off at 0): the real player's muster pick scored by `planned_growth` N musters deep, in place of
+`muster_ahead`. On record: `plan_muster` (E199) was this, tested only together with `plan_quiet` (the move override,
+-8) and deleted with it; alone it is untested. The snapshot: Centaur at 0, **Warbear at 4 and at 6**. Acts: 24 games
+at 8 rollouts, `muster_plan=0` 0 differ, `muster_plan=6` 24 of 24, from the opening: the third Centaur for the Lion
+and the third Ogre for the Troll (the Warbear's and the Minotaur's lines), and once a Centaur for a Warlock in a Tower.
+
+It alters every game from the first musters: a game trial, both seed sets (about 2.5 hours each):
+
+    TRIAL_CHUNKS=2 tools/trial.sh E214b-muster-plan "muster_plan=6" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E214b-muster-plan-s9 "muster_plan=6" 1000 ai+r+h --seed 9
+
+Caution for the reading: the AI does not yet route legions to the centre, so a third Centaur may wait long for its
+Woods. Behind here would say the line does not pay *for this mover*, not that the line is wrong.
+
 ## What would mean what
 
 - Ahead by two errors over both seed sets (or over the 48 positions): adopt, and try 1.

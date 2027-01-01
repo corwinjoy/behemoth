@@ -116,7 +116,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"ground", &M::ground}, {"muster_set", &M::muster_set},
     };
     static const std::pair<const char*, int M::*> ints[] = {
-        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"screen_turn", &M::screen_turn}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
+        {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_plan", &M::muster_plan}, {"muster_skip", &M::muster_skip}, {"screen_turn", &M::screen_turn}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
         {"flee_battle", &M::flee_battle}, {"flee_rollouts", &M::flee_rollouts}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
@@ -1241,6 +1241,7 @@ int main(int argc, char** argv) {
         }
         const double enemy = study_discount < 1 ? -study_discount : study_enemy > 0 ? study_enemy : 100;  // --discount: a flat chance of living a turn
         const int musters = study_musters;
+        muster_ahead(Counts{}, 0, 0, -1, false, 1, nullptr, 0, study_shed);  // sets the shed charge for planned_growth (--shed)
         std::printf("== %s\n", plan_study.c_str());
         std::map<int, std::map<int, int>> takes;  // terrain -> creature -> lands
         std::map<int, double> worth_of;           // terrain -> best arriving value
