@@ -1,0 +1,10 @@
+1000 battles over 25 scenarios
+  attacker wins   21.40%   mean points 19.3
+  defender wins   68.30%   mean points 37.2
+  time loss        4.30%
+  mutual           6.00%
+  mean outcome score for the attacker +210.1
+  defender reinforced 6.1%, mean last round 4.05, creatures lost: attacker 3.54 (worth 57.9), defender 3.69
+  attacker dead, of those that fought: Ang 81% Cen 98% Cyc 81% Gar 92% Gor 85% Gua 100% Lio 96% Ogr 96% Ran 97% Tit 2% Tro 81% Wlk 60%
+  defender dead, of those that fought: Cen 59% Cyc 33% Gar 71% Gia 50% Gua 18% Lio 47% Ogr 80% Ran 75% Tit 27% Wbr 96% Wlk 60%
+  1 battles/s, 85.9 actions per battle
