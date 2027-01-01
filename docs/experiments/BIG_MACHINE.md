@@ -128,6 +128,7 @@ line-up.
 | Second | 10 | E209 Planner AI against lookahead AI | The GUI now has two players; which wins when they meet? Every seat the GUI's player, the trial seats without rollouts. | Game trial with a timing pilot that can stop it, 2 to 6 | Queued (31 Dec; pull and rebuild first) |
 | Third | 4 | E212 `strike_titan` | A seven stays whole when an enemy Titan's legion it beats (and the five would not) is two moves away, and is then sent towards it. The two-turn hold for any enemy lost (E179); this one is for a Titan only and has the follow-up move. | Position test with the setting kept on, 4.5 | Recorded (1 Jan 16:21 UTC): 398 of 400 differ, median turn 14 (past the game-trial mark); 48 positions: first move -1.67 ± 1.63, with `CONT` -1.11 ± 1.77, interaction +0.57 ± 1.92 |
 | Second | 12 | E209 again, cut down | The first pilot ran on a build with the flee hang and measured nothing. A 96-game pilot capped at an hour, then the trial at 200 games a line-up. | Game trial, 1 to 4 | Queued (1 Jan, after E214; pull and rebuild first) |
+| Second | 13 | E215 line value | Step 0 of the intent plan: how often each player follows a muster line (inner-ring moves, musters by creature, game length), and whether a position is worth more to the AI with the line creature swapped in. | Yardstick runs and a swap play-on, 5 | Queued (1 Jan, after E209; pull and rebuild first) |
 | First | 5 | E213 `stake_growth` | The battle player's price of a creature gains what its legion's musters would lose without it, so that a lone Lion or Gargoyle is guarded and Centaurs that have mustered go in front. | Battle screen, 1.5 | Recorded (1 Jan 14:40 UTC): the 21 runs, the table is in the experiment file |
 
 ### Recorded, the laptop's decision owed
@@ -293,6 +294,11 @@ laptop decides what they mean.
 
 Read the section "Arm b" of `docs/experiments/E214-muster-shed.md`. **Pull and rebuild first** (the build must know
 `muster_plan`). Run its two trials. Record the numbers only.
+
+#### E215: what a muster line is worth, and how far the AI follows one (second machine, after E209; about 5 hours)
+
+Read `docs/experiments/E215-line-value.md`. **Pull and rebuild first** (the build prints the `lines:` rows). Run its
+Test section: the two yardstick runs, then the swap test. Record the numbers only.
 
 #### E209 again, cut down (second machine, after E214b; 1 to 4 hours)
 

@@ -1289,6 +1289,8 @@ int main(int argc, char** argv) {
     if (!flee_eval.empty()) return evaluate_flee(flee_eval, estimator, eval_rollouts, eval_mode, eval_horizon > 0 ? eval_horizon : horizon, horizon, rollouts, threads);
     std::vector<std::atomic<long>> wins(static_cast<std::size_t>(n));
     std::atomic<long> draws{0}, unfinished{0}, turns{0}, next_game{0};
+    // The line yardstick (plan of 1 January, step 0): by seat type, musters by creature, moves into the inner ring and movement phases.
+    std::vector<std::array<std::atomic<long>, kCreatureCount + 2>> lines(static_cast<std::size_t>(n));
     std::atomic<long> joint[4] = {};  // MasterAi::joint_counts, over every seat
     std::atomic<long> screens[3] = {};  // MasterAi::screen_counts
     // By entry of --players: games in which that player was put out (its Titan killed), the
@@ -1630,6 +1632,13 @@ int main(int argc, char** argv) {
                     for (std::size_t i = 0; i < actions.size(); ++i)
                         if (actions[i] == a) turn_shown += (turn_shown.empty() ? "" : "; ") + lines[i];
                 }
+                if (a.kind == GameAction::Muster || a.kind == GameAction::Move || a.kind == GameAction::DoneMoving) {
+                    const auto inner = [](int land) { const Terrain t = kLands[static_cast<std::size_t>(land)].terrain; return t == Terrain::Tundra || t == Terrain::Mountains; };
+                    auto& row = lines[static_cast<std::size_t>(((a.kind == GameAction::DoneMoving ? s.mover : s.legions[a.legion].owner) + turn_about) % n)];
+                    if (a.kind == GameAction::Muster) ++row[a.value];
+                    else if (a.kind == GameAction::DoneMoving) ++row[kCreatureCount + 1];
+                    else if (inner(a.land) && !inner(s.legions[a.legion].land)) ++row[kCreatureCount];
+                }
                 if (a.kind == GameAction::Move && s.legions[a.legion].count(Creature::Titan) && enemy_at(s, a.land, s.mover) >= 0)
                     before_titan_move[s.mover] = s;
                 if (any_hidden) {
@@ -1771,6 +1780,14 @@ int main(int argc, char** argv) {
         std::printf("  %-8s put out in its Titan's own attack %5.1f%%, within a round after one %5.1f%% (of games)\n", types[static_cast<std::size_t>(k)].c_str(),
                     100.0 * static_cast<double>(out_attacking[static_cast<std::size_t>(k)]) / static_cast<double>(games),
                     100.0 * static_cast<double>(out_after[static_cast<std::size_t>(k)]) / static_cast<double>(games));
+    for (int k = 0; k < n; ++k) {
+        const auto& row = lines[static_cast<std::size_t>(k)];
+        std::printf("  %-8s lines: %.1f moves into the inner ring per 100 movement phases; musters a game:", types[static_cast<std::size_t>(k)].c_str(),
+                    100.0 * static_cast<double>(row[kCreatureCount]) / std::max(1.0, static_cast<double>(row[kCreatureCount + 1])));
+        for (int c = 0; c < kCreatureCount; ++c)
+            if (row[static_cast<std::size_t>(c)] > 0) std::printf(" %s %.2f", kCreatures[static_cast<std::size_t>(c)].name, static_cast<double>(row[static_cast<std::size_t>(c)]) / static_cast<double>(games));
+        std::printf("\n");
+    }
     if (screens[0] > 0) std::printf("  screen_turn: turns with a strong enemy in reach of the Titan's legion %ld, a screening pair offered %ld, chosen %ld\n", screens[0].load(), screens[1].load(), screens[2].load());
     if (joint[0] > 0)
         std::printf("  whole-turn decisions %ld; changes per decision: one legion's move %.2f, a legion held %.2f, two legions' moves %.2f\n", joint[0].load(),
