@@ -125,6 +125,7 @@ line-up.
 | Third | 3c | E201 `screen_turn` | When a strong enemy can reach the Titan's legion, a two-legion turn (the Titan's legion moves or stays, another legion moves) that leaves it the fewest rolls is offered to the turn search; the forced test says whether such turns are worth playing. | Position test with the four-way line, 4 | Running (31 Dec 17:50 UTC). Mining and the 200 games done; the user cut the play-on to `MAX=24` at 17:55 (the laptop at the same minute asked for 48): the first 24 of the same draw run from 23:38, and the other 24 can follow without repeating any |
 | Second | 8 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | **Decided: behind, deleted.** Lone `+x` 27.9 ± 1.5 after the first line-up (31 Dec 21:16 UTC) |
 | First | 5 | E208 Titan against a hunter | A person kills the AI's Titan by holding a flier back and landing it beside the Titan; a scripted hunter now plays that line. Ten settings of the battle player, the Titan attacking and defending, against the hunter and against the ordinary AI. | Battle screen, about 2 | Running (claimed 1 Jan 03:33 UTC) |
+| Second | 10 | E209 Planner AI against lookahead AI | The GUI now has two players; which wins when they meet? Every seat the GUI's player, the trial seats without rollouts. | Game trial with a timing pilot that can stop it, 2 to 6 | Queued (31 Dec; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -253,4 +254,10 @@ the experiment file what you ran instead, and carry on.
 Read `docs/experiments/E208-titan-hunt.md`. **Pull and rebuild first** (`battle_lab` must know `--attacker hunter`,
 `--x-titan-kill` and `--x-swoop`). Run its Test section as written: all forty runs start at once and the loop waits.
 Record the last line of each log in the file's Results table, and commit the logs. Numbers only; the laptop decides.
+
+#### E209: the GUI's Planner AI against its lookahead AI (second machine, after E196; 2 to 6 hours, a pilot first)
+
+Read `docs/experiments/E209-planner-gui.md`. **Pull and rebuild first** (the build must know `flee_lookahead` and
+`risk_model`). Run the timing pilot in its Test section; only if 192 games finish within 90 minutes, run the trial.
+Record the numbers only; the laptop decides what they mean.
 

@@ -1,0 +1,41 @@
+# E209: the GUI's Planner AI against its lookahead AI
+
+31 December 2026.
+
+## Question
+
+The GUI has two players since 31 December: the lookahead (`MasterAiConfig::strong()`, 64 rollouts) and the Planner AI
+(the same with `rollouts = 0`, the battle model for risk, no cut-off for the Titan's legion, four-turn growth, a flee
+by 16 rollouts). On the person's saved turns the planner is the nearer (66% of legions against 61%, E207), and the
+odd moves a person meets come from the lookahead overruling it. The lookahead's parts were the largest gains on
+record (+11 to +13, +4 to +9), but against older players. Which of today's two wins, and by how much?
+
+## Test
+
+    x="rollouts=0,risk_model=1,risk_titan=1,muster_future=4,flee_lookahead=1,flee_rollouts=16"
+    TRIAL_CHUNKS=1 tools/trial.sh E209-planner-gui "$x" 400 ai+r+h --strong
+
+`--strong` makes every seat the GUI's player; the `+x` seats are the Planner AI. 400 games a line-up: a seat's share
+is ± 2.35, the margin ± 3.3, enough for the 7 points or more expected.
+
+**Cost unknown: pilot first.** The GUI's player fights its battles with the deep battle player, and six games at
+`--rollouts 8` did not finish in 75 thread-minutes on the laptop. Before the trial:
+
+    time build/release/game_sim --players ai+r+h+x,ai+r+h,ai+r+h --games 192 --strong --x "$x"
+
+Record the wall time and the wins. If 192 games take over 90 minutes, do not start the trial: record the pilot's
+numbers and stop; the laptop will cut the player's cost first.
+
+## What would mean what
+
+- Lone planner seat behind by 7 or more: the lookahead stays the GUI's default; the planner is a style, not a strength.
+- Within 3.3: the two are level in self-play, and the planner's nearness to a person's play decides for it.
+- Self-play cannot punish what a person punishes (CLAUDE.md): this measures the two against each other, not against a person.
+
+## Results
+
+(the big machine's numbers)
+
+## Verdict
+
+(open)
