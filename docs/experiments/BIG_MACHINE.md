@@ -129,6 +129,8 @@ line-up.
 | First | 6 | E211 `battle_titan_kill` | In the battle search every blow on a Titan is charged its exact chance of killing it at a price of its own; it kept Titans alive in the battle screen (E208). What does the caution cost in games? | Game trial, 5 with seed 9 | Running (claimed 1 Jan 04:33 UTC) |
 | First | 7 | E210 `pin` | The battle evaluation credits holding an enemy rangestriker in contact, where it cannot shoot, and charges its own being held. | Battle screen, 1.5 | Recorded (1 Jan 08:08 UTC): the 24 runs, the table is in the experiment file |
 | Third | 4 | E212 `strike_titan` | A seven stays whole when an enemy Titan's legion it beats (and the five would not) is two moves away, and is then sent towards it. The two-turn hold for any enemy lost (E179); this one is for a Titan only and has the follow-up move. | Position test with the setting kept on, 4.5 | Running (claimed 1 Jan 07:40 UTC; build afe7d78). The four-way play-on of 48 took 7.8 hours here in E201, so this is played as two halves of 24 from the same draw, about 4 hours each |
+| Second | 11 | E214 `muster_shed` | The multi-turn muster pick charges a muster for the pair it pushes out of a full legion, so it values what the legion becomes and not the count of musters (the Centaur taken before a second Warbear). | Mining, then a game trial or a position test, 5 | Queued (1 Jan; pull and rebuild first) |
+| Second | 12 | E209 again, cut down | The first pilot ran on a build with the flee hang and measured nothing. A 96-game pilot capped at an hour, then the trial at 200 games a line-up. | Game trial, 1 to 4 | Queued (1 Jan, after E214; pull and rebuild first) |
 | First | 5 | E213 `stake_growth` | The battle player's price of a creature gains what its legion's musters would lose without it, so that a lone Lion or Gargoyle is guarded and Centaurs that have mustered go in front. | Battle screen, 1.5 | Queued (1 Jan, after E211 and E210; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
@@ -279,6 +281,18 @@ Record the table of the 24 runs in the file and commit the logs. Numbers only; t
 
 Read `docs/experiments/E212-strike-titan.md`. **Pull and rebuild first** (the build must know `strike_titan`). Run its
 Test section. Record the numbers only; the laptop decides what they mean.
+
+#### E214: the muster pick charges for the pair pushed out (second machine, now; about 5 hours)
+
+Read `docs/experiments/E214-muster-shed.md`. **Pull and rebuild first** (the build must know `muster_shed`). Run its
+Test section: the mining first, and by its count the game trial or the position test. Record the numbers only; the
+laptop decides what they mean.
+
+#### E209 again, cut down (second machine, after E214; 1 to 4 hours)
+
+Read the section "The pilot explained, and the trial cut down" of `docs/experiments/E209-planner-gui.md`. **Pull and
+rebuild first**: the first pilot hung on a fault fixed in `8e18bb1`. Run the 96-game pilot under its one-hour limit,
+then, only if it ended in time, the 200-game trial. Record the numbers only.
 
 #### E213: battle prices from the muster line (first machine, after E211 and E210; about 1.5 hours)
 

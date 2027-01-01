@@ -109,7 +109,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     using M = MasterAiConfig;
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
-        {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"stake_growth", &M::stake_growth}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
+        {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"stake_growth", &M::stake_growth}, {"muster_shed", &M::muster_shed}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
         {"core_shed", &M::core_shed}, {"titan_floor", &M::titan_floor}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"strike_titan", &M::strike_titan}, {"split_sets", &M::split_sets}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},
@@ -986,6 +986,7 @@ int main(int argc, char** argv) {
     Counts study_stock = [] { Counts s; s.fill(99); return s; }();
     std::string plan_study;  // --plan-study "Creature Creature ...": what planned_growth (E186) says for a legion on every land
     double study_enemy = 0;  // --muster-study: the strongest enemy legion's points; the discount then goes by the legion's strength (E154)
+    double study_shed = 0;  // --shed: muster_shed for --muster-study
     int study_musters = 4;  // --musters: --plan-study's horizon
     double study_discount = 1;  // --muster-study: the chance a legion is there on its next turn
     bool study_fitted = false;  // --muster-study by the fitted battle values (E142)
@@ -1051,6 +1052,7 @@ int main(int argc, char** argv) {
         else if (arg == "--discount") study_discount = std::atof(next().c_str());
         else if (arg == "--musters") study_musters = std::atoi(next().c_str());
         else if (arg == "--enemy") study_enemy = std::atof(next().c_str());
+        else if (arg == "--shed") study_shed = std::atof(next().c_str());
         else if (arg == "--stock") {  // --stock "Ranger=0 Gorgon=3": what the caretaker has left; the rest plentiful
             std::istringstream in(next());
             for (std::string item; in >> item;) {
@@ -1186,12 +1188,12 @@ int main(int argc, char** argv) {
             if (kCreatures[static_cast<std::size_t>(k)].lord) continue;
             Counts one{};
             one[static_cast<std::size_t>(k)] = 1;
-            std::printf("%-10s %6.1f  ", kCreatures[static_cast<std::size_t>(k)].name, muster_ahead(Counts{}, 0, 1, k, study_fitted, study_discount, &study_stock, study_enemy));
+            std::printf("%-10s %6.1f  ", kCreatures[static_cast<std::size_t>(k)].name, muster_ahead(Counts{}, 0, 1, k, study_fitted, study_discount, &study_stock, study_enemy, study_shed));
             for (int count = 1; count <= 3; ++count) {
                 Counts c{};
                 c[static_cast<std::size_t>(k)] = static_cast<std::uint8_t>(count);
                 double sum = 0;
-                for (std::size_t land = 0; land < kLandCount; ++land) sum += muster_ahead(c, static_cast<int>(land), 10, -1, study_fitted, study_discount, &study_stock, study_enemy);
+                for (std::size_t land = 0; land < kLandCount; ++land) sum += muster_ahead(c, static_cast<int>(land), 10, -1, study_fitted, study_discount, &study_stock, study_enemy, study_shed);
                 std::printf(" %7.1f", sum / static_cast<double>(kLandCount) / count);
             }
             std::printf("\n");
@@ -1222,7 +1224,7 @@ int main(int argc, char** argv) {
         for (int m = -1; m < kCreatureCount; ++m) {
             if (m >= 0 && !(options & (1u << m))) continue;
             std::printf("%-10s", m < 0 ? "nothing" : kCreatures[static_cast<std::size_t>(m)].name);
-            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m, study_fitted, study_discount, &study_stock, study_enemy));
+            for (const int d : depths) std::printf("%7.1f", muster_ahead(c, static_cast<int>(at), d, m, study_fitted, study_discount, &study_stock, study_enemy, study_shed));
             std::printf("\n");
         }
         return 0;

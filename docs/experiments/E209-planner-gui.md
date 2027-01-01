@@ -49,6 +49,23 @@ With 192 games on 192 threads each game had its own thread from the start, so at
 game) was still unfinished after three hours: over 10,800 thread-seconds for the slowest game, against about 750
 for the trial player. How many of the 192 had finished is not known.
 
+## The pilot explained, and the trial cut down (1 January)
+
+The pilot's build (`494ae20`) was from before the fix of `8e18bb1`: with `flee_lookahead` the rollouts' inner players
+started flee rollouts of their own without end (the same fault hung the GUI). The pilot hung; it did not measure cost.
+
+Cut down, at the user's word, so that it finishes. **Pull and rebuild first** (`8e18bb1` or later).
+
+    x="rollouts=0,risk_model=1,risk_titan=1,muster_future=4,flee_lookahead=1,flee_rollouts=16"
+    time timeout 3600 build/release/game_sim --players ai+r+h+x,ai+r+h,ai+r+h --games 96 --strong --x "$x" 2>&1 | tee docs/experiments/results/E209-pilot2.log
+
+If the pilot ends within the hour, record its time and wins and run the trial at half the size (a seat's share
++- 3.3, the margin +- 4.7; enough to tell a gap of 7 or more from level):
+
+    TRIAL_CHUNKS=1 tools/trial.sh E209-planner-gui "$x" 200 ai+r+h --strong
+
+If the hour's limit stops it, record that and stop.
+
 ## Verdict
 
 (open)

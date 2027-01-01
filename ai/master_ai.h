@@ -181,6 +181,7 @@ struct MasterAiConfig {
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
                                // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
+    double muster_shed = 0;  // E214: the multi-turn muster pick charges this share of the worth of the pair a muster sheds at seven (off)
     double stake_growth = 0;  // on trial (E213): see line_worth in master_ai.cpp
     double stake_angel = 1, stake_shed = 1;  // on trial (E165): an Angel's battle stake times this; the two cheapest creatures' of a legion of six or more, times this (may be below 0)
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
@@ -362,7 +363,7 @@ private:
 // on the board, can expect to add by mustering in `depth - 1` more turns (muster_future in master_ai.cpp).
 extern thread_local double g_study_line;  // the study's scale on the centre line's creatures (--review-centre)
 double line_worth(Counts legion, int land, int type);  // stake_growth (E213)
-double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted = false, double discount = 1, const Counts* stock = nullptr, double enemy = 0);
+double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted = false, double discount = 1, const Counts* stock = nullptr, double enemy = 0, double shed = 0);
 
 // growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from
 // `land`: having just moved there (and mustering the best on offer) or standing there. See master_ai.cpp.
