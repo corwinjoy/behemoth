@@ -159,6 +159,10 @@ struct MasterAiConfig {
     // the Titan (the user, 31 December: a Titan's legion walked from its Tower to a Marsh that a Titan's legion reaches on
     // four rolls, for a Ranger, the attack put at just under 35%). On in the GUI's planner-only player; not measured.
     bool risk_titan = false;
+    bool reinforce_best = false;  // see choose(): on in the GUI's player at the user's word, 31 December; not measured
+    bool lost_floor = false;      // see titan_attack. On in the GUI's player at the user's word, 31 December; not measured
+    bool flee_lookahead = false;  // a player with rollouts = 0 decides a flee as the lookahead does, by flee_rollouts (set them): the formula on one
+                                  // 12-playout estimate fled a defence the lookahead stands in by 43 thousandths (the user's snapshot, 31 December)
     bool tower_base = false;  // see choose_muster: no third Gargoyle in a Tower. On in the GUI's player at the user's word, 31 December; not measured
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
@@ -230,7 +234,7 @@ struct MasterAiConfig {
         c.titan_core = true, c.core_shed = 0.5;  // the shed pair at half value: at the user's word, 29 December (E173: +1.4 +- 1.4 against free over 48 positions, level)
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
         // split_stand off, 29 December: E169 -5.9 +- 1.9 alone, -7.4 +- 2.2 with split_rolls=2
-        c.tower_base = true;
+        c.tower_base = true, c.lost_floor = true, c.reinforce_best = true;
         c.cyclops_third = true;  // 29 December, at the user's word, ahead of E182: the third Cyclops before the Gorgon, as in their own games (27 to 16)
         c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
         // muster_skip off, 31 December, at the user's word: -2.70 +- 1.72 over 48 positions (E196)

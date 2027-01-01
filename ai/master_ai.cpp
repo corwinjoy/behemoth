@@ -500,6 +500,12 @@ char MasterAi::titan_attack(const GameState& s, const GameAction& a) const {
     // prey_doubt (E128): an attack on a legion that holds a Titan - picking a creature or two off it and losing is not worth it.
     const bool prey = attack && s.legions[enemy_at(s, a.land, s.mover)].count(Creature::Titan) > 0;
     const char kind = !attack ? 0 : titan && config_.titan_doubt > 0 ? 1 : prey && config_.prey_doubt > 0 ? 3 : 0;
+    // lost_floor (the user, 31 December: two Gargoyles sent onto a six-high legion, the rollouts 4 +- 3 thousandths for it and
+    // lost_doubt's three errors passed on their too-narrow error): an attack the estimate gives under one chance in ten is
+    // not made at all, unless the defender holds a Titan (a legion thrown at a Titan's to strip it can be right).
+    if (config_.lost_floor && attack && !prey && estimator_ &&
+        (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < 0.1)
+        return 9;
     // lost_doubt (E160): an attack the estimate calls lost outright, made for what it kills on the way down.
     if (!kind) return attack && config_.lost_doubt > 0 && estimator_ && (*estimator_)(battle_setup(s, a.legion, enemy_at(s, a.land, s.mover), static_cast<EntrySide>(a.value))).attacker_wins < 0.1 ? 5 : 0;
     return alive >= 3 ? kind : 0;
@@ -1378,7 +1384,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         Scored& row = scored.emplace_back(Scored{f[0], a, {}});
         for (int k = 0; k < kMoveFeatures; ++k) row.f[static_cast<std::size_t>(k)] = static_cast<float>(f[k]);
     }
-    if (config_.titan_floor > 0) {  // titan_floor: such an attack is not a candidate at all, unless it is the only move there is
+    if (config_.titan_floor > 0 || config_.lost_floor) {  // titan_floor, lost_floor: such an attack is not a candidate at all, unless it is the only move there is
         const auto under = [&](const Scored& row) { return titan_attack(s, row.a) == 9; };
         if (!std::all_of(scored.begin(), scored.end(), under)) scored.erase(std::remove_if(scored.begin(), scored.end(), under), scored.end());
     }
@@ -1695,7 +1701,7 @@ GameAction MasterAi::choose(const GameState& actual) {
         // A battle the planner would flee is fled: its estimate comes from playing the battle,
         // while the rollouts draw from the outcome model, whose coarse classes overstate what a
         // hopeless defence costs the attacker - and so never give up the half points.
-        if (config_.rollouts > 0 && config_.flee_battle > 0) {
+        if ((config_.rollouts > 0 || config_.flee_lookahead) && config_.flee_battle > 0) {  // flee_lookahead: the planner-only player too, by flee_rollouts
             // The lookahead decides, from what the battle would leave: every rollout fights it out and
             // plays on. The planner's own choice goes first and so wins ties.
             const bool flee = should_flee(s);
@@ -1761,6 +1767,14 @@ GameAction MasterAi::choose(const GameState& actual) {
         break;
     case Stage::Summon: return *find(GameAction::Decline);  // ponytail: summons only in battle
     case Stage::Reinforce:
+        // reinforce_best (the user, 31 December): a defender's reinforcement is for the fight in hand - the strongest on offer.
+        if (config_.reinforce_best) {
+            const GameAction* best = nullptr;
+            for (const GameAction& a : actions)
+                if (a.kind == GameAction::Muster && (!best || worth(a.value, 0) > worth(best->value, 0))) best = &a;
+            if (best) return *best;
+        }
+        [[fallthrough]];
     case Stage::Muster: return choose_muster(s, actions, true);
     default: break;
     }

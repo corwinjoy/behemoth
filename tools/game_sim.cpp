@@ -117,11 +117,11 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     };
     static const std::pair<const char*, int M::*> ints[] = {
         {"rollouts", &M::rollouts}, {"reply", &M::reply}, {"reply_rollouts", &M::reply_rollouts}, {"muster_future", &M::muster_future}, {"muster_pick", &M::muster_pick}, {"muster_skip", &M::muster_skip}, {"screen_turn", &M::screen_turn}, {"muster_rule", &M::muster_rule}, {"split_each", &M::split_each}, {"hopeless_any", &M::hopeless_any}, {"horizon", &M::horizon}, {"battle_model", &M::battle_model}, {"rank_once", &M::rank_once}, {"split_holds", &M::split_holds}, {"centre_rung", &M::centre_rung}, {"split_three", &M::split_three}, {"titan_split", &M::titan_split}, {"stake_sets", &M::stake_sets}, {"candidates", &M::candidates}, {"belief_draws", &M::belief_draws},
-        {"flee_battle", &M::flee_battle}, {"attack_battle", &M::attack_battle},
+        {"flee_battle", &M::flee_battle}, {"flee_rollouts", &M::flee_rollouts}, {"attack_battle", &M::attack_battle},
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"risk_model", &M::risk_model}, {"risk_titan", &M::risk_titan}, {"tower_base", &M::tower_base}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"risk_model", &M::risk_model}, {"risk_titan", &M::risk_titan}, {"tower_base", &M::tower_base}, {"lost_floor", &M::lost_floor}, {"reinforce_best", &M::reinforce_best}, {"flee_lookahead", &M::flee_lookahead}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;
