@@ -109,7 +109,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     using M = MasterAiConfig;
     static const std::pair<const char*, double M::*> doubles[] = {
         {"points", &M::points}, {"line", &M::line}, {"titan", &M::titan}, {"titan_kill", &M::titan_kill}, {"enemy_loss", &M::enemy_loss}, {"titan_dent", &M::titan_dent},
-        {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
+        {"caution", &M::caution}, {"caution_titan", &M::caution_titan}, {"titan_stake", &M::titan_stake}, {"stake_angel", &M::stake_angel}, {"stake_shed", &M::stake_shed}, {"stake_growth", &M::stake_growth}, {"hopeless", &M::hopeless}, {"hopeless_dent", &M::hopeless_dent}, {"race", &M::race},
         {"doubt", &M::doubt}, {"titan_doubt", &M::titan_doubt}, {"prey_doubt", &M::prey_doubt}, {"hold_doubt", &M::hold_doubt},
         {"split_recruits", &M::split_recruits},
         {"core_shed", &M::core_shed}, {"titan_floor", &M::titan_floor}, {"route_entry", &M::route_entry}, {"decisive", &M::decisive}, {"policy_decisive", &M::policy_decisive}, {"hunt", &M::hunt}, {"strike_titan", &M::strike_titan}, {"split_sets", &M::split_sets}, {"split_prize", &M::split_prize}, {"split_strike", &M::split_strike}, {"split_doubt", &M::split_doubt}, {"lost_doubt", &M::lost_doubt}, {"titan_tower", &M::titan_tower}, {"stake_mix", &M::stake_mix}, {"mobility", &M::mobility}, {"split_judge", &M::split_judge}, {"ground_ends", &M::ground_ends},

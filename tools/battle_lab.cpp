@@ -25,6 +25,7 @@
 
 #include "ai/battle_ai.h"
 #include "ai/formations.h"
+#include "ai/master_ai.h"
 #include "engine/battle.h"
 #include "engine/names.h"
 #include "tools/setups.h"
@@ -450,6 +451,7 @@ void play(const BattleSetup& setup, Table& table) {
 }
 
 double worth_scale[kCreatureCount];  // --worth angel=3,gargoyle=0.5: with --game-stakes, these creatures' worth times that (what a game's judge might say of them)
+double growth_scale = 0;  // --growth X: with --game-stakes, plus X times what the side's musters lose without the creature (MasterAi's stake_growth)
 double shed_scale = 1;  // --shed X: with --game-stakes, the two cheapest creatures of a side of six or more are worth X times as much (as MasterAi::stakes' stake_shed)
 double game_stakes = 0;  // --game-stakes: in --batch, a Titan is worth its points + this to both players, as in a game (E110); 0: the lab's 1,000
 
@@ -469,6 +471,17 @@ void batch(const std::vector<BattleSetup>& setups, long per_setup, Table& table)
             for (; k.count < s.unit_count; ++k.count) k.of[k.count] = s.units[k.count].value() * worth_scale[static_cast<int>(s.units[k.count].type)] + (s.units[k.count].type == Creature::Titan ? game_stakes : 0);
             for (int u = 0; u < s.unit_count; ++u)
                 if (sheds(s.units, s.unit_count, u)) k.of[u] *= shed_scale;
+            if (growth_scale > 0) {
+                const BattleSetup& b = setups[static_cast<std::size_t>(i) % setups.size()];
+                int land = 0;
+                while (kLands[static_cast<std::size_t>(land)].terrain != b.terrain) ++land;
+                Counts sides[2] = {};
+                for (const Creature c : b.attacker) ++sides[0][static_cast<std::size_t>(c)];
+                for (const Creature c : b.defender) ++sides[1][static_cast<std::size_t>(c)];
+                for (int u = 0; u < s.unit_count; ++u)
+                    if (s.units[u].type != Creature::Titan) k.of[u] += growth_scale * line_worth(sides[s.units[u].side == Side::Attacker ? 0 : 1], land, static_cast<int>(s.units[u].type));
+                if (i == 0) for (int u = 0; u < s.unit_count; ++u) std::fprintf(stderr, "stake %s %.1f\n", info(s.units[u].type).name, k.of[u]);
+            }
             table.attacker_ai.set_stakes(k), table.defender_ai.set_stakes(k);
         }
         while (s.phase != Phase::Over) {
@@ -737,6 +750,7 @@ int main(int argc, char** argv) {
         else if (arg == "--titan-stake") titan_stake = std::atof(value().c_str());
         else if (arg == "--game-stakes") game_stakes = std::atof(value().c_str());
         else if (arg == "--shed") shed_scale = std::atof(value().c_str());
+        else if (arg == "--growth") growth_scale = std::atof(value().c_str());
         else if (arg == "--worth") {
             std::stringstream list(value());
             for (std::string item; std::getline(list, item, ',');)

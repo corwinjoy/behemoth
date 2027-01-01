@@ -129,6 +129,7 @@ line-up.
 | First | 6 | E211 `battle_titan_kill` | In the battle search every blow on a Titan is charged its exact chance of killing it at a price of its own; it kept Titans alive in the battle screen (E208). What does the caution cost in games? | Game trial, 5 with seed 9 | Running (claimed 1 Jan 04:33 UTC) |
 | First | 7 | E210 `pin` | The battle evaluation credits holding an enemy rangestriker in contact, where it cannot shoot, and charges its own being held. | Battle screen, 1.5 | Queued (1 Jan; after E211's trials are started it may run beside them) |
 | Third | 4 | E212 `strike_titan` | A seven stays whole when an enemy Titan's legion it beats (and the five would not) is two moves away, and is then sent towards it. The two-turn hold for any enemy lost (E179); this one is for a Titan only and has the follow-up move. | Position test with the setting kept on, 4.5 | Queued (1 Jan, after E201; pull and rebuild first) |
+| First | 5 | E213 `stake_growth` | The battle player's price of a creature gains what its legion's musters would lose without it, so that a lone Lion or Gargoyle is guarded and Centaurs that have mustered go in front. | Battle screen, 1.5 | Queued (1 Jan, after E211 and E210; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -278,4 +279,9 @@ Record the table of the 24 runs in the file and commit the logs. Numbers only; t
 
 Read `docs/experiments/E212-strike-titan.md`. **Pull and rebuild first** (the build must know `strike_titan`). Run its
 Test section. Record the numbers only; the laptop decides what they mean.
+
+#### E213: battle prices from the muster line (first machine, after E211 and E210; about 1.5 hours)
+
+Read `docs/experiments/E213-stake-growth.md`. **Pull and rebuild first** (the lab must know `--growth`). Run its Test
+section. Record the numbers only; the laptop decides what they mean.
 

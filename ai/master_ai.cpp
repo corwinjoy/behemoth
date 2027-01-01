@@ -708,6 +708,14 @@ bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& ou
 // together are worth their power x skill as before; one that hardly matters
 // still counts for a little. The Titan is the exception: its stake is set
 // by measurement (MasterAiConfig::titan_stake), not by standing.
+// stake_growth (E213): what a legion's musters over its next three turns lose without one creature of this kind: a lone Lion
+// or Gargoyle is the start of a line, a Centaur beside the Lions it mustered is not (the user's fight in 101, 31 December).
+double line_worth(Counts c, int land, int type) {
+    const double with = muster_ahead(c, land, 3, -1, true);
+    --c[idx(type)];
+    return std::max(0.0, with - muster_ahead(c, land, 3, -1, true));
+}
+
 Stakes MasterAi::stakes(const GameState& s) const {
     Stakes k;
     const int me = to_act(s);
@@ -735,6 +743,7 @@ Stakes MasterAi::stakes(const GameState& s) const {
         // tall legion would split off next have done their work, and their dying in its place even frees the room to muster.
         if (u.type == C::Angel || u.type == C::Archangel) k.of[i] *= config_.stake_angel;
         if (sheds(s.battle.units, s.battle_units, i)) k.of[i] *= config_.stake_shed;
+        if (config_.stake_growth > 0 && u.type != C::Titan) k.of[i] += config_.stake_growth * line_worth(s.legions[u.side == Side::Attacker ? s.attacker : s.defender].creatures, s.legions[s.attacker].land, static_cast<int>(u.type));
     }
     return k;
 }
@@ -1736,7 +1745,16 @@ GameAction MasterAi::choose(const GameState& actual) {
                 const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
                 const BattleEstimate e = estimate_battle(setup, 6, config_.seed, config_.flee_player);
                 const double whole = legion_value(s, s.attacker);
-                if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || (config_.titan_core && s.legions[s.attacker].count(C::Titan) ? core_loss(config_.core_shed, s, s.attacker, whole - e.attacker_left) : whole - e.attacker_left) < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
+                // stake_growth: the attacker's loss in the battle player's prices - by as much as its creatures are dearer for their lines.
+                // ponytail: the estimate says how much dies, not which; the mean over the legion stands in for it.
+                double dear = 1;
+                if (config_.stake_growth > 0) {
+                    double lines = 0;
+                    for (int c = 0; c < kCreatureCount; ++c)
+                        if (c != static_cast<int>(C::Titan) && s.legions[s.attacker].creatures[idx(c)] > 0) lines += s.legions[s.attacker].creatures[idx(c)] * line_worth(s.legions[s.attacker].creatures, s.legions[s.attacker].land, c);
+                    dear += config_.stake_growth * lines / std::max(whole, 1.0);
+                }
+                if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || (config_.titan_core && s.legions[s.attacker].count(C::Titan) ? core_loss(config_.core_shed, s, s.attacker, whole - e.attacker_left) : whole - e.attacker_left) * dear < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
             }
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;
             const int rollouts = config_.rollouts;
