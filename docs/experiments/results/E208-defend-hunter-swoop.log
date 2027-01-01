@@ -1,0 +1,13 @@
+brush left A: angel gorgon gorgon cyclops | D[150]: titan cyclops cyclops gargoyle gargoyle ; attacker wins 26.00% ; time loss 40.80% ; defender 2.35 ; Cyc 30% Gar 74% Tit 29%
+desert left A: archangel lion lion lion | D[250]: titan lion lion griffon ; attacker wins 39.40% ; time loss 8.80% ; defender 2.83 ; Gri 59% Lio 79% Tit 66%
+hills bottom A: minotaur minotaur ogre ogre ogre | D[100]: titan ogre ogre minotaur | summon=angel ; attacker wins 84.80% ; time loss 3.40% ; defender 3.25 ; Min 71% Ogr 82% Tit 89%
+jungle left A: cyclops cyclops cyclops behemoth | D[200]: titan cyclops cyclops gargoyle gargoyle | summon=archangel ; attacker wins 92.80% ; time loss 1.80% ; defender 4.49 ; Cyc 96% Gar 80% Tit 97%
+marsh bottom A: ranger ranger ranger troll troll | D[100]: titan ogre ogre troll troll | summon=angel ; attacker wins 88.20% ; time loss 8.80% ; defender 2.86 ; Ogr 38% Tit 90% Tro 60%
+marsh right A: cyclops cyclops gargoyle gargoyle gargoyle gorgon gorgon | D[200]: titan guardian lion lion warlock warlock warlock | summon=archangel ; attacker wins 8.00% ; time loss 24.00% ; defender 2.41 ; Gua 72% Lio 18% Tit 16% Wlk 39%
+plains left A: angel angel centaur centaur | D[50]: titan centaur centaur lion lion ; attacker wins 71.60% ; time loss 13.20% ; defender 2.70 ; Cen 83% Lio 11% Tit 82%
+plains right A: angel lion lion lion ranger | D[100]: titan gargoyle gargoyle centaur centaur lion cyclops ; attacker wins 23.00% ; time loss 8.20% ; defender 3.73 ; Cen 63% Cyc 23% Gar 69% Lio 49% Tit 37%
+swamp right A: wyvern wyvern troll troll ranger | D[150]: titan troll troll troll ranger ; attacker wins 17.00% ; time loss 66.60% ; defender 1.91 ; Ran 23% Tit 21% Tro 49%
+tower bottom A: angel angel ranger ranger ranger | D[150]: titan ogre centaur gargoyle warlock ; attacker wins 70.80% ; time loss 0.20% ; defender 2.20 ; Cen 55% Gar 20% Ogr 48% Tit 82% Wlk 14%
+tundra right A: giant warbear warbear troll | D[300]: titan warbear troll troll troll | summon=angel ; attacker wins 68.20% ; time loss 6.60% ; defender 3.75 ; Tit 80% Tro 68% Wbr 91%
+woods right A: griffon griffon lion lion | D[200]: titan centaur centaur warbear ; attacker wins 55.20% ; time loss 0.40% ; defender 1.09 ; Cen 14% Tit 70% Wbr 11%
+mean over 12 battles: Titan dead 63.2%, creatures lost 2.80, attacker wins 53.8%
