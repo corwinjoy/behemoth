@@ -78,10 +78,10 @@ In self-play the cautious Titan has only ever cost games: the Titan staked at 10
 behind (27.6 to 29.6 against 32.5, E091, E093), and Titan at the back, a sealed corner and holding
 for some rounds were level or behind. Every one of those was a mirror: no seat hunted Titans.
 
-**W6. The GUI's battle player cannot be run in the lab.** `clock_titan = 1` and `snipe = 6` went in on
+**W6. The GUI's battle player has two weights the trial player has not.** `clock_titan = 1` and `snipe = 6` went in on
 30 December and were screened on wins, not on Titan deaths against a hunter. The complaint that
 the AI had lost its Titan protectiveness came the next day. `clock_titan` lowers the danger to an
-attacking Titan by design. This is a suspicion, not a finding: `battle_lab` has no option for either.
+attacking Titan by design. This is a suspicion, not a finding; E208 tests it (`battle_lab --xw clock_titan=1,snipe=6`).
 
 **W7. Summoned fliers.** In the land 13 fight the defending Titan stood on B4 with C5 open; the
 Archangel was summoned onto C5 and struck with 9 dice. `titan_danger` does count a summons, but
@@ -165,3 +165,9 @@ version is a calibrated leaf, to be built only if the cheap one moves the suite.
 **Open, and only an experiment will say:** how much depth survives chance nodes at our budget;
 whether a scripted hunter is a fair stand-in for a person; and whether material is near enough
 linear in the chance of winning that the leaf change matters little.
+
+## 5. First step taken (31 December, evening)
+
+The hunter, the two settings (`titan_kill`, `swoop`) and two suites of Titan fights are built and queued as
+[E208](experiments/E208-titan-hunt.md). Pilot on the two game fights, 40 battles each: the defending Titan of land 13
+dies in 12 of 40 against the hunter as the AI plays now, 3 of 40 with both settings.

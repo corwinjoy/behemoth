@@ -678,6 +678,9 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
         if (prize >= 0) one_ply_plans(start, Style{1, 1, prize}, 1, out);
         if (weak >= 0 && weak != prize) one_ply_plans(start, Style{1, 1, weak}, 1, out);
     }
+    if (config_.swoop)
+        for (int i = 0; i < start.unit_count; ++i)
+            if (start.units[i].side != start.active && start.units[i].type == Creature::Titan && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 0.2, i}, 1, out);
     // A rush at the enemy Titan as one more placement here (tree_rush, E202): -3.0 +- 1.5 in games at 19% more time; deleted.
     Plan stand = stand_plan(start);
     const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };
@@ -699,14 +702,15 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
             const double e = std::max(0.0, s.dice * p_hit) + owed[static_cast<std::size_t>(s.target)];
             int hits = std::clamp(static_cast<int>(e + 1e-9), 0, static_cast<int>(s.dice));
             owed[static_cast<std::size_t>(s.target)] = e - hits;
-            if (config_.tree_risk > 0) {
+            if (config_.tree_risk > 0 || config_.titan_kill > 0) {
                 // What the mean line hides: the roll that kills where the mean only wounds, or fails where the mean kills.
                 // ponytail: blow by blow, so several blows on one creature are charged as if they could not coincide
                 // (a little too cautious), and carried hits are left out. E095: the blows taken together, level (+0.3).
                 const Unit& t = s.units[s.target];
                 const int left = t.power - t.hits;
                 const double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);  // E095, and again E202: the blows taken together, level and no help where it was wanted
-                const double swing = (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
+                // titan_kill: the Titan's death by its chance, at its own price, whether or not the mean line kills it.
+                const double swing = t.type == Creature::Titan && config_.titan_kill > 0 ? -kill * config_.titan_kill : (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
                 tail += t.side == me ? swing : -swing;
             }
             apply(s, {Action::Hits, -1, static_cast<std::int8_t>(hits)});

@@ -101,6 +101,12 @@ struct BattleAiConfig {
     const FieldNet* field = nullptr;  // on trial (E100): the tree's leaves are valued by this network - each creature's stake times its chance of being kept, and the points to come
     double explore = 0;  // for recording (E100): this share of the tree player's maneuvers take one of its candidate placements at random
     int tree_defend = 0;     // > 0: the defender searches this deep instead (E090: it defends the Tower far better at 6 than at 4; +2.9 in games at 6 and at 8)
+    // On trial (E208; docs/BATTLE_AI_REVIEW.md). titan_kill > 0: in the tree, every blow on a Titan is charged its exact chance of
+    // killing it times this price, whatever the mean line shows (a Titan is some 80 of material in a game; its death is the game).
+    // swoop: the portfolio also holds the placement that brings all that can beside the enemy Titan, fearing little - the line a
+    // person plays with a flier, which the mean line never recommends and so the imagined opponent never played.
+    double titan_kill = 0;
+    bool swoop = false;
     double tree_risk = 0;    // > 0: each blow's chance of a kill the mean line does not show (or of missing one it does) is charged at this many times the creature's worth - so a Titan or a creature the masterboard prizes (stakes) is not put where an unlikely roll loses it
 
     static BattleAiConfig fast() { return {}; }

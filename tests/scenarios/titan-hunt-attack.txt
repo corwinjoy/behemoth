@@ -1,0 +1,14 @@
+# E208: a Titan's legion attacks a legion with a flier. SIDE=attacker ATT=hunter tools/titan_defence.sh: the hunter defends.
+# The first is the 31 December game's fight on land 36 (the Angel flown to E2 killed a 7-4 Titan in two strikes).
+marsh right A[150]: gorgon ranger ranger ranger titan warlock warlock | D: warbear angel
+plains right A[100]: titan lion lion lion ranger ranger | D: angel centaur centaur lion
+brush left A[200]: titan cyclops cyclops gorgon gargoyle gargoyle | D: angel gorgon cyclops
+woods bottom A[150]: titan centaur centaur warbear warbear | D: angel angel centaur
+hills right A[100]: titan ogre ogre ogre minotaur | D: griffon griffon lion
+desert left A[250]: titan lion lion griffon ranger | D: archangel lion lion
+swamp right A[150]: titan troll troll troll ranger ranger | D: wyvern wyvern troll
+jungle bottom A[200]: titan cyclops cyclops cyclops behemoth | D: angel behemoth gargoyle gargoyle
+plains left A[50]: titan gargoyle gargoyle centaur centaur ogre | D: angel ranger ranger
+marsh bottom A[300]: titan ranger ranger troll troll wyvern | D: angel angel ogre ogre
+tundra right A[200]: titan warbear warbear troll troll | D: archangel troll troll troll
+mountains left A[150]: titan lion lion minotaur minotaur | D: dragon lion lion

@@ -1,0 +1,14 @@
+# E208: a Titan's legion is attacked by a legion with a flier or one to summon. ATT=hunter tools/titan_defence.sh: the hunter attacks.
+# The first is the 31 December game's fight on land 13 (the Archangel summoned beside the Titan on B4).
+marsh right A: cyclops cyclops gargoyle gargoyle gargoyle gorgon gorgon | D[200]: titan guardian lion lion warlock warlock warlock | summon=archangel
+plains right A: angel lion lion lion ranger | D[100]: titan gargoyle gargoyle centaur centaur lion cyclops
+brush left A: angel gorgon gorgon cyclops | D[150]: titan cyclops cyclops gargoyle gargoyle
+marsh bottom A: ranger ranger ranger troll troll | D[100]: titan ogre ogre troll troll | summon=angel
+woods right A: griffon griffon lion lion | D[200]: titan centaur centaur warbear
+tower bottom A: angel angel ranger ranger ranger | D[150]: titan ogre centaur gargoyle warlock
+desert left A: archangel lion lion lion | D[250]: titan lion lion griffon
+swamp right A: wyvern wyvern troll troll ranger | D[150]: titan troll troll troll ranger
+hills bottom A: minotaur minotaur ogre ogre ogre | D[100]: titan ogre ogre minotaur | summon=angel
+jungle left A: cyclops cyclops cyclops behemoth | D[200]: titan cyclops cyclops gargoyle gargoyle | summon=archangel
+plains left A: angel angel centaur centaur | D[50]: titan centaur centaur lion lion
+tundra right A: giant warbear warbear troll | D[300]: titan warbear troll troll troll | summon=angel

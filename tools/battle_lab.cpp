@@ -43,7 +43,7 @@ const char* const kUsage =
     "  --attacker PLAYER   who plays the attacker (default deep)\n"
     "  --defender PLAYER   who plays the defender (default deep)\n"
     "                      PLAYER fast+x or deep+x is the player under trial (--xw, --positions-trial)\n"
-    "                      PLAYER is human, random, shy (stands back and shoots, never closes), rush (everything onto the enemy Titan, E110), fast (one-ply AI) or deep (AI that\n"
+    "                      PLAYER is human, random, shy (stands back and shoots, never closes), rush (everything onto the enemy Titan, E110), hunter (fliers held back, then landed beside the Titan, E208), fast (one-ply AI) or deep (AI that\n"
     "                      plays each candidate placement out)\n"
     "  --d-layout K        --batch: the defender's first maneuver is the random placement K, the same in every battle (E111)\n"
     "  --samples N         deep players: playouts per candidate placement\n"
@@ -60,7 +60,7 @@ const char* const kUsage =
     "  --x-tree N          the +x player judges placements by a minimax search N maneuvers deep, strikes by expected hits (E084); --x-tree-defend N: the defender N deep;\n"
     "                      --x-tree-risk R: unlikely kills charged at R times the worth;\n"
     "                      --base-tree N,M: the plain deep player searches N deep (M as defender) whatever the +x player does\n"
-    "  --tree-all          the plain deep player searches the tree too (--x-tree, --x-tree-defend, --x-tree-risk), so that +x differs from it only by --x-tree-leaf (leaves by the one-ply evaluation)\n"
+    "  --tree-all          the plain deep player searches the tree too (--x-tree, --x-tree-defend, --x-tree-risk), so that +x differs from it only by its other options\n"
     "  --x-focus W         the +x player also weighs a placement ganging up on each enemy creature (BattleAiConfig::focus)\n"
     "  --positions-trial   only the +x player weighs holding a position (BattleAiConfig::positions)\n"
     "  --compare           with --batch: play every battle both ways round (the two\n"
@@ -282,7 +282,7 @@ void print_result(const BattleState& s) {
         if (s.units[i].alive) std::printf("  survivor: %s\n", unit_name(s, i).c_str());
 }
 
-enum class Player { Human, Random, Fast, Deep, Shy, Rush };
+enum class Player { Human, Random, Fast, Deep, Shy, Rush, Hunter };
 struct Spec {
     Player player;
     bool experiment;
@@ -335,6 +335,36 @@ bool rush_action(const BattleState& s, const std::vector<Action>& actions, Actio
     return found;
 }
 
+// The line a person plays against a Titan (the user, 31 December; E208): a flier is kept as far from the enemy as it can go
+// until, from round 2, a hex beside the enemy Titan is open and in its reach; then it lands there and strikes the Titan until
+// one of them is dead. False if there is nothing of that to do: the AI then plays the rest.
+// ponytail: a flier already at its farthest is left to the AI, which may send it forward; the summons is the AI's to call.
+bool hunter_action(const BattleState& s, const std::vector<Action>& actions, Action& out) {
+    const Side me = to_act(s) == Actor::Attacker ? Side::Attacker : Side::Defender;
+    int titan = -1;
+    for (int e = 0; e < s.unit_count; ++e)
+        if (s.units[e].alive && s.units[e].type == Creature::Titan && s.units[e].hex >= 0 && s.units[e].side != me) titan = e;
+    if (titan < 0) return false;
+    const std::uint32_t beside = contact_hexes(s, s.units[titan].hex);
+    const auto apart = [&](int hex) {
+        int d = 99;
+        for (int e = 0; e < s.unit_count; ++e)
+            if (s.units[e].alive && s.units[e].side != me && s.units[e].hex >= 0) d = std::min(d, hex_range(hex, s.units[e].hex));
+        return d;
+    };
+    int best = -1;
+    bool found = false;
+    for (const Action& a : actions) {
+        if (a.kind == Action::Strike && a.target == titan && info(s.units[a.unit].type).flies) { out = a; return true; }
+        if (a.kind != Action::Move || !info(s.units[a.unit].type).flies) continue;
+        const int from = s.units[a.unit].hex;
+        if (from >= 0 && (beside & (1u << from))) continue;  // there already
+        if (s.round >= 2 && (beside & (1u << a.target))) { out = a; return true; }
+        if (const int d = apart(a.target); d > best && d >= (from < 0 ? 0 : apart(from))) best = d, out = a, found = true;
+    }
+    return found;
+}
+
 // --d-script: the defender's maneuvers for the first rounds, "1:Ogre>B1,2:Ogre@B1>C3" (round:Creature[@from]>to),
 // to measure a line of play a person found against the AI attacker. After the scripted rounds the defender's own player takes over.
 struct ScriptMove {
@@ -381,6 +411,9 @@ struct Table {
             return (a ? attacker_ai : defender_ai).choose(s);
         case Player::Rush:
             if (Action move; rush_action(s, actions, move)) return move;
+            return (a ? attacker_ai : defender_ai).choose(s);
+        case Player::Hunter:
+            if (Action move; hunter_action(s, actions, move)) return move;
             return (a ? attacker_ai : defender_ai).choose(s);
         case Player::Human: {
             const Action ai = actions.size() > 1 ? (a ? attacker_ai : defender_ai).choose(s) : actions[0];
@@ -620,7 +653,8 @@ int main(int argc, char** argv) {
     bool positions_trial = false;
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_defend = 0, base_tree = 0, base_tree_defend = 0;
-    double x_tree_risk = 0;
+    double x_tree_risk = 0, x_titan_kill = 0;
+    bool x_swoop = false;
     int x_sunk = 0;
     bool tree_all = false;
     long x_tree_random = 0;
@@ -645,6 +679,7 @@ int main(int argc, char** argv) {
             if (v == "fast") return {Player::Fast, x};
             if (v == "shy") return {Player::Shy, x};
             if (v == "rush") return {Player::Rush, x};
+            if (v == "hunter") return {Player::Hunter, x};
             if (v != "deep") die("player must be human, random, fast or deep, not '" + v + "'");
             return {Player::Deep, x};
         };
@@ -690,6 +725,8 @@ int main(int argc, char** argv) {
             base_tree = std::atoi(v.c_str()), base_tree_defend = std::atoi(v.substr(v.find(',') + 1).c_str());
         }
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
+        else if (arg == "--x-titan-kill") x_titan_kill = std::atof(value().c_str());  // E208
+        else if (arg == "--x-swoop") x_swoop = true;
         else if (arg == "--x-sunk") x_sunk = std::atoi(value().c_str());  // E166: the +x player writes its expected loss off its cheapest creatures, from this many playouts
         else if (arg == "--x-titan-back" && i + 1 < argc) x_titan_back = std::atol(argv[++i]);
         else if (arg == "--x-titan-hexes" && i + 1 < argc) x_titan_hexes = std::atol(argv[++i]);
@@ -781,7 +818,7 @@ int main(int argc, char** argv) {
 
     Rng rng(seed);
     const auto config = [&](Spec p) {
-        BattleAiConfig c = p.player == Player::Deep || p.player == Player::Human ? deep : BattleAiConfig::fast();  // a person is shown the deep AI's choice
+        BattleAiConfig c = p.player == Player::Deep || p.player == Player::Human || p.player == Player::Hunter ? deep : BattleAiConfig::fast();  // a person is shown the deep AI's choice
         c.seed = seed;
         if (p.experiment) c.weights = x_weights;
         if (positions_trial && !p.experiment) c.positions = false;
@@ -789,7 +826,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
-        if (p.experiment) c.sunk = x_sunk;
+        if (p.experiment) c.sunk = x_sunk, c.titan_kill = x_titan_kill, c.swoop = x_swoop;
         if (!p.experiment && base_tree > 0) c.tree = base_tree, c.tree_defend = base_tree_defend, c.tree_risk = 0.5;  // the game's own charge, whatever the +x player is given
         if (p.experiment) c.tree_random = static_cast<int>(x_tree_random), c.titan_back = static_cast<int>(x_titan_back), c.titan_hexes = static_cast<int>(x_titan_hexes);
         c.field = p.experiment ? field_x : field_base;
