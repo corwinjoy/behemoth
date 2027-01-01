@@ -79,6 +79,22 @@ The build has the fix (`git merge-base --is-ancestor 8e18bb1 be597df` holds; cte
 With 96 games on 192 threads every game had a thread from the start, so at least one game was unfinished after an
 hour. How many had finished is not known.
 
+### For the laptop: a six-game probe (not in the queue; the second machine's own, 1 January, build `be597df`)
+
+To see where the time goes, three six-game runs were started together at 13:16 UTC (sharing the 192 threads), each
+under `timeout 1500`, with the section's `--x` where a seat is `+x`:
+
+| Line-up (all `--strong`) | Result |
+|---|---|
+| `ai+r+h,ai+r+h,ai+r+h` (three lookahead players, no `--x`) | **did not finish in 1,500 s** (exit 124, nothing printed) |
+| `ai+r+h+x,ai+r+h,ai+r+h` (the pilot's line-up) | 6 games in 340 s, mean length 58 player-turns, 63,776 battle line-ups estimated; wins 0 / 4 / 1 of 6 |
+| `ai+r+h+x,ai+r+h+x,ai+r+h+x` (three planners) | 6 games in 51 s, mean length 66 player-turns, 2,314 battle line-ups estimated |
+
+So the Planner AI is cheap, and six games of the pilot's own line-up finish in under six minutes; the run that does
+not finish is the GUI's lookahead player in every seat. Six games that take 340 s beside six that are not done after
+1,500 s, and a 96-game pilot not done in an hour, fit a game that occasionally never ends (or takes hours) in the
+`--strong` lookahead player better than a uniformly high cost. Which game and where was not looked for.
+
 ## Verdict
 
 (open)
