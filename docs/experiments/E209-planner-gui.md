@@ -34,7 +34,20 @@ numbers and stop; the laptop will cut the player's cost first.
 
 ## Results
 
-(the big machine's numbers)
+Second machine, 1 January 2027, build `494ae20` (192 threads, ctest passed). Numbers only.
+
+**The timing pilot did not finish, so the trial was not started.**
+
+| Step | Result |
+|---|---|
+| Pilot, 192 games, `ai+r+h+x,ai+r+h,ai+r+h --strong` with the Test section's `--x` | started 03:46 UTC; stopped by a three-hour limit at 06:46 UTC (10,801 s) with the run still going |
+| Wins | none to record: `game_sim` prints only when the run ends, and it printed nothing |
+| Trial (400 games a line-up) | not started, by the file's 90-minute rule |
+
+The three-hour limit was the second machine's own, set so a pilot somewhat over 90 minutes would still give numbers.
+With 192 games on 192 threads each game had its own thread from the start, so at least one game (and possibly every
+game) was still unfinished after three hours: over 10,800 thread-seconds for the slowest game, against about 750
+for the trial player. How many of the 192 had finished is not known.
 
 ## Verdict
 
