@@ -70,6 +70,11 @@ afterwards from a list of lines 25 to 48 of that draw, without repeating any.
 **Funnel, 200 games, every seat `screen_turn=1`** (2,429 s): `screen_turn: turns with a strong enemy in reach of the
 Titan's legion 1780, a screening pair offered 324, chosen 22`. Seats won 31.5, 30.0, 36.0; draws 2.5.
 
-So far: the four-way play-on, `MAX=24`, started 23:38 UTC.
+So far (03:33 UTC, 1 January): the first 24 positions done (14,025 s). Suggested (the forced pair) less the
+default's turn, baseline continuation: **-3.06 +- 1.70** over 24 (0 ahead, 1 behind by more than 14, 3 exactly level).
+Four-way line: `first move, baseline on -3.06; first move, CONT on +1.38; CONT after the alternative -2.92; CONT after
+the suggestion +1.52; interaction +4.44 +- 2.17`. (The script's last line reads "mean over 25 positions ... -2.94": its
+average counts the four-way line as a position; over the 24 it is -3.06, as above.) Log: `results/E201-screen.log`.
+The second 24 started 03:32 UTC (`results/E201-screen-b.log`).
 
 ## Verdict
