@@ -1,0 +1,13 @@
+# 2027-01-01T08:25:02+00:00  da1ed62  192 threads
+== --x battle_titan_kill=1000  ai+r+h+x,ai+r+h,ai+r+h  1000 games  --seed 9
+1000 games, 4423 s, mean length 71 player-turns, 3975607 battle line-ups estimated
+  ai+r+h+x wins  34.0%   put out  66.0% (at player-turn 60 on average), first out  31.4%
+  ai+r+h   wins  31.5%   put out  68.5% (at player-turn 60 on average), first out  34.7%
+  ai+r+h   wins  32.2%   put out  67.8% (at player-turn 59 on average), first out  33.9%
+  whole-turn decisions 68451; changes per decision: one legion's move 0.53, a legion held 0.39, two legions' moves 0.00
+== --x battle_titan_kill=1000  ai+r+h+x,ai+r+h+x,ai+r+h  1000 games  --seed 9
+1000 games, 5193 s, mean length 70 player-turns, 3874426 battle line-ups estimated
+  ai+r+h+x wins  32.6%   put out  67.4% (at player-turn 59 on average), first out  33.5%
+  ai+r+h+x wins  31.0%   put out  69.0% (at player-turn 59 on average), first out  33.4%
+  ai+r+h   wins  33.6%   put out  66.4% (at player-turn 58 on average), first out  33.1%
+  whole-turn decisions 67006; changes per decision: one legion's move 0.53, a legion held 0.40, two legions' moves 0.00

@@ -44,10 +44,12 @@ a share ± 1.49, a margin ± 2.1.
 |---|---|---|---|---|---|
 | usual seeds | `+x,plain,plain` | 32.6 / 33.7 / 30.5 | 32.6 (`+x`) | 6.2 | 71, 71 |
 | usual seeds | `+x,+x,plain` | 31.9 / 30.6 / 34.0 | 34.0 (plain) | 6.1 | 71, 72 |
-| `--seed 9` | (running, started 08:25 UTC) | | | | |
+| `--seed 9` | `+x,plain,plain` | 34.0 / 31.5 / 32.2 | 34.0 (`+x`) | 4.4 | 71 |
+| `--seed 9` | `+x,+x,plain` | 32.6 / 31.0 / 33.6 | 33.6 (plain) | 5.2 | 70 |
 
 Margins: usual seeds -1.4 ± 2.1 (05:00 to 08:25 UTC, played in full; E210's 24 battle runs shared the machine for
-all of it, so its seconds a game are not comparable with other trials').
+all of it, so its seconds a game are not comparable with other trials'); `--seed 9` +0.4 ± 2.1 (08:25 to 11:05 UTC, each
+line-up one run of 1,000, the machine to itself); the two seed sets together -0.5 ± 1.5.
 
 (the big machine's numbers)
 
