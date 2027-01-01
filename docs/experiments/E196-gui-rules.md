@@ -46,4 +46,16 @@ setting's): Lion to Ranger 50, Centaur to Gargoyle 47, Troll to Ranger 45, Centa
 So in more than half of the differences the setting musters another creature in place of the skipped one, not
 nothing. A turn's line holds every legion's muster, so some of these are other legions in the same turn.
 
+### `hopeless_any=1` (31 December to 1 January; log `results/E196-hopeless_any.log`)
+
+| Measure | Result |
+|---|---|
+| Games of 400 that differed | 250 (all at a Flee decision: the setting flees, the default stands and fights) |
+| Median turn of those | 28 (11 to 130) |
+| Positions played on | 48, spread (median turn 25), 30 games each way |
+| Mean difference, the setting's choice less the default's | **-1.39 +- 1.61** (0.9 errors) |
+| Positions ahead / behind by more than 14 | 2 / 6 |
+
+Mining took 2,640 s and the play-ons 7,989 s.
+
 ## Verdict
