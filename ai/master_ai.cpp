@@ -537,6 +537,7 @@ std::size_t MasterAi::best_position(const std::vector<GameState>& afters, int me
     if (!policy_) {
         MasterAiConfig plain = config_;
         plain.rollouts = 0;
+        plain.flee_lookahead = false;  // or every flee inside a rollout starts rollouts of its own, without end (the GUI hung, 31 December)
         plain.hidden = false;  // in its rollouts, the position imagined is the position
         plain.imagined = true;
         if (config_.policy_decisive >= 0) plain.decisive = config_.policy_decisive;  // the players imagined alone, or the root alone
@@ -1202,9 +1203,10 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const LandMask foes = occupied(s, me);
     std::int8_t onto[kMaxLegions][kLandCount];
     for (int n = 0; n < enemy_count; ++n) std::fill(onto[enemies[n]], onto[enemies[n]] + kLandCount, std::int8_t{-1});
-    const auto hunt = [&](double strength, int land) {
+    const auto hunt = [&](double strength, int land, bool seven = false) {
         double credit = 0;
-        if (config_.hunt <= 0) return credit;
+        const double weight = config_.hunt > 0 ? config_.hunt : seven && config_.strike_titan > 0 ? 1.0 : 0.0;  // strike_titan: a seven goes for the Titan it was held for
+        if (weight <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
             const double prize = t.count(C::Titan) ? their_titan() : 0;
@@ -1216,7 +1218,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 rolls = 0;
                 for (int roll = 1; roll <= 6; ++roll) rolls = static_cast<std::int8_t>(rolls + lands_entered(land, roll, foes)[idx(t.land)]);
             }
-            credit += config_.hunt * prize * rolls / 6.0 * win * win;
+            credit += weight * prize * rolls / 6.0 * win * win;
         }
         return credit;
     };
@@ -1323,7 +1325,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay_risk[a.legion] = risk(l, mine, mine, l.land);
-            stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, -1);
+            stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land, l.height() == kMaxLegion) + ground(a.legion, l.land, -1);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -1338,7 +1340,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             risk_recruit = recruit;
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
             risk_recruit = -1;
-            value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit);
+            value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land, l.height() == kMaxLegion) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -1484,6 +1486,27 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             const int ei = static_cast<int>(&e - s.legions);
             const Terrain there = kLands[idx(e.land)].terrain;
             const int rolls = reach(a.legion, e.land);
+            // strike_titan (E212; the user's snapshot, 31 December: a seven that beat an enemy Titan's legion in 95% of replays, the five
+            // in 65%, two moves away, shed two Cyclops): the hold also for an enemy Titan two moves off, if the chance of standing
+            // on it after the seven's next two rolls is at least this. (For any enemy, E179: -1.8 +- 1.8, deleted. Here only a Titan,
+            // and the seven is sent towards it: the hunt credit in rank_moves.)
+            if (config_.strike_titan > 0 && rolls == 0 && e.count(C::Titan) > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
+                chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike) {
+                const LandMask foes = occupied(s, l.owner);
+                double p = 0;
+                for (int r1 = 1; r1 <= 6; ++r1) {
+                    LandMask ends, fights;
+                    normal_moves(l.land, r1, foes, ends, fights);
+                    int most = 0;
+                    for (std::size_t d = 0; d < kLandCount; ++d) {
+                        int n = 0;
+                        for (int r2 = 1; ends[d] && r2 <= 6; ++r2) n += lands_entered(static_cast<int>(d), r2, foes)[idx(e.land)];
+                        most = std::max(most, n);
+                    }
+                    p += most / 36.0;
+                }
+                if (p >= config_.strike_titan) return true;
+            }
             if (config_.split_strike > 0 && rolls > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
                 (e.count(C::Titan) > 0 || (chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike &&
                                            rolls / 6.0 * chance_to_beat(worth(s, l), worth(s, e), there) * legion_value(s, ei) >= config_.split_prize)))

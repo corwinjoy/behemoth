@@ -402,6 +402,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key == KEY_Z and event.ctrl_pressed:
 		if _human_to_act() and game.undo_depth() > 0:
 			_undo()
+	elif key == KEY_TAB or key == KEY_N:
+		_walk()
 	elif key == KEY_M:
 		_muster_all()
 	elif key == KEY_H:
@@ -409,6 +411,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# Tab or N: the player's legions one after another in the AI's order of moves (the numbered arrows), each with its lands and star.
+func _walk() -> void:
+	if not _human_to_act() or state["stage"] != "Move" or move_order == null or move_order.is_empty():
+		return
+	var order: Array = move_order.map(func(m: Dictionary) -> int: return int(m["legion"]))
+	selected_legion = order[(order.find(selected_legion) + 1) % order.size()]
+	narrowed.clear()
+	_update_panel()
 
 
 # Starts the battle a line describes (LabDialog.parse) with `who` playing.
@@ -1697,7 +1709,7 @@ func _mark_hints(mine: bool, focused: bool) -> int:
 				if int(m["legion"]) != int(move_order[0]["legion"]):
 					move_order.append(m)
 		for n in move_order.size():
-			if selected_legion < 0:  # with a legion selected its own lands and star are the picture
+			if true:  # the arrows stay while a legion is selected (they came and went, 31 December)
 				board.hint_moves.append([_land_of(int(move_order[n]["legion"])), int(move_order[n]["land"]), n + 1])
 	if mine and hint >= 0 and state["stage"] == "Move" and selected_legion >= 0:
 		if not legion_hints.has(selected_legion):
@@ -1904,7 +1916,7 @@ func _order_text() -> String:
 	for n in move_order.size():
 		var to: Dictionary = board.lands[int(move_order[n]["land"])]
 		steps.append("%d. the legion in %s to %s (%s)" % [n + 1, _land_label_of(int(move_order[n]["legion"])), str(to["label"]), to["terrain"]])
-	return "\nIts order of moves (numbered arrows; a first look - click a legion for its considered move):\n" + "\n".join(steps)
+	return "\nIts order of moves (numbered arrows; a first look - click a legion, or step through them with N or Tab, for its considered move):\n" + "\n".join(steps)
 
 
 func _land_of(legion: int) -> int:

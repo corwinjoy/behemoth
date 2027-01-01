@@ -461,8 +461,9 @@ public:
         if (hint_job_ && hint_job_->index.load() >= 0) {
             const auto& plan = hint_job_->plan;
             const auto it = std::find_if(plan.begin(), plan.end(), [&](const bh::GameAction& a) { return a.kind == bh::GameAction::Move && a.legion == legion; });
-            if (it == plan.end()) return -1;
-            best = *it;
+            // A plan of the one move chosen (the planner alone, or a choice that was not a whole turn) says nothing of the other legions.
+            if (it == plan.end() && (plan.size() > 1 || !ais_[static_cast<std::size_t>(state_.mover)]->best_move_for(state_, legion, best))) return -1;
+            if (it != plan.end()) best = *it;
         } else if (!ais_[static_cast<std::size_t>(state_.mover)]->best_move_for(state_, legion, best)) return -1;
         bh::legal_actions(state_, actions_);
         for (std::size_t i = 0; i < actions_.size(); ++i)

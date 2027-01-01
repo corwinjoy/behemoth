@@ -128,6 +128,7 @@ line-up.
 | Second | 10 | E209 Planner AI against lookahead AI | The GUI now has two players; which wins when they meet? Every seat the GUI's player, the trial seats without rollouts. | Game trial with a timing pilot that can stop it, 2 to 6 | Queued (31 Dec; pull and rebuild first) |
 | First | 6 | E211 `battle_titan_kill` | In the battle search every blow on a Titan is charged its exact chance of killing it at a price of its own; it kept Titans alive in the battle screen (E208). What does the caution cost in games? | Game trial, 5 with seed 9 | Running (claimed 1 Jan 04:33 UTC) |
 | First | 7 | E210 `pin` | The battle evaluation credits holding an enemy rangestriker in contact, where it cannot shoot, and charges its own being held. | Battle screen, 1.5 | Queued (1 Jan; after E211's trials are started it may run beside them) |
+| Third | 4 | E212 `strike_titan` | A seven stays whole when an enemy Titan's legion it beats (and the five would not) is two moves away, and is then sent towards it. The two-turn hold for any enemy lost (E179); this one is for a Titan only and has the follow-up move. | Position test with the setting kept on, 4.5 | Queued (1 Jan, after E201; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -272,4 +273,9 @@ its Test section: the `--diverge` check, then the two trials. Record the numbers
 
 Read `docs/experiments/E210-pin.md`. The same build as E211. Run its Test section as written (24 runs at once).
 Record the table of the 24 runs in the file and commit the logs. Numbers only; the laptop decides.
+
+#### E212: a seven held for an enemy Titan two moves away (third machine, after E201; about 4.5 hours)
+
+Read `docs/experiments/E212-strike-titan.md`. **Pull and rebuild first** (the build must know `strike_titan`). Run its
+Test section. Record the numbers only; the laptop decides what they mean.
 
