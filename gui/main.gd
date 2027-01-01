@@ -81,6 +81,7 @@ var offer_dialog: AcceptDialog     # a reinforcement or an Angel to be had: aske
 var summon_peek := false           # the masterboard is shown in mid-battle, the legions an Angel could come from ringed
 var peek_back: Button
 var offer_key := ""                # the maneuver it was last asked in
+var split_plan: Array = []         # every split the AI would make this turn ({legion, part}), its next one first
 var move_order: Variant = null     # the legions the AI would move, in its order, for this position (null: not asked yet)
 # The split being put together: which legion (-2: the starting eight), and the creatures on each side.
 var split_of := -1
@@ -874,6 +875,10 @@ func _build_split_editor() -> void:
 	if hint >= 0 and (actions[hint]["kind"] == "InitialSplit" or (actions[hint]["kind"] == "Split" and int(actions[hint]["legion"]) == of)):
 		ai_part = actions[hint]["part"].duplicate()
 		ai_here = true
+	for x in split_plan:  # a later split of the AI's list is as much its suggestion for this legion
+		if not ai_here and int(x["legion"]) == of:
+			ai_part = x["part"].duplicate()
+			ai_here = true
 	var title := Label.new()
 	title.text = "You start in Tower %d (outlined). Divide your starting creatures: click or drag a creature to move it across." % int(state["players"][actor]["tower"]) if setup else "Splitting the legion in %s. Click or drag a creature to move it across." % _land_label_of(of)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1389,6 +1394,7 @@ func _refresh() -> void:
 	hint_pending = false
 	legion_hints.clear()
 	move_order = null
+	split_plan = []
 	battle_moves = {}
 	battle_hold = {}
 	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
@@ -1403,6 +1409,10 @@ func _refresh() -> void:
 			# own while the roll and the moves are shown, and _process puts its answer up.
 			game.hint_start()
 			hint_pending = true
+		elif state["stage"] == "Split":
+			var plan: Dictionary = game.split_plan()
+			hint = int(plan["next"])
+			split_plan = plan["splits"]
 		else:
 			hint = game.ai_choice()
 	var in_battle := state.has("battle")
@@ -1794,6 +1804,8 @@ func _add_advice(mine: bool, focus: int, focused: bool, back_here: bool) -> void
 				advice.text = "AI suggests: move the legion in %s with %s (ringed) %s" % [_land_label_of(id), what, String(a["text"]).substr(0, 1).to_lower() + String(a["text"]).substr(1)]
 			elif a["kind"] == "Split":
 				advice.text = "AI suggests: from the legion in %s with %s (ringed), split off %s. The rest stays." % [_land_label_of(id), what, ", ".join(a["part"])]
+				for x in split_plan.slice(1):
+					advice.text += "\nThen: from the legion in %s, split off %s." % [_land_label_of(int(x["legion"])), ", ".join(x["part"])]
 			else:
 				advice.text += " - the legion with %s (ringed)" % what
 			if state["stage"] == "Move" and selected_legion < 0:

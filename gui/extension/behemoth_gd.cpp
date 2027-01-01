@@ -614,6 +614,36 @@ public:
         return out;
     }
 
+    // The splits the AI would make this turn, in its order, and its next action ("next"). It chooses one split at a time, so
+    // its next choice alone says nothing of the other legions (31 December: the Titan's seven looked held while the
+    // other seven was split first). By a player of its own on a copy, as hint_start.
+    Dictionary split_plan() {
+        Dictionary d;
+        Array splits;
+        d["next"] = 0;
+        d["splits"] = splits;
+        bh::legal_actions(state_, actions_);
+        const int actor = bh::to_act(state_);
+        ERR_FAIL_COND_V(actor < 0, d);
+        bh::MasterAi ai(seat_config(actor), estimator_);
+        ai.set_known(ais_[static_cast<std::size_t>(actor)]->known());
+        bh::GameState s = state_;
+        for (int n = 0; n < 8; ++n) {
+            const bh::GameAction pick = ai.choose(s);
+            for (std::size_t i = 0; n == 0 && i < actions_.size(); ++i)
+                if (actions_[i] == pick) d["next"] = static_cast<int>(i);
+            if (pick.kind != bh::GameAction::Split) break;
+            Dictionary x;
+            Array part;
+            for (int k = 0; k < pick.part_size; ++k) part.push_back(creature_name(static_cast<int>(pick.part[static_cast<std::size_t>(k)])));
+            x["legion"] = pick.legion;
+            x["part"] = part;
+            splits.push_back(x);
+            bh::apply(s, pick);
+        }
+        return d;
+    }
+
     int ai_choice() {
         bh::legal_actions(state_, actions_);
         const int actor = bh::to_act(state_);
@@ -772,6 +802,7 @@ protected:
         ClassDB::bind_method(D_METHOD("legion_hint", "legion"), &Behemoth::legion_hint);
         ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
         ClassDB::bind_method(D_METHOD("move_order"), &Behemoth::move_order);
+        ClassDB::bind_method(D_METHOD("split_plan"), &Behemoth::split_plan);
         ClassDB::bind_method(D_METHOD("matchup", "attacker", "defender", "believed"), &Behemoth::matchup);
         ClassDB::bind_method(D_METHOD("push_undo"), &Behemoth::push_undo);
         ClassDB::bind_method(D_METHOD("clear_undo"), &Behemoth::clear_undo);
