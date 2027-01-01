@@ -44,6 +44,15 @@ The trial is a mirror: the defending Titan's owner is the same AI and may simply
 
 ## Results
 
+Third machine, build afe7d78, 192 threads; ctest passes.
+
+**Mining** (400 games, seed 3, `strike_titan=0.25`, 241 s): **398 of 400** differ: Move 308, Split 90; median turn
+**14** (7 to 53). **That is 300 or more with a median turn of 15 or under**, the mark the Test section names for a
+game trial. The play-on runs on as written meanwhile.
+
+So far: the four-way play-on started 07:39 UTC, as two halves of 24 from the same `SPREAD=1` draw (about 4 hours each
+here; E201's 48 took 7.8).
+
 (the big machine's numbers)
 
 ## Verdict
