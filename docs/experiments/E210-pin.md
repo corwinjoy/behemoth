@@ -35,7 +35,19 @@ four of the six cells, and down by 2 in none: a candidate for a game trial. Othe
 
 ## Results
 
-(the big machine's table)
+### Big run (first machine)
+
+Build 0cf95de. The Test section as written, 24 single-thread runs at once, beside E211's first trial on the same
+machine; 05:01 to 08:08 UTC on 1 January, 3 hours 7 minutes. Each cell: attacker wins % / defender wins % / time loss %.
+
+| Set | `+x` side | `pin=0` | `pin=1` | `pin=2` | `pin=4` |
+|---|---|---|---|---|---|
+| ranger_attack | attacker | 90.40 / 5.08 / 0.28 | 92.53 / 3.40 / 0.28 | 92.35 / 3.67 / 0.17 | 92.90 / 3.23 / 0.25 |
+| ranger_attack | defender | 90.40 / 5.08 / 0.28 | 88.45 / 5.92 / 0.30 | 89.42 / 5.12 / 0.40 | 89.60 / 5.30 / 0.20 |
+| warlock_attack | attacker | 74.22 / 10.53 / 6.62 | 73.12 / 10.72 / 7.22 | 74.35 / 10.90 / 6.58 | 75.47 / 7.60 / 7.85 |
+| warlock_attack | defender | 74.22 / 10.53 / 6.62 | 73.53 / 11.07 / 7.00 | 72.78 / 11.50 / 7.03 | 74.40 / 10.03 / 7.15 |
+| warlock_defend | attacker | 24.31 / 39.25 / 23.72 | 24.66 / 39.81 / 23.25 | 24.44 / 39.59 / 22.16 | 25.69 / 39.00 / 22.88 |
+| warlock_defend | defender | 24.31 / 39.25 / 23.72 | 25.66 / 36.66 / 24.09 | 22.69 / 39.44 / 25.19 | 24.59 / 36.50 / 26.47 |
 
 ## Verdict
 
