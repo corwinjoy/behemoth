@@ -107,4 +107,15 @@ What differs at the first differing muster, by land (the default's creature, the
 71, Troll to Ogre 41, Ranger to Troll 35, Lion to Centaur 32, Gargoyle to Centaur 23, Ranger to Lion 20, Centaur to
 Warlock 19, Troll to Ranger 15.
 
-**Position test**: running from 08:55 UTC.
+**Position test** (`results/E214-muster-shed.log`, 6,714 s): 48 positions, spread (median turn 26, 1 to 79), 30 games
+each way.
+
+| Measure | Result |
+|---|---|
+| Mean difference, the setting's muster less the default's | **+0.84 +- 1.73** (0.5 errors) |
+| Positions ahead / behind by more than 14 | 7 / 6 |
+| Stage | all 48 at a Muster |
+
+### Arm b (`muster_plan=6`)
+
+Running on the second machine from 10:47 UTC, 1 January (a new build).
