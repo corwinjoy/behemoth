@@ -222,6 +222,7 @@ struct MasterAiConfig {
         // wins 78.5 -> 74.5; in the 31 December game's own defence on land 13, the Titan dead 15% -> 26% of 500 battles.
         c.titan_floor = 0.6;  // 30 December, at the user's word. Level: -0.28 +- 1.93 over 48 positions, 0.75 -0.41 +- 1.93 (E190)
         c.route_entry = 0.5;  // 30 December, at the user's word, to try. Level: +4.2 +- 2.1 usual seeds, -0.7 +- 2.1 seed 9, +1.75 +- 1.5 over both (E177b)
+        c.muster_shed = 0.5;  // 1 January (E214): level from positions (+0.84 +- 1.73 over 48); takes the second Warbear over a Centaur and no throwaway Lion over a second Minotaur in the two musters flagged in play
         c.battle.titan_kill = 1000;  // 1 January: fewer Titans dead in the Titan suites (E208), no cost in mirror games (E211)
         c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5, c.battle.titan_back = 16;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
         // A flee choice is decided by the lookahead, every rollout fighting the battle out

@@ -135,8 +135,9 @@ trial was ruled behind. The run took 5,077 s.
 
 - **`muster_shed=0.5`: level.** +0.84 +- 1.73 over 48 spread positions, 7 ahead and 6 behind by more than 14. It changes a
   muster in 305 of 400 games (median turn 27), mostly a first-rank creature or a Gorgon in place of the next rung
-  (Cyclops to Gorgon 71, Troll to Ogre 41, Lion to Centaur 32). Not adopted. Kept off in the code for now only because the
-  user may want it in the GUI's player (it takes the Warbear in the snapshot that started this); otherwise it is deleted.
+  (Cyclops to Gorgon 71, Troll to Ogre 41, Lion to Centaur 32). Not adopted for the trial player. **On in the GUI's two players** (`MasterAiConfig::strong()`): it takes the Warbear in
+  the snapshot that started this, and in the 29 December case (a Lion over a second Minotaur, failing again since
+  `muster_skip` went off) it musters nothing in place of the Lion.
 - **`muster_plan=6`: behind, deleted.** The lone seat won 27.4 +- 1.5 against an even 32.5 (3.4 errors; seed 1 31.2,
   seed 2 23.6). The board-wide plan takes the third Centaur and third Ogre from the opening, and this mover does not then
   walk them to the Woods and Hills, so it gives up the Lion and Troll it would have had. The same lesson as E199: the
