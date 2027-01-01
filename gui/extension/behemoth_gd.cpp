@@ -65,6 +65,30 @@ public:
         seat(static_cast<int>(t.size()), seed);
     }
 
+    // The settings of seat p's AI, and of its hints.
+    bh::MasterAiConfig seat_config(int p) const {
+        bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
+        // The one-turn planner alone: its ranking of the moves decides, nothing is played ahead. With the battle model for the risk
+        // of attack, and ground that looks four of the legion's turns ahead (31 December, the user's word; over the person's seats in
+        // the saved games the planner takes the best creature on offer 1,314 of 1,706 times, with these 1,346; the person 1,424).
+        if (planner_) config.rollouts = 0, config.risk_model = true, config.risk_titan = true, config.muster_future = 4;
+        config.seed = config.battle.seed = seed_ * 100 + static_cast<std::uint64_t>(p);
+        // Sees what a player sees: its own legions, and of the others what the rules have shown.
+        config.hidden = true;
+        config.me = p;
+        return config;
+    }
+
+    // The AI of every seat, and the hints, by the one-turn planner alone (true) or with the lookahead; takes effect at once.
+    void set_planner(bool on) {
+        planner_ = on;
+        for (std::size_t p = 0; p < ais_.size(); ++p) {
+            const bh::LegionTracker known = ais_[p]->known();
+            ais_[p] = std::make_unique<bh::MasterAi>(seat_config(static_cast<int>(p)), estimator_);
+            ais_[p]->set_known(known);
+        }
+    }
+
     // The dice, the estimator and an AI for every seat; nothing known or marked.
     void seat(int players, int seed) {
         rng_.seed(static_cast<std::uint64_t>(seed));
@@ -72,12 +96,7 @@ public:
         estimator_ = std::make_shared<bh::BattleEstimator>(12, true, static_cast<int>(std::max(1u, std::thread::hardware_concurrency())));  // the defender may stand back and wait; playouts on every core
         ais_.clear();
         for (int p = 0; p < players; ++p) {
-            bh::MasterAiConfig config = bh::MasterAiConfig::strong();  // about 0.4 s a turn
-            config.seed = config.battle.seed = static_cast<std::uint64_t>(seed) * 100 + static_cast<std::uint64_t>(p);
-            // Sees what a player sees: its own legions, and of the others what the rules have shown.
-            config.hidden = true;
-            config.me = p;
-            ais_.push_back(std::make_unique<bh::MasterAi>(config, estimator_));
+            ais_.push_back(std::make_unique<bh::MasterAi>(seat_config(p), estimator_));
         }
         clear_undo();
         mark_.reset();
@@ -614,10 +633,7 @@ public:
         ERR_FAIL_COND(actor < 0);
         auto job = std::make_shared<HintJob>();
         hint_job_ = job;
-        bh::MasterAiConfig config = bh::MasterAiConfig::strong();
-        config.seed = config.battle.seed = seed_ * 100 + static_cast<std::uint64_t>(actor);
-        config.hidden = true;
-        config.me = actor;
+        const bh::MasterAiConfig config = seat_config(actor);
         std::thread([job, s = state_, config, known = ais_[static_cast<std::size_t>(actor)]->known(), estimator = estimator_] {
             bh::MasterAi ai(config, estimator);
             ai.set_known(known);
@@ -750,6 +766,7 @@ protected:
         ClassDB::bind_method(D_METHOD("actions"), &Behemoth::actions);
         ClassDB::bind_method(D_METHOD("apply", "index"), &Behemoth::apply);
         ClassDB::bind_method(D_METHOD("set_hints", "on"), &Behemoth::set_hints);
+        ClassDB::bind_method(D_METHOD("set_planner", "on"), &Behemoth::set_planner);
         ClassDB::bind_method(D_METHOD("battle_hint"), &Behemoth::battle_hint);
         ClassDB::bind_method(D_METHOD("legion_hint", "legion"), &Behemoth::legion_hint);
         ClassDB::bind_method(D_METHOD("engagement"), &Behemoth::engagement);
@@ -809,6 +826,7 @@ private:
     std::mt19937_64 rng_;
     std::shared_ptr<bh::BattleEstimator> estimator_;
     std::vector<std::unique_ptr<bh::MasterAi>> ais_;
+    bool planner_ = false;  // set_planner
 };
 
 namespace {

@@ -80,3 +80,9 @@ The timing pair (384 games, every seat `+x`, `--seed 5`, one run each on 192 thr
 1,813 is 12.6% less than 2,075. Each figure is the elapsed time of one run, its last games' wait included.
 
 ## Verdict
+
+**Not adopted; deleted** (31 December). -2.0 ± 2.1 on the usual seeds, -0.4 ± 2.1 on seed 9, -1.2 ± 1.5 together:
+level within one error. The timing pair saved 12.6% (1,813 s against 2,075 s), half the quarter set as the bar. The
+81% of replies left to the planner were the cheap ones; the 19% still searched, where a legion can be reached, hold
+the cost. The finer cut (only the replying legions in reach) and the empty-board optimum as the rollouts' policy were
+not tried.

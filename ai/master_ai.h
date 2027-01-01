@@ -151,7 +151,15 @@ struct MasterAiConfig {
                                   // many times its worth (0: only the two least valuable go). Not yet measured in self-play
     int reply = 1;             // 1 from 27 December (E151 to E153: +4.2 to +8.1 on 64 rollouts in three players, +5.9 in two); > 0: in a rollout, the movement of each of the next this-many player-turns that is not the chooser's is decided by a small lookahead (reply_rollouts), not by the planner
     int reply_rollouts = 4;
-    bool reply_near = false;   // on trial (E204): the reply is searched only when the replying player can reach one of the chooser's legions on its roll
+    // E207: the chance an enemy in reach beats the legion comes from the battle model, not from the ratio of strengths. On in the
+    // GUI's planner-only player at the user's word (a Titan's legion would not take a third Centaur for a 40% it does not face).
+    // Over the saved games it changes little (the planner plays the person's legion move 65.9%, with it 66.3%).
+    bool risk_model = false;
+    // An enemy the planner gives under 35% to win is not counted in the risk of attack; with this, it is when the legion holds
+    // the Titan (the user, 31 December: a Titan's legion walked from its Tower to a Marsh that a Titan's legion reaches on
+    // four rolls, for a Ranger, the attack put at just under 35%). On in the GUI's planner-only player; not measured.
+    bool risk_titan = false;
+    bool tower_base = false;  // see choose_muster: no third Gargoyle in a Tower. On in the GUI's player at the user's word, 31 December; not measured
     int rollouts = 0;          // simulated continuations per candidate; 0: one-turn planner only
     int candidates = 12;       // moves examined by rollout, besides ending the move (DESIGN.md 6.4)
     int joint = 1;             // > 0: the lookahead decides a whole movement phase at once (docs/experiments/E002: one to two
@@ -222,6 +230,7 @@ struct MasterAiConfig {
         c.titan_core = true, c.core_shed = 0.5;  // the shed pair at half value: at the user's word, 29 December (E173: +1.4 +- 1.4 against free over 48 positions, level)
         c.points = c.enemy_loss = 0.35;  // E135: +1.7 +- 0.86 at 0.35 and at 0.25; the GUI's player first, the rest after E139's other seeds  // 24 December: level in play (E130, +0.3 +- 0.86), and two Gargoyles no longer stand against a Titan's six
         // split_stand off, 29 December: E169 -5.9 +- 1.9 alone, -7.4 +- 2.2 with split_rolls=2
+        c.tower_base = true;
         c.cyclops_third = true;  // 29 December, at the user's word, ahead of E182: the third Cyclops before the Gorgon, as in their own games (27 to 16)
         c.muster_rule = 1;  // the user's muster rules: E167's game trial level (lone +x 33.0, lone plain 30.7, each +- 1.5)  // 28 December, at the user's word after the 27 December evening game: with split_doubt a seven split beside the enemy Titan it then attacked, and a Titan's seven split in reach of the seven that killed it
         c.hopeless_any = 1, c.split_each = 1, c.split_doubt = 3, c.muster_skip = 1;  // 28 December, at the user's word after the 27 December game, ahead of their trials (E161)
@@ -289,7 +298,6 @@ public:
     // With joint: whole-turn decisions made, and how many chose a turn that differs from the planner's
     // in one legion's move, in a legion left standing, in two legions' moves.
     long joint_counts[4] = {};
-    long reply_counts[2] = {};  // reply_near: replies left to the planner for want of contact, replies searched
     long screen_counts[3] = {};  // screen_turn: turns with a threat to the Titan's legion, with a screening pair offered, with it chosen
 
 private:

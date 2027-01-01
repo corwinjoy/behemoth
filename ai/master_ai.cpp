@@ -208,14 +208,25 @@ struct Reach {
 // to attacks before its owner moves again.
 // `enemies` lists the legions not the owner's, `count` of them.
 double exposure(const GameState& s, Reach& reach, const int* enemies, int count, double strength, double value, int land,
-                const double enemy_worth[kMaxLegions]) {
+                const double enemy_worth[kMaxLegions], const MasterAiConfig& config = {}, const Legion* mine = nullptr, int recruit = -1) {
     double survives = 1;
     const Terrain terrain = kLands[idx(land)].terrain;
     for (int n = 0; n < count; ++n) {
         const int i = enemies[n];
         if (s.legions[i].land == land) continue;
-        const double win = chance_to_beat(enemy_worth[i], strength, terrain);
-        if (win < 0.35) continue;
+        double win = chance_to_beat(enemy_worth[i], strength, terrain);
+        if (config.risk_model && mine && reach(i, land) > 0) {
+            // ponytail: entered from the bottom, no Angel summoned, no reinforcement: the model's plain fight.
+            BattleSetup b;
+            b.terrain = terrain;
+            for (int c = 0; c < kCreatureCount; ++c) {
+                b.attacker.insert(b.attacker.end(), s.legions[i].creatures[idx(c)], static_cast<Creature>(c));
+                b.defender.insert(b.defender.end(), mine->creatures[idx(c)] + (c == recruit), static_cast<Creature>(c));
+            }
+            b.attacker_score = s.players[s.legions[i].owner].score, b.defender_score = s.players[mine->owner].score;
+            win = model_estimate(b, config.battle_model).attacker_wins;
+        }
+        if (win < 0.35 && !(config.risk_titan && mine && mine->count(C::Titan))) continue;
         survives *= 1 - reach(i, land) / 6.0 * win * win;
     }
     // It can only be lost once, however many enemies are in reach.
@@ -414,15 +425,8 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
         return z ^ (z >> 31);
     };
     std::vector<GameAction> actions;
-    // reply_near (E204): a reply is searched only when a legion of the replying player can move onto one of the
-    // chooser's on this roll; what it does elsewhere is the same for every candidate, and is left to the planner.
-    const auto contact = [&] {
-        if (!config_.reply_near || to_act(s) == me) return true;
-        legal_actions(s, actions);
-        for (const GameAction& a : actions)
-            if (a.kind == GameAction::Move && legion_at(s, a.land, me) >= 0) return ++reply_counts[1], true;
-        return ++reply_counts[0], false;
-    };
+    // Searching a reply only when a legion of the replying player can reach one of the chooser's (reply_near, E204):
+    // -1.2 +- 1.5 over two seed sets for 12.6% less time; deleted.
     while (s.stage != Stage::Over && s.turn <= last) {
         if (to_act(s) == kChance) {
             legal_actions(s, actions);
@@ -445,7 +449,7 @@ double MasterAi::rollout(GameState s, int me, std::uint64_t seed, int last) {
                 sample_battle(s, rng, config_.battle_model);
             }
         } else if (reply_ && to_act(s) != me && s.stage == Stage::Move && s.turn > last - config_.horizon && s.turn <= last - config_.horizon + config_.reply &&
-                   s.players[s.mover].turns > 0 && contact()) {
+                   s.players[s.mover].turns > 0) {
             // E149: the reply is searched. The same position (the same candidate and roll) is decided once.
             const auto [it, fresh] = reply_memo_.try_emplace(to_text(s));
             if (fresh) {
@@ -1182,8 +1186,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const auto my_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * held() : config_.titan; };
     const auto their_titan = [&] { return two_left && config_.decisive > 0 ? config_.decisive * config_.titan * (1 - held()) : config_.titan_kill; };
     // Exposure before the weight of caution.
+    int risk_recruit = -1;  // risk_model: the creature the legion would have mustered where the risk is asked
     const auto risk = [&](const Legion& l, double strength, double value, int land) {
-        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth);
+        return exposure(s, reach, enemies, enemy_count, strength, value + (l.count(C::Titan) ? my_titan() : 0), land, enemy_worth, config_, &l, risk_recruit);
     };
     // The hunt: what standing in `land` is worth for the rolls that would carry a legion of this
     // strength from there onto an enemy Titan's legion it would beat.
@@ -1324,7 +1329,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
+            risk_recruit = recruit;
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
+            risk_recruit = -1;
             value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
@@ -1532,6 +1539,36 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 (c == C::Ranger && ((t == Terrain::Plains && l.count(C::Lion) >= 2) || (t == Terrain::Marsh && l.count(C::Troll) >= 2))))
                 return a;
         }
+    // tower_base (the user, 31 December): a third Gargoyle in a Tower leads to nothing but a Guardian at the next Tower. The
+    // Ogre or Centaur instead, whichever gives more of the next roll's six a land to end in with a muster above the first rank
+    // (between equals, the greater worth of those musters).
+    // ponytail: the lands as they are now (enemies where they stand, the player's own legions not in the way), no teleport.
+    const auto tower = [&](const GameAction* best) {
+    if (config_.tower_base && best && best->value == static_cast<int>(C::Gargoyle) && s.legions[best->legion].count(C::Gargoyle) == 2 &&
+        kLands[idx(s.legions[best->legion].land)].terrain == Terrain::Tower) {
+        const Legion& l = s.legions[best->legion];
+        const LandMask foes = occupied(s, l.owner);
+        double top = -1;
+        for (const GameAction& a : actions) {
+            if (a.kind != GameAction::Muster || a.legion != best->legion || (a.value != static_cast<int>(C::Ogre) && a.value != static_cast<int>(C::Centaur))) continue;
+            Legion with = l;
+            ++with.creatures[a.value];
+            double odds = 0;
+            for (int roll = 1; roll <= 6; ++roll) {
+                LandMask ends, fights;
+                normal_moves(l.land, roll, foes, ends, fights);
+                double prize = 0;
+                for (std::size_t to = ends._Find_first(); to < kLandCount; to = ends._Find_next(to)) {
+                    const int r = best_recruit(s, with, kLands[to].terrain);
+                    if (r >= 0 && r != static_cast<int>(C::Ogre) && r != static_cast<int>(C::Centaur) && r != static_cast<int>(C::Gargoyle)) prize = std::max(prize, worth(r, 0));
+                }
+                if (prize > 0) odds += 1 + prize / 1000;
+            }
+            if (odds > top) top = odds, best = &a;
+        }
+    }
+    return best;
+    };
     // (muster_inner, the rollouts' players mustering by the pick, was level: E170. Deleted.)
     if (config_.muster_pick > 0 && !config_.imagined && config_.rollouts > 0) {
         // E157 (on trial): the real player's own muster, by the creature's fitted battle value and what the legion can
@@ -1560,7 +1597,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         muster_ahead(Counts{}, 0, 0, -1);
   // the study's settings off again, for the planner's own use of muster_future
         if (config_.muster_skip && !best) return actions.back();
-        if (best) return *best;
+        if (best) return *tower(best);
     }
     for (const GameAction& a : actions) {
         if (a.kind != GameAction::Muster) continue;
@@ -1587,6 +1624,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
             }
         if (!best || score > best_score) best_score = score, best = &a;
     }
+    best = tower(best);
     return best ? *best : actions.back();
 }
 

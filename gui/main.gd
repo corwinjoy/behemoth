@@ -279,6 +279,12 @@ func _ready() -> void:
 			_refresh())
 	hints_box.text = "Hints (H)"
 	options.add_child(hints_box)
+	var planner_box := CheckBox.new()
+	planner_box.text = "Planner AI"
+	planner_box.tooltip_text = "The AI's seats and the hints move by the one-turn planner alone: its rules for risk, musters and ground, with nothing played ahead. Fast. Off: the lookahead decides."
+	planner_box.toggled.connect(func(on: bool) -> void: game.set_planner(on))
+	planner_box.focus_mode = Control.FOCUS_NONE
+	options.add_child(planner_box)
 	hints_box.focus_mode = Control.FOCUS_NONE
 	panel.add_child(HSeparator.new())
 	# Everything that changes with the position scrolls as one, so that the
