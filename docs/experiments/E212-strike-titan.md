@@ -50,8 +50,10 @@ Third machine, build afe7d78, 192 threads; ctest passes.
 **14** (7 to 53). **That is 300 or more with a median turn of 15 or under**, the mark the Test section names for a
 game trial. The play-on runs on as written meanwhile.
 
-So far: the four-way play-on started 07:39 UTC, as two halves of 24 from the same `SPREAD=1` draw (about 4 hours each
-here; E201's 48 took 7.8).
+So far (12:16 UTC): first 24 positions done (16,587 s, 4.6 hours). First move alone **-0.28 +- 2.42** (2 ahead, 2
+behind by more than 14); with `CONT` on **-0.12 +- 2.57** (2 ahead, 3 behind). Four-way line: `first move, baseline on
+-0.28; first move, CONT on -0.13; CONT after the alternative -2.50; CONT after the suggestion -2.35; interaction +0.15 +-
+3.18`. Log: `results/E212-strike-titan.log`. Second 24 started 12:15 UTC.
 
 (the big machine's numbers)
 
