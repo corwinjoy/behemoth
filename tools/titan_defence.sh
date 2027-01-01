@@ -5,7 +5,7 @@
 #
 #   tools/titan_defence.sh NAME BATTLES [+x options of battle_lab]
 #   tools/titan_defence.sh E098-leaf 300 --x-tree-leaf
-#   SIDE=attacker ATT=hunter STAKES=50 SUITE=tests/scenarios/titan-hunt-attack.txt tools/titan_defence.sh E208-a 200 --x-titan-kill 300
+#   SIDE=attacker ATT=hunter STAKES=50 SUITE=tests/scenarios/titan-hunt-attack.txt tools/titan_defence.sh E208-a 200
 #     (SIDE: which side is the +x player and holds the Titan; ATT: who plays the other; STAKES: the Titan's worth beyond its points - 50 as in a game, the lab's 1,000 by default)
 #
 # One line a battle in docs/experiments/results/NAME.log: the share of battles the attacker

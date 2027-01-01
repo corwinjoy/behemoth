@@ -181,7 +181,6 @@ struct MasterAiConfig {
     int battle_model = 0;      // 1 (E014 F, on trial): the battle model fitted on 14 December answers in the rollouts, not the shipped one
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
                                // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
-    int muster_plan = 0;     // E214b: the muster pick by the board-wide plan this many musters deep (off)
     double muster_shed = 0;  // E214: the multi-turn muster pick charges this share of the worth of the pair a muster sheds at seven (off)
     double stake_growth = 0;  // on trial (E213): see line_worth in master_ai.cpp
     double stake_angel = 1, stake_shed = 1;  // on trial (E165): an Angel's battle stake times this; the two cheapest creatures' of a legion of six or more, times this (may be below 0)
@@ -223,6 +222,7 @@ struct MasterAiConfig {
         // wins 78.5 -> 74.5; in the 31 December game's own defence on land 13, the Titan dead 15% -> 26% of 500 battles.
         c.titan_floor = 0.6;  // 30 December, at the user's word. Level: -0.28 +- 1.93 over 48 positions, 0.75 -0.41 +- 1.93 (E190)
         c.route_entry = 0.5;  // 30 December, at the user's word, to try. Level: +4.2 +- 2.1 usual seeds, -0.7 +- 2.1 seed 9, +1.75 +- 1.5 over both (E177b)
+        c.battle.titan_kill = 1000;  // 1 January: fewer Titans dead in the Titan suites (E208), no cost in mirror games (E211)
         c.battle.tree = 4, c.battle.tree_defend = 6, c.battle.tree_risk = 0.5, c.battle.titan_back = 16;  // E088: level with the 16 playouts in games, at a fraction of the time; the playouts still serve the estimates
         // A flee choice is decided by the lookahead, every rollout fighting the battle out
         // (DESIGN 6.7), as the default does it (flee_battle 1, 16 rollouts): the form the trials measured.
@@ -368,6 +368,6 @@ double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted 
 
 // growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from
 // `land`: having just moved there (and mustering the best on offer) or standing there. See master_ai.cpp.
-double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took = nullptr, int only = -1);  // took: the creature mustered on arriving, -1 none
+double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took = nullptr);  // took: the creature mustered on arriving, -1 none
 
 }  // namespace bh

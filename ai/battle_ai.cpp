@@ -436,15 +436,7 @@ double snipe(const BattleState& s, Side me, const Stakes& k) {
     return total;
 }
 
-// pin (E210): the worth of `side`'s rangestrikers that stand in contact and so cannot shoot, a quarter of each.
-// ponytail: a flat share of its worth, not what it would have shot; the shot's expectation if this is kept.
-double pinned(const BattleState& s, Side side) {
-    double total = 0;
-    for (int i = 0; i < s.unit_count; ++i)
-        if (const Unit& u = s.units[i]; u.side == side && fighting(u) && u.hex >= 0 && info(u.type).rangestrikes && melee_targets(s, i)) total += u.value() / 4.0;
-    return total;
-}
-
+// pin (E210, a credit for enemy rangestrikers held in contact): the +x side up 2 in one cell of six, down defending. Deleted.
 double BattleAi::value(const BattleState& s, Side me) const {
     return s.phase == Phase::Over ? finished(s, me) : material(s, me, stakes_);
 }
@@ -461,7 +453,6 @@ double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) con
     v += W().titan_danger * (0.5 * theirs * titan_danger(s, other(me)) - mine * titan_danger(s, me));
     v += W().titan_exposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
     if (W().snipe > 0) v += W().snipe * (snipe(s, me, stakes_) - snipe(s, other(me), stakes_));
-    if (W().pin > 0) v += W().pin * (pinned(s, other(me)) - pinned(s, me));
     return v;
 }
 
@@ -716,7 +707,6 @@ double BattleAi::tree_value(BattleState s, std::array<double, kMaxUnits> owed, S
                 const Unit& t = s.units[s.target];
                 const int left = t.power - t.hits;
                 const double kill = at_least(s.dice, (7 - s.strike_number) / 6.0, left);  // E095, and again E202: the blows taken together, level and no help where it was wanted
-                // titan_kill: the Titan's death by its chance, at its own price, whether or not the mean line kills it.
                 const double swing = t.type == Creature::Titan && config_.titan_kill > 0 ? -kill * config_.titan_kill : (hits >= left ? 1 - kill : -kill) * config_.tree_risk * worth(s, t, stakes_);
                 tail += t.side == me ? swing : -swing;
             }

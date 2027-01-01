@@ -12,3 +12,7 @@ flagged/2026-12-16T20-34-46.behemoth|||split off Centaur Centaur|E158: the Titan
 ?flagged/2026-12-22T19-40-41.behemoth|||!attacks 21|E158: three Cyclops and a Ranger attacking 21 (a sure but costly win, the Angel summoned) is 8.7 behind moving to 116
 flagged/2026-12-29T11-52-15.behemoth|||!1000 Mountains|29 December, turn 34: three Lions are not sent to 1000 beside the six in 1 (a free attack and muster for it); 5000 or staying
 flagged/2026-12-29T21-15-30.behemoth|||!Muster a Lion in 3000|29 December, turn 33: Minotaur, two Rangers, two Warlocks and the Titan in the Mountains take the second Minotaur (or nothing), not a Lion: the growth count sheds the two cheapest at seven, so a throwaway Lion "saved" a Ranger, and muster_skip let it through because the Titan counted as worth 0
+# 31 December and 1 January, flagged in play; known faults until a rule that fixes them also holds up in trials.
+?flagged/2026-12-31T23-37-08.behemoth|||!Muster a Centaur|31 December: Titan, two Trolls, a Warbear and two Warlocks in the Woods take the second Warbear, not a Centaur (E214: muster_shed takes it and is level from positions; muster_plan takes it and is 5 behind in games)
+?hand/titan-hold-135.behemoth|||!split off|1 January: the Titan's seven in 135, two moves from the enemy Titan in 33, stays whole to attack it (E212, strike_titan, on trial)
+?hand/titan-in-reach-112.behemoth|||!split off|1 January: the seven in 112 does not split a pair off in reach of the legion in 300 (no split while an enemy beats a half was behind twice, E018 and E129)

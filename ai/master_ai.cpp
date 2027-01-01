@@ -1645,10 +1645,9 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 continue;
             // muster_threat (E187, the pick by growth x the legion's chance of surviving the enemies in reach): level as a game
             // trial (+0.45 +- 1.5), behind from positions (-4.51 +- 1.75 over 48; the Gorgon for the Cyclops -5.5 +- 3.0). Deleted.
-            // muster_plan (E214b): the pick by the board-wide plan (E186), which counts musters and not turns, so a Warbear
-            // pair's Giant or Unicorn is not beyond its sight as it is beyond three turns'.
-            const double score = config_.muster_plan > 0 ? planned_growth(l.creatures, l.land, true, config_.muster_plan, s.stock, enemy, nullptr, a.value)
-                                                         : muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy, config_.muster_shed);
+            // muster_plan (E214b, the pick by the board-wide plan of E186, six musters deep): the lone seat 27.4 +- 1.5 against an
+            // even 32.5 over 1,000 games, stopped as behind. Deleted.
+            const double score = muster_ahead(l.creatures, l.land, config_.muster_pick, a.value, true, 1, &s.stock, enemy, config_.muster_shed);
             if (!best || score > best_score) best_score = score, best = &a;
         }
         muster_ahead(Counts{}, 0, 0, -1);
@@ -1927,7 +1926,7 @@ const LandValues& land_values(const Counts& c, int musters) {
 }  // namespace
 
 
-double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took, int only) {
+double planned_growth(const Counts& legion, int land, bool moved, int musters, const Counts& stock, double enemy, int* took) {
     for (std::size_t k = 0; k < stock.size(); ++k) g_study_stock[k] = stock[k] > 0 ? 99 : 0;
     g_study_fitted = true, g_study_discount = 1, g_study_enemy = std::max(25.0, 25 * std::round(enemy / 25));
     if (enemy < 0) g_study_enemy = 0, g_study_discount = -enemy;  // ponytail: a negative enemy is a flat chance of living a turn (--plan-study --discount), for the study only
@@ -1937,12 +1936,12 @@ double planned_growth(const Counts& legion, int land, bool moved, int musters, c
     g_plan_memo = &g_plan_memos[key];
     if (g_plan_memo->size() > 20000) g_plan_memo->clear();  // bounded: about 8 MB a table
     if (took) *took = -1;
-    double value = only >= 0 ? -1e9 : keep_of(legion) * land_values(legion, musters)[idx(land)];  // only: the value of mustering that creature here
+    double value = keep_of(legion) * land_values(legion, musters)[idx(land)];
     int height = 0;
     for (const auto n : legion) height += n;
     const std::uint32_t options = moved && height < kMaxLegion ? muster_options(legion, kLands[idx(land)].terrain, g_study_stock) : 0;
     for (int m = 0; m < kCreatureCount; ++m) {
-        if (!(options & (1u << m)) || (only >= 0 && m != only)) continue;
+        if (!(options & (1u << m))) continue;
         Counts grown = legion;
         const double with = muster_gain(grown, m, [&](const Counts& g) { return static_cast<double>(land_values(g, musters - 1)[idx(land)]); });
         if (with > value) value = with, took ? *took = m : 0;

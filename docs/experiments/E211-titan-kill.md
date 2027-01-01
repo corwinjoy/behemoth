@@ -55,4 +55,6 @@ line-up one run of 1,000, the machine to itself); the two seed sets together -0.
 
 ## Verdict
 
-(open)
+**Level in mirror games; off for the trial player, on in the GUI's player** (1 January; the rule of
+docs/BATTLE_AI_REVIEW.md: kept if the suites show fewer dead Titans and the mirror shows no cost). `battle_titan_kill=1000`: usual seeds -1.4 +- 2.1, seed 9 +0.4 +- 2.1, together
+-0.5 +- 1.5. The fewer dead Titans of the battle sets (E208) do not show as games, as with E114.

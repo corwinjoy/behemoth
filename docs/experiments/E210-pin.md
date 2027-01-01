@@ -51,4 +51,6 @@ machine; 05:01 to 08:08 UTC on 1 January, 3 hours 7 minutes. Each cell: attacker
 
 ## Verdict
 
-(open)
+**Level, to be deleted** (1 January). By the rule above: the `+x` side's wins are up by 2 or more in one cell of six
+(the Rangers attacking: 90.4 to 92.5, 92.4, 92.9), within 1.5 in the other five, and defending with Warlocks they fall
+(39.25 to 36.5 at `pin=4`). A person's gain from pinning rangestrikers is not reproduced by this weight.

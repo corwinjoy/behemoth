@@ -64,7 +64,6 @@ struct BattleWeights {
     double wounds = 0.3;  // on from 17 December (E066: +1.9 at 0.1, +2.2 at 0.3 in games; level in battles alone): in a playout's score, this share of the value of the hits left on the enemy's survivors, and one placement that goes for most harm - so a side that cannot win goes down fighting
     double clock_titan = 0;  // on trial (E193): see BattleAi::evaluate
     double snipe = 0;  // on trial (E188): > 0, for the side with more rangestrikers, a placement is credited this many times what each of them, free of contact, can expect to shoot off its best target
-    double pin = 0;  // on trial (E210, the user's idea, 31 December): > 0, each enemy rangestriker held in contact (it cannot shoot while it is) is credited this many quarters of its worth, and each of mine so held charged
     double reach_threat = 0;  // E080 (on in MasterAiConfig's battle players and battle_lab's deep): > 0, the threat is worked out from where each enemy can really get to and strike from, one to a hex
 };
 
@@ -102,10 +101,10 @@ struct BattleAiConfig {
     const FieldNet* field = nullptr;  // on trial (E100): the tree's leaves are valued by this network - each creature's stake times its chance of being kept, and the points to come
     double explore = 0;  // for recording (E100): this share of the tree player's maneuvers take one of its candidate placements at random
     int tree_defend = 0;     // > 0: the defender searches this deep instead (E090: it defends the Tower far better at 6 than at 4; +2.9 in games at 6 and at 8)
-    // On trial (E208, E211; docs/BATTLE_AI_REVIEW.md). titan_kill > 0: in the tree, every blow on a Titan is charged its exact chance of
-    // killing it times this price, whatever the mean line shows (a Titan is some 80 of material in a game; its death is the game).
-    // E208, 6,000 battles a cell: an attacking Titan dead 18.8% -> 14.9% at 1,000 with wins 78.5 -> 80.5; defending, 64.7 -> 59.6 against
-    // a flier-hunter, 71.2 -> 72.6 against the AI. (swoop, the rush at the Titan as one more placement: within a point everywhere; deleted.)
+    // titan_kill > 0: in the tree, every blow on a Titan is charged its exact chance of killing it times this price, whatever the mean
+    // line shows. E208, 6,000 battles a cell at 1,000: an attacking Titan dead 18.8% -> 14.9% with wins 78.5 -> 80.5; defending, 64.7 ->
+    // 59.6 against a flier-hunter, 71.2 -> 72.6 against the AI. E211, mirror games: -0.5 +- 1.5 over two seed sets, so no cost found
+    // and no gain: off for the trial player, on in the GUI's (docs/BATTLE_AI_REVIEW.md, Deciding).
     double titan_kill = 0;
     double tree_risk = 0;    // > 0: each blow's chance of a kill the mean line does not show (or of missing one it does) is charged at this many times the creature's worth - so a Titan or a creature the masterboard prizes (stakes) is not put where an unlikely roll loses it
 
