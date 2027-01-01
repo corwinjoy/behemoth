@@ -436,6 +436,15 @@ double snipe(const BattleState& s, Side me, const Stakes& k) {
     return total;
 }
 
+// pin (E210): the worth of `side`'s rangestrikers that stand in contact and so cannot shoot, a quarter of each.
+// ponytail: a flat share of its worth, not what it would have shot; the shot's expectation if this is kept.
+double pinned(const BattleState& s, Side side) {
+    double total = 0;
+    for (int i = 0; i < s.unit_count; ++i)
+        if (const Unit& u = s.units[i]; u.side == side && fighting(u) && u.hex >= 0 && info(u.type).rangestrikes && melee_targets(s, i)) total += u.value() / 4.0;
+    return total;
+}
+
 double BattleAi::value(const BattleState& s, Side me) const {
     return s.phase == Phase::Over ? finished(s, me) : material(s, me, stakes_);
 }
@@ -452,6 +461,7 @@ double BattleAi::evaluate(const BattleState& s, Side me, const Style& style) con
     v += W().titan_danger * (0.5 * theirs * titan_danger(s, other(me)) - mine * titan_danger(s, me));
     v += W().titan_exposure * titan_exposure(s) * (me == Side::Defender ? -1 : 0.5);
     if (W().snipe > 0) v += W().snipe * (snipe(s, me, stakes_) - snipe(s, other(me), stakes_));
+    if (W().pin > 0) v += W().pin * (pinned(s, other(me)) - pinned(s, me));
     return v;
 }
 
@@ -678,9 +688,6 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
         if (prize >= 0) one_ply_plans(start, Style{1, 1, prize}, 1, out);
         if (weak >= 0 && weak != prize) one_ply_plans(start, Style{1, 1, weak}, 1, out);
     }
-    if (config_.swoop)
-        for (int i = 0; i < start.unit_count; ++i)
-            if (start.units[i].side != start.active && start.units[i].type == Creature::Titan && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 0.2, i}, 1, out);
     // A rush at the enemy Titan as one more placement here (tree_rush, E202): -3.0 +- 1.5 in games at 19% more time; deleted.
     Plan stand = stand_plan(start);
     const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };

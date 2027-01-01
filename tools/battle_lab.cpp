@@ -654,7 +654,6 @@ int main(int argc, char** argv) {
     int x_samples = 0, x_candidates = 0;
     int x_tree = 0, x_tree_defend = 0, base_tree = 0, base_tree_defend = 0;
     double x_tree_risk = 0, x_titan_kill = 0;
-    bool x_swoop = false;
     int x_sunk = 0;
     bool tree_all = false;
     long x_tree_random = 0;
@@ -705,7 +704,7 @@ int main(int argc, char** argv) {
                 double* field = key == "healthy" ? &w.healthy : key == "kill_points" ? &w.kill_points : key == "threat" ? &w.threat
                               : key == "elevation" ? &w.elevation : key == "native_ground" ? &w.native_ground
                               : key == "titan_danger" ? &w.titan_danger : key == "titan_exposure" ? &w.titan_exposure
-                              : key == "depth" ? &w.depth : key == "reach_threat" ? &w.reach_threat : key == "wounds" ? &w.wounds : key == "snipe" ? &w.snipe : key == "clock_titan" ? &w.clock_titan : nullptr;
+                              : key == "depth" ? &w.depth : key == "reach_threat" ? &w.reach_threat : key == "wounds" ? &w.wounds : key == "snipe" ? &w.snipe : key == "pin" ? &w.pin : key == "clock_titan" ? &w.clock_titan : nullptr;
                 if (!field || eq == std::string::npos) die("unknown weight '" + item + "'");
                 *field = v;
             }
@@ -726,7 +725,6 @@ int main(int argc, char** argv) {
         }
         else if (arg == "--x-tree-risk") x_tree_risk = std::atof(value().c_str());
         else if (arg == "--x-titan-kill") x_titan_kill = std::atof(value().c_str());  // E208
-        else if (arg == "--x-swoop") x_swoop = true;
         else if (arg == "--x-sunk") x_sunk = std::atoi(value().c_str());  // E166: the +x player writes its expected loss off its cheapest creatures, from this many playouts
         else if (arg == "--x-titan-back" && i + 1 < argc) x_titan_back = std::atol(argv[++i]);
         else if (arg == "--x-titan-hexes" && i + 1 < argc) x_titan_hexes = std::atol(argv[++i]);
@@ -826,7 +824,7 @@ int main(int argc, char** argv) {
         if (p.experiment && x_candidates > 0) c.candidates = x_candidates;
         if (p.experiment && x_focus >= 0) c.focus = x_focus;
         if (p.experiment || tree_all) c.tree = x_tree, c.tree_defend = x_tree_defend, c.tree_risk = x_tree_risk;
-        if (p.experiment) c.sunk = x_sunk, c.titan_kill = x_titan_kill, c.swoop = x_swoop;
+        if (p.experiment) c.sunk = x_sunk, c.titan_kill = x_titan_kill;
         if (!p.experiment && base_tree > 0) c.tree = base_tree, c.tree_defend = base_tree_defend, c.tree_risk = 0.5;  // the game's own charge, whatever the +x player is given
         if (p.experiment) c.tree_random = static_cast<int>(x_tree_random), c.titan_back = static_cast<int>(x_titan_back), c.titan_hexes = static_cast<int>(x_titan_hexes);
         c.field = p.experiment ? field_x : field_base;

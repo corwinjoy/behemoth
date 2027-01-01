@@ -126,6 +126,8 @@ line-up.
 | Second | 8 | E195 `battle_tree_leaf` | The battle search scores the positions it looks ahead to by where creatures stand (reach, the Titan's danger, ground), not by material alone; tried on battle suites in E098 with a mixed result and never in games. | Game trial, 2.5 to 5 | **Decided: behind, deleted.** Lone `+x` 27.9 ± 1.5 after the first line-up (31 Dec 21:16 UTC) |
 | First | 5 | E208 Titan against a hunter | A person kills the AI's Titan by holding a flier back and landing it beside the Titan; a scripted hunter now plays that line. Ten settings of the battle player, the Titan attacking and defending, against the hunter and against the ordinary AI. | Battle screen, about 2 | Recorded (1 Jan 04:15 UTC): all forty runs, the table is in the experiment file |
 | Second | 10 | E209 Planner AI against lookahead AI | The GUI now has two players; which wins when they meet? Every seat the GUI's player, the trial seats without rollouts. | Game trial with a timing pilot that can stop it, 2 to 6 | Queued (31 Dec; pull and rebuild first) |
+| First | 6 | E211 `battle_titan_kill` | In the battle search every blow on a Titan is charged its exact chance of killing it at a price of its own; it kept Titans alive in the battle screen (E208). What does the caution cost in games? | Game trial, 5 with seed 9 | Queued (1 Jan; pull and rebuild first) |
+| First | 7 | E210 `pin` | The battle evaluation credits holding an enemy rangestriker in contact, where it cannot shoot, and charges its own being held. | Battle screen, 1.5 | Queued (1 Jan; after E211's trials are started it may run beside them) |
 
 ### Recorded, the laptop's decision owed
 
@@ -260,4 +262,14 @@ Record the last line of each log in the file's Results table, and commit the log
 Read `docs/experiments/E209-planner-gui.md`. **Pull and rebuild first** (the build must know `flee_lookahead` and
 `risk_model`). Run the timing pilot in its Test section; only if 192 games finish within 90 minutes, run the trial.
 Record the numbers only; the laptop decides what they mean.
+
+#### E211: the Titan's death by its chance, in games (first machine, now; about 5 hours)
+
+Read `docs/experiments/E211-titan-kill.md`. **Pull and rebuild first** (the build must know `battle_titan_kill`). Run
+its Test section: the `--diverge` check, then the two trials. Record the numbers only; the laptop decides.
+
+#### E210: pinning rangestrikers (first machine, beside or after E211; about 1.5 hours)
+
+Read `docs/experiments/E210-pin.md`. The same build as E211. Run its Test section as written (24 runs at once).
+Record the table of the 24 runs in the file and commit the logs. Numbers only; the laptop decides.
 

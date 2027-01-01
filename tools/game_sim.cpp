@@ -132,6 +132,8 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_deep") return v != 0 ? (c.battle = BattleAiConfig::deep(), true) : true;
     if (key == "battle_healthy") return c.battle.weights.healthy = v, true;
     if (key == "battle_clock_titan") return c.battle.weights.clock_titan = v, true;
+    if (key == "battle_titan_kill") return c.battle.titan_kill = v, true;  // E211
+    if (key == "battle_pin") return c.battle.weights.pin = v, true;  // E210
     if (key == "battle_titan_danger") return c.battle.weights.titan_danger = v, true;
     if (key == "battle_snipe") return c.battle.weights.snipe = v, true;
     if (key == "battle_threat") return c.battle.weights.threat = v, true;

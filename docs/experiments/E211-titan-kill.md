@@ -1,0 +1,33 @@
+# E211: the Titan's death by its chance, in games
+
+1 January 2027. From [E208](E208-titan-hunt.md): `titan_kill` kept Titans alive in the battle screen at no cost in wins
+when attacking, and with a small cost when defending against the AI.
+
+## Question
+
+What does it do in games? The trial is a mirror, which does not hunt Titans, so the gain a person would see cannot
+show here; the question is what the caution costs (`titan_stake` raised to 100 to 1,000 was behind, E091, E093).
+
+## Test
+
+`--diverge` first, to show it acts: `build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "battle_titan_kill=1000" --diverge /tmp/e211 --games 100 --seed 3`
+(record how many differ and the median turn), then
+
+    TRIAL_CHUNKS=2 tools/trial.sh E211-titan-kill "battle_titan_kill=1000" 1000 ai+r+h
+    TRIAL_CHUNKS=2 tools/trial.sh E211-titan-kill-s9 "battle_titan_kill=1000" 1000 ai+r+h --seed 9
+
+About 2.5 hours each.
+
+## What would mean what
+
+Over both seed sets (margin ± 1.5): level or ahead, it goes into the default battle player. Behind by two errors or
+more, it is the E091 result again: the caution costs self-play games, and whether the GUI's player has it is the user's
+call, on Titan deaths against a person.
+
+## Results
+
+(the big machine's numbers)
+
+## Verdict
+
+(open)

@@ -92,4 +92,16 @@ both opponents. The per-scenario lines are in `docs/experiments/results/E208-*.l
 
 ## Verdict
 
-(open)
+1 January 2027. 6,000 battles a cell: a share is within about half a point, a difference within about one.
+
+- **`titan_kill`: a candidate, to a game trial (E211).** Attacking, the Titan dies less at every price (18.8% -> 14.9% at 1,000
+  against the hunter, 20.9 -> 17.3 against the AI) and its side wins no less (78.5 -> 80.5, 71.8 -> 71.7). Defending, it dies less
+  against the hunter (64.7 -> 59.6) and a little more against the AI (71.2 -> 72.6, the attacker's wins 61.9 -> 64.2).
+- **`swoop`: level, deleted.** Within a point of `base` in every cell.
+- **`clock_titan`: no cost found.** Attacking, deaths the same and wins up (71.8 -> 74.6 against the AI). It does not act in defence.
+- **`snipe = 6`: mixed.** Defending, fewer Titans dead (64.7 -> 62.4, 71.2 -> 70.2). Attacking against the hunter, more (18.8 -> 22.9)
+  and fewer wins (78.5 -> 74.5). In the game's own land 13 fight (500 battles) the GUI's weights took the Titan's deaths from
+  15% to 26% and the attacker's wins from 9% to 16%; `clock_titan` does not act there, so that is `snipe`.
+- **The hunter is no deadlier than the AI on average** (defending Titans dead 64.7% against it, 71.2% against the AI). It does
+  reproduce the land 13 loss; the land 36 kill stays rare (4%). As a stand-in for a person it is weak, and the suites are
+  harsh (most defending Titans die whoever attacks): the next suite should be fights the Titan's side ought to win.
