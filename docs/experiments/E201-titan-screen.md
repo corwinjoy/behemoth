@@ -70,11 +70,28 @@ afterwards from a list of lines 25 to 48 of that draw, without repeating any.
 **Funnel, 200 games, every seat `screen_turn=1`** (2,429 s): `screen_turn: turns with a strong enemy in reach of the
 Titan's legion 1780, a screening pair offered 324, chosen 22`. Seats won 31.5, 30.0, 36.0; draws 2.5.
 
-So far (03:33 UTC, 1 January): the first 24 positions done (14,025 s). Suggested (the forced pair) less the
-default's turn, baseline continuation: **-3.06 +- 1.70** over 24 (0 ahead, 1 behind by more than 14, 3 exactly level).
-Four-way line: `first move, baseline on -3.06; first move, CONT on +1.38; CONT after the alternative -2.92; CONT after
-the suggestion +1.52; interaction +4.44 +- 2.17`. (The script's last line reads "mean over 25 positions ... -2.94": its
-average counts the four-way line as a position; over the 24 it is -3.06, as above.) Log: `results/E201-screen.log`.
-The second 24 started 03:32 UTC (`results/E201-screen-b.log`).
+**Four-way play-on, 48 positions** (30 games each of four ways, seed 7, `--threads 6`). Run in two halves of 24:
+the first 24 of the `SPREAD=1` draw (`results/E201-screen.log`, 14,025 s), then lines 25 to 48 of the same draw
+from a list of their own, without `SPREAD` (`results/E201-screen-b.log`, 14,105 s; directory
+`train/data/diverge/E201-b`, links to the same saves). The 48 are those `MAX=48 SPREAD=1` would have drawn. Of them,
+47 at Move and 1 at Split; median turn 17.5 (4 to 51).
+
+| | First 24 | Second 24 | All 48 |
+|---|---|---|---|
+| Forced pair less the default's turn, plain continuation | -3.06 +- 1.70 | -1.25 | **-2.15 +- 1.52** |
+| The same, the mover continuing with `screen_turn=2` | +1.38 | -2.78 | **-0.70 +- 1.36** |
+| `screen_turn=2` continuation after the default's turn | -2.92 | -0.55 | -1.74 |
+| `screen_turn=2` continuation after the forced pair | +1.52 | -2.08 | -0.28 |
+| Interaction (second row less first) | +4.44 +- 2.17 | -1.53 +- 3.29 | **+1.46 +- 2.00** |
+
+Plain continuation, all 48: 3 positions ahead and 3 behind by more than 14, 3 exactly level. Furthest ahead g137, g166,
+g198 at +16.7; furthest behind g195 -23.3, g146 -16.7, g41 -16.7. With `screen_turn=2` continuing: 2 ahead, 3 behind
+by more than 14. (Each script's last "mean over 25 positions" line counts the four-way line as a position; the figures
+here are over the position lines only.)
+
+Count times mean: 392 x -2.15 / 400, about -2.1 points a game where a pair is offered, for the forced pair with the
+plain player continuing. Timing: mining 8 minutes, 200 games 40 minutes, the four-way play-on 7.8 hours.
+
+Third machine, 31 December 17:48 to 1 January 07:28 UTC.
 
 ## Verdict
