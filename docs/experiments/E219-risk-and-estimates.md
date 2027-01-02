@@ -51,6 +51,33 @@ count of scenarios with `playout_att` under 0.05 and `played_att` 20 or more.
 
 ## Results
 
+### Test A (second machine)
+
+Build `de6c827` (192 threads, ctest passed), 06:10 to 07:30 UTC, 2 January. Every seat the planner `ai`; the `+x`
+seats have the row's settings; 2,000 games a line-up, so a seat's share is +- 1.05 and a margin +- 1.49 (+- 1.05
+over both seed sets). No row was stopped. Logs: `results/E219-{a,b,c}.log` and `-s9`. Numbers only.
+
+| Row | Seeds | `+x`, plain, plain: wins by seat | first out by seat | `+x`, `+x`, plain: wins by seat | first out by seat | Mean length | Margin |
+|---|---|---|---|---|---|---|---|
+| a `risk_model=1,risk_titan=1` | usual | 37.0 / 29.4 / 31.4 | 32.6 / 34.5 / 32.9 | 34.8 / 33.2 / 29.8 | 32.8 / 33.0 / 34.2 | 68, 67 | +7.2 |
+| a | 9 | 35.1 / 31.9 / 30.7 | 32.0 / 33.1 / 34.9 | 34.0 / 35.2 / 28.9 | 33.0 / 32.2 / 34.9 | 67, 66 | +6.2 |
+| b a + `risk_vacate=1` | usual | 35.8 / 29.8 / 32.2 | 32.4 / 35.1 / 32.5 | 35.1 / 33.1 / 29.1 | 32.4 / 32.6 / 35.0 | 68, 66 | +6.7 |
+| b | 9 | 35.1 / 32.1 / 30.4 | 31.9 / 33.2 / 35.0 | 34.2 / 35.1 / 28.9 | 32.2 / 31.9 / 35.9 | 67, 66 | +6.2 |
+| c b + `risk_summon=1` | usual | 33.9 / 31.1 / 32.5 | 31.9 / 34.4 / 33.7 | 34.0 / 32.4 / 31.6 | 30.9 / 34.0 / 35.0 | 69, 69 | +2.3 |
+| c | 9 | 33.5 / 32.7 / 31.6 | 33.0 / 34.3 / 32.8 | 32.4 / 33.4 / 31.4 | 34.0 / 31.9 / 34.1 | 69, 69 | +2.1 |
+
+The margin is the lone `+x` seat's share less the lone plain seat's, against the plain planner.
+
+| Row | Margin over both seed sets (+- 1.05) | Less row a |
+|---|---|---|
+| a | +6.7 | |
+| b | +6.45 | -0.25 |
+| c | +2.2 | -4.5 |
+
+Rows share seeds, so the differences from row a are not independent draws; as unpaired differences each would be
++- 1.5. Row b's seed 9 shares are within 0.3 of row a's in every seat of both line-ups. Each trial took 766 to 798 s
+(about 0.2 s a game).
+
 ### Test B (first machine)
 
 Build 8aa11fa (tests passed; the log's header shows 91cf1c7, a queue-file commit made after the build). 06:11 to 07:15 UTC
