@@ -54,8 +54,14 @@ line-up; a share is +- 1.05, a margin +- 1.5, a row over both seed sets +- 1.05.
 Over both seed sets: a **+6.45**, d **+4.45** (each +- 1.05); d less a **-2.0** (+- 1.5 taken as unpaired; the rows share
 seeds). By seed set d less a is -3.4 (usual) and -0.6 (seed 9).
 
-The "put out in its Titan's own attack / within a round after one" lines: `trial.sh` does not keep them in its logs. A
-separate run for them (every seat the row's planner, 3,000 games, `--seed 3`) is below when it ends.
+The "put out in its Titan's own attack / within a round after one" lines: `trial.sh` does not keep them in its logs, so
+a separate run for each row, every seat the row's planner, 3,000 games, `--seed 3`
+(`results/E224-lines-a.log`, `-d.log`). Share of games, by seat; each is +- about 0.5.
+
+| Row | Put out in its Titan's own attack | Within a round after one | Mean length | Inner-ring moves per 100 |
+|---|---|---|---|---|
+| a | 7.1 / 8.3 / 7.9 (mean 7.8) | 7.3 / 7.7 / 8.9 (mean 8.0) | 66 | 10.5 / 11.0 / 10.8 |
+| d | 7.8 / 8.0 / 7.5 (mean 7.8) | 8.6 / 8.6 / 8.8 (mean 8.7) | 69 | 10.7 / 11.0 / 10.7 |
 
 ## Verdict
 
