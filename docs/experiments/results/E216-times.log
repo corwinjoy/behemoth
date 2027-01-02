@@ -1,0 +1,20 @@
+start 01-02 00:07:06 build 11625ac
+E216-a done 00:13:33
+E216-b done 00:20:00
+E216-c done 00:32:57
+E216-d done 00:39:21
+E216-e done 00:45:44
+E216-f done 00:51:57
+E216-g done 00:58:01
+E216-h done 01:04:20
+all done 01-02 01:04:20
+lines reruns start 01:05:52
+E216-a-lines done 01:12:17
+E216-b-lines done 01:18:45
+E216-c-lines done 01:31:43
+E216-d-lines done 01:38:05
+E216-e-lines done 01:44:27
+E216-f-lines done 01:50:40
+E216-g-lines done 01:56:43
+E216-h-lines done 02:03:03
+lines all done 01-02 02:03:03

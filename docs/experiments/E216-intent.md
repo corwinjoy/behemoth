@@ -82,7 +82,7 @@ stops a row that is three errors behind after its first line-up; record what it 
 ### Big run (first machine)
 
 Build 11625ac (tests passed). The eight rows as written, 00:07 to 01:04 UTC 2 January, about 6.4 minutes a line-up.
-Planner against planner, 2,000 games a line-up (a share ± 1.05; even is about 33.3 here by the plain rows' seats).
+Planner against planner, 2,000 games a line-up (a share ± 1.05).
 `trial.sh` stopped seven rows after the first line-up; row c played both.
 
 | Row | `+x` | Line-up | Wins by seat % | First out by seat % | Mean length | Seconds |
@@ -106,9 +106,43 @@ Planner against planner, 2,000 games a line-up (a share ± 1.05; even is about 3
 
 Row c's margin (lone `+x` seat less lone plain seat): 32.0 - 32.5 = -0.5 ± 1.5.
 
-`trial.sh` keeps only the games, wins and whole-turn lines of `game_sim`'s summary, so the logs above have no `lines:`
-rows. Each row's line-ups are being played again with the same command `trial.sh` uses (same build, same default
-seed) and the full summary kept in `results/E216-ROW-lines.log`; the `lines:` table follows.
+`trial.sh` keeps only the games, wins and whole-turn lines of `game_sim`'s summary, so its logs have no `lines:`
+rows. Each row's line-ups were played again with the command `trial.sh` uses (same build, same default seed) and the
+full summary kept in `results/E216-ROW-lines.log`.
+
+The `lines:` rows, from the line-ups played again with the full summary (01:05 to 02:03 UTC; the wins by seat
+of every replay are identical to the trial's, so these are the same games). Musters are per seat per game; a creature
+not printed is 0.
+
+| Row | Line-up | Seat | Inner-ring moves per 100 phases | Warbear | Minotaur | Unicorn | Behemoth | Serpent | Giant | Dragon |
+|---|---|---|---|---|---|---|---|---|---|---|
+| a | `+x,plain,plain` | `+x` | 11.6 | 1.29 | 1.21 | 0.64 | 1.53 | 0.58 | 0.22 | 0.18 |
+| a | `+x,plain,plain` | plain | 10.5 | 1.08 | 1.12 | 0.54 | 1.11 | 0.32 | 0.08 | 0.10 |
+| a | `+x,plain,plain` | plain | 10.6 | 1.16 | 1.16 | 0.59 | 1.03 | 0.29 | 0.09 | 0.11 |
+| b | `+x,plain,plain` | `+x` | 11.9 | 1.32 | 1.19 | 0.70 | 1.07 | 0.41 | 0.22 | 0.19 |
+| b | `+x,plain,plain` | plain | 10.4 | 1.11 | 1.11 | 0.49 | 1.10 | 0.32 | 0.09 | 0.09 |
+| b | `+x,plain,plain` | plain | 10.3 | 1.10 | 1.09 | 0.55 | 1.07 | 0.33 | 0.08 | 0.09 |
+| c | `+x,plain,plain` | `+x` | 10.1 | 1.11 | 1.07 | 0.52 | 1.40 | 0.48 | 0.10 | 0.09 |
+| c | `+x,plain,plain` | plain | 10.1 | 1.06 | 1.06 | 0.47 | 0.97 | 0.25 | 0.07 | 0.08 |
+| c | `+x,plain,plain` | plain | 10.4 | 1.16 | 1.11 | 0.56 | 0.93 | 0.26 | 0.08 | 0.08 |
+| c | `+x,+x,plain` | `+x` | 10.0 | 1.09 | 1.04 | 0.53 | 1.33 | 0.39 | 0.09 | 0.09 |
+| c | `+x,+x,plain` | `+x` | 9.9 | 1.06 | 1.05 | 0.51 | 1.36 | 0.39 | 0.09 | 0.09 |
+| c | `+x,+x,plain` | plain | 10.2 | 1.12 | 1.08 | 0.50 | 0.88 | 0.26 | 0.08 | 0.07 |
+| d | `+x,plain,plain` | `+x` | 10.9 | 1.18 | 1.09 | 0.51 | 1.32 | 0.47 | 0.15 | 0.15 |
+| d | `+x,plain,plain` | plain | 11.0 | 1.20 | 1.19 | 0.58 | 1.12 | 0.29 | 0.09 | 0.11 |
+| d | `+x,plain,plain` | plain | 10.5 | 1.13 | 1.16 | 0.59 | 1.07 | 0.31 | 0.10 | 0.10 |
+| e | `+x,plain,plain` | `+x` | 10.0 | 1.11 | 1.02 | 0.49 | 1.28 | 0.45 | 0.13 | 0.11 |
+| e | `+x,plain,plain` | plain | 11.1 | 1.19 | 1.18 | 0.55 | 1.16 | 0.31 | 0.09 | 0.10 |
+| e | `+x,plain,plain` | plain | 11.0 | 1.19 | 1.21 | 0.62 | 1.07 | 0.35 | 0.10 | 0.12 |
+| f | `+x,plain,plain` | `+x` | 10.8 | 1.19 | 1.05 | 0.50 | 1.35 | 0.50 | 0.16 | 0.13 |
+| f | `+x,plain,plain` | plain | 10.7 | 1.16 | 1.12 | 0.56 | 1.05 | 0.29 | 0.08 | 0.09 |
+| f | `+x,plain,plain` | plain | 10.9 | 1.15 | 1.16 | 0.58 | 1.12 | 0.31 | 0.08 | 0.10 |
+| g | `+x,plain,plain` | `+x` | 12.9 | 1.30 | 1.20 | 0.60 | 1.39 | 0.43 | 0.23 | 0.19 |
+| g | `+x,plain,plain` | plain | 10.0 | 1.01 | 1.03 | 0.46 | 1.08 | 0.26 | 0.05 | 0.10 |
+| g | `+x,plain,plain` | plain | 10.2 | 1.02 | 1.03 | 0.46 | 1.09 | 0.29 | 0.07 | 0.07 |
+| h | `+x,plain,plain` | `+x` | 10.0 | 0.90 | 1.06 | 0.45 | 1.27 | 0.48 | 0.14 | 0.15 |
+| h | `+x,plain,plain` | plain | 10.9 | 1.18 | 1.15 | 0.59 | 1.10 | 0.33 | 0.07 | 0.10 |
+| h | `+x,plain,plain` | plain | 10.9 | 1.12 | 1.15 | 0.60 | 1.06 | 0.28 | 0.08 | 0.10 |
 
 ## Verdict
 
