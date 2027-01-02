@@ -1,0 +1,12 @@
+# 2027-01-02T07:03:36+00:00  de6c827  192 threads
+== --x risk_model=1,risk_titan=1,risk_vacate=1  ai+x,ai,ai  2000 games  --seed 9
+2000 games, 382 s, mean length 67 player-turns, 187759 battle line-ups estimated
+  ai+x     wins  35.1%   put out  64.8% (at player-turn 54 on average), first out  31.9%
+  ai       wins  32.1%   put out  67.8% (at player-turn 53 on average), first out  33.2%
+  ai       wins  30.4%   put out  69.5% (at player-turn 54 on average), first out  35.0%
+== --x risk_model=1,risk_titan=1,risk_vacate=1  ai+x,ai+x,ai  2000 games  --seed 9
+2000 games, 384 s, mean length 66 player-turns, 178850 battle line-ups estimated
+  ai+x     wins  34.2%   put out  65.8% (at player-turn 53 on average), first out  32.2%
+  ai+x     wins  35.1%   put out  64.8% (at player-turn 52 on average), first out  31.9%
+  ai       wins  28.9%   put out  71.0% (at player-turn 54 on average), first out  35.9%
+# second machine, build de6c827, 766 s
