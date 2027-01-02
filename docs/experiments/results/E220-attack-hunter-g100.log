@@ -1,0 +1,13 @@
+brush left A[200]: titan cyclops cyclops gorgon gargoyle gargoyle | D: angel gorgon cyclops ; attacker wins 98.60% ; time loss 1.00% ; attacker 2.80 ; Cyc 42% Gar 67% Gor 61% Tit 0%
+desert left A[250]: titan lion lion griffon ranger | D: archangel lion lion ; attacker wins 73.00% ; time loss 4.80% ; attacker 2.46 ; Gri 57% Lio 47% Ran 73% Tit 22%
+hills right A[100]: titan ogre ogre ogre minotaur | D: griffon griffon lion ; attacker wins 81.80% ; time loss 6.40% ; attacker 3.30 ; Min 74% Ogr 81% Tit 12%
+jungle bottom A[200]: titan cyclops cyclops cyclops behemoth | D: angel behemoth gargoyle gargoyle ; attacker wins 85.60% ; time loss 5.20% ; attacker 1.54 ; Beh 71% Cyc 24% Tit 9%
+marsh bottom A[300]: titan ranger ranger troll troll wyvern | D: angel angel ogre ogre ; attacker wins 98.20% ; time loss 0.20% ; attacker 1.98 ; Ran 75% Tit 2% Tro 17% Wyv 13%
+marsh right A[150]: gorgon ranger ranger ranger titan warlock warlock | D: warbear angel ; attacker wins 99.40% ; time loss 0.00% ; attacker 0.61 ; Gor 3% Ran 18% Tit 1% Wlk 2%
+mountains left A[150]: titan lion lion minotaur minotaur | D: dragon lion lion ; attacker wins 89.40% ; time loss 5.00% ; attacker 2.45 ; Lio 63% Min 57% Tit 6%
+plains left A[50]: titan gargoyle gargoyle centaur centaur ogre | D: angel ranger ranger ; attacker wins 56.00% ; time loss 0.60% ; attacker 3.03 ; Cen 59% Gar 59% Ogr 24% Tit 43%
+plains right A[100]: titan lion lion lion ranger ranger | D: angel centaur centaur lion ; attacker wins 93.80% ; time loss 2.40% ; attacker 2.53 ; Lio 37% Ran 69% Tit 4%
+swamp right A[150]: titan troll troll troll ranger ranger | D: wyvern wyvern troll ; attacker wins 99.40% ; time loss 0.20% ; attacker 1.93 ; Ran 53% Tit 0% Tro 28%
+tundra right A[200]: titan warbear warbear troll troll | D: archangel troll troll troll ; attacker wins 24.60% ; time loss 17.60% ; attacker 2.44 ; Tit 58% Tro 40% Wbr 53%
+woods bottom A[150]: titan centaur centaur warbear warbear | D: angel angel centaur ; attacker wins 57.80% ; time loss 0.20% ; attacker 2.18 ; Cen 76% Tit 42% Wbr 12%
+mean over 12 battles: Titan dead 16.6%, creatures lost 2.27, attacker wins 79.8%

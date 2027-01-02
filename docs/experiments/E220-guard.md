@@ -46,6 +46,34 @@ Record the last line of each log (Titan dead, creatures lost, attacker wins) in 
 
 ## Results
 
+### Big run (first machine)
+
+Build 20692bb (tests passed; a two-battle pilot of the `g25` attack-hunter run worked). The command as written, the twenty
+runs at once, 07:18 to 07:46 UTC 2 January. The last line of each log (`results/E220-SUITE-OPPONENT-ROW.log`):
+
+| Suite (the Titan's side) | Opponent | Row | Scenarios in the mean | Titan dead % | Creatures lost | Attacker wins % |
+|---|---|---|---|---|---|---|
+| attack | hunter | base | 12 | 14.9 | 2.37 | 80.5 |
+| attack | hunter | g10 | 12 | 16.6 | 2.31 | 79.4 |
+| attack | hunter | g25 | 12 | 16.0 | 2.31 | 79.8 |
+| attack | hunter | g50 | 12 | 16.6 | 2.28 | 79.5 |
+| attack | hunter | g100 | 12 | 16.6 | 2.27 | 79.8 |
+| attack | deep | base | 12 | 17.3 | 3.14 | 71.7 |
+| attack | deep | g10 | 12 | 16.8 | 3.15 | 71.5 |
+| attack | deep | g25 | 12 | 17.2 | 3.16 | 71.3 |
+| attack | deep | g50 | 12 | 16.8 | 3.18 | 71.3 |
+| attack | deep | g100 | 12 | 15.9 | 3.12 | 72.5 |
+| defend | hunter | base | 12 | 59.6 | 3.02 | 51.7 |
+| defend | hunter | g10 | 12 | 59.3 | 3.02 | 51.4 |
+| defend | hunter | g25 | 12 | 58.5 | 2.98 | 51.1 |
+| defend | hunter | g50 | 12 | 58.3 | 2.99 | 50.6 |
+| defend | hunter | g100 | 12 | 60.5 | 3.06 | 52.3 |
+| defend | deep | base | 12 | 72.6 | 4.20 | 64.2 |
+| defend | deep | g10 | 12 | 71.9 | 4.14 | 63.9 |
+| defend | deep | g25 | 12 | 70.8 | 4.12 | 62.8 |
+| defend | deep | g50 | 12 | 70.9 | 4.14 | 63.2 |
+| defend | deep | g100 | 12 | 69.5 | 4.13 | 61.5 |
+
 ## Verdict
 
 (open)
