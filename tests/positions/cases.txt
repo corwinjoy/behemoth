@@ -21,6 +21,6 @@ flagged/2027-01-01T16-36-14.behemoth|||split off Cyclops Cyclops|1 January, roun
 hand/muster-gorgon-109.behemoth|||Muster a Gorgon in 109|1 January, round 23: four Gorgons and a Serpent take a fifth Gorgon, not a lone Cyclops (muster_up)
 hand/muster-nothing-136.behemoth|||Done mustering|1 January, round 23: Angel, two Behemoths, Ranger, Serpent and the Titan take no Troll - the last place is for the Angel it summons (muster_up)
 # Trapping (the user, 1 January): Green's Titan legion in 2000 could leave only by attacking the Angel and Ranger on 9. The AI
-# does not value a blocker (E133, E172) or hold an attacker whole for a Titan that is not yet in reach (E212).
-?hand/trap-2000.behemoth|1604||!9: Angel Ranger|1 January, round 26: the Angel and Ranger on 9, the cork of the trap on Green's Titan, stay put
-?hand/trap-2000.behemoth|1602||!from 6|1 January, round 26: the seven in 6 (Griffon, four Lions, two Warbears), the attacker behind the trap, stays whole
+# did not value a blocker (E133, E172) or hold an attacker whole for a Titan not yet in reach (E212); pin_titan (E218) does, in the GUI's players.
+hand/trap-2000.behemoth|1604||!9: Angel Ranger|1 January, round 26: the Angel and Ranger on 9, the cork of the trap on Green's Titan, stay put
+hand/trap-2000.behemoth|1602||!from 6|1 January, round 26: the seven in 6 (Griffon, four Lions, two Warbears), the attacker behind the trap, stays whole

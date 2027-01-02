@@ -790,6 +790,9 @@ static int pin_role(const GameState& s, int legion, double need, int model) {
                         b.defender.insert(b.defender.end(), titan.creatures[idx(c)], static_cast<Creature>(c));
                     }
                     b.attacker_score = s.players[l.owner].score, b.defender_score = s.players[titan.owner].score;
+                    // An Angel to summon from another legion that is not a cork (a seven makes room with its first loss).
+                    for (int d = 0; d < kMaxLegions && !b.summon_angel; ++d)
+                        b.summon_angel = d != m && s.legions[d].owner == me.owner && !corks.test(idx(s.legions[d].land)) && (s.legions[d].count(C::Angel) || s.legions[d].count(C::Archangel));
                     if (model_estimate(b, model).attacker_wins < need) continue;
                     any = true;
                     if (m == legion) striker = true;
@@ -1501,7 +1504,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         if (!std::all_of(scored.begin(), scored.end(), under)) scored.erase(std::remove_if(scored.begin(), scored.end(), under), scored.end());
     }
     // pin_titan: a cork stays where it is.
-    if (config_.pin_titan > 0) std::erase_if(scored, [&](const Scored& row) { return pin_role(s, row.a.legion, config_.pin_titan, config_.battle_model) == 1; });
+    // ponytail: asked again for every move scored, and only of the real player (not the rollouts' players): cache a turn if it shows in the time.
+    if (config_.pin_titan > 0 && !config_.imagined) std::erase_if(scored, [&](const Scored& row) { return pin_role(s, row.a.legion, config_.pin_titan, config_.battle_model) == 1; });
     std::stable_sort(scored.begin(), scored.end(), [](const Scored& a, const Scored& b) { return a.value > b.value; });
     for (const Scored& row : scored) {
         out.emplace_back(row.value, row.a);
@@ -1516,7 +1520,7 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // splits of two or three from any legion of five or more by rollout was
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
     // pin_titan: neither a cork nor a striker splits.
-    if (config_.pin_titan > 0) {
+    if (config_.pin_titan > 0 && !config_.imagined) {
         std::vector<GameAction> kept;
         for (const GameAction& a : actions)
             if (a.kind != GameAction::Split || pin_role(s, a.legion, config_.pin_titan, config_.battle_model) == 0) kept.push_back(a);

@@ -57,17 +57,33 @@ are all the model too high: 0.53 against 0.07, 0.83 against 0.43, 0.43 against 0
 So the model overrates an attack on a Titan's legion by about 6 points on average and by 20 to 45 in the worst fifth,
 and expects a third of the time losses played. The playout estimator is not scored yet.
 
-## Step 2 begun: `pin_titan` (laptop, 1 January; unfinished)
+## Step 2: `pin_titan` (laptop, 1 January)
 
 `pin_titan=X`: a cork (an enemy Titan's legion can leave its land on at most one roll of six without attacking one of our
-legions) does not move, and neither it nor a striker (another legion of ours that a roll takes onto the cork's land, with
-at least X to beat the Titan's legion there by the fitted model) splits. Off by default, in no player.
+legions) does not move, and neither it nor a striker splits. A striker is another legion of ours that a roll takes onto
+the cork's land and that the fitted model gives at least X to beat the Titan's legion there, an Angel to summon counted.
+Only the real player asks (not the rollouts' players). On in the GUI's players at 0.25 at the user's word; off for trials.
 
-- The trap is recognised on the saved position (five rolls of six shut, one cork).
-- The rule does not yet change the split of the seven on every seed even at X = 0.05, so a path to the split does not
-  pass through it, or the player's hidden view of the position differs; not found yet.
-- The model gives the seven well under 0.3 against the unhurt Titan legion in the game's form of the fight (no summon,
-  from the bottom), where fights played gave 22 to 50%. The condition depends on E219 test B.
+- On the saved position the trap is recognised (five rolls of six shut, one cork). The model gives the seven on 6 0.31 and
+  the Gorgons and Serpent on 10 0.62 against the Titan's legion in the Hills; without the Angel to summon it gave the
+  seven 0.05, which is why the first build did nothing.
+- With it both GUI players leave the Angel and Ranger on 9 and keep the seven whole (both cases in
+  `tests/positions/cases.txt`, now hard cases).
+- The Titan's own seven on 5 now sheds two Behemoths there instead: not this rule's business, and doubtful.
+
+### Test (one machine; pull and rebuild first; about 4.5 hours, less if few games differ)
+
+    d=train/data/diverge/E218; mkdir -p $d
+    build/release/game_sim --players ai+r+h,ai+r+h,ai+r+h --x "pin_titan=0.25" --diverge $d --games 400 --seed 3
+    D=$d MAX=48 P=32 SPREAD=1 CONT="pin_titan=0.25" tools/flagged_playon.sh E218-pin 30 --threads 6
+
+Record: how many of 400 differed, at which stage, the median turn; the mean difference with its error for the first move
+alone and with `CONT` on, the four-way line, and the positions beyond 14 either way. If fewer than 48 games differ, mine
+1,600 games instead (`--games 1600`) and say so. Traps are rare: a small count with a clear mean is the expected shape.
+
+**What would mean what.** Ahead by two errors over at least 32 positions with `CONT`: a default for every player. Level:
+it stays in the GUI's players (a person sets and meets traps; a mirror seldom does). Behind: the condition is too loose;
+raise X before giving the rule up.
 
 ## Verdict
 

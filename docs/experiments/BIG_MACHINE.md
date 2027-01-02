@@ -133,6 +133,7 @@ line-up.
 | Any free | - | E219 A: `risk_vacate`, `risk_summon` | A bug in the planner's risk (a legion that moves was still counted as blocking the way past its old land) and the attacker's Angel in that risk; both on in the GUI's Planner AI, measured here planner against planner. | Game trials of the planner, 1.5 | Running on the second machine (its claim de6c827, 2 Jan 06:08 UTC; the first machine withdrew its own at the user's word and ran nothing) |
 | Any free | - | E219 B: battle estimates | The fitted model and the quick playouts against 300 fights a scenario by the full battle player, Titan-defender scenarios and all sampled ones: is either estimate wrong enough to mend? | Battle screen, 1 | Running on the first machine (claimed 2 Jan 06:20 UTC) |
 | Any free | - | E220 `guard` | Step 3 of the battle plan: the battle search is shown one more placement, the Titan where few hexes touch it with its own creatures on them. Titan attacking and defending, against the flier-hunter and the ordinary AI, four strengths. | Battle screen, 1.5 | Queued (1 Jan; pull and rebuild first) |
+| Any free | - | E218 `pin_titan` | A legion whose standing still shuts an enemy Titan's exits stays put, and neither it nor a legion that could strike that Titan on its land splits, when the battle model gives the striker a real chance. From the user's game; on in the GUI's players. | Position test with the setting kept on, 4.5 | Queued (1 Jan; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -299,6 +300,11 @@ laptop decides what they mean.
 
 Read the section "Arm b" of `docs/experiments/E214-muster-shed.md`. **Pull and rebuild first** (the build must know
 `muster_plan`). Run its two trials. Record the numbers only.
+
+#### E218 step 2: the pin rule (a free machine, after E220; about 4.5 hours)
+
+Read the section "Step 2: `pin_titan`" of `docs/experiments/E218-trap.md`. **Pull and rebuild first** (the build must
+know `pin_titan`). Run its Test. Record the numbers only.
 
 #### E220: a guarded placement for the Titan (a free machine, after E219's tests; about 1.5 hours)
 
