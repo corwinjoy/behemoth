@@ -1,0 +1,56 @@
+# E219: the planner's risk fixes in games, and the battle estimates against fights played
+
+## Question
+
+Two things from the user's game of 1 January (E218).
+
+1. **`risk_vacate`, `risk_summon`.** The planner's risk term (`risk_model`) counted the danger where a legion moves to with
+   the legion still on its old land, blocking the enemy's way past it (a Titan on 8 attacked 9 rated level with running;
+   with the fix 148 against 398). `risk_summon` counts the attacker's Angel. Both are on in the GUI's Planner AI at the
+   user's word. Do they cost or gain games, planner against planner?
+2. **The estimates.** On 33 Titan-defender scenarios at 30 fights each (laptop) the fitted model overrates the attacker by
+   6 points (0.355 against 0.292 played) and the quick playouts are level on average (0.278) but say 0.00 in 12 scenarios,
+   three of which the full player won 13%, 43% and 90% of the time. At size: how far is each estimate from fights played,
+   and is the playouts' 0.00 wrong often enough to matter?
+
+## Test A (one machine; pull and rebuild first; about 1.5 hours)
+
+`risk_vacate` acts only with `risk_model`, which the plain planner does not have, so the reference row a has it too and
+the fixes are read as rows b and c less row a (shared seeds: not independent of each other).
+
+    for seed in "" "--seed 9"; do
+      for r in "a risk_model=1,risk_titan=1" "b risk_model=1,risk_titan=1,risk_vacate=1" \
+               "c risk_model=1,risk_titan=1,risk_vacate=1,risk_summon=1"; do
+        set -- $r; TRIAL_CHUNKS=1 tools/trial.sh E219-$1${seed:+-s9} "$2" 2000 ai $seed
+      done
+    done
+
+Record for each row and seed set: both line-ups' seat shares, first out, mean length. `trial.sh` stops a row three errors
+behind after its first line-up; record what it played.
+
+## Test B (one machine; pull and rebuild first; about 1 hour)
+
+    tools/titan_calibrate.sh E219-titan tests/scenarios/sampled-titan.txt 300
+    tools/titan_calibrate.sh E219-all tests/scenarios/sampled.txt 300
+
+Each plays 300 fights a scenario (a share +- 2.9 points), one `battle_lab` a scenario, all at once, and writes a table
+under `docs/experiments/results/`. If `sampled.txt` has more scenarios than the machine has threads it takes
+correspondingly longer; cap it at the first 180 with `head` into a scratch file if so. Record the two tables and, for
+each: the mean of every column, the mean absolute difference of `model_att` and of `playout_att` from `played_att`, and the
+count of scenarios with `playout_att` under 0.05 and `played_att` 20 or more.
+
+## What would mean what
+
+- **A.** b or c two errors ahead of a over both seed sets: a candidate default for any player with `risk_model`. Level:
+  they stay in the Planner AI (a bug fix). Behind: the fix is right about reach and the risk term is wrong elsewhere;
+  look at its squared chance before anything else.
+- **B.** The playouts at 0.00 where the full player wins a fifth or more in over a tenth of scenarios: the hold
+  branch of the estimator (`may_hold`) is the lookahead's blind spot and is to be mended there. The model off by more
+  than 10 points on average: refit on today's battle player. Otherwise neither is the fault and the pin rule (E218 step
+  2) uses the model as it is.
+
+## Results
+
+## Verdict
+
+(open)

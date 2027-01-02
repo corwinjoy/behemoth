@@ -795,7 +795,11 @@ int main(int argc, char** argv) {
             for (const BattleSetup& b : setups) {
                 double p[kOutcomeClasses];
                 battle_outcome_distribution(b, p);
-                std::printf("estimate attacker %.3f defender %.3f mutual %.3f time %.3f\n", p[0] + p[1] + p[2], p[3] + p[4] + p[5], p[6], p[7]);
+                // ... and the playout estimator's, as the GUI's player asks it (12 playouts, the defender may hold).
+                static BattleEstimator quick(12, true);
+                const BattleEstimate e = quick(b);
+                std::printf("estimate attacker %.3f defender %.3f mutual %.3f time %.3f playout attacker %.3f defender %.3f titan dies %.3f\n", p[0] + p[1] + p[2],
+                            p[3] + p[4] + p[5], p[6], p[7], e.attacker_wins, e.defender_wins, e.defender_titan_dies);
             }
             return 0;
         }

@@ -130,6 +130,8 @@ line-up.
 | Second | 13 | E215 line value | Step 0 of the intent plan: how often each player follows a muster line (inner-ring moves, musters by creature, game length), and whether a position is worth more to the AI with the line creature swapped in. | Yardstick runs and a swap play-on, 5 | Queued (1 Jan, after E209; pull and rebuild first) |
 | First | 8 | E216 `intent` | Legions that hold a line asset score their moves and musters by the board-wide growth plan; on the laptop it doubles Behemoths and Serpents and is about 8 points behind planner against planner. Eight rows say which half costs and whether the risk weight buys it back. | Game trials of the planner-only player, 2 | Recorded (2 Jan 02:03 UTC): seven rows stopped as behind after the first line-up (lone `+x` 21.9 to 26.4); c `intent_part=2` -0.5 ± 1.5; the tables are in the experiment file |
 | Third | 5 | E217 game length | The user's question: are games too short for a line to pay, because Titans are risked and lost too readily? Every seat made more careful (Titan caution, all caution, the battle player's Titan charge), read for game length, how seats go out, and the line yardstick. | All-seat runs of both players, 3 | Running (claimed 2 Jan 00:35 UTC; build 0850993) |
+| Any free | - | E219 A: `risk_vacate`, `risk_summon` | A bug in the planner's risk (a legion that moves was still counted as blocking the way past its old land) and the attacker's Angel in that risk; both on in the GUI's Planner AI, measured here planner against planner. | Game trials of the planner, 1.5 | Queued (1 Jan; pull and rebuild first) |
+| Any free | - | E219 B: battle estimates | The fitted model and the quick playouts against 300 fights a scenario by the full battle player, Titan-defender scenarios and all sampled ones: is either estimate wrong enough to mend? | Battle screen, 1 | Queued (1 Jan; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -296,6 +298,16 @@ laptop decides what they mean.
 
 Read the section "Arm b" of `docs/experiments/E214-muster-shed.md`. **Pull and rebuild first** (the build must know
 `muster_plan`). Run its two trials. Record the numbers only.
+
+#### E219 test A: the planner's risk fixes (whichever machine is free first; about 1.5 hours)
+
+Read `docs/experiments/E219-risk-and-estimates.md`. **Pull and rebuild first** (the build must know `risk_vacate` and
+`risk_summon`). Run its Test A. Record the numbers only.
+
+#### E219 test B: the battle estimates against fights played (the next free machine; about 1 hour)
+
+Read `docs/experiments/E219-risk-and-estimates.md`. **Pull and rebuild first** (`battle_lab` must print the playouts' odds
+under `BH_ESTIMATE`). Run its Test B with `tools/titan_calibrate.sh`. Record the tables and the summary numbers only.
 
 #### E217: game length under more careful play (third machine, now; about 3 hours)
 
