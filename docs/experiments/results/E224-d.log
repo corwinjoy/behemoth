@@ -1,0 +1,12 @@
+# 2027-01-02T12:36:05+00:00  aae048d  192 threads
+== --x risk_model=1,risk_titan=1,risk_vacate=1,risk_summon_titan=1  ai+x,ai,ai  2000 games  
+2000 games, 421 s, mean length 70 player-turns, 201750 battle line-ups estimated
+  ai+x     wins  33.5%   put out  66.5% (at player-turn 57 on average), first out  31.1%
+  ai       wins  31.2%   put out  68.8% (at player-turn 55 on average), first out  35.4%
+  ai       wins  33.0%   put out  67.0% (at player-turn 56 on average), first out  33.5%
+== --x risk_model=1,risk_titan=1,risk_vacate=1,risk_summon_titan=1  ai+x,ai+x,ai  2000 games  
+2000 games, 397 s, mean length 68 player-turns, 195032 battle line-ups estimated
+  ai+x     wins  33.9%   put out  66.1% (at player-turn 55 on average), first out  32.2%
+  ai+x     wins  32.8%   put out  67.2% (at player-turn 56 on average), first out  32.9%
+  ai       wins  30.2%   put out  69.8% (at player-turn 54 on average), first out  34.9%
+# second machine, build aae048d, 818 s (beside E221-look on the same machine)
