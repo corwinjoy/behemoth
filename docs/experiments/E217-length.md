@@ -37,7 +37,20 @@ in the Titan's own attack or within a round of one), and the `lines:` rows.
 
 ## Results
 
-(none yet)
+Third machine, build 0850993, started 2 Jan 00:35 UTC.
+
+**Timing.** Row a took 88 minutes (look 400 games 4,215 s, planner 2,000 games 1,038 s), so the five
+rows take about 7.3 hours here, not 3: done about 08:00 UTC. Running on; the laptop may cut rows.
+
+**So far (row a, `caution_titan=1.5`)**, beside E215's yardstick (same seed 3, no setting):
+
+| | Look: length | Titan's own attack (3 seats) | within a round after | inner ring /100 | draws | Planner: length | Titan's own attack | within a round | inner ring | draws |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E215 yardstick | 71 | 10.0 / 11.0 / 9.8 | 10.2 / 10.7 / 11.7 | 9.1 / 9.0 / 8.9 | 3.2 | 69 | 8.2 / 8.5 / 8.9 | 8.4 / 7.6 / 8.7 | 9.9 / 10.2 / 10.0 | 2.1 |
+| a `caution_titan=1.5` | 73 | 16.8 / 9.8 / 10.0 | 11.8 / 12.0 / 11.0 | 8.9 / 8.4 / 9.2 | 5.2 | 69 | 9.6 / 11.2 / 10.2 | 9.9 / 10.1 / 10.8 | 10.1 | 2.6 |
+
+Look: 400 games (a share's error about ± 1.5 to 2 at 10%); yardstick 600. Planner: 2,000 games
+(± 0.7); yardstick 3,000. Full rows in `scratchpad` until the end, then `results/E217-*.log`.
 
 ## Verdict
 
