@@ -108,7 +108,22 @@ Each seat's own row is in the logs; the three seats of a player agree to within 
 
 ### The swap test
 
-Running from 00:13 UTC, 2 January.
+`results/E215-asset.log`, 10,112 s: 95 positions from the 305 mined for E214 (`MAX=16` a rule; one rule found 15), each
+played on 30 games as it is and 30 with the swap, the legion's owner's win share compared. The errors are the
+script's, from the spread between positions.
+
+| Rule | Swap | Positions | With the line creature less as it is | In errors |
+|---|---|---|---|---|
+| `warbear2` | a Ranger becomes a second Warbear | 16 | **+5.42 +- 2.53** | 2.1 |
+| `behemoth2` | a Gorgon becomes a second Behemoth | 16 | +5.00 +- 2.71 | 1.8 |
+| `cyclops3` | a Gorgon becomes a third Cyclops | 16 | +3.96 +- 2.47 | 1.6 |
+| `ogre3` | a Troll becomes a third Ogre | 16 | +1.87 +- 2.34 | 0.8 |
+| `minotaur2` | a Ranger becomes a second Minotaur | 15 | +0.45 +- 2.85 | 0.2 |
+| `centaur3` | a Lion becomes a third Centaur | 16 | +0.19 +- 2.33 | 0.1 |
+| **All** | | 95 | **+2.84 +- 1.03** | 2.8 |
+
+The swaps are not like for like in strength: a Warbear or a Behemoth is a stronger creature than the Ranger or
+Gorgon it replaces, while a third Centaur or Ogre is a weaker one than the Lion or Troll.
 
 ## Verdict
 
