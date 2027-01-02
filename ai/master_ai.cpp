@@ -1454,7 +1454,10 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         // split_three: three of a kind may leave a full legion together while no enemy can reach it; the lookahead decides.
+        // muster_up (the user, 1 January, the snapshot of Angel, three Centaurs, two Cyclops and a Gorgon): not three Centaurs, Ogres
+        // or Gargoyles - alone they are weak and their next muster is far; they stay in the five and the pair that musters up goes.
         if (config_.split_three > 0 && a.part_size == 3 && l.height() == kMaxLegion && a.part[0] == a.part[1] && a.part[1] == a.part[2] &&
+            !(config_.muster_up && (a.part[0] == C::Centaur || a.part[0] == C::Ogre || a.part[0] == C::Gargoyle)) &&
             std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; }))
             threes.push_back(&a);
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
@@ -1579,7 +1582,7 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
                 int keep = 0;
                 for (int c = 0; c < kCreatureCount; ++c)
                     if (c != static_cast<int>(C::Cyclops) && c != static_cast<int>(C::Gargoyle) && c != static_cast<int>(C::Centaur) && c != static_cast<int>(C::Ogre)) keep += l.creatures[idx(c)];
-                if (l.count(C::Cyclops) == 2 && !l.count(C::Gorgon) && !l.count(C::Behemoth) && keep <= 3 && l.count(C::Ranger) + l.count(C::Warlock) < 2 &&
+                if (l.count(C::Cyclops) == 2 && !l.count(C::Gorgon) && !l.count(C::Behemoth) && keep <= 3 && !(config_.muster_up && l.height() == kMaxLegion - 1) && l.count(C::Ranger) + l.count(C::Warlock) < 2 &&
                     std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& o) { return &o != &l && o.owner == l.owner && (o.count(C::Cyclops) >= 2 || o.count(C::Behemoth)); }))
                     return a;
             }
@@ -1621,6 +1624,21 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
             }
             if (odds > top) top = odds, best = &a;
         }
+    }
+    // muster_up (the user, 1 January, the snapshot of Angel, three Centaurs and two Cyclops in the Brush): a third Centaur, Ogre
+    // or Gargoyle is taken when nothing better is on offer, not sought: with a stronger creature on offer, that one. And no third Cyclops that fills the legion to seven: it splits next
+    // turn, three ways if it holds two trios, and the Gorgon goes with whichever part needs it.
+    if (config_.muster_up && best) {
+        const Legion& l = s.legions[best->legion];
+        const int v = best->value;
+        const bool base = v == static_cast<int>(C::Centaur) || v == static_cast<int>(C::Ogre) || v == static_cast<int>(C::Gargoyle);
+        const bool third = l.creatures[idx(v)] == 2 && (base || (v == static_cast<int>(C::Cyclops) && l.height() == kMaxLegion - 1));
+        const double floor = v == static_cast<int>(C::Cyclops) ? worth(static_cast<int>(C::Gargoyle), 0) : worth(v, 0);
+        const GameAction* other = nullptr;
+        for (const GameAction& a : actions)
+            if (third && a.kind == GameAction::Muster && a.legion == best->legion && a.value != v && worth(a.value, 0) > floor && (!other || worth(a.value, 0) > worth(other->value, 0)))
+                other = &a;
+        if (other) best = other;
     }
     return best;
     };
