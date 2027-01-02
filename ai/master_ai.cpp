@@ -749,6 +749,59 @@ bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& ou
 // together are worth their power x skill as before; one that hardly matters
 // still counts for a little. The Titan is the exception: its stake is set
 // by measurement (MasterAiConfig::titan_stake), not by standing.
+// pin_titan (E218, the user's game of 1 January): 1 if `legion` is a cork - an enemy Titan's legion can leave its land on at
+// most one roll of six without attacking one of our legions, this one among them - and 2 if it is a striker: another legion
+// of ours that a roll takes onto a cork's land and that the battle model gives at least `need` to beat that Titan's legion
+// there. No striker, no trap: 0. ponytail: the model's plain fight from the bottom; the striker as it is now, the Titan's
+// legion unhurt by the cork.
+static int pin_role(const GameState& s, int legion, double need, int model) {
+    const Legion& me = s.legions[legion];
+    LandMask mine;
+    for (const Legion& l : s.legions)
+        if (l.owner == me.owner) mine.set(idx(l.land));
+    for (int t = 0; t < kMaxLegions; ++t) {
+        const Legion& titan = s.legions[t];
+        if (titan.owner < 0 || titan.owner == me.owner || !titan.count(C::Titan)) continue;
+        const LandMask stops = occupied(s, titan.owner);
+        LandMask theirs, corks;
+        for (const Legion& l : s.legions)
+            if (l.owner == titan.owner) theirs.set(idx(l.land));
+        int shut = 0;
+        for (int roll = 1; roll <= 6; ++roll) {
+            LandMask ends, fights;
+            normal_moves(titan.land, roll, stops, ends, fights);
+            const LandMask in = (ends & ~theirs) | fights;
+            if ((in & ~mine).none()) ++shut, corks |= in;
+        }
+        if (shut < 5 || corks.none()) continue;
+        bool striker = false, any = false;
+        for (int m = 0; m < kMaxLegions; ++m) {
+            const Legion& l = s.legions[m];
+            if (l.owner != me.owner || corks.test(idx(l.land))) continue;
+            for (int roll = 1; roll <= 6 && !(m == legion ? striker : false); ++roll) {
+                LandMask ends, fights;  // with the Titan's legion where the cork was
+                normal_moves(l.land, roll, occupied(s, me.owner) | corks, ends, fights);
+                const LandMask hit = fights & corks;
+                for (std::size_t land = hit._Find_first(); land < kLandCount; land = hit._Find_next(land)) {
+                    BattleSetup b;
+                    b.terrain = kLands[land].terrain;
+                    for (int c = 0; c < kCreatureCount; ++c) {
+                        b.attacker.insert(b.attacker.end(), l.creatures[idx(c)], static_cast<Creature>(c));
+                        b.defender.insert(b.defender.end(), titan.creatures[idx(c)], static_cast<Creature>(c));
+                    }
+                    b.attacker_score = s.players[l.owner].score, b.defender_score = s.players[titan.owner].score;
+                    if (model_estimate(b, model).attacker_wins < need) continue;
+                    any = true;
+                    if (m == legion) striker = true;
+                }
+            }
+        }
+        if (any && corks.test(idx(me.land))) return 1;
+        if (striker) return 2;
+    }
+    return 0;
+}
+
 // Intent: whether a legion holds a line asset, so that it has somewhere to take it (the themes of tools/themes.py, all but "early").
 static bool role(const Counts& c) {
     const auto n = [&](C x) { return static_cast<int>(c[idx(static_cast<int>(x))]); };
@@ -1447,6 +1500,8 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const auto under = [&](const Scored& row) { return titan_attack(s, row.a) == 9; };
         if (!std::all_of(scored.begin(), scored.end(), under)) scored.erase(std::remove_if(scored.begin(), scored.end(), under), scored.end());
     }
+    // pin_titan: a cork stays where it is.
+    if (config_.pin_titan > 0) std::erase_if(scored, [&](const Scored& row) { return pin_role(s, row.a.legion, config_.pin_titan, config_.battle_model) == 1; });
     std::stable_sort(scored.begin(), scored.end(), [](const Scored& a, const Scored& b) { return a.value > b.value; });
     for (const Scored& row : scored) {
         out.emplace_back(row.value, row.a);
@@ -1460,6 +1515,19 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     // two legions could muster afterwards. (Choosing among
     // splits of two or three from any legion of five or more by rollout was
     // tried: no better than this rule, 41.5% against 43.0% over 600 games.)
+    // pin_titan: neither a cork nor a striker splits.
+    if (config_.pin_titan > 0) {
+        std::vector<GameAction> kept;
+        for (const GameAction& a : actions)
+            if (a.kind != GameAction::Split || pin_role(s, a.legion, config_.pin_titan, config_.battle_model) == 0) kept.push_back(a);
+        if (kept.size() != actions.size()) {
+            const double need = config_.pin_titan;
+            config_.pin_titan = 0;
+            const GameAction a = choose_split(s, kept);
+            config_.pin_titan = need;
+            return a;
+        }
+    }
     const GameAction* best = nullptr;
     double best_score = -std::numeric_limits<double>::infinity();
     Reach reach(s);

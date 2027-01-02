@@ -57,6 +57,18 @@ are all the model too high: 0.53 against 0.07, 0.83 against 0.43, 0.43 against 0
 So the model overrates an attack on a Titan's legion by about 6 points on average and by 20 to 45 in the worst fifth,
 and expects a third of the time losses played. The playout estimator is not scored yet.
 
+## Step 2 begun: `pin_titan` (laptop, 1 January; unfinished)
+
+`pin_titan=X`: a cork (an enemy Titan's legion can leave its land on at most one roll of six without attacking one of our
+legions) does not move, and neither it nor a striker (another legion of ours that a roll takes onto the cork's land, with
+at least X to beat the Titan's legion there by the fitted model) splits. Off by default, in no player.
+
+- The trap is recognised on the saved position (five rolls of six shut, one cork).
+- The rule does not yet change the split of the seven on every seed even at X = 0.05, so a path to the split does not
+  pass through it, or the player's hidden view of the position differs; not found yet.
+- The model gives the seven well under 0.3 against the unhurt Titan legion in the game's form of the fight (no summon,
+  from the bottom), where fights played gave 22 to 50%. The condition depends on E219 test B.
+
 ## Verdict
 
 (open)

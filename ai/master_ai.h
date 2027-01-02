@@ -160,6 +160,7 @@ struct MasterAiConfig {
     // four rolls, for a Ranger, the attack put at just under 35%). On in the GUI's planner-only player; not measured.
     bool risk_summon = false;  // the risk estimate counts the Angel the attacker can summon (on trial; on in the GUI's Planner AI)
     bool risk_vacate = false;  // the risk where a legion moves to is counted with its old land empty (on trial)
+    double pin_titan = 0;  // > 0: a legion corking an enemy Titan's exits stays, and it and a striker the model gives this chance do not split (E218, on trial)
     bool risk_titan = false;
     bool reinforce_best = false;  // see choose(): on in the GUI's player at the user's word, 31 December; not measured
     bool lost_floor = false;      // see titan_attack. On in the GUI's player at the user's word, 31 December; not measured
