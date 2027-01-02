@@ -104,4 +104,17 @@ the differences below are in points with the estimates times 100.
 
 ## Verdict
 
-(open)
+(Laptop, 2 January.)
+
+- **`risk_model` with `risk_titan`: +6.7 ± 1.05 against the plain planner** over both seed sets. The planner's risk term
+  is a real gain at planner level; it stays in the Planner AI.
+- **`risk_vacate`: level** (-0.25 against row a; seed 9 shares within 0.3 in every seat). It is a correction of an
+  error (the mover's own land was counted as blocking), has a unit test, and costs nothing: kept, and to be made the
+  default behaviour of the risk term.
+- **`risk_summon`: behind by 4.5 ± 1.5** against row a on both seed sets. Counting the attacker's Angel makes every
+  legion look more exposed and the planner too timid. To come out of the Planner AI (the user to be told first); the
+  summon stays only inside `pin_titan`'s condition, where it is what makes the rule see the user's trap.
+- **Estimates.** The fitted model is off by 6.2 points a scenario on both sets and unbiased enough (0.474 against 43.7
+  played on Titan defences): no refit. The quick playouts are off by 14.9 on Titan defences and underrate the attacker
+  by 9 points there (0.344 against 43.7); in 8 of 107 they say under 5% where 20% or more was played. That is the
+  defender-stands-back branch: the next fix is there.

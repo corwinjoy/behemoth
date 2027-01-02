@@ -76,4 +76,10 @@ runs at once, 07:18 to 07:46 UTC 2 January. The last line of each log (`results/
 
 ## Verdict
 
-(open)
+(Laptop, 2 January. About 6,000 fights a cell: a Titan-dead share is about ± 0.6, a difference ± 0.9.)
+
+Mixed and small. Defending against the ordinary AI the Titan dies less as the weight rises (72.6 to 69.5 at 100, about
+three errors). Defending against the hunter it is level (59.6 to 58.3 to 60.5). Attacking against the hunter it dies
+more at every weight (14.9 to about 16.6, about two errors). So a guarded placement is not what the defence against the
+hunter lacks, and it is not adopted. One follow-up is worth its cost: `guard=100` for the defender only, on fresh
+scenarios, then a game trial. Step 4 stays as written above.
