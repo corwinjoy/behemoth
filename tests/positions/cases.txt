@@ -18,3 +18,5 @@ flagged/2026-12-31T23-37-08.behemoth|||!Muster a Centaur|31 December: Titan, two
 ?hand/titan-in-reach-112.behemoth|||!split off|1 January: the seven in 112 does not split a pair off in reach of the legion in 300 (no split while an enemy beats a half was behind twice, E018 and E129)
 flagged/2027-01-01T16-31-01.behemoth|||Muster a Gorgon in 123|1 January, round 6: Angel, three Centaurs and two Cyclops in the Brush take the Gorgon, not a third Cyclops that fills the legion (muster_up)
 flagged/2027-01-01T16-36-14.behemoth|||split off Cyclops Cyclops|1 January, round 7: Angel, three Centaurs, two Cyclops and a Gorgon shed the two Cyclops (they muster up alone), not the three Centaurs (muster_up)
+hand/muster-gorgon-109.behemoth|||Muster a Gorgon in 109|1 January, round 23: four Gorgons and a Serpent take a fifth Gorgon, not a lone Cyclops (muster_up)
+hand/muster-nothing-136.behemoth|||Done mustering|1 January, round 23: Angel, two Behemoths, Ranger, Serpent and the Titan take no Troll - the last place is for the Angel it summons (muster_up)

@@ -76,6 +76,7 @@ var battle_moves: Dictionary = {}  # in a battle's maneuver: unit -> the hex the
 var battle_hold: Dictionary = {}   # the AI's plan for this maneuver, if it is to hold a position: "slots", "engaged"
 var hint := -1                 # the action the AI would take here, or -1
 var hint_pending := false      # it is still being worked out (game.hint_start)
+var hint_key := 0              # hash of the position the hints were worked out for
 var legion_hints: Dictionary = {}  # legion id -> the move the AI would make with it (-1: none), for this position
 var offer_dialog: AcceptDialog     # a reinforcement or an Angel to be had: asked once, as the maneuver begins
 var summon_peek := false           # the masterboard is shown in mid-battle, the legions an Angel could come from ringed
@@ -283,7 +284,10 @@ func _ready() -> void:
 	var planner_box := CheckBox.new()
 	planner_box.text = "Planner AI"
 	planner_box.tooltip_text = "The AI's seats and the hints move by the one-turn planner alone: its rules for risk, musters and ground, with nothing played ahead. Fast. Off: the lookahead decides."
-	planner_box.toggled.connect(func(on: bool) -> void: game.set_planner(on))
+	planner_box.toggled.connect(func(on: bool) -> void:
+		game.set_planner(on)
+		hint_key = 0  # the other player's hints: worked out afresh
+		_refresh())
 	planner_box.focus_mode = Control.FOCUS_NONE
 	options.add_child(planner_box)
 	hints_box.focus_mode = Control.FOCUS_NONE
@@ -1390,14 +1394,20 @@ func _refresh() -> void:
 	state = game.state()
 	actions = game.actions()
 	# What the AI would do in the player's place (the lookahead's choice: a moment's thought).
-	hint = -1
-	hint_pending = false
-	legion_hints.clear()
-	move_order = null
-	split_plan = []
-	battle_moves = {}
-	battle_hold = {}
-	if hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
+	# Worked out once for a position (the user, 1 January: it was started again at every click): a refresh that finds the
+	# same position, actions and hint settings keeps what it has, a hint still being thought out included.
+	var key := hash([state, actions, hints_box.button_pressed])
+	var fresh := key != hint_key
+	hint_key = key
+	if fresh:
+		hint = -1
+		hint_pending = false
+		legion_hints.clear()
+		move_order = null
+		split_plan = []
+		battle_moves = {}
+		battle_hold = {}
+	if fresh and hints_box.button_pressed and _human_to_act() and actions.size() > 1 and not _human_lost():
 		if state.has("battle") and not state["battle"]["striking"]:
 			# A maneuver: the AI's whole plan, fixed for the phase, so that every creature has its place.
 			var plan: Dictionary = game.battle_hint()

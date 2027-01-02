@@ -1454,10 +1454,12 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
         Legion rest = l, part{};
         for (int k = 0; k < a.part_size; ++k) --rest.creatures[idx(static_cast<int>(a.part[idx(k)]))], ++part.creatures[idx(static_cast<int>(a.part[idx(k)]))];
         // split_three: three of a kind may leave a full legion together while no enemy can reach it; the lookahead decides.
-        // muster_up (the user, 1 January, the snapshot of Angel, three Centaurs, two Cyclops and a Gorgon): not three Centaurs, Ogres
-        // or Gargoyles - alone they are weak and their next muster is far; they stay in the five and the pair that musters up goes.
+        // muster_up (the user, 1 January): three Centaurs, Ogres or Gargoyles leave together only once they have mustered up (the
+        // legion holds their Lion, Troll or Cyclops) and so only take up room - the user's Centaurs out of three Centaurs, two
+        // Gorgons and two Lions. Before that they stay in the five and a pair that musters alone goes (Angel, three Centaurs, two
+        // Cyclops and a Gorgon shed the Cyclops).
         if (config_.split_three > 0 && a.part_size == 3 && l.height() == kMaxLegion && a.part[0] == a.part[1] && a.part[1] == a.part[2] &&
-            !(config_.muster_up && (a.part[0] == C::Centaur || a.part[0] == C::Ogre || a.part[0] == C::Gargoyle)) &&
+            !(config_.muster_up && ((a.part[0] == C::Centaur && !l.count(C::Lion)) || (a.part[0] == C::Ogre && !l.count(C::Troll)) || (a.part[0] == C::Gargoyle && !l.count(C::Cyclops)))) &&
             std::none_of(std::begin(s.legions), std::end(s.legions), [&](const Legion& e) { return e.owner >= 0 && e.owner != l.owner && reach(static_cast<int>(&e - s.legions), l.land) > 0; }))
             threes.push_back(&a);
         if (a.part_size != 2 || l.height() != kMaxLegion) continue;
@@ -1554,7 +1556,21 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
     return best ? *best : actions.back();  // DoneSplitting is last
 }
 
-GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
+GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool may_pass) {
+    // muster_up (the user, 1 January, the snapshot of Angel, two Behemoths, Ranger, Serpent and the Titan offered a Troll): a
+    // legion of six takes no creature it does not hold that is weaker than all it holds. It only fills the last place, which
+    // a fighting legion wants for the Angel it summons. (muster_skip, the same from five high, was -2.7 +- 1.7: E196.)
+    if (config_.muster_up) {
+        std::vector<GameAction> kept;
+        for (const GameAction& a : actions) {
+            const Legion* l = a.kind == GameAction::Muster ? &s.legions[a.legion] : nullptr;
+            bool filler = l && l->height() == kMaxLegion - 1 && l->creatures[a.value] == 0;
+            for (int c = 0; filler && c < kCreatureCount; ++c)
+                if (l->creatures[idx(c)] > 0 && c != static_cast<int>(C::Titan) && worth(c, 0) <= worth(a.value, 0)) filler = false;
+            if (!filler) kept.push_back(a);
+        }
+        if (kept.size() != actions.size()) return choose_muster(s, kept, may_pass);
+    }
     const GameAction* best = nullptr;
     double best_score = 0;
     if (config_.intent > 0 && config_.intent_part != 1)  // the muster the plan takes here, for a legion with a line
@@ -1602,7 +1618,10 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
     // (between equals, the greater worth of those musters).
     // ponytail: the lands as they are now (enemies where they stand, the player's own legions not in the way), no teleport.
     const auto tower = [&](const GameAction* best) {
+    // Not a Jungle legion (the user, 1 January: Cyclops and three Gargoyles in a Tower took the Gargoyle - it fights where that
+    // legion will be, in Brush and Jungle, and a Centaur there does not).
     if (config_.tower_base && best && best->value == static_cast<int>(C::Gargoyle) && s.legions[best->legion].count(C::Gargoyle) == 2 &&
+        !s.legions[best->legion].count(C::Cyclops) && !s.legions[best->legion].count(C::Gorgon) && !s.legions[best->legion].count(C::Behemoth) && !s.legions[best->legion].count(C::Serpent) &&
         kLands[idx(s.legions[best->legion].land)].terrain == Terrain::Tower) {
         const Legion& l = s.legions[best->legion];
         const LandMask foes = occupied(s, l.owner);
@@ -1637,6 +1656,12 @@ GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAct
         const GameAction* other = nullptr;
         for (const GameAction& a : actions)
             if (third && a.kind == GameAction::Muster && a.legion == best->legion && a.value != v && worth(a.value, 0) > floor && (!other || worth(a.value, 0) > worth(other->value, 0)))
+                other = &a;
+        // Nor a first creature of a kind when one the legion already holds, worth as much, is on offer (four Gorgons and a
+        // Serpent took a lone Cyclops): the kind it holds is what that legion is.
+        for (const GameAction& a : actions)
+            if (!third && l.creatures[idx(v)] == 0 && a.kind == GameAction::Muster && a.legion == best->legion && l.creatures[a.value] > 0 &&
+                worth(a.value, 0) >= worth(v, 0) && (!other || worth(a.value, 0) > worth(other->value, 0)))
                 other = &a;
         if (other) best = other;
     }

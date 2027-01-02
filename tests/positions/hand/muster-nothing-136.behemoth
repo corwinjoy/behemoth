@@ -1,0 +1,40 @@
+behemoth 1
+# Snapshot: Round 23 - Red musters
+# The AI suggested: Muster a Cyclops in 3
+#   on offer: Muster an Ogre in 136
+#   on offer: Muster a Troll in 136
+#   on offer: Muster a Cyclops in 109
+#   on offer: Muster a Gargoyle in 109
+#   on offer: Muster a Gorgon in 109
+#   on offer: Muster a Cyclops in 3
+#   on offer: Muster a Gargoyle in 3
+#   on offer: Muster a Gorgon in 3
+#   on offer: Muster a Centaur in 105
+#   on offer: Muster a Lion in 105
+#   on offer: Done mustering
+game turn=56 stage=Muster mover=Red roll=5
+player Red tower=600 score=447 turns=22 markers=16 mulligan_used
+player Blue tower=400 score=80 turns=11 markers=0 dead
+player Green tower=200 score=165 turns=22
+legion Red 136: Angel Behemoth Behemoth Ranger Serpent Titan moved from=141
+legion Red 9: Angel Ranger
+legion Green 118: Lion Lion Lion Ranger
+legion Red 109: Gorgon Gorgon Gorgon Gorgon Serpent moved from=12 mustered
+legion Green 38: Cyclops Cyclops Gorgon Ranger Ranger Titan Warlock
+legion Green 6: Cyclops Cyclops Gorgon Ranger Ranger Ranger Troll
+legion Green 129: Gargoyle Gargoyle
+legion Red 12: Behemoth Behemoth
+legion Green 35: Griffon Lion Lion Lion Ranger
+legion Green 119: Centaur Centaur Centaur Gargoyle Gargoyle Lion
+legion Green 7: Gargoyle Gargoyle Troll Troll
+legion Green 37: Cyclops Ranger Ranger Ranger Troll Troll
+legion Red 15: Ranger Ranger Troll Troll Troll Wyvern
+legion Green 115: Behemoth Cyclops Cyclops Cyclops Gorgon Gorgon
+legion Green 300: Angel Cyclops Cyclops Cyclops Gorgon Guardian entered=Bottom
+legion Red 106: Lion Lion Lion Warbear Warbear moved from=11
+legion Red 3: Cyclops Cyclops Gargoyle Gorgon moved from=100 mustered
+legion Green 34: Gargoyle Gargoyle
+legion Green 122: Cyclops Gargoyle Gargoyle
+legion Red 105: Centaur Centaur Centaur moved from=110 mustered
+stock Angel=15 Archangel=6 Behemoth=12 Centaur=15 Colossus=10 Cyclops=2 Dragon=18 Gargoyle=1 Giant=18 Gorgon=12 Griffon=16 Guardian=5 Hydra=10 Lion=13 Minotaur=19 Ogre=17 Ranger=0 Serpent=8 Titan=3 Troll=10 Unicorn=12 Warbear=18 Warlock=5 Wyvern=17
+engagement attacker=-1 defender=-1 defender_owner=Red acquire_next=2 acquire_last=1 battle_units=11
