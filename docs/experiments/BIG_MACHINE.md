@@ -137,7 +137,7 @@ line-up.
 | Second | - | E221 `muster_up` | The user's muster and split doctrine (muster up; a third base creature only when nothing stronger is on offer; no filler into a six-high legion; split off the pair that musters up alone), alone and with intent's muster half. In the GUI's players, untested in games. | Game trial: planner rows 1.5, lookahead rows 10 | Running (claimed 2 Jan 09:05 UTC; build cecb52d) |
 | Third | - | E222 risk term in the lookahead | The planner's expected-loss risk term (+6.7 planner against planner, E219) switched on in the lookahead player, whose candidates the planner ranks. | Game trial, two seed sets, 10 | Running (claimed 2 Jan 09:05 UTC; build cecb52d) |
 | Any free | - | E224 `risk_summon_titan` | The planner's risk term counts the Angel an attacker can summon, only when the legion at risk holds the Titan (for every legion it was 4.5 behind, E219). The user's idea of 2 January. | Game trial, planner, two seed sets, 1 | Waiting |
-| Any free | - | E223 the saved games' Titan fights | The 82 battles a person fought against an AI Titan's legion in the saved games, refought by the AI's attack and by the hunter, with no Titan setting, the GUI's `titan_kill`, and `guard` beside it. | Battle screen, 12 runs, 2 | Running on the first machine (claimed 2 Jan 11:35 UTC) |
+| Any free | - | E223 the saved games' Titan fights | The 82 battles a person fought against an AI Titan's legion in the saved games, refought by the AI's attack and by the hunter, with no Titan setting, the GUI's `titan_kill`, and `guard` beside it. | Battle screen, 12 runs, 2 | Recorded by the first machine (2 Jan 14:58 UTC): sixteen lines in the file |
 
 ### Recorded, the laptop's decision owed
 
