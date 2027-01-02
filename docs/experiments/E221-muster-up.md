@@ -109,10 +109,12 @@ so the seconds a game do not compare.
 | Seeds | `+x,plain,plain` wins by seat | `+x,+x,plain` wins by seat | Margin | First out, line-up 1 | First out, line-up 2 | Mean length |
 |---|---|---|---|---|---|---|
 | usual | 33.8 / 31.3 / 32.3 | 30.9 / 34.9 / 31.7 | **+2.1** | 34.1 / 32.4 / 33.5 | 34.9 / 30.6 / 34.5 | 74, 73 |
+| seed 9 | 31.7 / 31.5 / 33.6 | 31.8 / 33.4 / 32.4 | **-0.7** | 31.9 / 35.5 / 32.6 | 32.5 / 34.4 / 33.1 | 71, 73 |
 
 By part (500 games): the lone `+x` seat 37.6 then 30.0; the lone plain seat 34.6 then 28.8.
 
-`E221-look-s9` running from 14:05 UTC, 2 January.
+Over both seed sets: **+0.7 +- 1.5**. Seed 9 ran 14:05 to 16:47 UTC with the machine to itself (4,960 and 4,729 s a
+line-up).
 
 ## Verdict
 
