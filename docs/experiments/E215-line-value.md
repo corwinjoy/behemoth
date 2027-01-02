@@ -65,7 +65,46 @@ One position is +- 12; a rule's 16 positions +- 3; all 96 about +- 1.3.
 
 ## Results
 
-(none yet)
+Second machine, 1 to 2 January 2027, build `04f8515` (192 threads, ctest passed). Numbers only.
+
+### The yardstick (`results/E215-lines-trial.log`, `results/E215-lines-planner.log`, `--seed 3`)
+
+| Measure (mean of the three seats) | Trial player `ai+r+h` | Planner `ai` |
+|---|---|---|
+| Games, wall time | 600, 3300 s | 3000, 568 s |
+| Mean length, player-turns | 71 | 69 |
+| A seat put out at player-turn | 59 | 55 |
+| Put out in its Titan's own attack, % of games | 10.3 | 8.5 |
+| Put out within a round after one, % of games | 10.9 | 8.2 |
+| Draws, % | 3.2 | 2.1 |
+| Moves into the inner ring per 100 movement phases | 9.0 | 10.0 |
+| Musters a game: Cyclops | 7.76 | 7.95 |
+| Musters a game: Ranger | 7.58 | 7.56 |
+| Musters a game: Troll | 5.33 | 6.13 |
+| Musters a game: Lion | 5.27 | 5.83 |
+| Musters a game: Gorgon | 4.73 | 5.85 |
+| Musters a game: Gargoyle | 3.42 | 3.79 |
+| Musters a game: Centaur | 1.94 | 1.89 |
+| Musters a game: Warlock | 1.67 | 1.06 |
+| Musters a game: Behemoth | 1.07 | 0.97 |
+| Musters a game: Guardian | 1.05 | 1.48 |
+| Musters a game: Ogre | 0.89 | 1.61 |
+| Musters a game: Warbear | 0.87 | 1.08 |
+| Musters a game: Minotaur | 0.85 | 1.07 |
+| Musters a game: Unicorn | 0.37 | 0.51 |
+| Musters a game: Wyvern | 0.34 | 0.50 |
+| Musters a game: Griffon | 0.33 | 0.45 |
+| Musters a game: Serpent | 0.31 | 0.28 |
+| Musters a game: Hydra | 0.16 | 0.28 |
+| Musters a game: Dragon | 0.07 | 0.08 |
+| Musters a game: Giant | 0.05 | 0.07 |
+| Musters a game: Colossus | 0.00 | 0.01 |
+
+Each seat's own row is in the logs; the three seats of a player agree to within about 0.5 on every muster count.
+
+### The swap test
+
+Running from 00:13 UTC, 2 January.
 
 ## Verdict
 
