@@ -102,7 +102,17 @@ which has no risk term, so it is not row a.
 
 ### Lookahead rows
 
-`E221-look` (usual seeds) running from 10:25 UTC.
+`muster_up=1` on the lookahead player (`ai+r+h`) against the plain one, 1,000 games a line-up in two parts, build
+`cecb52d`. A share is +- 1.5, the margin +- 2.1. E224's planner trials ran on the same machine from 12:18 to 13:45 UTC,
+so the seconds a game do not compare.
+
+| Seeds | `+x,plain,plain` wins by seat | `+x,+x,plain` wins by seat | Margin | First out, line-up 1 | First out, line-up 2 | Mean length |
+|---|---|---|---|---|---|---|
+| usual | 33.8 / 31.3 / 32.3 | 30.9 / 34.9 / 31.7 | **+2.1** | 34.1 / 32.4 / 33.5 | 34.9 / 30.6 / 34.5 | 74, 73 |
+
+By part (500 games): the lone `+x` seat 37.6 then 30.0; the lone plain seat 34.6 then 28.8.
+
+`E221-look-s9` running from 14:05 UTC, 2 January.
 
 ## Verdict
 
