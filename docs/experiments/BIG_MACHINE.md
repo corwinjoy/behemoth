@@ -129,6 +129,7 @@ line-up.
 | Second | 12 | E209 again, cut down | The first pilot ran on a build with the flee hang and measured nothing. A 96-game pilot capped at an hour, then the trial at 200 games a line-up. | Game trial, 1 to 4 | Queued (1 Jan, after E214; pull and rebuild first) |
 | Second | 13 | E215 line value | Step 0 of the intent plan: how often each player follows a muster line (inner-ring moves, musters by creature, game length), and whether a position is worth more to the AI with the line creature swapped in. | Yardstick runs and a swap play-on, 5 | Queued (1 Jan, after E209; pull and rebuild first) |
 | First | 8 | E216 `intent` | Legions that hold a line asset score their moves and musters by the board-wide growth plan; on the laptop it doubles Behemoths and Serpents and is about 8 points behind planner against planner. Eight rows say which half costs and whether the risk weight buys it back. | Game trials of the planner-only player, 2 | Running (claimed 2 Jan 00:06 UTC) |
+| Third | 5 | E217 game length | The user's question: are games too short for a line to pay, because Titans are risked and lost too readily? Every seat made more careful (Titan caution, all caution, the battle player's Titan charge), read for game length, how seats go out, and the line yardstick. | All-seat runs of both players, 3 | Queued (2 Jan; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -295,6 +296,11 @@ laptop decides what they mean.
 
 Read the section "Arm b" of `docs/experiments/E214-muster-shed.md`. **Pull and rebuild first** (the build must know
 `muster_plan`). Run its two trials. Record the numbers only.
+
+#### E217: game length under more careful play (third machine, now; about 3 hours)
+
+Read `docs/experiments/E217-length.md`. **Pull and rebuild first** (the build prints the `lines:` rows). Run its Test
+section's five rows, both players. Record the numbers only.
 
 #### E216: intent, planner against planner (first machine, now; about 2 hours)
 
