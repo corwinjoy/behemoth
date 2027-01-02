@@ -40,7 +40,22 @@ own attack / within a round after one" lines.
 
 ## Results
 
-(open)
+Second machine, build `aae048d`, 2 January 12:20 to 13:20 UTC, tests passing. Run beside E221's lookahead trial on the
+same machine, so the seconds a game do not compare with other runs. Each row against the plain planner, 2,000 games a
+line-up; a share is +- 1.05, a margin +- 1.5, a row over both seed sets +- 1.05. Numbers only.
+
+| Row | Seeds | `+x,plain,plain` wins by seat | `+x,+x,plain` wins by seat | Margin | First out, line-up 1 | First out, line-up 2 | Mean length |
+|---|---|---|---|---|---|---|---|
+| a `risk_model=1,risk_titan=1,risk_vacate=1` | usual | 35.8 / 29.8 / 32.2 | 35.1 / 33.1 / 29.1 | +6.7 | 32.4 / 35.1 / 32.5 | 32.4 / 32.6 / 35.0 | 68, 66 |
+| d a + `risk_summon_titan=1` | usual | 33.5 / 31.2 / 33.0 | 33.9 / 32.8 / 30.2 | +3.3 | 31.1 / 35.4 / 33.5 | 32.2 / 32.9 / 34.9 | 70, 68 |
+| a | seed 9 | 35.1 / 32.1 / 30.4 | 34.2 / 35.1 / 28.9 | +6.2 | 31.9 / 33.2 / 35.0 | 32.2 / 31.9 / 35.9 | 67, 66 |
+| d | seed 9 | 35.5 / 31.6 / 30.7 | 33.3 / 34.2 / 29.9 | +5.6 | 33.2 / 33.6 / 33.1 | 32.8 / 32.2 / 35.0 | 68, 68 |
+
+Over both seed sets: a **+6.45**, d **+4.45** (each +- 1.05); d less a **-2.0** (+- 1.5 taken as unpaired; the rows share
+seeds). By seed set d less a is -3.4 (usual) and -0.6 (seed 9).
+
+The "put out in its Titan's own attack / within a round after one" lines: `trial.sh` does not keep them in its logs. A
+separate run for them (every seat the row's planner, 3,000 games, `--seed 3`) is below when it ends.
 
 ## Verdict
 
