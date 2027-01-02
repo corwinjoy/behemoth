@@ -37,6 +37,25 @@ Titan two moves away was -1.67 +- 1.63 (E212, deleted).
    that tells an Archangel from an Angel).
 2. A pinned rule: while an enemy Titan legion's only exits run into our legions, those legions do not move, and a legion
    that can reach the cork's land does not split. One rule for both halves; position test with the follow-up forced.
+   **Conditional (the user, 1 January):** only when the estimate says the attacking legion can kill or seriously hurt the
+   Titan's legion. So step 1 comes first: the rule is only as good as that estimate.
+
+## Step 1: the model against fights played (laptop, 1 January)
+
+The 33 scenarios of `tests/scenarios/sampled-titan.txt` in which a Titan's legion defends, 30 fights each by the full battle
+player at game stakes (a scenario's share +- 0.08), beside the fitted model's odds.
+
+| | Model | Played |
+|---|---|---|
+| Attacker wins | 0.355 | 0.292 |
+| Defender wins | 0.533 | 0.551 |
+| Mutual | 0.078 | 0.058 |
+| Time loss | 0.033 | 0.100 |
+
+Mean absolute difference in the attacker's wins, a scenario: 0.102 (sampling alone would give about 0.07). The five largest
+are all the model too high: 0.53 against 0.07, 0.83 against 0.43, 0.43 against 0.13, 0.45 against 0.23, 0.54 against 0.33.
+So the model overrates an attack on a Titan's legion by about 6 points on average and by 20 to 45 in the worst fifth,
+and expects a third of the time losses played. The playout estimator is not scored yet.
 
 ## Verdict
 
