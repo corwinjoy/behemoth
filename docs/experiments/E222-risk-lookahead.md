@@ -21,6 +21,12 @@ in the Planner AI only.
 
 ## Results
 
+Third machine, build cecb52d, started 2 Jan 09:02 UTC.
+
+So far (11:42 UTC): usual seeds, line-up `+x,plain,plain` done, 1,000 games in two parts (4,788 s and 4,813 s, about
+9.6 s a game): the lone `+x` seat 30.3 +- 1.5 (first part 27.8, second 32.8); plain seats 35.1 and 31.4. Second
+line-up running.
+
 ## Verdict
 
 (open)
