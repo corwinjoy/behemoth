@@ -1,0 +1,11 @@
+# 2027-01-02T00:20:00+00:00  11625ac  192 threads
+== --x intent=6,intent_part=2  ai+x,ai,ai  2000 games  
+2000 games, 389 s, mean length 69 player-turns, 200973 battle line-ups estimated
+  ai+x     wins  32.0%   put out  68.0% (at player-turn 54 on average), first out  33.6%
+  ai       wins  34.0%   put out  66.0% (at player-turn 56 on average), first out  32.8%
+  ai       wins  32.2%   put out  67.8% (at player-turn 56 on average), first out  33.6%
+== --x intent=6,intent_part=2  ai+x,ai+x,ai  2000 games  
+2000 games, 386 s, mean length 69 player-turns, 192354 battle line-ups estimated
+  ai+x     wins  33.0%   put out  67.0% (at player-turn 54 on average), first out  33.3%
+  ai+x     wins  32.8%   put out  67.2% (at player-turn 54 on average), first out  34.8%
+  ai       wins  32.5%   put out  67.5% (at player-turn 56 on average), first out  31.9%

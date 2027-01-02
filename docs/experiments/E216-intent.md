@@ -79,7 +79,36 @@ stops a row that is three errors behind after its first line-up; record what it 
 
 ## Results
 
-(none yet)
+### Big run (first machine)
+
+Build 11625ac (tests passed). The eight rows as written, 00:07 to 01:04 UTC 2 January, about 6.4 minutes a line-up.
+Planner against planner, 2,000 games a line-up (a share ± 1.05; even is about 33.3 here by the plain rows' seats).
+`trial.sh` stopped seven rows after the first line-up; row c played both.
+
+| Row | `+x` | Line-up | Wins by seat % | First out by seat % | Mean length | Seconds |
+|---|---|---|---|---|---|---|
+| a | `intent=6` | `+x,plain,plain` | 24.1 / 37.8 / 35.6 | 40.4 / 28.9 / 30.7 | 70 | 386 |
+| a | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+| b | `intent=6,intent_part=1` | `+x,plain,plain` | 25.1 / 36.2 / 36.3 | 38.3 / 30.1 / 31.6 | 69 | 387 |
+| b | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+| c | `intent=6,intent_part=2` | `+x,plain,plain` | 32.0 / 34.0 / 32.2 | 33.6 / 32.8 / 33.6 | 69 | 389 |
+| c | `intent=6,intent_part=2` | `+x,+x,plain` | 33.0 / 32.8 / 32.5 | 33.3 / 34.8 / 31.9 | 69 | 386 |
+| d | `intent=6,intent_weight=0.5` | `+x,plain,plain` | 21.9 / 39.3 / 36.5 | 40.2 / 28.6 / 31.2 | 69 | 383 |
+| d | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+| e | `intent=6,intent_weight=0.25` | `+x,plain,plain` | 22.1 / 39.7 / 36.0 | 40.2 / 28.9 / 30.9 | 69 | 382 |
+| e | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+| f | `intent=6,caution=1.2` | `+x,plain,plain` | 22.1 / 38.5 / 37.4 | 41.8 / 29.0 / 29.2 | 69 | 373 |
+| f | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+| g | `intent=6,risk_model=1` | `+x,plain,plain` | 24.8 / 36.8 / 36.2 | 42.1 / 28.9 / 28.9 | 65 | 363 |
+| g | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+| h | `intent=3` | `+x,plain,plain` | 26.4 / 37.2 / 34.4 | 38.6 / 30.6 / 30.9 | 69 | 380 |
+| h | | `+x,+x,plain` | not played (stopped: three errors behind) | | | |
+
+Row c's margin (lone `+x` seat less lone plain seat): 32.0 - 32.5 = -0.5 ± 1.5.
+
+`trial.sh` keeps only the games, wins and whole-turn lines of `game_sim`'s summary, so the logs above have no `lines:`
+rows. Each row's line-ups are being played again with the same command `trial.sh` uses (same build, same default
+seed) and the full summary kept in `results/E216-ROW-lines.log`; the `lines:` table follows.
 
 ## Verdict
 
