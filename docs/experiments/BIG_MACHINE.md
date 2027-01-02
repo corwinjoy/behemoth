@@ -136,6 +136,7 @@ line-up.
 | Any free | - | E218 `pin_titan` | A legion whose standing still shuts an enemy Titan's exits stays put, and neither it nor a legion that could strike that Titan on its land splits, when the battle model gives the striker a real chance. From the user's game; on in the GUI's players. | Position test with the setting kept on, 4.5 | Running on the first machine (claimed 2 Jan 07:50 UTC) |
 | Second | - | E221 `muster_up` | The user's muster and split doctrine (muster up; a third base creature only when nothing stronger is on offer; no filler into a six-high legion; split off the pair that musters up alone), alone and with intent's muster half. In the GUI's players, untested in games. | Game trial: planner rows 1.5, lookahead rows 10 | Running (claimed 2 Jan 09:05 UTC; build cecb52d) |
 | Third | - | E222 risk term in the lookahead | The planner's expected-loss risk term (+6.7 planner against planner, E219) switched on in the lookahead player, whose candidates the planner ranks. | Game trial, two seed sets, 10 | Running (claimed 2 Jan 09:05 UTC; build cecb52d) |
+| Any free | - | E223 the saved games' Titan fights | The 82 battles a person fought against an AI Titan's legion in the saved games, refought by the AI's attack and by the hunter, with no Titan setting, the GUI's `titan_kill`, and `guard` beside it. | Battle screen, 12 runs, 2 | Queued (2 Jan; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -311,6 +312,11 @@ planner rows as soon as they are done. Record the numbers only.
 #### E222: the risk term in the lookahead player (third machine, now; about 10 hours)
 
 Read `docs/experiments/E222-risk-lookahead.md`. **Pull and rebuild first.** Run its Test. Record the numbers only.
+
+#### E223: the saved games' Titan fights as a suite (the first machine after E218, or whichever is free; about 2 hours)
+
+Read `docs/experiments/E223-person-titan.md`. **Pull and rebuild first** (`tools/titan_defence.sh` must take the new
+rows). Run its Test. Record the twelve last lines only.
 
 #### E218 step 2: the pin rule (a free machine, after E220; about 4.5 hours)
 

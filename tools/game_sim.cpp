@@ -801,6 +801,7 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
     std::string what;
     double sign = 1;
     bool fighting = false, person = false;
+    int other = 0;  // the owner of the side the person did not play
     for (std::size_t i = 0; i < moves.size(); ++i) {
         GameAction a;
         if (!find_action(r, moves[i], a)) {
@@ -814,6 +815,7 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
             const std::string att = kPlayerName[r.legions[r.attacker].owner], def = kPlayerName[r.legions[r.defender].owner];
             person = humans.find(att) != std::string::npos || humans.find(def) != std::string::npos;
             sign = humans.find(def) != std::string::npos ? -1 : 1;
+            other = r.legions[sign < 0 ? r.attacker : r.defender].owner;
             what = std::to_string(kLands[r.legions[r.defender].land].label) + "  " + att + " " + describe(r, r.attacker) + " on " + def + " " + describe(r, r.defender);
         }
         if (r.stage == Stage::Battle) last = r.battle;
@@ -826,7 +828,7 @@ int review_battles(const std::string& path, int playouts, const MasterAiConfig& 
         // --playouts -1: only the person's battles as battle_lab --setups reads them (tests/scenarios/person-battles.tsv),
         // each under a comment with the person's side and margin.
         if (playouts < 0) {
-            if (person) std::printf("# move %d, land %s: the person %s, margin %.0f\n%s", static_cast<int>(i + 1), what.c_str(), sign < 0 ? "defender" : "attacker", sign * margin(last.units, last.unit_count, began), setup_row(setup).c_str());
+            if (person) std::printf("# move %d, land %s: the person %s, margin %.0f%s\n%s", static_cast<int>(i + 1), what.c_str(), sign < 0 ? "defender" : "attacker", sign * margin(last.units, last.unit_count, began), r.players[other].alive ? "" : ", the other player out", setup_row(setup).c_str());
             continue;
         }
         std::vector<BattleSample> samples;
