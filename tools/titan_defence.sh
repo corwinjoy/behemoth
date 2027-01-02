@@ -19,7 +19,10 @@ grep -v '^#' "${SUITE:-tests/scenarios/titan-defence.txt}" | grep . | tr '\n' '\
   if [ "$6" = attacker ]; then who="--attacker deep+x --defender $5"; else who="--attacker $5 --defender deep+x"; fi
   lab="$1 --batch $2 --game-stakes $7 --tree-all $who --x-tree 4 --x-tree-defend 6 --x-tree-risk 0.5 $3"
   case "$4" in  # a row with tabs is a battle from a saved game, as --setups reads it (tools/person_titan.py)
-    *"	"*) f=$(mktemp); printf "%s\n" "$4" > "$f"; o=$($lab --setups "$f" 2>&1); rm -f "$f";;
+    *"	"*) f=$(mktemp); printf "%s\n" "$4" | cut -f1-8 > "$f"; s=$(printf "%s" "$4" | cut -f9)
+      # SCRIPT=1: the other side opens with the recorded maneuvers of the person (the ninth field of the row), then plays on itself
+      if [ -n "$SCRIPT" ] && [ -n "$s" ]; then [ "$6" = attacker ] && lab="$lab --d-script $s" || lab="$lab --a-script $s"; fi
+      o=$($lab --setups "$f" 2>&1); rm -f "$f";;
     *) o=$($lab "$4" 2>&1);;
   esac
   echo "$4 ; attacker wins $(echo "$o" | awk "/attacker wins/{print \$3}") ; time loss $(echo "$o" | awk "/time loss/{print \$3}") ; $6 $(echo "$o" | sed -n "s/.*creatures lost: attacker \([0-9.]*\).*defender \([0-9.]*\).*/\1 \2/p" | cut -d" " -f$([ "$6" = attacker ] && echo 1 || echo 2)) ;$(echo "$o" | sed -n "s/.*$6 dead, of those that fought://p")"

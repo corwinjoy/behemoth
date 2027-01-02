@@ -373,7 +373,7 @@ struct ScriptMove {
     int round;
     std::string creature, from, to;
 };
-std::vector<ScriptMove> d_script;
+std::vector<ScriptMove> d_script, a_script;  // --a-script: the same for the attacker (E223: a person's recorded attack)
 
 // Both sides' players for one run; each AI keeps its own plan.
 long d_layout = 0;  // --d-layout K: the defender's first maneuver is the random placement K, the same in every battle of the batch (E111); 0: its own
@@ -387,10 +387,11 @@ struct Table {
     Action choose(const BattleState& s, const std::vector<Action>& actions) {
         if (to_act(s) == Actor::Chance) return chance_outcome(s, uniform01(rng));
         const bool a = to_act(s) == Actor::Attacker;
-        if (!a && !d_script.empty() && s.round <= d_script.back().round)
+        const std::vector<ScriptMove>& script = a ? a_script : d_script;
+        if (!script.empty() && s.round <= script.back().round)
             for (const Action& done : actions) {
                 if (done.kind != Action::DoneManeuver) continue;
-                for (const ScriptMove& m : d_script)
+                for (const ScriptMove& m : script)
                     for (const Action& x : actions) {
                         if (x.kind != Action::Move || m.round != s.round) continue;
                         const auto& u = s.units[static_cast<std::size_t>(x.unit)];
@@ -751,13 +752,14 @@ int main(int argc, char** argv) {
             const std::string v = value();
             stake_a = std::atof(v.c_str()), stake_d = std::atof(v.substr(v.find(',') + 1).c_str());
         }
-        else if (arg == "--d-script") {
+        else if (arg == "--d-script" || arg == "--a-script") {
+            std::vector<ScriptMove>& script = arg == "--a-script" ? a_script : d_script;
             std::stringstream in(value());
             for (std::string item; std::getline(in, item, ',');) {
                 const auto colon = item.find(':'), gt = item.find('>'), at = item.find('@');
-                if (colon == std::string::npos || gt == std::string::npos) die("--d-script items are round:Creature[@from]>to, not '" + item + "'");
+                if (colon == std::string::npos || gt == std::string::npos) die("--d-script and --a-script items are round:Creature[@from]>to, not '" + item + "'");
                 const auto end = at == std::string::npos ? gt : at;
-                d_script.push_back({std::atoi(item.c_str()), item.substr(colon + 1, end - colon - 1), at == std::string::npos ? "" : item.substr(at + 1, gt - at - 1), item.substr(gt + 1)});
+                script.push_back({std::atoi(item.c_str()), item.substr(colon + 1, end - colon - 1), at == std::string::npos ? "" : item.substr(at + 1, gt - at - 1), item.substr(gt + 1)});
             }
         }
         else if (arg == "--help" || arg == "-h") { std::fputs(kUsage, stdout); return 0; }

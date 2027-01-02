@@ -25,9 +25,13 @@ These are the fights that inspired the worry, so a setting tuned on them is conf
       run() { SIDE=$side ATT=$opp STAKES=50 SUITE=tests/scenarios/person-titan-$suite.tsv tools/titan_defence.sh "E223-$suite-$opp-$1" 300 "$2" > /dev/null & }
       run plain ""; run kill "--x-titan-kill 1000"; run guard "--x-titan-kill 1000 --x-guard 100"; wait
     done; done
+    for opp in hunter deep; do   # the person's first two rounds of maneuvers replayed, then the opponent plays on
+      SCRIPT=1 SIDE=defender ATT=$opp STAKES=50 SUITE=tests/scenarios/person-titan-defend.tsv tools/titan_defence.sh "E223-defend-$opp-script" 300 "--x-titan-kill 1000" > /dev/null &
+      SCRIPT=1 SIDE=attacker ATT=$opp STAKES=50 SUITE=tests/scenarios/person-titan-attack.tsv tools/titan_defence.sh "E223-attack-$opp-script" 300 "--x-titan-kill 1000" > /dev/null &
+    done; wait
     tail -qn1 docs/experiments/results/E223-*.log
 
-Record the last line of each of the twelve logs in a table (rows by suite, opponent and setting). Numbers only; the
+Record the last line of each of the sixteen logs in a table (rows by suite, opponent and setting). Numbers only; the
 laptop reads the per-scenario lines against the games' outcomes.
 
 ## What would mean what
@@ -41,6 +45,21 @@ larger error, so settings are compared scenario by scenario (paired).
   `sampled-titan.txt`, then a game trial.
 
 ## Pilot (laptop, 24 fights a scenario, `titan_kill=1000`)
+
+The 41 fights in which the person attacked the AI's Titan legion (the person put that player out in 10):
+
+| | Titan dead, hunter attacking | Titan dead, the AI attacking |
+|---|---|---|
+| All 41 | 52.5% | 65.8% |
+| The 10 the person won | 47% | 56% |
+| The 31 the person did not | 54% | 69% |
+| The 10, the person's first two rounds replayed (`SCRIPT=1`), then that attacker | 34.8% | 38.3% |
+
+240 to 984 fights a cell: about ± 3 on the rows of ten. So on the person's own line-ups the AI's attack kills the Titan
+about twice as often as the person did (24%), and the person's opening, replayed and handed over, kills it less often
+than the AI's own. The person's openings may misfire where the lab's defender stands differently from the game's (a
+scripted move that is not legal is skipped). Reading: the defence is weak against any competent attack; it is not a
+trick of the person's that the AI lacks, and the AI's own attack is the harder opponent to tune against.
 
 ## Results
 

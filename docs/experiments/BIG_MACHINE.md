@@ -316,7 +316,7 @@ Read `docs/experiments/E222-risk-lookahead.md`. **Pull and rebuild first.** Run 
 #### E223: the saved games' Titan fights as a suite (the first machine after E218, or whichever is free; about 2 hours)
 
 Read `docs/experiments/E223-person-titan.md`. **Pull and rebuild first** (`tools/titan_defence.sh` must take the new
-rows). Run its Test. Record the twelve last lines only.
+rows, `battle_lab` must know `--a-script`). Run its Test. Record the sixteen last lines only.
 
 #### E218 step 2: the pin rule (a free machine, after E220; about 4.5 hours)
 
