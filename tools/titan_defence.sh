@@ -17,7 +17,8 @@ out=docs/experiments/results/$name.log; mkdir -p docs/experiments/results
 lab=$(pwd)/build/release/battle_lab
 grep -v '^#' "${SUITE:-tests/scenarios/titan-defence.txt}" | grep . | tr '\n' '\0' | xargs -0 -P "$(nproc)" -I{} sh -c '
   if [ "$6" = attacker ]; then who="--attacker deep+x --defender $5"; else who="--attacker $5 --defender deep+x"; fi
-  o=$("$1" --batch "$2" --game-stakes "$7" --tree-all $who --x-tree 4 --x-tree-defend 6 --x-tree-risk 0.5 $3 "$4" 2>&1)
+  case "$4" in *"	"*) f=$(mktemp); printf "%s\n" "$4" > "$f"; set -- "$1" "$2" "$3" "--setups=$f" "$5" "$6" "$7" "$4";; esac  # a --setups row (tabs): a battle from a saved game
+  o=$("$1" --batch "$2" --game-stakes "$7" --tree-all $who --x-tree 4 --x-tree-defend 6 --x-tree-risk 0.5 $3 $(echo "$4" | sed -n "s/^--setups=/--setups /p") $(echo "$4" | grep -q "^--setups=" || printf "%s" "SCN") 2>&1)
   echo "$4 ; attacker wins $(echo "$o" | awk "/attacker wins/{print \$3}") ; time loss $(echo "$o" | awk "/time loss/{print \$3}") ; $6 $(echo "$o" | sed -n "s/.*creatures lost: attacker \([0-9.]*\).*defender \([0-9.]*\).*/\1 \2/p" | cut -d" " -f$([ "$6" = attacker ] && echo 1 || echo 2)) ;$(echo "$o" | sed -n "s/.*$6 dead, of those that fought://p")"
 ' sh "$lab" "$n" "$*" {} "${ATT:-deep}" "${SIDE:-defender}" "${STAKES:-1000}" | sort > "$out"
 awk -F';' '{ for (i = 1; i <= NF; i++) if (match($i, /Tit [0-9]+%/)) { t += substr($i, RSTART + 4, RLENGTH - 5); k++ } if (match($0, /(attacker|defender) [0-9.]+ ;/)) l += substr($0, RSTART + 9, RLENGTH - 11); if (match($0, /attacker wins [0-9.]+/)) w += substr($0, RSTART + 14, RLENGTH - 14) }

@@ -71,7 +71,7 @@ public:
         // The one-turn planner alone: its ranking of the moves decides, nothing is played ahead. With the battle model for the risk
         // of attack, and ground that looks four of the legion's turns ahead (31 December, the user's word; over the person's seats in
         // the saved games the planner takes the best creature on offer 1,314 of 1,706 times, with these 1,346; the person 1,424).
-        if (planner_) config.rollouts = 0, config.risk_model = true, config.risk_titan = true, config.risk_summon = true, config.risk_vacate = true, config.muster_future = 4, config.flee_lookahead = true, config.flee_rollouts = 16;  // a flee by 16 rollouts, as the lookahead decides it
+        if (planner_) config.rollouts = 0, config.risk_model = true, config.risk_titan = true, config.risk_vacate = true, config.muster_future = 4, config.flee_lookahead = true, config.flee_rollouts = 16;  // a flee by 16 rollouts, as the lookahead decides it
         config.seed = config.battle.seed = seed_ * 100 + static_cast<std::uint64_t>(p);
         // Sees what a player sees: its own legions, and of the others what the rules have shown.
         config.hidden = true;
