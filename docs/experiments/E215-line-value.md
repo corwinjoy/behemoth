@@ -37,10 +37,14 @@ defence, would make any line look worthless.
 Musters are per seat per game. Small samples; the machine run below gives them at size.
 
 Reading so far: the person enters the inner ring three times as often as either AI and musters three to twenty times
-as many Unicorns, Serpents, Giants and Dragons. **The lookahead player follows lines less than the planner it is built
-on** (6.7 against 11.1 inner-ring moves; Unicorns 0.10 against 0.66) **and its games are a quarter shorter** (18
-movement phases a seat against 24). So the search, not only the planner, steers away from lines, and shorter games
-are part of it.
+as many Unicorns, Serpents, Giants and Dragons.
+
+**Corrected by the run at size (2 January, Results below):** the 16-game row above misled. Over 600 games the trial
+player's games are as long as the planner's (71 against 69 player-turns, about 24 movement phases a seat, the same as
+the person's 23) and its lines are about the same (9.0 against 10.0 inner-ring moves; Unicorn 0.37 against 0.51). So
+the games are not shorter than a person's, and the lookahead does not follow lines much less than the planner: both
+follow them far less than the person in games of the same length. About a tenth of games have a seat put out in its
+Titan's own attack and another tenth within a round of one.
 
 ## Test (second machine; about 5 hours; pull and rebuild first)
 
