@@ -1,0 +1,12 @@
+3000 games, 542 s, mean length 66 player-turns, 266742 battle line-ups estimated
+  ai+x     wins  33.5%   put out  66.5% (at player-turn 53 on average), first out  32.0%
+  ai+x     wins  33.2%   put out  66.8% (at player-turn 52 on average), first out  33.5%
+  ai+x     wins  30.9%   put out  69.1% (at player-turn 52 on average), first out  34.4%
+  ai+x     put out in its Titan's own attack   7.9%, within a round after one   7.6% (of games)
+  ai+x     put out in its Titan's own attack   7.2%, within a round after one   8.2% (of games)
+  ai+x     put out in its Titan's own attack   8.0%, within a round after one   9.3% (of games)
+  ai+x     lines: 10.5 moves into the inner ring per 100 movement phases; musters a game: Behemoth 1.29 Centaur 1.86 Colossus 0.01 Cyclops 8.35 Dragon 0.07 Gargoyle 3.91 Giant 0.07 Gorgon 5.05 Griffon 0.46 Guardian 1.52 Hydra 0.26 Lion 5.68 Minotaur 1.00 Ogre 1.20 Ranger 7.35 Serpent 0.37 Troll 6.04 Unicorn 0.45 Warbear 1.00 Warlock 1.14 Wyvern 0.55
+  ai+x     lines: 10.5 moves into the inner ring per 100 movement phases; musters a game: Behemoth 1.31 Centaur 1.79 Colossus 0.01 Cyclops 8.22 Dragon 0.07 Gargoyle 3.93 Giant 0.07 Gorgon 5.14 Griffon 0.47 Guardian 1.52 Hydra 0.30 Lion 5.62 Minotaur 0.97 Ogre 1.14 Ranger 7.29 Serpent 0.37 Troll 5.98 Unicorn 0.43 Warbear 0.96 Warlock 1.09 Wyvern 0.55
+  ai+x     lines: 10.5 moves into the inner ring per 100 movement phases; musters a game: Behemoth 1.26 Centaur 1.82 Colossus 0.01 Cyclops 8.13 Dragon 0.07 Gargoyle 3.89 Giant 0.07 Gorgon 4.94 Griffon 0.45 Guardian 1.47 Hydra 0.29 Lion 5.50 Minotaur 0.94 Ogre 1.19 Ranger 7.12 Serpent 0.38 Troll 5.95 Unicorn 0.45 Warbear 1.00 Warlock 1.07 Wyvern 0.53
+  draws 2.4%, unfinished after 600 turns 0.0%
+# second machine, build cecb52d, 544 s
