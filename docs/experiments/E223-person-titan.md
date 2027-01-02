@@ -63,6 +63,33 @@ trick of the person's that the AI lacks, and the AI's own attack is the harder o
 
 ## Results
 
+### Big run (first machine)
+
+Build b6e341b (tests passed; a two-fight pilot of one `SCRIPT=1` command ran). The Test as written, 11:30 to 14:58 UTC
+2 January (3.5 hours, not 2). The last line of each of the sixteen logs (`results/E223-SUITE-OPPONENT-SETTING.log`),
+each a mean over 41 battles of 300 fights:
+
+| Suite | Opponent | Setting | Titan dead % | Creatures lost | Attacker wins % |
+|---|---|---|---|---|---|
+| attack | hunter | nothing | 12.7 | 2.49 | 82.3 |
+| attack | hunter | `titan_kill=1000` | 10.4 | 2.59 | 83.9 |
+| attack | hunter | `titan_kill=1000`, `guard=100` | 10.7 | 2.52 | 84.1 |
+| attack | hunter | `titan_kill=1000`, `SCRIPT=1` | 9.3 | 2.76 | 85.0 |
+| attack | deep | nothing | 12.4 | 3.04 | 80.3 |
+| attack | deep | `titan_kill=1000` | 11.3 | 3.14 | 80.7 |
+| attack | deep | `titan_kill=1000`, `guard=100` | 11.4 | 3.13 | 81.7 |
+| attack | deep | `titan_kill=1000`, `SCRIPT=1` | 9.9 | 2.96 | 83.2 |
+| defend | hunter | nothing | 56.7 | 2.81 | 48.6 |
+| defend | hunter | `titan_kill=1000` | 53.3 | 2.89 | 46.5 |
+| defend | hunter | `titan_kill=1000`, `guard=100` | 51.5 | 2.85 | 44.5 |
+| defend | hunter | `titan_kill=1000`, `SCRIPT=1` | 48.8 | 2.97 | 43.5 |
+| defend | deep | nothing | 67.0 | 3.61 | 61.2 |
+| defend | deep | `titan_kill=1000` | 65.2 | 3.75 | 59.0 |
+| defend | deep | `titan_kill=1000`, `guard=100` | 65.1 | 3.70 | 59.1 |
+| defend | deep | `titan_kill=1000`, `SCRIPT=1` | 51.4 | 3.36 | 45.6 |
+
+No verdict here.
+
 ## Verdict
 
 (open)
