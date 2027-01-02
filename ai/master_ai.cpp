@@ -724,6 +724,13 @@ bool MasterAi::best_move_for(const GameState& actual, int legion, GameAction& ou
 // together are worth their power x skill as before; one that hardly matters
 // still counts for a little. The Titan is the exception: its stake is set
 // by measurement (MasterAiConfig::titan_stake), not by standing.
+// Intent: whether a legion holds a line asset, so that it has somewhere to take it (the themes of tools/themes.py, all but "early").
+static bool role(const Counts& c) {
+    const auto n = [&](C x) { return static_cast<int>(c[idx(static_cast<int>(x))]); };
+    return n(C::Warbear) || n(C::Minotaur) || n(C::Giant) || n(C::Dragon) || n(C::Colossus) || n(C::Behemoth) || n(C::Serpent) || n(C::Griffon) || n(C::Wyvern) ||
+           n(C::Unicorn) || n(C::Ranger) >= 3 || n(C::Gorgon) >= 3 || n(C::Centaur) >= 3 || n(C::Ogre) >= 3 || n(C::Troll) >= 2 || n(C::Lion) >= 2 || n(C::Cyclops) >= 2;
+}
+
 // stake_growth (E213): what a legion's musters over its next three turns lose without one creature of this kind: a lone Lion
 // or Gargoyle is the start of a line, a Centaur beside the Lions it mustered is not (the user's fight in 101, 31 December).
 double line_worth(Counts c, int land, int type) {
@@ -1280,9 +1287,14 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     // legion could move to on each roll from there, averaged. `taller`: it musters this turn first.
     // ponytail: the recruit is the best for the legion as it is now, not as this turn's muster leaves
     // it; my own legions in the way and the enemy's moves before then are not looked at.
+    double strongest = 1;  // as choose_muster's pick has it (E154)
+    for (int n = 0; n < enemy_count; ++n) strongest = std::max(strongest, static_cast<double>(legion_value(s, enemies[n])));
+    const auto led = [&](const Legion& l) { return config_.intent > 0 && config_.intent_part != 2 && role(l.creatures); };
     const auto ground = [&](int legion, int land, int recruit) {
         const Legion& l = s.legions[legion];
         const bool taller = recruit >= 0;
+        // intent: the plan's value of arriving here (with its own muster, if one is on offer) or of staying
+        if (led(l)) return config_.intent_weight * planned_growth(l.creatures, land, taller, config_.intent, s.stock, strongest);
         // mobility (STRATEGY_IDEAS 29): the lands the legion could go to from there, a roll's average.
         double ways = 0;
         if (config_.mobility > 0) {
@@ -1359,13 +1371,14 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         std::int8_t& recruit = recruits[a.legion][static_cast<int>(terrain)];
         if (recruit == -2) recruit = static_cast<std::int8_t>(best_recruit(s, l, terrain));
         const double recruit_worth = recruit >= 0 ? worth(recruit, 0) : 0;
+        const double recruit_gain = led(l) ? 0 : recruit_worth;  // intent: the muster is in the plan's value (ground)
         const int foe = enemy_on[a.land];
         double value;
         if (foe < 0) {
             risk_recruit = recruit;
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
             risk_recruit = -1;
-            value = recruit_worth - caution(l) * f[2] + hunt(mine + recruit_worth, a.land, l.height() == kMaxLegion) + ground(a.legion, a.land, recruit);
+            value = recruit_gain - caution(l) * f[2] + hunt(mine + recruit_worth, a.land, l.height() == kMaxLegion) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -1376,7 +1389,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                 const bool flees = !d.count(C::Titan) && !d.count(C::Angel) && !d.count(C::Archangel) && e.defender_wins < 0.1;
                 if (flees) {
                     const double r = risk(l, mine, mine, a.land);
-                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit);
+                    value = config_.points * theirs / 2 + config_.enemy_loss * theirs + recruit_gain - caution(l) * r + ground(a.legion, a.land, recruit);
                     f[1] += recruit_worth, f[2] += r, f[5] += theirs / 2, f[6] += theirs, f[14] += 1;
                 } else {
                     const double left = e.attacker_left;
@@ -1387,7 +1400,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
                             (two_left && config_.decisive > 0
                                  ? config_.decisive * config_.titan * ((1 - held()) * e.defender_titan_dies * (config_.imagined ? 1 : e.defender_titan_dies) - held() * e.attacker_titan_dies)
                                  : config_.titan_kill * e.defender_titan_dies * e.defender_titan_dies - config_.titan * e.attacker_titan_dies);
-                    value += e.attacker_wins * (recruit_worth - caution(l) * r + ground(a.legion, a.land, recruit));
+                    value += e.attacker_wins * (recruit_gain - caution(l) * r + ground(a.legion, a.land, recruit));
                     f[1] += e.attacker_wins * recruit_worth, f[2] += e.attacker_wins * r, f[4] += kept;
                     f[5] += e.attacker_points - e.defender_points, f[6] += theirs - e.defender_left;
                     f[7] += e.defender_titan_dies * e.defender_titan_dies, f[8] += e.attacker_titan_dies, f[14] += e.attacker_wins;
@@ -1566,6 +1579,19 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
 GameAction MasterAi::choose_muster(const GameState& s, const std::vector<GameAction>& actions, bool) {
     const GameAction* best = nullptr;
     double best_score = 0;
+    if (config_.intent > 0 && config_.intent_part != 1)  // the muster the plan takes here, for a legion with a line
+        for (const GameAction& a : actions) {
+            if (a.kind != GameAction::Muster || !role(s.legions[a.legion].creatures)) continue;
+            const Legion& l = s.legions[a.legion];
+            double enemy = 1;
+            for (int e = 0; e < kMaxLegions; ++e)
+                if (s.legions[e].owner >= 0 && s.legions[e].owner != l.owner) enemy = std::max(enemy, static_cast<double>(legion_value(s, e)));
+            int took = -1;
+            planned_growth(l.creatures, l.land, true, config_.intent, s.stock, enemy, &took);
+            for (const GameAction& b : actions)
+                if (b.kind == GameAction::Muster && b.legion == a.legion && b.value == took) return b;
+            break;  // the plan takes nothing: the rules below decide
+        }
     if (config_.cyclops_third)  // E182: before the Gorgon, as a person does
         for (const GameAction& a : actions)
             if (a.kind == GameAction::Muster && a.value == static_cast<int>(C::Cyclops)) {

@@ -75,4 +75,7 @@ Count times mean: 398 x -1.11 / 400, about -1.1 points a game with `CONT` on. Ti
 
 ## Verdict
 
-(open)
+**Not a gain; to be deleted** (1 January). 48 positions: the hold's first move -1.67 +- 1.63, and -1.11 +- 1.77 with
+the setting also on for the follow-up moves (interaction +0.57 +- 1.92). It changes the choice in 398 of 400 games
+(median turn 14), so it is not rare, and it does not pay even when the seven is then sent at the Titan. With E179
+(any enemy two moves off: -1.8 +- 1.8) the two-turn hold has now lost in both forms.

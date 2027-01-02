@@ -182,6 +182,11 @@ struct MasterAiConfig {
     int horizon = 1;           // player-turns simulated beyond the current one. 1 from 16 December (3 until then): under the judge fitted by
                                // self-play the sooner it is asked the better (E041: the lone seat 38.8, the lone seat with 3 25.9), and quicker
     double muster_shed = 0;  // E214: the multi-turn muster pick charges this share of the worth of the pair a muster sheds at seven (off)
+    // Intent (plan of 1 January, E216): a legion that holds a line asset (see role() in master_ai.cpp) has its quiet moves and its
+    // muster scored by the board-wide growth plan this many musters deep, in place of the recruit's worth and the ground term.
+    int intent = 0;
+    double intent_weight = 1;  // the plan's value against the risk term
+    int intent_part = 0;       // 1: the move only, 2: the muster only (to tell the two apart, E216)
     double stake_growth = 0;  // on trial (E213): see line_worth in master_ai.cpp
     double stake_angel = 1, stake_shed = 1;  // on trial (E165): an Angel's battle stake times this; the two cheapest creatures' of a legion of six or more, times this (may be below 0)
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
