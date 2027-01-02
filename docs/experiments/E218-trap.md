@@ -85,6 +85,13 @@ alone and with `CONT` on, the four-way line, and the positions beyond 14 either 
 it stays in the GUI's players (a person sets and meets traps; a mirror seldom does). Behind: the condition is too loose;
 raise X before giving the rule up.
 
+### Big run (first machine)
+
+Build 20692bb (tests passed; no source changed up to a01a2cb, the hash in the logs). Mining, 07:47 to 08:59 UTC 2 January:
+`pin_titan=0.25` differs from the default in **102 of 400 games** (`results/E218-diverge.log`), 91 at a Move and 11 at a
+Split, at a median turn of 46 (5 to 164). 102 is over 48, so the 1,600-game mining was not needed. The play-on of 48
+spread positions with `CONT` started at 08:59 UTC; its rows follow.
+
 ## Verdict
 
 (open)

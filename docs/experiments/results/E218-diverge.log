@@ -1,0 +1,12 @@
+400 games, 4293 s, mean length 62 player-turns, 1384704 battle line-ups estimated
+  ai+r+h   wins  24.8%   put out  52.0% (at player-turn 55 on average), first out  26.2%
+  ai+r+h   wins  24.8%   put out  53.2% (at player-turn 53 on average), first out  26.8%
+  ai+r+h   wins  22.2%   put out  57.8% (at player-turn 54 on average), first out  32.8%
+  ai+r+h   put out in its Titan's own attack   9.0%, within a round after one   9.2% (of games)
+  ai+r+h   put out in its Titan's own attack   8.0%, within a round after one   9.5% (of games)
+  ai+r+h   put out in its Titan's own attack   6.8%, within a round after one   8.8% (of games)
+  ai+r+h   lines: 8.9 moves into the inner ring per 100 movement phases; musters a game: Behemoth 0.98 Centaur 1.57 Cyclops 7.41 Dragon 0.03 Gargoyle 3.13 Giant 0.03 Gorgon 4.21 Griffon 0.26 Guardian 0.98 Hydra 0.15 Lion 4.89 Minotaur 0.84 Ogre 0.81 Ranger 7.33 Serpent 0.20 Troll 4.92 Unicorn 0.42 Warbear 0.80 Warlock 1.52 Wyvern 0.30
+  ai+r+h   lines: 8.8 moves into the inner ring per 100 movement phases; musters a game: Behemoth 0.88 Centaur 1.88 Colossus 0.00 Cyclops 7.26 Dragon 0.03 Gargoyle 3.21 Giant 0.06 Gorgon 4.15 Griffon 0.27 Guardian 0.96 Hydra 0.09 Lion 5.02 Minotaur 0.71 Ogre 0.70 Ranger 7.23 Serpent 0.16 Troll 4.89 Unicorn 0.34 Warbear 0.86 Warlock 1.55 Wyvern 0.25
+  ai+r+h   lines: 8.9 moves into the inner ring per 100 movement phases; musters a game: Behemoth 0.89 Centaur 1.68 Cyclops 7.21 Dragon 0.03 Gargoyle 3.10 Giant 0.03 Gorgon 3.86 Griffon 0.26 Guardian 0.81 Hydra 0.12 Lion 4.76 Minotaur 0.74 Ogre 0.78 Ranger 6.45 Serpent 0.24 Troll 4.74 Unicorn 0.27 Warbear 0.66 Warlock 1.39 Wyvern 0.24
+  whole-turn decisions 23610; changes per decision: one legion's move 0.52, a legion held 0.39, two legions' moves 0.00
+  draws 2.8%, unfinished after 600 turns 25.5%
