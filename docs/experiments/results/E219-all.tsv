@@ -1,0 +1,181 @@
+n	model_att	model_def	model_mutual	model_time	playout_att	playout_def	played_att	played_def	played_time	played_mutual	scenario
+1	0.359	0.497	0.106	0.038	0.000	1.000	34.00	42.67	13.33	10.00	plains left A: ranger titan troll troll lion lion ogre | D: angel gorgon gorgon cyclops cyclops
+2	0.109	0.808	0.073	0.010	0.417	0.333	3.33	93.67	0.67	2.33	plains right A: cyclops cyclops | D: lion centaur centaur | reinforce=centaur,lion
+3	0.346	0.363	0.131	0.160	0.250	0.750	15.67	32.67	37.33	14.33	brush bottom A: titan troll lion centaur ogre ogre ogre | D[200]: titan troll troll centaur ogre ogre
+4	0.073	0.860	0.033	0.034	0.083	0.917	6.67	87.00	2.33	4.00	jungle left A: angel cyclops cyclops cyclops centaur | D: angel cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+5	0.928	0.042	0.024	0.007	0.917	0.000	82.33	10.00	3.33	4.33	woods right A: ranger ranger titan warbear centaur | D: warbear lion lion centaur centaur centaur | summon=angel reinforce=centaur,warbear
+6	0.224	0.666	0.106	0.004	0.333	0.583	33.67	55.67	0.33	10.33	woods left A: centaur centaur centaur | D: centaur centaur centaur | reinforce=centaur,warbear
+7	0.950	0.024	0.013	0.013	1.000	0.000	96.67	1.67	0.00	1.67	hills left A: cyclops gargoyle gargoyle | D: ogre ogre | summon=angel reinforce=ogre
+8	0.010	0.954	0.016	0.020	0.000	1.000	1.00	97.67	1.33	0.00	brush bottom A: warlock warlock titan ogre ogre cyclops | D: angel gorgon gorgon gorgon cyclops cyclops ogre | reinforce=cyclops,gargoyle,gorgon
+9	0.900	0.053	0.029	0.018	0.667	0.333	85.67	8.67	3.33	2.33	brush bottom A: guardian warlock warlock warlock titan centaur | D: angel gorgon cyclops cyclops troll | summon=angel reinforce=cyclops,gargoyle,gorgon
+10	0.042	0.918	0.034	0.006	0.000	1.000	10.00	82.67	1.67	5.67	marsh right A: ranger lion lion centaur centaur | D: ranger warbear troll troll ogre ogre | reinforce=ogre,ranger,troll
+11	0.526	0.376	0.088	0.009	0.250	0.500	58.00	28.33	3.33	10.33	plains right A: angel cyclops cyclops gargoyle gargoyle | D: angel troll troll gargoyle gargoyle
+12	0.580	0.345	0.066	0.009	0.833	0.167	69.67	22.33	0.33	7.67	plains left A: angel cyclops cyclops gargoyle gargoyle centaur centaur | D: angel gorgon cyclops cyclops lion centaur centaur | summon=angel reinforce=centaur,lion
+13	0.803	0.100	0.057	0.040	0.750	0.250	85.67	2.00	5.67	6.67	marsh right A: titan troll troll lion ogre ogre | D: titan troll troll ogre ogre ogre | summon=angel reinforce=ogre,ranger,troll
+14	0.268	0.660	0.046	0.025	0.333	0.500	27.33	62.67	3.33	6.67	jungle left A: angel gorgon cyclops cyclops gargoyle gargoyle | D: angel cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+15	0.889	0.056	0.050	0.005	0.917	0.000	93.33	3.33	0.33	3.00	desert right A: ranger lion lion | D: troll ogre ogre
+16	0.241	0.625	0.031	0.103	0.333	0.667	22.33	69.67	5.00	3.00	brush bottom A: troll troll ogre | D: cyclops cyclops | summon=angel reinforce=cyclops,gargoyle,gorgon
+17	0.860	0.089	0.030	0.021	1.000	0.000	91.33	4.33	1.33	3.00	swamp bottom A: troll troll gargoyle gargoyle ogre ogre | D: troll troll troll ogre ogre | summon=angel reinforce=troll,wyvern
+18	0.886	0.074	0.026	0.014	1.000	0.000	91.00	7.33	0.67	1.00	brush right A: angel gargoyle gargoyle centaur centaur centaur cyclops | D: angel cyclops gargoyle gargoyle ogre ogre ogre | summon=angel reinforce=cyclops,gargoyle
+19	0.957	0.011	0.008	0.024	1.000	0.000	98.67	0.00	1.00	0.33	swamp bottom A: angel gorgon behemoth cyclops gargoyle | D: cyclops cyclops gargoyle gargoyle lion
+20	0.787	0.176	0.033	0.003	0.750	0.250	83.00	16.33	0.00	0.67	plains left A: cyclops cyclops | D: ogre ogre centaur | summon=angel reinforce=centaur
+21	0.947	0.018	0.028	0.007	1.000	0.000	95.67	0.33	0.33	3.67	brush right A: ranger ranger ranger titan troll centaur | D[100]: titan lion lion centaur ogre ogre | summon=angel
+22	0.695	0.179	0.072	0.054	0.167	0.833	55.67	22.33	18.00	4.00	desert left A: ranger ranger titan lion lion | D: angel cyclops cyclops cyclops gargoyle gargoyle | summon=angel
+23	0.804	0.077	0.092	0.027	0.917	0.083	83.67	2.00	8.33	6.00	brush bottom A[100]: wyvern warlock titan troll troll troll | D: ranger titan lion lion lion centaur
+24	0.017	0.940	0.025	0.018	0.000	1.000	0.00	96.67	1.67	1.67	marsh bottom A: cyclops gargoyle gargoyle | D: lion lion centaur centaur centaur
+25	0.899	0.067	0.027	0.006	1.000	0.000	85.33	10.33	0.33	4.00	tower bottom A: angel gorgon gorgon cyclops | D: guardian centaur centaur centaur | summon=angel reinforce=centaur,gargoyle,guardian,ogre
+26	0.970	0.011	0.012	0.007	0.833	0.167	98.00	1.00	1.00	0.00	marsh left A: angel gorgon gorgon cyclops cyclops cyclops | D: ranger titan troll troll lion ogre | summon=angel reinforce=ogre,ranger,troll
+27	0.541	0.103	0.132	0.224	0.750	0.167	78.33	1.33	7.33	13.00	desert right A[200]: titan troll centaur ogre ogre | D[300]: titan centaur ogre ogre | summon=angel
+28	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	woods left A: warlock warlock titan troll troll | D: centaur centaur | reinforce=centaur
+29	0.493	0.421	0.075	0.011	0.417	0.583	51.67	40.00	0.33	8.00	brush left A: gargoyle lion lion centaur centaur ogre | D: gorgon cyclops cyclops ranger | summon=angel reinforce=cyclops,gargoyle,gorgon
+30	0.700	0.234	0.050	0.017	0.833	0.167	58.00	40.00	0.67	1.33	tower bottom A: cyclops gargoyle gargoyle | D: gargoyle ogre ogre | summon=angel reinforce=centaur,gargoyle,ogre
+31	0.872	0.069	0.023	0.037	0.917	0.083	92.00	3.33	1.67	3.00	desert bottom A: angel gorgon cyclops cyclops cyclops gargoyle | D: guardian warbear lion lion centaur centaur centaur | summon=angel reinforce=lion
+32	0.458	0.442	0.091	0.009	0.417	0.500	37.33	54.67	0.00	8.00	woods bottom A: lion lion centaur centaur | D: centaur centaur centaur centaur | reinforce=centaur,warbear
+33	0.529	0.318	0.115	0.038	0.333	0.667	25.00	46.33	9.00	19.67	tower bottom A[100]: titan troll ogre ogre ogre gargoyle | D[200]: titan centaur centaur ogre | summon=angel reinforce=centaur,gargoyle,ogre,warlock
+34	0.011	0.960	0.017	0.012	0.000	1.000	0.00	98.67	1.00	0.33	tower bottom A: guardian titan lion lion lion ogre | D: angel gorgon gorgon cyclops cyclops ogre | reinforce=centaur,gargoyle,ogre
+35	0.868	0.099	0.027	0.005	0.667	0.333	82.00	15.00	0.00	3.00	brush right A: gargoyle lion centaur centaur | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+36	0.000	1.000	0.000	0.000	0.000	1.000	0.00	100.00	0.00	0.00	brush left A: gargoyle gargoyle | D: gorgon cyclops cyclops ranger | reinforce=cyclops,gargoyle,gorgon
+37	0.348	0.567	0.070	0.015	0.500	0.250	41.67	46.67	1.67	10.00	brush bottom A: angel cyclops gargoyle centaur centaur | D: angel cyclops cyclops gargoyle gargoyle centaur | summon=angel reinforce=cyclops,gargoyle,gorgon
+38	0.017	0.940	0.028	0.015	0.000	1.000	1.33	97.00	1.00	0.67	plains right A[100]: ranger titan troll troll ogre ogre | D: angel gorgon gorgon cyclops cyclops centaur centaur | reinforce=centaur,lion
+39	0.891	0.080	0.019	0.009	1.000	0.000	88.67	9.33	0.00	2.00	hills right A: centaur centaur centaur | D: ogre ogre ogre | summon=angel reinforce=minotaur,ogre
+40	0.999	0.000	0.001	0.000	1.000	0.000	100.00	0.00	0.00	0.00	marsh right A: ranger ranger lion lion centaur centaur | D: troll ogre | reinforce=ogre,troll
+41	0.831	0.078	0.059	0.032	0.000	1.000	44.67	6.67	44.33	4.33	marsh bottom A: angel cyclops cyclops gargoyle gargoyle centaur | D[300]: titan troll centaur ogre ogre | summon=angel reinforce=ogre,troll
+42	0.386	0.493	0.060	0.061	0.083	0.917	40.33	49.67	4.33	5.67	jungle bottom A: warbear warbear lion centaur centaur centaur | D: cyclops gargoyle gargoyle lion lion | reinforce=cyclops,gargoyle
+43	0.990	0.005	0.004	0.000	1.000	0.000	99.67	0.33	0.00	0.00	plains bottom A: angel cyclops cyclops gargoyle gargoyle gargoyle ogre | D: angel gargoyle gargoyle centaur centaur | summon=angel reinforce=centaur,lion
+44	0.137	0.803	0.043	0.017	0.333	0.583	17.00	75.67	1.67	5.67	brush bottom A: angel gorgon cyclops cyclops centaur centaur | D: angel gorgon cyclops cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle,gorgon
+45	0.995	0.002	0.003	0.001	1.000	0.000	100.00	0.00	0.00	0.00	woods bottom A: angel cyclops troll gargoyle gargoyle ogre ogre | D: centaur centaur centaur centaur | reinforce=centaur,warbear
+46	0.799	0.140	0.050	0.011	1.000	0.000	94.33	4.00	0.00	1.67	plains bottom A: ogre ogre ogre warlock | D: cyclops cyclops gargoyle gargoyle | summon=angel
+47	0.000	1.000	0.000	0.000	0.000	1.000	0.00	100.00	0.00	0.00	brush bottom A: gargoyle gargoyle | D: angel gorgon cyclops cyclops centaur | reinforce=cyclops,gargoyle,gorgon
+48	0.005	0.979	0.009	0.008	0.000	1.000	0.33	98.67	1.00	0.00	hills right A: gargoyle gargoyle lion lion centaur centaur | D[200]: ranger ranger titan minotaur minotaur ogre | reinforce=minotaur,ogre,unicorn
+49	0.313	0.617	0.060	0.011	0.333	0.667	45.00	49.33	1.33	4.33	brush right A: angel gorgon gorgon gorgon cyclops cyclops cyclops | D: angel gorgon gorgon gorgon cyclops cyclops cyclops | reinforce=cyclops,gargoyle,gorgon
+50	0.792	0.159	0.038	0.011	1.000	0.000	80.33	16.67	0.33	2.67	brush left A: ranger lion lion | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+51	0.067	0.861	0.050	0.022	0.083	0.917	1.33	93.00	0.33	5.33	tundra left A: troll troll | D: troll troll ogre | reinforce=troll,warbear
+52	0.950	0.027	0.021	0.002	1.000	0.000	97.67	1.33	0.33	0.67	plains bottom A: angel cyclops cyclops gargoyle centaur | D: cyclops cyclops ranger | reinforce=centaur,lion,ranger
+53	0.187	0.736	0.075	0.002	0.167	0.750	26.67	65.33	0.00	8.00	plains right A: lion centaur centaur centaur | D: ranger ranger gargoyle lion lion | summon=angel reinforce=centaur,lion,ranger
+54	0.975	0.007	0.007	0.011	1.000	0.000	98.67	0.33	0.33	0.67	hills right A: angel gorgon gorgon gorgon gorgon centaur | D: titan troll lion lion ogre ogre ogre | summon=angel reinforce=minotaur,ogre
+55	0.963	0.018	0.010	0.009	1.000	0.000	97.33	1.00	1.00	0.67	marsh left A: gorgon cyclops cyclops gargoyle gargoyle centaur ogre | D: ranger troll troll ogre ogre | summon=angel reinforce=ogre,ranger,troll
+56	0.732	0.133	0.090	0.045	0.583	0.333	77.00	15.00	0.33	7.67	hills left A: centaur centaur centaur | D: centaur centaur
+57	0.775	0.116	0.030	0.079	0.833	0.083	74.00	16.33	6.33	3.33	swamp bottom A: cyclops cyclops gargoyle gargoyle | D: troll troll troll | summon=angel reinforce=troll,wyvern
+58	0.277	0.561	0.080	0.082	0.417	0.500	20.67	60.67	7.33	11.33	swamp bottom A: troll ogre ogre ogre | D: cyclops gargoyle gargoyle centaur
+59	0.865	0.097	0.031	0.007	0.917	0.000	79.33	14.33	0.67	5.67	marsh bottom A: ranger troll troll ogre | D: ranger troll troll gargoyle | summon=angel reinforce=ogre,ranger,troll
+60	0.084	0.733	0.085	0.097	0.000	1.000	0.67	95.00	1.00	3.33	hills left A: cyclops cyclops | D: gargoyle gargoyle warlock
+61	0.478	0.286	0.053	0.184	0.167	0.833	28.33	36.33	32.00	3.33	jungle left A: guardian titan troll troll centaur guardian | D: angel cyclops cyclops gargoyle gargoyle centaur centaur | summon=angel reinforce=cyclops,gargoyle
+62	0.855	0.086	0.054	0.005	0.583	0.417	87.00	7.00	1.00	5.00	plains left A: angel gorgon gorgon gorgon gorgon cyclops cyclops | D[200]: warlock ranger ranger ranger titan ogre cyclops | summon=angel reinforce=centaur,lion,ranger
+63	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	brush bottom A[200]: warlock warlock ranger titan troll troll gargoyle | D: lion centaur centaur
+64	0.843	0.090	0.059	0.008	0.333	0.500	76.00	7.67	1.67	14.67	plains right A: ranger ranger titan warbear warbear troll troll | D: warlock ranger ranger titan centaur ogre ogre | summon=angel reinforce=centaur,lion,ranger
+65	0.001	0.988	0.004	0.006	0.000	1.000	0.00	97.67	2.00	0.33	mountains left A: troll troll ogre ogre | D[300]: ranger ranger titan minotaur troll | reinforce=lion,minotaur
+66	0.302	0.633	0.053	0.012	0.333	0.583	33.00	58.00	3.00	6.00	brush left A: angel guardian cyclops cyclops cyclops gargoyle gargoyle | D: angel gorgon gorgon gorgon cyclops cyclops | reinforce=cyclops,gargoyle,gorgon
+67	0.999	0.000	0.001	0.000	1.000	0.000	100.00	0.00	0.00	0.00	plains bottom A: angel cyclops gargoyle gargoyle centaur centaur | D: lion lion | reinforce=centaur,lion,ranger
+68	0.863	0.070	0.041	0.026	0.083	0.917	82.67	9.00	1.67	6.67	plains left A[200]: titan troll troll centaur ogre ogre ogre | D: angel gargoyle gargoyle centaur centaur centaur | summon=angel reinforce=centaur,lion
+69	0.063	0.864	0.043	0.029	0.000	1.000	5.33	89.00	4.33	1.33	brush left A: ranger titan troll lion lion lion ogre | D: angel gorgon gorgon gorgon cyclops | reinforce=cyclops,gargoyle,gorgon
+70	0.029	0.925	0.043	0.002	0.000	1.000	1.33	95.33	0.33	3.00	woods bottom A: ranger ranger ranger | D: minotaur lion lion centaur centaur centaur | reinforce=centaur,warbear
+71	0.992	0.002	0.006	0.000	1.000	0.000	100.00	0.00	0.00	0.00	brush left A: gorgon cyclops cyclops | D: centaur centaur
+72	0.715	0.117	0.118	0.050	0.167	0.583	57.33	15.00	22.00	5.67	marsh bottom A[300]: ranger ranger titan troll lion | D: warlock ranger ranger titan troll troll | summon=angel reinforce=ogre,ranger,troll
+73	0.627	0.314	0.043	0.015	0.750	0.250	58.33	39.33	0.67	1.67	brush left A: ogre ogre ogre | D: troll ogre ogre ogre | summon=angel
+74	0.381	0.473	0.064	0.082	0.583	0.333	36.00	45.67	7.67	10.67	marsh left A: angel gorgon cyclops cyclops cyclops | D: angel gorgon gorgon cyclops cyclops
+75	0.445	0.438	0.112	0.006	0.333	0.583	20.67	67.33	2.67	9.33	tower bottom A: angel cyclops cyclops gargoyle gargoyle centaur | D[300]: guardian titan centaur ogre | summon=angel reinforce=centaur,gargoyle,guardian,ogre,warlock
+76	0.186	0.539	0.066	0.209	0.000	0.917	9.00	72.33	17.00	1.67	brush bottom A[200]: ranger ranger titan lion lion | D: angel cyclops gargoyle gargoyle ogre ogre | reinforce=cyclops,gargoyle
+77	0.622	0.321	0.045	0.012	0.667	0.333	78.00	21.33	0.00	0.67	brush right A: centaur centaur | D: centaur centaur | summon=angel
+78	0.988	0.004	0.005	0.003	1.000	0.000	100.00	0.00	0.00	0.00	marsh left A: gargoyle ogre ogre ogre | D: gargoyle gargoyle | summon=angel
+79	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	brush bottom A: angel cyclops cyclops gargoyle gargoyle lion | D: gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+80	0.879	0.093	0.025	0.003	0.833	0.167	75.00	20.67	0.67	3.67	brush bottom A: centaur centaur | D: ogre ogre | summon=angel
+81	0.434	0.478	0.042	0.047	0.250	0.583	30.00	55.67	7.67	6.67	hills bottom A: troll ogre ogre | D: ogre ogre ogre lion | summon=angel reinforce=minotaur,ogre
+82	0.307	0.646	0.032	0.014	1.000	0.000	19.00	74.67	3.67	2.67	marsh right A: troll ogre | D: troll ogre ogre | summon=angel reinforce=ogre,troll
+83	0.502	0.223	0.118	0.158	0.000	1.000	25.00	9.00	60.00	6.00	jungle bottom A: titan lion lion lion centaur ogre ogre | D: ranger titan troll troll centaur
+84	0.878	0.094	0.020	0.008	0.917	0.000	97.33	1.33	0.00	1.33	brush right A: warlock warlock | D: ogre ogre cyclops | summon=angel reinforce=cyclops,gargoyle
+85	0.038	0.909	0.037	0.016	0.083	0.917	2.00	95.67	0.67	1.67	woods bottom A: cyclops cyclops ogre | D: warbear centaur centaur centaur | reinforce=centaur,warbear
+86	0.406	0.470	0.036	0.088	0.833	0.167	39.33	53.00	3.00	4.67	brush bottom A: troll ogre ogre ogre | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+87	0.610	0.162	0.062	0.166	0.833	0.000	67.00	11.67	10.67	10.67	desert left A: troll troll ogre ogre | D: cyclops gargoyle gargoyle
+88	0.000	0.999	0.000	0.000	0.000	1.000	0.00	100.00	0.00	0.00	marsh bottom A: ranger lion lion | D[200]: warlock ranger ranger titan troll troll minotaur | reinforce=ogre,ranger,troll
+89	0.073	0.856	0.036	0.035	0.083	0.833	6.67	84.67	4.00	4.67	tower bottom A: troll troll ogre ogre | D: cyclops cyclops gargoyle gargoyle ogre | summon=angel reinforce=centaur,gargoyle,ogre
+90	0.275	0.665	0.028	0.032	0.583	0.333	37.67	57.67	1.33	3.33	brush bottom A: ogre ogre ogre | D: gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle
+91	0.739	0.149	0.102	0.010	0.667	0.167	52.33	29.33	1.67	16.67	plains bottom A: wyvern warlock ranger titan troll troll troll | D: warlock ranger ranger ranger ranger titan lion | summon=angel reinforce=centaur,lion,ranger
+92	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	plains right A: angel gorgon cyclops cyclops gargoyle gargoyle centaur | D: centaur centaur centaur | reinforce=centaur,lion
+93	0.555	0.370	0.063	0.012	0.667	0.333	45.33	42.67	2.33	9.67	plains left A: ranger ranger troll troll ogre ogre ogre | D: angel cyclops cyclops troll troll
+94	0.330	0.428	0.102	0.141	0.000	1.000	11.33	63.67	23.67	1.33	brush left A[300]: warlock titan lion lion ogre ogre gargoyle | D: angel gorgon cyclops cyclops troll troll gorgon | summon=angel reinforce=cyclops,gargoyle,gorgon
+95	0.984	0.008	0.006	0.002	0.917	0.083	99.00	0.33	0.00	0.67	brush bottom A: angel gorgon cyclops cyclops ogre ogre | D: angel cyclops gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle
+96	0.014	0.958	0.018	0.010	0.000	1.000	0.67	99.00	0.00	0.33	brush left A: ranger troll troll ogre | D: cyclops gargoyle gargoyle lion centaur centaur | reinforce=cyclops,gargoyle
+97	0.999	0.000	0.001	0.000	1.000	0.000	100.00	0.00	0.00	0.00	swamp right A[100]: ranger ranger ranger titan lion ogre | D: gorgon gorgon
+98	0.174	0.578	0.074	0.174	0.000	1.000	7.33	72.00	16.00	4.67	brush right A[100]: warlock titan troll ogre ogre | D: angel cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle
+99	0.269	0.650	0.054	0.027	0.250	0.750	29.67	59.67	2.00	8.67	jungle left A: angel gorgon gorgon cyclops cyclops | D: angel cyclops cyclops cyclops gargoyle gargoyle | reinforce=behemoth,cyclops,gargoyle
+100	0.517	0.406	0.054	0.024	0.917	0.083	42.33	48.67	3.33	5.67	marsh bottom A: ogre ogre | D: centaur centaur | summon=angel
+101	0.208	0.640	0.063	0.089	0.167	0.833	21.00	50.33	20.67	8.00	marsh right A: angel cyclops gargoyle gargoyle ogre ogre | D[300]: warlock titan lion ogre ogre | reinforce=ogre,troll
+102	0.647	0.267	0.084	0.001	0.667	0.333	74.67	20.00	0.33	5.00	plains bottom A: ranger lion lion centaur centaur | D: ranger lion lion centaur | reinforce=centaur,lion,ranger
+103	0.127	0.790	0.069	0.014	0.000	0.917	8.67	86.00	0.33	5.00	mountains left A: lion lion lion | D: minotaur lion lion | reinforce=lion,minotaur
+104	0.246	0.659	0.089	0.006	0.250	0.750	17.67	75.67	0.00	6.67	woods left A: lion lion centaur centaur | D: warbear centaur centaur centaur | reinforce=centaur,warbear
+105	0.449	0.437	0.096	0.019	0.667	0.167	48.33	35.33	0.33	16.00	brush bottom A: ranger lion lion | D: ranger lion lion
+106	0.040	0.895	0.039	0.026	0.083	0.833	6.67	87.67	1.00	4.67	marsh right A: gargoyle gargoyle gargoyle | D: lion centaur centaur centaur
+107	0.041	0.903	0.029	0.027	0.000	1.000	3.67	93.00	2.00	1.33	jungle left A: ranger ranger lion lion gargoyle | D: cyclops cyclops gargoyle gargoyle lion centaur centaur | reinforce=cyclops,gargoyle
+108	0.156	0.761	0.049	0.034	0.167	0.667	12.67	80.33	3.00	4.00	mountains left A: ranger ranger gargoyle gargoyle lion lion | D: ranger minotaur gargoyle lion lion centaur centaur | reinforce=lion,minotaur
+109	0.395	0.487	0.082	0.036	0.333	0.583	35.00	52.33	2.00	10.67	jungle bottom A: gorgon cyclops cyclops gargoyle | D: cyclops cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+110	0.283	0.538	0.080	0.099	0.000	1.000	21.67	61.67	13.33	3.33	brush right A: ranger titan lion lion ogre ogre | D: angel cyclops cyclops gargoyle gargoyle ogre | summon=angel reinforce=cyclops,gargoyle,gorgon
+111	0.062	0.868	0.064	0.006	0.083	0.917	4.00	88.00	2.67	5.33	plains right A: angel gorgon gorgon cyclops centaur | D[200]: wyvern wyvern ranger ranger titan troll centaur | reinforce=centaur,lion,ranger
+112	0.558	0.328	0.079	0.035	0.583	0.417	51.33	32.67	3.67	12.33	tower bottom A[200]: warlock titan troll troll troll | D: ranger ranger minotaur gargoyle lion lion | summon=angel reinforce=centaur,gargoyle,ogre
+113	0.974	0.014	0.010	0.003	1.000	0.000	98.67	0.67	0.33	0.33	brush bottom A: angel guardian cyclops cyclops cyclops gargoyle gargoyle | D: griffon ranger ranger lion lion lion
+114	0.975	0.011	0.011	0.002	1.000	0.000	99.33	0.33	0.33	0.00	brush bottom A: ranger lion lion lion centaur centaur | D: cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+115	0.335	0.521	0.135	0.009	0.417	0.417	33.00	49.33	0.67	17.00	plains right A: cyclops gargoyle gargoyle | D: ogre ogre gorgon
+116	0.997	0.000	0.001	0.001	1.000	0.000	100.00	0.00	0.00	0.00	marsh right A[300]: titan lion centaur centaur ogre ogre | D: troll ogre ogre | summon=angel reinforce=ogre,troll
+117	0.971	0.009	0.019	0.001	0.667	0.167	95.00	2.67	0.33	2.00	marsh bottom A[100]: ranger ranger ranger titan lion lion | D: ranger ranger ranger titan | summon=angel reinforce=ogre,ranger,troll
+118	0.605	0.264	0.125	0.006	0.083	0.750	44.00	32.67	7.67	15.67	plains left A: angel cyclops cyclops gargoyle gargoyle | D[200]: warlock warlock titan troll troll | summon=angel
+119	0.485	0.398	0.072	0.046	0.500	0.333	44.67	43.33	6.00	6.00	marsh bottom A: angel cyclops gargoyle gargoyle ogre | D: angel gargoyle gargoyle centaur centaur
+120	0.009	0.963	0.013	0.015	0.000	1.000	1.33	96.67	1.33	0.67	jungle bottom A: ranger troll troll ogre ogre | D: angel cyclops cyclops cyclops gargoyle gargoyle gargoyle | summon=angel reinforce=behemoth,cyclops,gargoyle
+121	0.942	0.039	0.016	0.003	0.917	0.000	96.00	1.67	1.00	1.33	plains bottom A: cyclops troll troll gargoyle gargoyle ogre | D: warbear lion centaur centaur centaur | summon=angel reinforce=centaur,lion
+122	0.031	0.909	0.055	0.005	0.000	1.000	3.00	85.67	7.33	4.00	brush bottom A: cyclops gargoyle gargoyle | D: titan centaur centaur centaur ogre
+123	0.427	0.495	0.061	0.018	0.667	0.333	39.00	50.00	2.67	8.33	brush bottom A: angel cyclops cyclops gargoyle gargoyle ogre | D: angel cyclops gargoyle gargoyle centaur centaur | reinforce=cyclops,gargoyle
+124	0.335	0.588	0.058	0.019	0.083	0.917	5.33	91.00	1.00	2.67	hills right A: lion lion centaur centaur centaur | D: minotaur minotaur lion lion centaur | summon=angel reinforce=minotaur,ogre,unicorn
+125	0.772	0.179	0.040	0.009	0.833	0.083	77.00	14.67	1.00	7.33	plains right A: angel ranger minotaur cyclops cyclops lion lion | D: angel gorgon cyclops cyclops cyclops centaur | reinforce=centaur
+126	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	jungle bottom A: angel gorgon cyclops cyclops cyclops lion | D: gargoyle gargoyle | reinforce=cyclops,gargoyle
+127	0.001	0.988	0.004	0.006	0.000	1.000	0.00	99.67	0.33	0.00	marsh right A: cyclops cyclops gargoyle gargoyle | D: angel behemoth cyclops cyclops cyclops
+128	0.887	0.073	0.029	0.011	0.833	0.167	97.33	2.00	0.00	0.67	plains right A: angel cyclops cyclops cyclops gargoyle gargoyle | D: angel cyclops gargoyle gargoyle ogre ogre troll | summon=angel
+129	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	swamp left A: angel gorgon gorgon gorgon cyclops | D: ogre ogre
+130	0.658	0.219	0.120	0.002	0.500	0.333	59.33	22.00	0.00	18.67	plains left A: centaur centaur | D: ogre ogre
+131	0.732	0.156	0.035	0.077	0.250	0.750	66.33	11.00	17.67	5.00	marsh left A: angel cyclops cyclops cyclops gargoyle gargoyle | D: gorgon cyclops cyclops cyclops gargoyle gargoyle
+132	0.438	0.448	0.091	0.023	0.500	0.500	57.33	32.33	2.33	8.00	marsh right A: ranger minotaur lion lion centaur | D: angel gorgon cyclops cyclops gargoyle gargoyle | summon=angel
+133	0.432	0.461	0.085	0.021	0.333	0.583	29.00	60.67	1.67	8.67	brush left A: ranger lion lion centaur centaur | D: troll troll ogre ogre warlock
+134	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	brush right A: warlock warlock titan troll centaur centaur | D: ogre ogre | summon=angel
+135	0.758	0.190	0.050	0.001	0.750	0.250	50.33	40.00	0.00	9.67	plains left A: centaur centaur | D: gargoyle gargoyle | summon=angel
+136	0.104	0.787	0.059	0.050	0.083	0.833	2.67	51.00	43.33	3.00	desert left A: guardian minotaur troll ogre ogre ogre | D[300]: warlock ranger ranger titan ogre
+137	0.991	0.001	0.004	0.004	1.000	0.000	98.00	0.33	0.00	1.67	marsh left A: titan troll troll ogre ogre ogre | D: cyclops gargoyle gargoyle
+138	1.000	0.000	0.000	0.000	1.000	0.000	100.00	0.00	0.00	0.00	brush bottom A: titan lion lion centaur centaur ogre ogre | D: ogre ogre
+139	0.541	0.277	0.144	0.039	1.000	0.000	47.00	30.67	13.33	9.00	woods left A: ranger ranger titan lion ogre cyclops | D[100]: titan warbear warbear troll troll lion lion | summon=angel reinforce=centaur,unicorn,warbear
+140	0.425	0.497	0.072	0.006	0.667	0.167	54.33	34.33	0.67	10.67	plains left A: ogre ogre ogre warbear | D: ranger lion centaur centaur | summon=angel reinforce=centaur,lion,ranger
+141	0.442	0.459	0.064	0.034	0.333	0.583	58.67	34.00	5.67	1.67	swamp left A: gargoyle ogre | D: lion lion | summon=angel
+142	0.671	0.124	0.069	0.136	1.000	0.000	93.00	1.33	2.67	3.00	desert bottom A: troll ogre ogre | D: gargoyle gargoyle
+143	0.430	0.352	0.142	0.076	0.000	1.000	19.67	38.67	33.00	8.67	marsh left A: titan troll lion ogre ogre ogre | D[100]: warlock titan troll troll centaur lion | summon=angel reinforce=ogre,ranger,troll
+144	0.982	0.007	0.010	0.001	1.000	0.000	99.00	0.33	0.33	0.33	brush right A: angel gorgon gorgon cyclops cyclops cyclops troll | D[100]: guardian guardian ranger titan troll lion | summon=angel
+145	0.832	0.135	0.029	0.004	1.000	0.000	81.00	18.00	0.00	1.00	brush right A: gargoyle centaur centaur | D: centaur centaur centaur | summon=angel
+146	0.314	0.496	0.179	0.011	0.583	0.333	28.67	49.33	4.33	17.67	brush left A: guardian centaur centaur centaur | D[300]: titan troll lion lion centaur | summon=angel
+147	0.034	0.912	0.036	0.017	0.000	1.000	8.67	76.33	0.00	15.00	mountains right A: centaur centaur angel | D: titan minotaur lion lion centaur | reinforce=lion,minotaur
+148	0.194	0.695	0.076	0.035	0.083	0.833	18.67	70.00	0.67	10.67	tower bottom A: ogre ogre minotaur | D: gargoyle gargoyle ogre | reinforce=centaur,gargoyle,ogre
+149	0.060	0.875	0.047	0.019	0.000	1.000	20.67	74.33	0.00	5.00	brush right A: centaur centaur centaur | D: cyclops gargoyle gargoyle | reinforce=cyclops,gargoyle
+150	0.234	0.687	0.057	0.022	0.417	0.417	33.00	61.33	0.00	5.67	marsh right A: ogre ogre centaur | D: gorgon cyclops gargoyle gargoyle | summon=angel
+151	0.943	0.034	0.022	0.001	0.917	0.083	91.67	4.67	0.00	3.67	woods left A: lion centaur centaur centaur lion | D: warbear centaur centaur centaur | summon=angel reinforce=centaur,warbear
+152	0.460	0.367	0.056	0.118	0.167	0.833	25.33	49.00	23.33	2.33	jungle bottom A[100]: guardian warlock warlock warlock titan | D: angel gorgon gorgon cyclops cyclops cyclops centaur | summon=angel reinforce=behemoth,cyclops,gargoyle
+153	0.462	0.419	0.092	0.027	0.167	0.833	51.00	37.67	3.33	8.00	plains left A: warlock titan troll troll ogre ogre | D: angel ranger cyclops lion lion centaur | summon=angel reinforce=centaur,lion,ranger
+154	0.819	0.144	0.035	0.002	0.917	0.083	85.00	13.33	0.33	1.33	plains right A: lion lion ogre | D: centaur centaur centaur | summon=angel reinforce=centaur,lion
+155	0.747	0.145	0.037	0.071	1.000	0.000	72.33	12.00	9.67	6.00	marsh left A: angel gorgon cyclops cyclops cyclops centaur | D: angel cyclops cyclops gargoyle gargoyle lion
+156	0.488	0.447	0.052	0.013	0.833	0.083	50.33	45.67	0.33	3.67	brush right A: gargoyle gargoyle lion | D: cyclops gargoyle gargoyle | summon=angel reinforce=cyclops,gargoyle
+157	0.043	0.914	0.023	0.020	0.000	1.000	6.00	84.67	6.00	3.33	hills left A: ranger troll troll gargoyle ogre ogre | D: minotaur minotaur troll troll ogre ogre ogre | reinforce=minotaur,ogre,unicorn
+158	0.000	0.999	0.000	0.000	0.000	1.000	0.00	99.67	0.00	0.33	hills right A: centaur centaur | D: warlock titan lion centaur centaur ogre ogre | reinforce=ogre
+159	0.663	0.286	0.044	0.006	0.667	0.250	64.33	27.00	2.67	6.00	plains right A: ogre ogre | D: ogre ogre | summon=angel
+160	0.735	0.223	0.036	0.006	0.917	0.083	83.33	14.67	0.33	1.67	woods left A: cyclops gargoyle gargoyle | D: centaur centaur centaur | summon=angel reinforce=centaur,warbear
+161	0.000	1.000	0.000	0.000	0.000	1.000	0.00	100.00	0.00	0.00	plains left A: ogre ogre | D: gorgon cyclops cyclops cyclops gargoyle gargoyle ogre
+162	0.823	0.055	0.097	0.026	0.750	0.167	82.33	5.33	4.67	7.67	brush right A[100]: titan lion centaur centaur centaur ogre | D[100]: titan lion centaur centaur ogre | summon=angel
+163	0.663	0.262	0.065	0.010	0.750	0.250	77.33	18.00	0.00	4.67	brush right A: angel gargoyle gargoyle centaur centaur | D: angel cyclops gargoyle gargoyle centaur | summon=angel reinforce=cyclops,gargoyle
+164	0.008	0.966	0.022	0.004	0.000	1.000	4.00	92.33	0.00	3.67	plains bottom A: titan centaur centaur ogre | D: angel gargoyle lion centaur centaur | reinforce=centaur,lion
+165	0.219	0.687	0.093	0.001	0.167	0.750	31.67	57.00	0.67	10.67	plains left A: ranger ranger ranger | D: guardian ranger ranger lion centaur | summon=angel reinforce=centaur,lion,ranger
+166	0.800	0.116	0.081	0.003	0.000	1.000	81.67	11.00	0.00	7.33	plains right A: angel gargoyle gargoyle centaur centaur | D[100]: titan lion centaur centaur ogre ogre | summon=angel reinforce=centaur,lion
+167	0.993	0.002	0.004	0.000	1.000	0.000	100.00	0.00	0.00	0.00	woods bottom A: angel gargoyle gargoyle lion centaur centaur centaur | D: lion centaur centaur centaur | reinforce=centaur,warbear
+168	0.220	0.580	0.059	0.141	0.667	0.167	15.67	54.33	26.67	3.33	swamp left A: cyclops gargoyle gargoyle centaur | D: angel cyclops gargoyle ogre | summon=angel
+169	0.163	0.805	0.030	0.002	0.250	0.750	14.00	85.00	0.00	1.00	plains right A: gargoyle gargoyle | D: centaur centaur centaur | summon=angel reinforce=centaur,lion
+170	0.934	0.045	0.015	0.005	1.000	0.000	93.00	4.33	0.67	2.00	marsh bottom A: troll troll ogre ogre | D: ogre ogre ranger | summon=angel reinforce=ogre,ranger,troll
+171	0.809	0.072	0.043	0.076	0.000	1.000	67.00	5.33	24.33	3.33	swamp right A: angel cyclops gargoyle gargoyle ogre | D: titan troll troll centaur ogre ogre | summon=angel reinforce=troll
+172	0.672	0.216	0.105	0.007	0.833	0.083	83.67	6.33	0.33	9.67	brush bottom A: gargoyle gargoyle | D: ogre ogre
+173	0.457	0.406	0.125	0.013	0.833	0.167	40.67	45.67	0.67	13.00	tower bottom A: angel gorgon cyclops cyclops cyclops | D[100]: warlock titan troll troll ogre ogre | summon=angel reinforce=centaur,gargoyle,ogre,warlock
+174	0.020	0.935	0.020	0.025	0.000	1.000	1.67	96.33	1.67	0.33	jungle right A: angel cyclops gargoyle ogre ogre | D: angel cyclops cyclops gargoyle gargoyle ogre | reinforce=cyclops,gargoyle
+175	0.430	0.519	0.049	0.002	0.833	0.083	54.67	38.67	0.00	6.67	plains right A: gargoyle gargoyle lion | D: centaur centaur ranger | summon=angel reinforce=centaur,lion,ranger
+176	0.356	0.236	0.067	0.340	0.083	0.917	25.33	21.67	48.67	4.33	swamp bottom A[100]: titan troll troll lion ogre ogre ogre | D: angel cyclops cyclops lion lion
+177	0.076	0.827	0.057	0.040	0.000	1.000	9.33	74.00	0.00	16.67	tower bottom A: ogre ogre | D: ogre ogre | reinforce=centaur,gargoyle,ogre
+178	0.188	0.598	0.104	0.110	0.000	0.750	13.33	56.67	27.33	2.67	marsh right A: ranger titan troll troll ogre ogre | D: angel gorgon cyclops cyclops cyclops
+179	0.285	0.604	0.109	0.003	0.083	0.750	18.00	74.67	0.00	7.33	plains bottom A: lion centaur centaur | D: lion centaur centaur | reinforce=centaur,lion
+180	0.445	0.438	0.113	0.004	0.000	1.000	64.33	21.67	2.33	11.67	plains left A: guardian lion lion centaur centaur centaur gargoyle | D: warlock warlock titan troll lion lion ogre | summon=angel reinforce=centaur,lion,ranger
