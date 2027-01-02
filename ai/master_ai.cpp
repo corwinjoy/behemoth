@@ -256,6 +256,15 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
                 b.defender.insert(b.defender.end(), mine->creatures[idx(c)] + (c == recruit), static_cast<Creature>(c));
             }
             b.attacker_score = s.players[s.legions[i].owner].score, b.defender_score = s.players[mine->owner].score;
+            // risk_summon_titan (E224): against the Titan's legion only, the attacker has room and an Angel or Archangel to
+            // summon, or a small win elsewhere first would award one (within 25 points of the next hundred). For every
+            // legion this was 4.5 points behind (E219 c: too cautious); the Titan is the one loss that ends the game.
+            // ponytail: the model has one input for both, so an Archangel counts as an Angel; refit it to tell them apart.
+            if (config.risk_summon_titan && mine->count(C::Titan) && s.legions[i].height() < kMaxLegion) {
+                b.summon_angel = s.players[s.legions[i].owner].score % 100 >= 75;
+                for (int d = 0; d < kMaxLegions && !b.summon_angel; ++d)
+                    b.summon_angel = d != i && s.legions[d].owner == s.legions[i].owner && (s.legions[d].count(C::Angel) || s.legions[d].count(C::Archangel));
+            }
             win = model_estimate(b, config.battle_model).attacker_wins;
         }
         if (win < 0.35 && !(config.risk_titan && mine && mine->count(C::Titan))) continue;

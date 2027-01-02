@@ -158,6 +158,7 @@ struct MasterAiConfig {
     // An enemy the planner gives under 35% to win is not counted in the risk of attack; with this, it is when the legion holds
     // the Titan (the user, 31 December: a Titan's legion walked from its Tower to a Marsh that a Titan's legion reaches on
     // four rolls, for a Ranger, the attack put at just under 35%). On in the GUI's planner-only player; not measured.
+    bool risk_summon_titan = false;  // the risk to the Titan's legion counts the Angel its attacker can summon (E224, on trial)
     bool risk_vacate = false;  // the risk where a legion moves to is counted with its old land empty (on trial)
     double pin_titan = 0;  // > 0: a legion corking an enemy Titan's exits stays, and it and a striker the model gives this chance do not split (E218, on trial)
     bool risk_titan = false;

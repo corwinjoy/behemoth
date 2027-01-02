@@ -136,6 +136,7 @@ line-up.
 | Any free | - | E218 `pin_titan` | A legion whose standing still shuts an enemy Titan's exits stays put, and neither it nor a legion that could strike that Titan on its land splits, when the battle model gives the striker a real chance. From the user's game; on in the GUI's players. | Position test with the setting kept on, 4.5 | Recorded by the first machine (2 Jan 11:26 UTC): 102 of 400 differ, median turn 46; over 48 positions first move alone -0.41 +- 1.47, with CONT +0.28 +- 1.54 |
 | Second | - | E221 `muster_up` | The user's muster and split doctrine (muster up; a third base creature only when nothing stronger is on offer; no filler into a six-high legion; split off the pair that musters up alone), alone and with intent's muster half. In the GUI's players, untested in games. | Game trial: planner rows 1.5, lookahead rows 10 | Running (claimed 2 Jan 09:05 UTC; build cecb52d) |
 | Third | - | E222 risk term in the lookahead | The planner's expected-loss risk term (+6.7 planner against planner, E219) switched on in the lookahead player, whose candidates the planner ranks. | Game trial, two seed sets, 10 | Running (claimed 2 Jan 09:05 UTC; build cecb52d) |
+| Any free | - | E224 `risk_summon_titan` | The planner's risk term counts the Angel an attacker can summon, only when the legion at risk holds the Titan (for every legion it was 4.5 behind, E219). The user's idea of 2 January. | Game trial, planner, two seed sets, 1 | Waiting |
 | Any free | - | E223 the saved games' Titan fights | The 82 battles a person fought against an AI Titan's legion in the saved games, refought by the AI's attack and by the hunter, with no Titan setting, the GUI's `titan_kill`, and `guard` beside it. | Battle screen, 12 runs, 2 | Running on the first machine (claimed 2 Jan 11:35 UTC) |
 
 ### Recorded, the laptop's decision owed
@@ -312,6 +313,11 @@ planner rows as soon as they are done. Record the numbers only.
 #### E222: the risk term in the lookahead player (third machine, now; about 10 hours)
 
 Read `docs/experiments/E222-risk-lookahead.md`. **Pull and rebuild first.** Run its Test. Record the numbers only.
+
+#### E224: the attacker's Angel in the risk to the Titan's legion only (whichever machine is free first; about 1 hour)
+
+Read `docs/experiments/E224-summon-titan.md`. **Pull and rebuild first** (the build must know `risk_summon_titan`). Run
+its Test. Record the numbers only.
 
 #### E223: the saved games' Titan fights as a suite (the first machine after E218, or whichever is free; about 2 hours)
 
