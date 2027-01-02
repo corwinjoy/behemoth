@@ -218,6 +218,16 @@ struct Reach {
         }
         return rolls[e][land];
     }
+    // The same with the land `from` empty: the legion asking has left it, and no longer stops an enemy that must pass it.
+    int vacated(int e, int land, int from) {
+        if ((*this)(e, from) == 0) return (*this)(e, land);  // it was not in that enemy's way
+        const Legion& l = s.legions[e];
+        LandMask foes = occupied(s, l.owner);
+        foes.reset(idx(from));
+        int n = 0;
+        for (int roll = 1; roll <= 6; ++roll) n += lands_entered(l.land, roll, foes).test(idx(land));
+        return n;
+    }
 };
 
 // How much `mine` (worth `value`, standing in `land`) should expect to lose
@@ -231,8 +241,14 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
         const int i = enemies[n];
         if (s.legions[i].land == land) continue;
         double win = chance_to_beat(enemy_worth[i], strength, terrain);
-        if (config.risk_model && mine && reach(i, land) > 0) {
-            // ponytail: entered from the bottom, no Angel summoned, no reinforcement: the model's plain fight.
+        // risk_vacate (a bug found in the user's game of 1 January): a legion that moves no longer blocks the way past its old
+        // land. Green's Titan on 8 attacked 9 with Red's seven on 7 counted as unable to reach 9 - its way there was through 8.
+        // Not when another of its owner's legions stays on that land (the half a split left behind still stands in the way).
+        const bool leaves = config.risk_vacate && mine && mine->land != land &&
+                            std::count_if(std::begin(s.legions), std::end(s.legions), [&](const Legion& o) { return o.owner == mine->owner && o.land == mine->land; }) == 1;
+        const int rolls = leaves ? reach.vacated(i, land, mine->land) : reach(i, land);
+        if (config.risk_model && mine && rolls > 0) {
+            // ponytail: entered from the bottom, no reinforcement: the model's plain fight.
             BattleSetup b;
             b.terrain = terrain;
             for (int c = 0; c < kCreatureCount; ++c) {
@@ -240,10 +256,19 @@ double exposure(const GameState& s, Reach& reach, const int* enemies, int count,
                 b.defender.insert(b.defender.end(), mine->creatures[idx(c)] + (c == recruit), static_cast<Creature>(c));
             }
             b.attacker_score = s.players[s.legions[i].owner].score, b.defender_score = s.players[mine->owner].score;
+            // risk_summon (the user's game of 1 January: Green's Titan stood on 9 in reach of a seven rated sure to lose - it came
+            // with an Archangel and killed it): the attacker has room and an Angel or Archangel to summon, or will be awarded one
+            // by a small win elsewhere first (within 25 points of the next hundred).
+            // ponytail: the model has one input for both, so an Archangel counts as an Angel; refit it to tell them apart.
+            if (config.risk_summon && s.legions[i].height() < kMaxLegion) {
+                b.summon_angel = s.players[s.legions[i].owner].score % 100 >= 75;
+                for (int d = 0; d < kMaxLegions && !b.summon_angel; ++d)
+                    b.summon_angel = d != i && s.legions[d].owner == s.legions[i].owner && (s.legions[d].count(C::Angel) || s.legions[d].count(C::Archangel));
+            }
             win = model_estimate(b, config.battle_model).attacker_wins;
         }
         if (win < 0.35 && !(config.risk_titan && mine && mine->count(C::Titan))) continue;
-        survives *= 1 - reach(i, land) / 6.0 * win * win;
+        survives *= 1 - rolls / 6.0 * win * win;
     }
     // It can only be lost once, however many enemies are in reach.
     return (1 - survives) * value;

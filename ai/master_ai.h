@@ -158,6 +158,8 @@ struct MasterAiConfig {
     // An enemy the planner gives under 35% to win is not counted in the risk of attack; with this, it is when the legion holds
     // the Titan (the user, 31 December: a Titan's legion walked from its Tower to a Marsh that a Titan's legion reaches on
     // four rolls, for a Ranger, the attack put at just under 35%). On in the GUI's planner-only player; not measured.
+    bool risk_summon = false;  // the risk estimate counts the Angel the attacker can summon (on trial; on in the GUI's Planner AI)
+    bool risk_vacate = false;  // the risk where a legion moves to is counted with its old land empty (on trial)
     bool risk_titan = false;
     bool reinforce_best = false;  // see choose(): on in the GUI's player at the user's word, 31 December; not measured
     bool lost_floor = false;      // see titan_attack. On in the GUI's player at the user's word, 31 December; not measured

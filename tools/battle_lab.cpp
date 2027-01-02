@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "ai/battle_ai.h"
+#include "ai/battle_model.h"
 #include "ai/formations.h"
 #include "ai/master_ai.h"
 #include "engine/battle.h"
@@ -788,6 +789,15 @@ int main(int argc, char** argv) {
         for (std::string line; std::getline(in, line);) {
             line = line.substr(0, line.find('#'));
             if (line.find_first_not_of(" \t\r") != std::string::npos) setups.push_back(parse_scenario(line));
+        }
+        // BH_ESTIMATE=1: the battle model's own odds for every scenario, to set beside the fights played (calibration).
+        if (std::getenv("BH_ESTIMATE")) {
+            for (const BattleSetup& b : setups) {
+                double p[kOutcomeClasses];
+                battle_outcome_distribution(b, p);
+                std::printf("estimate attacker %.3f defender %.3f mutual %.3f time %.3f\n", p[0] + p[1] + p[2], p[3] + p[4] + p[5], p[6], p[7]);
+            }
+            return 0;
         }
         if (setups.empty() || batch_count <= 0) die("--suite needs scenarios and --batch N");
     } else if (scenario.empty()) {

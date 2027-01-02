@@ -121,7 +121,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
         {"joint", &M::joint}, {"titan_keeps", &M::titan_keeps}, {"joint_rounds", &M::joint_rounds}, {"joint_top", &M::joint_top}, {"joint_finalists", &M::joint_finalists},
     };
     static const std::pair<const char*, bool M::*> bools[] = {
-        {"sampled_battles", &M::sampled_battles}, {"risk_model", &M::risk_model}, {"risk_titan", &M::risk_titan}, {"tower_base", &M::tower_base}, {"muster_up", &M::muster_up}, {"lost_floor", &M::lost_floor}, {"reinforce_best", &M::reinforce_best}, {"flee_lookahead", &M::flee_lookahead}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
+        {"sampled_battles", &M::sampled_battles}, {"risk_model", &M::risk_model}, {"risk_titan", &M::risk_titan}, {"risk_vacate", &M::risk_vacate}, {"risk_summon", &M::risk_summon}, {"tower_base", &M::tower_base}, {"muster_up", &M::muster_up}, {"lost_floor", &M::lost_floor}, {"reinforce_best", &M::reinforce_best}, {"flee_lookahead", &M::flee_lookahead}, {"policy_playouts", &M::policy_playouts}, {"redraw", &M::redraw}, {"net", &M::net}, {"muster_third", &M::muster_third}, {"cyclops_third", &M::cyclops_third}, {"doubt_alt", &M::doubt_alt}, {"titan_core", &M::titan_core},
     };
     for (const auto& [name, field] : doubles)
         if (key == name) return c.*field = v, true;

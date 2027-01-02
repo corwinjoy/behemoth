@@ -284,3 +284,33 @@ TEST_CASE("planned_growth: more musters ahead are worth more, and the centre lin
     stock[static_cast<std::size_t>(find_creature("Behemoth"))] = stock[static_cast<std::size_t>(find_creature("Gorgon"))] = stock[static_cast<std::size_t>(find_creature("Cyclops"))] = 0;
     CHECK(planned_growth(cyclops, far, false, 3, stock, 100) < full);  // only the Tower's creatures are left to three Cyclops
 }
+
+// The user's game of 1 January: a Titan's legion on 8 attacked 9 with an enemy seven on 7, whose only way to 9 is through 8
+// (as is the way of Red's Titan legion on 106).
+TEST_CASE("risk: the land a legion moves off no longer blocks the enemy's way to where it goes") {
+    const auto gap = [](bool vacate, const char* more) {  // the planner's score of running to the Tundra over attacking 9
+        GameState s;
+        REQUIRE(from_text(std::string("behemoth 1\ngame turn=67 stage=Move mover=Blue roll=5\nplayer Red tower=600 score=487\nplayer Blue tower=200 score=392\n"
+                                      "legion Red 106: Angel Behemoth Behemoth Ranger Serpent Serpent Titan\nlegion Red 7: Griffon Lion Lion Lion Lion Warbear Warbear\nlegion Red 9: Angel Ranger\n"
+                                      "legion Blue 8: Cyclops Cyclops Gorgon Ranger Ranger Titan Warlock\n") + more, s) == "");
+        MasterAiConfig c = MasterAiConfig::strong();  // the GUI's Planner AI
+        c.rollouts = 0, c.risk_model = c.risk_titan = true, c.risk_vacate = vacate;
+        MasterAi ai(c, std::make_shared<BattleEstimator>(0));
+        std::vector<GameAction> actions;
+        legal_actions(s, actions);
+        std::vector<std::pair<double, GameAction>> ranked;
+        ai.rank_moves(s, actions, ranked);
+        double attack = 0, tundra = 0;
+        bool saw_attack = false, saw_tundra = false;
+        for (const auto& [score, a] : ranked) {
+            if (kLands[static_cast<std::size_t>(a.land)].label == 9) attack = score, saw_attack = true;
+            if (kLands[static_cast<std::size_t>(a.land)].label == 4000) tundra = score, saw_tundra = true;
+        }
+        REQUIRE(saw_attack);
+        REQUIRE(saw_tundra);
+        return tundra - attack;
+    };
+    CHECK(gap(true, "") > gap(false, "") + 50);  // on 9 the seven reaches it once 8 is empty
+    // A half left behind on 8 by a split still stands in the seven's way.
+    CHECK(gap(true, "legion Blue 8: Gargoyle Gargoyle\n") == doctest::Approx(gap(false, "legion Blue 8: Gargoyle Gargoyle\n")));
+}
