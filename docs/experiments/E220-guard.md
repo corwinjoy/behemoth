@@ -1,0 +1,51 @@
+# E220: a guarded placement for the Titan (the battle plan's step 3)
+
+## Question
+
+A defending Titan still dies about 60% of the time against the hunter (E208), which holds a flier back and lands it on an
+empty hex beside the Titan. The search can only choose among the placements it is shown, and none of them is built to
+close the hexes beside the Titan. `guard=X` adds one: the Titan where few hexes touch it and its own creatures on those,
+every empty hex it can be struck from charged X while that placement is built. It is offered at the root and among the
+replies in the tree; the search still decides whether to take it. Does the Titan die less, and does its side win no less?
+
+Step 4 of the plan (the hunter's move as a reply in the tree) is not a separate setting: the tree's replies already hold
+a placement that gangs up on the enemy's most valuable creature, which is the Titan, and `titan_kill` charges its chance.
+
+On record: `swoop` (E208) level; `tree_rush` (E202) behind in games; `pin` (E210) level.
+
+## Laptop pilot (1 January)
+
+Defending against the hunter, 12 scenarios, 24 battles each (a share +- 2.9): Titan dead 58.3% with `titan_kill=1000`
+alone, 57.4% with `guard=10`, 58.8% with `guard=25`; attacker wins 48.6, 50.3, 51.4. It acts; nothing visible at this size.
+
+## Test (one machine; pull and rebuild first; about 1.5 hours)
+
+As E208: the Titan's side is the game's tree player with the row's options, stakes as in a game, 500 battles a scenario.
+Every row has `titan_kill=1000`, as the GUI's player has; `base` is that alone.
+
+    for suite in attack defend; do for opp in hunter deep; do
+      side=$([ $suite = attack ] && echo attacker || echo defender)
+      run() { SIDE=$side ATT=$opp STAKES=50 SUITE=tests/scenarios/titan-hunt-$suite.txt tools/titan_defence.sh "E220-$suite-$opp-$1" 500 "--x-titan-kill 1000 $2" > /dev/null & }
+      run base ""
+      run g10 "--x-guard 10"
+      run g25 "--x-guard 25"
+      run g50 "--x-guard 50"
+      run g100 "--x-guard 100"
+    done; done; wait
+    tail -qn1 docs/experiments/results/E220-*.log
+
+Record the last line of each log (Titan dead, creatures lost, attacker wins) in a table, rows by suite and opponent.
+
+## What would mean what
+
+- A value with Titan deaths down two errors (about 1.3 points at 6,000 battles a cell) against the hunter, and the
+  Titan's side winning no less against either opponent: to a mirror game trial (`battle_guard=X`), and into the GUI's
+  player if that shows no cost.
+- Level at every value: the search is shown the placement and does not choose it, or the hunter gets in regardless. Then
+  the fault is how the tree scores a guarded position, not what it is shown; delete the setting.
+
+## Results
+
+## Verdict
+
+(open)

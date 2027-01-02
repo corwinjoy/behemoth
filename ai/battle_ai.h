@@ -106,6 +106,9 @@ struct BattleAiConfig {
     // 59.6 against a flier-hunter, 71.2 -> 72.6 against the AI. E211, mirror games: -0.5 +- 1.5 over two seed sets, so no cost found
     // and no gain: off for the trial player, on in the GUI's (docs/BATTLE_AI_REVIEW.md, Deciding).
     double titan_kill = 0;
+    // guard > 0 (docs/BATTLE_AI_REVIEW.md step 3, E220, on trial): one more placement for the search to choose, at the root and
+    // among the replies - the Titan where few hexes touch it and its own creatures on those, each empty one charged this much.
+    double guard = 0;
     double tree_risk = 0;    // > 0: each blow's chance of a kill the mean line does not show (or of missing one it does) is charged at this many times the creature's worth - so a Titan or a creature the masterboard prizes (stakes) is not put where an unlikely roll loses it
 
     static BattleAiConfig fast() { return {}; }
@@ -133,6 +136,7 @@ struct Style {
     double close = 1;   // eagerness to close with the enemy
     double threat = 1;  // fear of what the enemy can reach next
     int focus = -1;     // an enemy unit to gang up on: each of mine that can strike it counts for more (BattleAiConfig::focus)
+    double guard = 0;   // charged for every empty hex my Titan can be struck from (BattleAiConfig::guard)
 };
 
 class BattleAi {

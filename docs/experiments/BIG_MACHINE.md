@@ -132,6 +132,7 @@ line-up.
 | Third | 5 | E217 game length | The user's question: are games too short for a line to pay, because Titans are risked and lost too readily? Every seat made more careful (Titan caution, all caution, the battle player's Titan charge), read for game length, how seats go out, and the line yardstick. | All-seat runs of both players, 3 | Running (claimed 2 Jan 00:35 UTC; build 0850993) |
 | Any free | - | E219 A: `risk_vacate`, `risk_summon` | A bug in the planner's risk (a legion that moves was still counted as blocking the way past its old land) and the attacker's Angel in that risk; both on in the GUI's Planner AI, measured here planner against planner. | Game trials of the planner, 1.5 | Running on the second machine (its claim de6c827, 2 Jan 06:08 UTC; the first machine withdrew its own at the user's word and ran nothing) |
 | Any free | - | E219 B: battle estimates | The fitted model and the quick playouts against 300 fights a scenario by the full battle player, Titan-defender scenarios and all sampled ones: is either estimate wrong enough to mend? | Battle screen, 1 | Running on the first machine (claimed 2 Jan 06:20 UTC) |
+| Any free | - | E220 `guard` | Step 3 of the battle plan: the battle search is shown one more placement, the Titan where few hexes touch it with its own creatures on them. Titan attacking and defending, against the flier-hunter and the ordinary AI, four strengths. | Battle screen, 1.5 | Queued (1 Jan; pull and rebuild first) |
 
 ### Recorded, the laptop's decision owed
 
@@ -298,6 +299,11 @@ laptop decides what they mean.
 
 Read the section "Arm b" of `docs/experiments/E214-muster-shed.md`. **Pull and rebuild first** (the build must know
 `muster_plan`). Run its two trials. Record the numbers only.
+
+#### E220: a guarded placement for the Titan (a free machine, after E219's tests; about 1.5 hours)
+
+Read `docs/experiments/E220-guard.md`. **Pull and rebuild first** (`battle_lab` must know `--x-guard`). Run its Test
+section. Record the last line of each log in a table only.
 
 #### E219 test A: the planner's risk fixes (whichever machine is free first; about 1.5 hours)
 

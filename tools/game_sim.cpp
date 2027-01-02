@@ -135,6 +135,7 @@ bool set_trial(MasterAiConfig& c, const std::string& key, double v) {
     if (key == "battle_titan_danger") return c.battle.weights.titan_danger = v, true;
     if (key == "battle_snipe") return c.battle.weights.snipe = v, true;
     if (key == "battle_titan_kill") return c.battle.titan_kill = v, true;  // E211
+    if (key == "battle_guard") return c.battle.guard = v, true;  // E220
     if (key == "battle_threat") return c.battle.weights.threat = v, true;
     if (key == "battle_playouts") return c.battle.playouts = static_cast<int>(v), true;
     if (key == "battle_focus") return c.battle.focus = v, true;

@@ -566,6 +566,11 @@ void BattleAi::one_ply_plans(const BattleState& start, const Style& style, int o
 
         const auto judged = [&](const BattleState& t) {
             double v = evaluate(t, me, style) - stranded(t, me, stakes_);
+            if (style.guard > 0)
+                for (int i = 0; i < t.unit_count; ++i)
+                    if (t.units[i].side == me && t.units[i].type == Creature::Titan && fighting(t.units[i]) && t.units[i].hex >= 0)
+                        for (std::uint32_t open = contact_hexes(t, t.units[i].hex); open; open &= open - 1)
+                            if (t.occupant[std::countr_zero(open)] < 0) v -= style.guard;
             if (style.focus >= 0 && fighting(t.units[style.focus]))
                 for (int i = 0; i < t.unit_count; ++i)
                     if (t.units[i].side == me && fighting(t.units[i]) && t.units[i].hex >= 0 &&
@@ -679,6 +684,7 @@ void BattleAi::portfolio(const BattleState& start, std::vector<Plan>& out) {
         if (prize >= 0) one_ply_plans(start, Style{1, 1, prize}, 1, out);
         if (weak >= 0 && weak != prize) one_ply_plans(start, Style{1, 1, weak}, 1, out);
     }
+    if (config_.guard > 0) one_ply_plans(start, Style{0.3, 2.0, -1, config_.guard}, 2, out);  // the Titan guarded
     // A rush at the enemy Titan as one more placement here (tree_rush, E202): -3.0 +- 1.5 in games at 19% more time; deleted.
     Plan stand = stand_plan(start);
     const auto same = [&](const Plan& p) { return p.end.unit_count == stand.end.unit_count && std::memcmp(p.end.occupant, stand.end.occupant, sizeof stand.end.occupant) == 0; };
@@ -876,6 +882,7 @@ std::vector<Action> BattleAi::plan_maneuver(const BattleState& start) {
     if (config_.focus > 0)
         for (int i = 0; i < start.unit_count; ++i)
             if (start.units[i].side != me && fighting(start.units[i]) && start.units[i].hex >= 0) one_ply_plans(start, Style{1, 1, i}, 1, plans);
+    if (config_.guard > 0) one_ply_plans(start, Style{0.3, 2.0, -1, config_.guard}, 2, plans);  // the Titan guarded
     // Going down fighting (with `wounds`): one placement in which every creature goes where it can do most harm now,
     // whatever becomes of it. The other placements are built by an evaluation that will not walk a creature into a
     // blow it does not survive - not even when it is being shot dead where it stands (a last Cyclops against
