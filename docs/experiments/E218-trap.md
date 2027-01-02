@@ -90,7 +90,17 @@ raise X before giving the rule up.
 Build 20692bb (tests passed; no source changed up to a01a2cb, the hash in the logs). Mining, 07:47 to 08:59 UTC 2 January:
 `pin_titan=0.25` differs from the default in **102 of 400 games** (`results/E218-diverge.log`), 91 at a Move and 11 at a
 Split, at a median turn of 46 (5 to 164). 102 is over 48, so the 1,600-game mining was not needed. The play-on of 48
-spread positions with `CONT` started at 08:59 UTC; its rows follow.
+spread positions with `CONT`, 30 games either way, ran 08:59 to 11:26 UTC (`results/E218-pin.log`). The 48 played are
+44 at a Move and 4 at a Split, median turn 49 (17 to 164).
+
+| Play-on | Mean difference over 48 positions | Ahead by more than 14 | Behind by more than 14 |
+|---|---|---|---|
+| first move alone (setting off afterwards) | -0.41 +- 1.47 | 2: g16 +30.0, g232 +20.0 | 4: g86 -30.0, g350 -16.7, g384 -16.7, g344 -16.6 |
+| with `CONT` (`pin_titan=0.25` kept on) | +0.28 +- 1.54 | 4: g359 +33.3, g232 +20.0, g340 +16.7, g399 +16.7 | 3: g86 -26.7, g203 -23.3, g350 -20.0 |
+
+The four-way line as printed: "four-way over 48 positions (mover's share): first move, baseline on -0.41; first move,
+CONT on +0.28; CONT after the alternative -1.04; CONT after the suggestion -0.35; interaction +0.69 +- 1.61". Ten of the
+48 positions have a first-move difference of exactly 0. No verdict here.
 
 ## Verdict
 
