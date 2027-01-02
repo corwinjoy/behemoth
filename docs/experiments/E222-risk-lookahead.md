@@ -23,9 +23,18 @@ in the Planner AI only.
 
 Third machine, build cecb52d, started 2 Jan 09:02 UTC.
 
-So far (11:42 UTC): usual seeds, line-up `+x,plain,plain` done, 1,000 games in two parts (4,788 s and 4,813 s, about
-9.6 s a game): the lone `+x` seat 30.3 +- 1.5 (first part 27.8, second 32.8); plain seats 35.1 and 31.4. Second
-line-up running.
+Shares are the mean of the two 500-game parts. The margin is the lone `+x` seat less the lone plain seat.
+
+**Usual seeds** (`results/E222-risk.log`, 09:02 to 14:47 UTC):
+
+| Line-up (1,000 games) | Seat 1 | Seat 2 | Seat 3 | Draws | First out (seats 1/2/3) | Mean length | Seconds a game |
+|---|---|---|---|---|---|---|---|
+| `+x`, plain, plain | **30.3** | 35.1 | 31.4 | 3.2 | 32.3 / 30.1 / 37.6 | 72.5 | 9.6 |
+| `+x`, `+x`, plain | 31.1 | 32.8 | **33.5** | 2.6 | 35.5 / 30.6 / 33.9 | 70.5 | 11.1 |
+
+Margin on the usual seeds: 30.3 - 33.5 = **-3.2 +- 2.1**. Lone `+x` by part: 27.8, 32.8; lone plain by part: 31.6, 35.4.
+
+**Seed 9** (`results/E222-risk-s9.log`): running since 14:47 UTC.
 
 ## Verdict
 
