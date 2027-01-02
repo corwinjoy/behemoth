@@ -731,13 +731,8 @@ static bool role(const Counts& c) {
            n(C::Unicorn) || n(C::Ranger) >= 3 || n(C::Gorgon) >= 3 || n(C::Centaur) >= 3 || n(C::Ogre) >= 3 || n(C::Troll) >= 2 || n(C::Lion) >= 2 || n(C::Cyclops) >= 2;
 }
 
-// stake_growth (E213): what a legion's musters over its next three turns lose without one creature of this kind: a lone Lion
-// or Gargoyle is the start of a line, a Centaur beside the Lions it mustered is not (the user's fight in 101, 31 December).
-double line_worth(Counts c, int land, int type) {
-    const double with = muster_ahead(c, land, 3, -1, true);
-    --c[idx(type)];
-    return std::max(0.0, with - muster_ahead(c, land, 3, -1, true));
-}
+// stake_growth (E213: the battle player's price of a creature raised by what its legion's musters lose without it): wins and
+// deaths by kind within noise over 12,000 sampled battles. Deleted.
 
 Stakes MasterAi::stakes(const GameState& s) const {
     Stakes k;
@@ -766,7 +761,6 @@ Stakes MasterAi::stakes(const GameState& s) const {
         // tall legion would split off next have done their work, and their dying in its place even frees the room to muster.
         if (u.type == C::Angel || u.type == C::Archangel) k.of[i] *= config_.stake_angel;
         if (sheds(s.battle.units, s.battle_units, i)) k.of[i] *= config_.stake_shed;
-        if (config_.stake_growth > 0 && u.type != C::Titan) k.of[i] += config_.stake_growth * line_worth(s.legions[u.side == Side::Attacker ? s.attacker : s.defender].creatures, s.legions[s.attacker].land, static_cast<int>(u.type));
     }
     return k;
 }
@@ -1235,9 +1229,9 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
     const LandMask foes = occupied(s, me);
     std::int8_t onto[kMaxLegions][kLandCount];
     for (int n = 0; n < enemy_count; ++n) std::fill(onto[enemies[n]], onto[enemies[n]] + kLandCount, std::int8_t{-1});
-    const auto hunt = [&](double strength, int land, bool seven = false) {
+    const auto hunt = [&](double strength, int land) {
         double credit = 0;
-        const double weight = config_.hunt > 0 ? config_.hunt : seven && config_.strike_titan > 0 ? 1.0 : 0.0;  // strike_titan: a seven goes for the Titan it was held for
+        const double weight = config_.hunt;
         if (weight <= 0) return credit;
         for (int n = 0; n < enemy_count; ++n) {
             const Legion& t = s.legions[enemies[n]];
@@ -1362,7 +1356,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
         const double mine = my_worth[a.legion];
         if (!stay_known[a.legion]) {
             stay_risk[a.legion] = risk(l, mine, mine, l.land);
-            stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land, l.height() == kMaxLegion) + ground(a.legion, l.land, -1);
+            stay[a.legion] = -caution(l) * stay_risk[a.legion] + hunt(mine, l.land) + ground(a.legion, l.land, -1);
             stay_known[a.legion] = true;
         }
         // The terms of the score (MoveFeatures), summed over the draws of the defender.
@@ -1378,7 +1372,7 @@ void MasterAi::rank_moves(const GameState& s, const std::vector<GameAction>& act
             risk_recruit = recruit;
             f[1] = recruit_worth, f[2] = risk(l, mine + recruit_worth, mine + recruit_worth, a.land);
             risk_recruit = -1;
-            value = recruit_gain - caution(l) * f[2] + hunt(mine + recruit_worth, a.land, l.height() == kMaxLegion) + ground(a.legion, a.land, recruit);
+            value = recruit_gain - caution(l) * f[2] + hunt(mine + recruit_worth, a.land) + ground(a.legion, a.land, recruit);
         } else {
             // The attack as it would go against the defender as `w` has it.
             const auto attack_value = [&](const GameState& w) {
@@ -1524,27 +1518,8 @@ GameAction MasterAi::choose_split(const GameState& s, const std::vector<GameActi
             const int ei = static_cast<int>(&e - s.legions);
             const Terrain there = kLands[idx(e.land)].terrain;
             const int rolls = reach(a.legion, e.land);
-            // strike_titan (E212; the user's snapshot, 31 December: a seven that beat an enemy Titan's legion in 95% of replays, the five
-            // in 65%, two moves away, shed two Cyclops): the hold also for an enemy Titan two moves off, if the chance of standing
-            // on it after the seven's next two rolls is at least this. (For any enemy, E179: -1.8 +- 1.8, deleted. Here only a Titan,
-            // and the seven is sent towards it: the hunt credit in rank_moves.)
-            if (config_.strike_titan > 0 && rolls == 0 && e.count(C::Titan) > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
-                chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike) {
-                const LandMask foes = occupied(s, l.owner);
-                double p = 0;
-                for (int r1 = 1; r1 <= 6; ++r1) {
-                    LandMask ends, fights;
-                    normal_moves(l.land, r1, foes, ends, fights);
-                    int most = 0;
-                    for (std::size_t d = 0; d < kLandCount; ++d) {
-                        int n = 0;
-                        for (int r2 = 1; ends[d] && r2 <= 6; ++r2) n += lands_entered(static_cast<int>(d), r2, foes)[idx(e.land)];
-                        most = std::max(most, n);
-                    }
-                    p += most / 36.0;
-                }
-                if (p >= config_.strike_titan) return true;
-            }
+            // strike_titan (E212: the hold also for an enemy Titan two moves off, the seven then sent at it): -1.67 +- 1.63 over 48
+            // positions, -1.11 +- 1.77 with the follow-up moves too. Deleted; with E179 the two-turn hold has lost in both forms.
             if (config_.split_strike > 0 && rolls > 0 && chance_to_beat(worth(s, l), worth(s, e), there) > config_.split_strike &&
                 (e.count(C::Titan) > 0 || (chance_to_beat(worth(s, rest), worth(s, e), there) <= config_.split_strike &&
                                            rolls / 6.0 * chance_to_beat(worth(s, l), worth(s, e), there) * legion_value(s, ei) >= config_.split_prize)))
@@ -1789,15 +1764,7 @@ GameAction MasterAi::choose(const GameState& actual) {
                 const BattleSetup setup = battle_setup(s, s.attacker, s.defender, static_cast<EntrySide>(s.legions[s.attacker].entry_side));
                 const BattleEstimate e = estimate_battle(setup, 6, config_.seed, config_.flee_player);
                 const double whole = legion_value(s, s.attacker);
-                // stake_growth: the attacker's loss in the battle player's prices - by as much as its creatures are dearer for their lines.
-                // ponytail: the estimate says how much dies, not which; the mean over the legion stands in for it.
-                double dear = 1;
-                if (config_.stake_growth > 0) {
-                    double lines = 0;
-                    for (int c = 0; c < kCreatureCount; ++c)
-                        if (c != static_cast<int>(C::Titan) && s.legions[s.attacker].creatures[idx(c)] > 0) lines += s.legions[s.attacker].creatures[idx(c)] * line_worth(s.legions[s.attacker].creatures, s.legions[s.attacker].land, c);
-                    dear += config_.stake_growth * lines / std::max(whole, 1.0);
-                }
+                const double dear = 1;
                 if (e.defender_wins <= config_.hopeless && (config_.hopeless_dent <= 0 || (config_.titan_core && s.legions[s.attacker].count(C::Titan) ? core_loss(config_.core_shed, s, s.attacker, whole - e.attacker_left) : whole - e.attacker_left) * dear < config_.hopeless_dent * whole)) return *find(GameAction::Flee);
             }
             played_turn_ = s.turn, played_land_ = s.legions[s.attacker].land, played_by_ = config_.flee_battle;

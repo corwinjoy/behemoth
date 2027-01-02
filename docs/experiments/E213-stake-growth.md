@@ -118,4 +118,6 @@ The "dead, of those that fought" lines:
 
 ## Verdict
 
-(open)
+**Level, deleted** (1 January). By the rule above: over 12,000 sampled battles the attacker's wins are 46.9, 47.6, 47.1
+at `--growth` 0, 1, 2 and the share of each kind of creature dead is within a point or two in every suite; the small
+suites move both ways. Pricing a creature by its line did not make the battle player guard it.

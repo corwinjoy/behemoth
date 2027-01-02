@@ -117,7 +117,6 @@ struct MasterAiConfig {
     int screen_turn = 0;        // on trial (E201): see choose_turn - a two-legion turn that lessens the rolls bringing a strong enemy onto the Titan's legion
     int muster_skip = 0;       // on trial (E161); 1: with muster_pick, a legion of five or more musters no lone creature weaker than all it holds (a Tower creature into a strong five)
     double split_strike = 0.6;  // on for every player from 28 December at the user's word (a clear lesson of the 27 December evening game; tests/positions/cases.txt holds it); > 0: a seven stays whole while an enemy within a roll of it is one the seven would beat with a chance over this and the five would not (or it holds a Titan)
-    double strike_titan = 0;   // on trial (E212): see choose_split's held()
     double split_prize = 20;   // on for every player from 29 December (E169: +3.1 +- 1.7 over 32 positions against no minimum)
     int split_holds = 1;    // on from 17 December (E062: +2.2 alone, +2.4 with split_sure, +- 0.86); > 0: players without lookahead do not split a full legion that has a weaker enemy within a roll
     int stake_sets = 1;        // on from 17 December (E058 +1.9, E061 +1.6 +- 0.61 over 12,000 games a line-up); > 0: a creature's stake in a battle is no less than its share of what all of its kind in the legion are worth together (two Warbears are a Giant waiting)
@@ -187,7 +186,6 @@ struct MasterAiConfig {
     int intent = 0;
     double intent_weight = 1;  // the plan's value against the risk term
     int intent_part = 0;       // 1: the move only, 2: the muster only (to tell the two apart, E216)
-    double stake_growth = 0;  // on trial (E213): see line_worth in master_ai.cpp
     double stake_angel = 1, stake_shed = 1;  // on trial (E165): an Angel's battle stake times this; the two cheapest creatures' of a legion of six or more, times this (may be below 0)
     double titan_stake = 50;   // what the Titan is worth in battle beyond its power x skill (measured)
     bool net = true;           // judge positions by the network (ai/standing_net.h); false: the linear estimate
@@ -369,7 +367,6 @@ private:
 // For tools (game_sim --muster-study): the worth of mustering `muster` now (-1: nothing) plus what the legion, alone
 // on the board, can expect to add by mustering in `depth - 1` more turns (muster_future in master_ai.cpp).
 extern thread_local double g_study_line;  // the study's scale on the centre line's creatures (--review-centre)
-double line_worth(Counts legion, int land, int type);  // stake_growth (E213)
 double muster_ahead(Counts legion, int land, int depth, int muster, bool fitted = false, double discount = 1, const Counts* stock = nullptr, double enemy = 0, double shed = 0);
 
 // growth_plan (E186): what a legion alone on the board can expect to add by mustering, `musters` musters ahead, from
