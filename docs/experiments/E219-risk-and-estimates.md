@@ -51,6 +51,30 @@ count of scenarios with `playout_att` under 0.05 and `played_att` 20 or more.
 
 ## Results
 
+### Test B (first machine)
+
+Build 8aa11fa (tests passed; the log's header shows 91cf1c7, a queue-file commit made after the build). 06:11 to 07:15 UTC
+2 January. `sampled.txt` has 300 scenarios and the machine 192 threads, so, as the block says, the second table is its
+first 180 scenarios. The tables: `results/E219-titan.tsv` (107 scenarios, 32 minutes) and `results/E219-all.tsv` (180
+scenarios, 32 minutes); 300 fights a scenario; no blank cells. The estimates are fractions, the played columns per cent;
+the differences below are in points with the estimates times 100.
+
+| | `sampled-titan` (107) | `sampled`, first 180 |
+|---|---|---|
+| mean `model_att` | 0.474 | 0.525 |
+| mean `model_def` | 0.423 | 0.396 |
+| mean `model_mutual` | 0.059 | 0.050 |
+| mean `model_time` | 0.044 | 0.030 |
+| mean `playout_att` | 0.344 | 0.503 |
+| mean `playout_def` | 0.629 | 0.460 |
+| mean `played_att` | 43.72 | 51.06 |
+| mean `played_def` | 42.76 | 39.52 |
+| mean `played_time` | 8.14 | 4.63 |
+| mean `played_mutual` | 5.38 | 4.80 |
+| mean abs. difference, `model_att` from `played_att` | 6.2 | 6.2 |
+| mean abs. difference, `playout_att` from `played_att` | 14.9 | 12.9 |
+| scenarios with `playout_att` under 0.05 and `played_att` 20 or more | 8 of 107 | 8 of 180 |
+
 ## Verdict
 
 (open)
